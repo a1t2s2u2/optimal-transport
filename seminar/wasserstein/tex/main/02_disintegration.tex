@@ -159,7 +159,7 @@ $\norm{g}_{L^2(\pi)}=(\int_X\abs{g}^2\,\d\pi)^{1/2}$ により Hilbert 空間と
   この証明は Radon--Nikodym の定理を用いない．
 \end{proof}
 
-証明の第3段と測度分解では，集合上の積分の不等式から各点の不等式を導く次の補題を使う．
+証明の第1段・第3段と測度分解では，集合上の積分の不等式から各点の不等式を導く次の補題を使う．
 
 \begin{lemma}{積分の比較による各点評価}{rn-pointwise-bound}
   $\mu$ を $(X,\Sigma)$ 上の有限測度，$u\colon X\to\R$ を $\mu$-可積分な可測関数，$c\in\R$ とする．
@@ -207,8 +207,13 @@ $\norm{g}_{L^2(\pi)}=(\int_X\abs{g}^2\,\d\pi)^{1/2}$ により Hilbert 空間と
     \nu(A)=\int_Ah\,\d\pi,\qquad
     \mu(A)=\pi(A)-\nu(A)=\int_A(1-h)\,\d\pi.
   \]
-  $h$ は可測なので $\{h<0\},\{h>1\}\in\Sigma$ である．
-  前者に $A=\{h<0\}$，後者に $A=\{h>1\}$ を代入すると，左辺の非負性から
+  $\pi$ が有限なので，Cauchy--Schwarz の不等式より $h$ は $\pi$-可積分である．
+  左辺の非負性から，すべての $A\in\Sigma$ で
+  \[
+    \int_A(-h)\,\d\pi\leq0\cdot\pi(A),\qquad
+    \int_A(h-1)\,\d\pi\leq0\cdot\pi(A)
+  \]
+  が成り立つ．補題~\ref{lem:rn-pointwise-bound}を $-h$ と $h-1$（$c=0$）に適用すると，
   $0\leq h\leq1$ が $\pi$-a.e. に成り立つ．
   この可測な例外集合上で $h=0$ と定め直し，以下では各点で $0\leq h\leq1$ とする．
 
@@ -548,26 +553,26 @@ $C(K)$，$\norm{f}_\infty$，$f^\pm$ の記法は注意~\ref{rem:meas-compact-co
   \]
   を得る．$A=\emptyset$ では可測性もこの等式も明らかである．
 
-  可測性とすべての $B$ に対する積分公式をみたす $A\in\Borel(K)$ の全体を $\mathcal{D}$ とする．
-  $\lambda_y(K)=1$ と $\pi(K\times B)=\nu(B)$ より $K\in\mathcal{D}$ である．
-  $A\in\mathcal{D}$ ならば $\lambda_y(K\setminus A)=1-\lambda_y(A)$ は可測であり，
+  可測性とすべての $B$ に対する積分公式をみたす $A\in\Borel(K)$ の全体を $\mathcal{G}$ とする．
+  $\lambda_y(K)=1$ と $\pi(K\times B)=\nu(B)$ より $K\in\mathcal{G}$ である．
+  $A\in\mathcal{G}$ ならば $\lambda_y(K\setminus A)=1-\lambda_y(A)$ は可測であり，
   \[
     \pi((K\setminus A)\times B)
     =\nu(B)-\pi(A\times B)=\int_B(1-\lambda_y(A))\,\d\nu(y)
   \]
-  より $K\setminus A\in\mathcal{D}$ である．
-  互いに素な $A_n\in\mathcal{D}$ に対し，
+  より $K\setminus A\in\mathcal{G}$ である．
+  互いに素な $A_n\in\mathcal{G}$ に対し，
   $\lambda_y(\bigcup_nA_n)=\sum_n\lambda_y(A_n)$ は可測であり，可算加法性と単調収束定理より
   \[
     \pi\left(\left(\bigcup_nA_n\right)\times B\right)
     =\sum_n\int_B\lambda_y(A_n)\,\d\nu(y)
     =\int_B\lambda_y\left(\bigcup_nA_n\right)\,\d\nu(y).
   \]
-  したがって $\mathcal{D}$ は $\lambda$-系（Dynkin 系）である．
+  したがって $\mathcal{G}$ は $\lambda$-系（Dynkin 系）である．
   閉集合の族 $\mathcal{F}$ は有限共通部分について閉じているので $\pi$-系であり，
-  $\sigma(\mathcal{F})=\Borel(K)$ である．前段より $\mathcal{F}\subset\mathcal{D}$ だから，
+  $\sigma(\mathcal{F})=\Borel(K)$ である．前段より $\mathcal{F}\subset\mathcal{G}$ だから，
   Dynkin の定理（定理~\ref{thm:meas-pi-lambda}）により
-  $\Borel(K)=\sigma(\mathcal{F})\subset\mathcal{D}\subset\Borel(K)$ を得る．
+  $\Borel(K)=\sigma(\mathcal{F})\subset\mathcal{G}\subset\Borel(K)$ を得る．
 \end{proof}
 
 \subsection{一般の Polish 空間の場合}
@@ -590,7 +595,9 @@ $C(K)$，$\norm{f}_\infty$，$f^\pm$ の記法は注意~\ref{rem:meas-compact-co
 
   \textbf{2. 各部分での分解．}
   $\nu_n\neq0$ の各 $n$ では，$\pi$ の $E_n\times\mathcal{Y}$ への制限
-  $C\mapsto\pi(C\cap(E_n\times\mathcal{Y}))$ を $K_n\times\mathcal{Y}$ 上の有限測度とみて，
+  $C\mapsto\pi(C\cap(E_n\times\mathcal{Y}))$ を $K_n\times\mathcal{Y}$ 上の有限測度とみて
+  （$K_n\times\mathcal{Y}$ は $\mathcal{X}\times\mathcal{Y}$ の閉集合なので，
+  注意~\ref{rem:meas-subspace-borel}より $\Borel(K_n\times\mathcal{Y})\subset\Borel(\mathcal{X}\times\mathcal{Y})$ であり，この制限は well-defined である），
   補題~\ref{lem:dis-compact}を $K=K_n$ として適用する．
   $E_n$ 自身は compact とは限らないので，測度を載せる空間には $K_n$ を使う．
   この補題は有限測度について示したので，正規化は不要である．
