@@ -159,6 +159,31 @@ $\norm{g}_{L^2(\pi)}=(\int_X\abs{g}^2\,\d\pi)^{1/2}$ により Hilbert 空間と
   この証明は Radon--Nikodym の定理を用いない．
 \end{proof}
 
+証明の第3段と測度分解では，集合上の積分の不等式から各点の不等式を導く次の補題を使う．
+
+\begin{lemma}{積分の比較による各点評価}{rn-pointwise-bound}
+  $\mu$ を $(X,\Sigma)$ 上の有限測度，$u\colon X\to\R$ を $\mu$-可積分な可測関数，$c\in\R$ とする．
+  すべての $A\in\Sigma$ で
+  \[
+    \int_Au\,\d\mu\leq c\,\mu(A)
+  \]
+  ならば，$u\leq c$ が $\mu$-a.e. に成り立つ．
+\end{lemma}
+
+\begin{proof}
+  $n\in\N$ に対し
+  \[
+    E_n:=\{x\in X\mid u(x)\geq c+1/n\}=u^{-1}\bigl([c+1/n,\infty)\bigr)
+  \]
+  とおく．$u$ は可測なので $E_n\in\Sigma$ であり，仮定を $A=E_n$ に用いることができる．
+  $E_n$ 上で $u\geq c+1/n$ なので
+  \[
+    c\,\mu(E_n)\geq\int_{E_n}u\,\d\mu\geq\Bigl(c+\frac1n\Bigr)\mu(E_n)
+  \]
+  となり，$\mu(E_n)<\infty$ から $\mu(E_n)/n\leq0$，すなわち $\mu(E_n)=0$ である．
+  $\{x\mid u(x)>c\}=\bigcup_nE_n$ は可算個の零集合の合併なので $\mu$-零集合である．
+\end{proof}
+
 \begin{proof}[定理~\ref{thm:meas-radon-nikodym}の証明]
   \textbf{1. $\pi=\mu+\nu$ に関する表示を作る．}
   $\pi$ は有限測度である．$L^2(\pi)$ 上の線形汎関数を
@@ -182,6 +207,7 @@ $\norm{g}_{L^2(\pi)}=(\int_X\abs{g}^2\,\d\pi)^{1/2}$ により Hilbert 空間と
     \nu(A)=\int_Ah\,\d\pi,\qquad
     \mu(A)=\pi(A)-\nu(A)=\int_A(1-h)\,\d\pi.
   \]
+  $h$ は可測なので $\{h<0\},\{h>1\}\in\Sigma$ である．
   前者に $A=\{h<0\}$，後者に $A=\{h>1\}$ を代入すると，左辺の非負性から
   $0\leq h\leq1$ が $\pi$-a.e. に成り立つ．
   この可測な例外集合上で $h=0$ と定め直し，以下では各点で $0\leq h\leq1$ とする．
@@ -212,9 +238,9 @@ $\norm{g}_{L^2(\pi)}=(\int_X\abs{g}^2\,\d\pi)^{1/2}$ により Hilbert 空間と
   \[
     \int_Au\,\d\mu=\int_Av\,\d\mu
   \]
-  をみたすとする．$A:=\{u>v\}$ では $u-v>0$ である一方，
-  $\int_A(u-v)\,\d\mu=0$ なので $\mu(A)=0$ である．
-  $u,v$ を入れ替えて $\mu(\{v>u\})=0$ も得るので，$u=v$ が $\mu$-a.e. に成り立つ．
+  をみたすとする．すべての $A$ で $\int_A(u-v)\,\d\mu=0\leq0\cdot\mu(A)$ なので，
+  補題~\ref{lem:rn-pointwise-bound}を $u-v$，$c=0$ に適用して $u\leq v$ が $\mu$-a.e. に成り立つ．
+  $u,v$ を入れ替えれば $v\leq u$ も $\mu$-a.e. に成り立つので，$u=v$ が $\mu$-a.e. に成り立つ．
   特に，密度 $f$ の一意性が従う．
 \end{proof}
 
@@ -377,28 +403,27 @@ $C(K)$，$\norm{f}_\infty$，$f^\pm$ の記法は注意~\ref{rem:meas-compact-co
     \item[(a)] 線形性：$l_{af+bg}=a\,l_f+b\,l_g$．
     \item[(b)] 定数関数の値：$l_1=1$．
     \item[(c)] 有界性：$\abs{l_f}\leq\norm{f}_\infty$．
-    \item[(d)] 正値性：$f\geq0$ ならば $l_f\geq0$．
   \end{enumerate}
-  (a) 積分の線形性から $\nu_{af+bg}=a\nu_f+b\nu_g$ である．
-  したがって $l_{af+bg}$ と $al_f+bl_g$ はすべての $B$ で同じ積分値をもち，
-  1 の一意性から $\nu$-a.e. に一致する．
-  (b) $\nu_1(B)=\pi(K\times B)=\nu(B)=\int_B1\,\d\nu$ なので，同じく一意性による．
-  (c) $n\in\N$ に対し $A_n:=\{y\mid l_f(y)\geq\norm{f}_\infty+1/n\}$ とおく．
-  $\nu(A_n)>0$ と仮定すると，(2) より
+  いずれも，$\nu_f$ についての関係を (2) で $l_f$ の $B$ 上の積分の関係に書き換え，
+  すべての $B\in\Borel(\mathcal{Y})$ で成り立つことから各点の関係に戻す．
+  戻す段階では，等式なら 1 の一意性を，不等式なら補題~\ref{lem:rn-pointwise-bound}を
+  $\mu=\nu$ として用いる．$l_f$ は Borel 可測なので，補題の適用に必要な可測性はみたされている．
+
+  (a) 積分の線形性から $\nu_{af+bg}=a\nu_f+b\nu_g$ なので，(2) より
+  $l_{af+bg}$ と $al_f+bl_g$ はすべての $B$ で同じ積分値をもつ．
+  (b) $\nu_1(B)=\pi(K\times B)=\nu(B)$ なので，$l_1$ と $1$ はすべての $B$ で同じ積分値をもつ．
+  (c) (1) と (2) より，すべての $B$ で
   \[
-    \nu_f(A_n)=\int_{A_n}l_f\,\d\nu\geq\Bigl(\norm{f}_\infty+\frac1n\Bigr)\nu(A_n)>\norm{f}_\infty\,\nu(A_n)
+    \int_Bl_f\,\d\nu\leq\norm{f}_\infty\,\nu(B),\qquad
+    \int_B(-l_f)\,\d\nu\leq\norm{f}_\infty\,\nu(B)
   \]
-  となり，(1) の右側に矛盾する．よって $\nu(A_n)=0$ であり，
-  $\{l_f>\norm{f}_\infty\}=\bigcup_nA_n$ は可算劣加法性から $\nu$-零集合である．
-  $A'_n:=\{y\mid l_f(y)\leq-\norm{f}_\infty-1/n\}$ について同様に (1) の左側を用いると，
-  $\{l_f<-\norm{f}_\infty\}$ も $\nu$-零集合である．
-  (d) $f\geq0$ ならばすべての $B$ で $\nu_f(B)\geq0$ である．
-  $A_n:=\{y\mid l_f(y)\leq-1/n\}$ について $\nu(A_n)>0$ と仮定すると
-  $\nu_f(A_n)=\int_{A_n}l_f\,\d\nu\leq-\nu(A_n)/n<0$ となり矛盾する．
-  よって $\{l_f<0\}=\bigcup_nA_n$ は $\nu$-零集合である．
+  である．補題を $u=l_f$ と $u=-l_f$（$c=\norm{f}_\infty$）に適用すればよい．
+
+  $f\geq0$ ならば $l_f\geq0$ $\nu$-a.e. であることも，$\nu_f\geq0$ から同じ補題で従う．
+  しかし $m_y$ の正値性は 4 で (b)，(c) から導くので，この性質は用いない．
 
   \textbf{3. 可算稠密集合と共通の零集合．}
-  (a)--(d) の例外集合は関数に依存するので，関数を可算個に絞る．
+  (a)--(c) の例外集合は関数に依存するので，関数を可算個に絞る．
   定理~\ref{thm:meas-ck-separable}により，$C(K)$ の可算稠密集合 $S=\{f_i\mid i\in\N\}$ を取る．
   $\mathbb{Q}$ を有理数全体とし，
   \[
@@ -413,18 +438,16 @@ $C(K)$，$\norm{f}_\infty$，$f^\pm$ の記法は注意~\ref{rem:meas-compact-co
     \begin{aligned}
       N^{(a)}_{f,g,a,b}&:=\{y\mid l_{af+bg}(y)\neq a\,l_f(y)+b\,l_g(y)\},\\
       N^{(b)}&:=\{y\mid l_1(y)\neq1\},\\
-      N^{(c)}_f&:=\{y\mid\abs{l_f(y)}>\norm{f}_\infty\},\\
-      N^{(d)}_f&:=\{y\mid l_f(y)<0\}\qquad(f\geq0)
+      N^{(c)}_f&:=\{y\mid\abs{l_f(y)}>\norm{f}_\infty\}
     \end{aligned}
   \]
   と定める．これらは $l_f$ の Borel 可測性から Borel 集合であり，2 より $\nu$-零集合である．
   \[
     N:=\bigcup_{\substack{f,g\in D\\a,b\in\mathbb{Q}}}N^{(a)}_{f,g,a,b}
       \cup N^{(b)}\cup\bigcup_{f\in D}N^{(c)}_f
-      \cup\bigcup_{\substack{f\in D\\f\geq0}}N^{(d)}_f
   \]
   は可算個の Borel 零集合の合併なので，$N\in\Borel(\mathcal{Y})$，$\nu(N)=0$ である．
-  したがって，$y\notin N$ では (a)--(d) が $D$ 上で同時に成り立つ．
+  したがって，$y\notin N$ では (a)--(c) が $D$ 上で同時に成り立つ．
 
   \textbf{4. 線形汎関数 $m_y$ の構成と $C(K)$ 全体への拡張．}
   $y\in\mathcal{Y}\setminus N$ を固定し，$m_y\colon D\to\R$ を $m_y(f):=l_f(y)$ で定める．
