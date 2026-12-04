@@ -132,8 +132,8 @@ export default {
     "def:meas-pushforward": { lean: ["Wasserstein.pushforward_spec"], kind: "def" },
     "lem:meas-change-of-variables": { lean: ["Wasserstein.change_of_variables"], kind: "proof" },
     "rem:meas-borel-product": {
-      lean: ["Wasserstein.borel_product"], kind: "known",
-      note: "tex は証明の概略を付けるが，Lean では Mathlib の Prod.borelSpace から導く（例外）。k 因子の場合は2因子の繰り返しとして使う",
+      lean: ["Wasserstein.borel_product"], kind: "proof",
+      note: "k 因子の場合は2因子の繰り返しとして使う",
     },
     "lem:meas-marginal-integral": {
       lean: ["Wasserstein.marginal_integral_fst", "Wasserstein.marginal_integral_snd"], kind: "proof",

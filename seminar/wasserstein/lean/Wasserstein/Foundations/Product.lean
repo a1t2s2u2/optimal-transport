@@ -104,18 +104,75 @@ theorem borel_product [TopologicalSpace.SeparableSpace X] [TopologicalSpace.Sepa
       {S | ∃ A B, MeasurableSet A ∧ MeasurableSet B ∧ S = A ×ˢ B} ∧
     (inferInstance : MeasurableSpace (X × Y)) = borel (X × Y) ∧
     IsPiSystemTex {S : Set (X × Y) | ∃ A B, MeasurableSet A ∧ MeasurableSet B ∧ S = A ×ˢ B} := by
-  refine ⟨?_, ?_, ?_⟩
-  · rw [← (Prod.borelSpace (α := X) (β := Y)).measurable_eq, ← generateFrom_prod]
+  -- 矩形集合の生成する σ-代数は直積 σ-代数 `Borel(𝒳) ⊗ Borel(𝒴)`
+  have hgen : MeasurableSpace.generateFrom
+      {S : Set (X × Y) | ∃ A B, MeasurableSet A ∧ MeasurableSet B ∧ S = A ×ˢ B} =
+      (inferInstance : MeasurableSpace (X × Y)) := by
+    rw [← generateFrom_prod]
     congr 1
     ext S
     simp only [mem_image2, mem_ofPred_eq]
     constructor
-    · rintro ⟨A, hA, B, hB, rfl⟩; exact ⟨A, B, hA, hB, rfl⟩
     · rintro ⟨A, B, hA, hB, rfl⟩; exact ⟨A, hA, B, hB, rfl⟩
-  · exact (Prod.borelSpace (α := X) (β := Y)).measurable_eq
-  · refine ⟨⟨univ ×ˢ univ, univ, univ, MeasurableSet.univ, MeasurableSet.univ, rfl⟩, ?_⟩
-    rintro _ ⟨A, B, hA, hB, rfl⟩ _ ⟨A', B', hA', hB', rfl⟩
-    exact ⟨A ∩ A', B ∩ B', hA.inter hA', hB.inter hB', prod_inter_prod⟩
+    · rintro ⟨A, hA, B, hB, rfl⟩; exact ⟨A, B, hA, hB, rfl⟩
+  -- `Borel(𝒳 × 𝒴) ⊂ Borel(𝒳) ⊗ Borel(𝒴)`：
+  -- 各因子の可算稠密集合を中心とする有理半径の開球を取り，その直積からなる可算族 `𝓤` の元の合併で
+  -- 直積空間の任意の開集合を表す（補題 meas-countable-generator の証明と同じ開球の族）
+  have h1 : borel (X × Y) ≤ (inferInstance : MeasurableSpace (X × Y)) := by
+    obtain ⟨DX, hDXc, hDXd⟩ := TopologicalSpace.exists_countable_dense X
+    obtain ⟨DY, hDYc, hDYd⟩ := TopologicalSpace.exists_countable_dense Y
+    let 𝒰 : Set (Set (X × Y)) :=
+      (fun p : (X × ℚ) × (Y × ℚ) => Metric.ball p.1.1 (p.1.2 : ℝ) ×ˢ Metric.ball p.2.1 (p.2.2 : ℝ)) ''
+        ((DX ×ˢ {q : ℚ | 0 < q}) ×ˢ (DY ×ˢ {q : ℚ | 0 < q}))
+    have h𝒰c : 𝒰.Countable :=
+      ((hDXc.prod (Set.to_countable _)).prod (hDYc.prod (Set.to_countable _))).image _
+    refine MeasurableSpace.generateFrom_le fun U hU => ?_
+    have hUeq : U = ⋃₀ {B ∈ 𝒰 | B ⊆ U} := by
+      refine Subset.antisymm (fun z hz => ?_) (sUnion_subset fun B hB => hB.2)
+      obtain ⟨r, hr, hrU⟩ := Metric.isOpen_iff.1 hU z hz
+      -- `d(z₁,a) < r/3`，`d(z₂,b) < r/3`，`r/3 < q < 2r/3` と選ぶと
+      -- `z ∈ B_q(a) × B_q(b) ⊂ B_r(z) ⊂ U`（直積の距離は max 距離）
+      obtain ⟨a, haD, hza⟩ := hDXd.exists_dist_lt z.1 (by positivity : 0 < r / 3)
+      obtain ⟨b, hbD, hzb⟩ := hDYd.exists_dist_lt z.2 (by positivity : 0 < r / 3)
+      obtain ⟨q, hq1, hq2⟩ := exists_rat_btwn (by linarith : r / 3 < 2 * r / 3)
+      have hq0 : (0 : ℚ) < q := by exact_mod_cast (by linarith : (0 : ℝ) < q)
+      refine ⟨_, ⟨⟨((a, q), (b, q)), ⟨⟨haD, hq0⟩, hbD, hq0⟩, rfl⟩, ?_⟩, ?_⟩
+      · rintro ⟨x, y⟩ ⟨hx, hy⟩
+        rw [Metric.mem_ball] at hx hy
+        apply hrU
+        rw [Metric.mem_ball, Prod.dist_eq, max_lt_iff]
+        constructor
+        · calc dist x z.1 ≤ dist x a + dist a z.1 := dist_triangle _ _ _
+            _ < r := by rw [dist_comm] at hza; simp only at hx; linarith
+        · calc dist y z.2 ≤ dist y b + dist b z.2 := dist_triangle _ _ _
+            _ < r := by rw [dist_comm] at hzb; simp only at hy; linarith
+      · refine ⟨?_, ?_⟩
+        · rw [Metric.mem_ball]; simp only; linarith
+        · rw [Metric.mem_ball]; simp only; linarith
+    rw [hUeq]
+    refine MeasurableSet.sUnion (h𝒰c.mono (sep_subset _ _)) fun B hB => ?_
+    obtain ⟨p, -, rfl⟩ := hB.1
+    exact measurableSet_ball.prod measurableSet_ball
+  -- 逆に `(x,y) ↦ x`，`(x,y) ↦ y` は連続なので `A × 𝒴`，`𝒳 × B` は Borel 集合であり，
+  -- その共通部分 `A × B` も Borel 集合である
+  have h2 : (inferInstance : MeasurableSpace (X × Y)) ≤ borel (X × Y) := by
+    rw [← hgen]
+    refine MeasurableSpace.generateFrom_le ?_
+    rintro _ ⟨A, B, hA, hB, rfl⟩
+    have hfst : MeasurableSet[borel (X × Y)] (Prod.fst ⁻¹' A) := by
+      borelize (X × Y)
+      exact continuous_fst.measurable hA
+    have hsnd : MeasurableSet[borel (X × Y)] (Prod.snd ⁻¹' B) := by
+      borelize (X × Y)
+      exact continuous_snd.measurable hB
+    rw [← univ_prod, ← prod_univ] at *
+    simpa [prod_inter_prod] using hfst.inter hsnd
+  have heq : (inferInstance : MeasurableSpace (X × Y)) = borel (X × Y) := le_antisymm h2 h1
+  refine ⟨by rw [hgen, heq], heq, ?_⟩
+  -- 矩形集合の族は `(A × B) ∩ (A' × B') = (A ∩ A') × (B ∩ B')` より π-系
+  refine ⟨⟨univ ×ˢ univ, univ, univ, MeasurableSet.univ, MeasurableSet.univ, rfl⟩, ?_⟩
+  rintro _ ⟨A, B, hA, hB, rfl⟩ _ ⟨A', B', hA', hB', rfl⟩
+  exact ⟨A ∩ A', B ∩ B', hA.inter hA', hB.inter hB', prod_inter_prod⟩
 
 /-- **[tex: lem:meas-marginal-integral]** 周辺積分公式（第1周辺分布）。 -/
 theorem marginal_integral_fst (π : Measure (X × Y)) [IsProbabilityMeasure π]

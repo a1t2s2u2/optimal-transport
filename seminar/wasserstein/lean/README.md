@@ -55,7 +55,6 @@ make wasserstein-lean   # リポジトリのルートで実行
 
 ## tex の構成から外れる箇所
 
-- `rem:meas-borel-product`（直積の Borel σ-代数）は，tex が証明の概略を付けているが Lean では Mathlib の結果から導く（kind `known`）。
 - 列の弱収束のみ形式化し，弱位相（`def:meas-weak-convergence` の後半）は形式化しない。
 - 有限個の直積（`thm:meas-product` の末尾）は，2因子の直積の繰り返しとして使う。
 
