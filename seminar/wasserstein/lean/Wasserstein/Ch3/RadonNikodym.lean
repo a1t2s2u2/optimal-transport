@@ -119,27 +119,56 @@ theorem radon_nikodym (μ ν : Measure X) [IsFiniteMeasure μ] [IsFiniteMeasure 
         rw [← integral_const_mul]
         exact integral_congr_ae (hνπac.ae_le (Lp.coeFn_smul c g)) }
   have hLdef : ∀ g, L g = ∫ x, g x ∂ν := fun g => rfl
-  -- Cauchy–Schwarz（Hölder の r = r' = 2）より |L(g)| ≤ ν(X)^{1/2} ‖g‖_{L²(π)}
+  -- Cauchy–Schwarz（定理 meas-holder の r = r' = 2）より
+  -- |L(g)| ≤ ∫|g| dν ≤ ν(X)^{1/2} (∫|g|² dν)^{1/2} ≤ ν(X)^{1/2} ‖g‖_{L²(π)}
   have hLb : IsBoundedFunctional L := by
     refine ⟨((ν univ) ^ (1 / 2 : ℝ)).toReal, ENNReal.toReal_nonneg, fun g => ?_⟩
-    have hgm : AEStronglyMeasurable (g : X → ℝ) ν := (Lp.aestronglyMeasurable g).mono_measure hνπ
-    have h1 : |L g| ≤ ∫ x, |g x| ∂ν := abs_integral_le_integral_abs
-    have h2 : ∫ x, |g x| ∂ν = (eLpNorm (g : X → ℝ) 1 ν).toReal := by
-      rw [eLpNorm_one_eq_lintegral_eNorm hgm, ← integral_norm_eq_lintegral_eNorm hgm]
-      rfl
-    have h3 : eLpNorm (g : X → ℝ) 1 ν ≤ eLpNorm (g : X → ℝ) 2 ν * ν univ ^ (1 / 2 : ℝ) := by
-      have := eLpNorm_le_eLpNorm_mul_rpow_measure_univ (p := 1) (q := 2) (by norm_num) hgm
-      convert this using 3
+    -- g の可測な代表元 g'（π-a.e.，したがって ν-a.e. に g と一致）
+    set g' : X → ℝ := (Lp.aestronglyMeasurable g).mk _ with hg'
+    have hg'm : Measurable g' := (Lp.aestronglyMeasurable g).stronglyMeasurable_mk.measurable
+    have hgg'π : (g : X → ℝ) =ᵐ[π] g' := (Lp.aestronglyMeasurable g).ae_eq_mk
+    have hgg' : (g : X → ℝ) =ᵐ[ν] g' := hνπac.ae_le hgg'π
+    -- ∫|g'|² dπ は ‖g‖² に等しく有限
+    have hsq : ∀ m : Measure X, ∫⁻ x, ENNReal.ofReal (|g' x| ^ (2 : ℝ)) ∂m =
+        ∫⁻ x, ‖g' x‖ₑ ^ (2 : ℝ) ∂m := fun m => by
+      congr 1; ext x
+      rw [Real.enorm_eq_ofReal_abs, ENNReal.ofReal_rpow_of_nonneg (abs_nonneg _) (by norm_num)]
+    have hnorm : eLpNorm (g : X → ℝ) 2 π =
+        (∫⁻ x, ENNReal.ofReal (|g' x| ^ (2 : ℝ)) ∂π) ^ (1 / 2 : ℝ) := by
+      rw [eLpNorm_congr_ae hgg'π, eLpNorm_eq_lintegral_rpow_eNorm_toReal (by norm_num) (by norm_num)
+        hg'm.aestronglyMeasurable, hsq]
       norm_num
-    have h4 : eLpNorm (g : X → ℝ) 2 ν ≤ eLpNorm (g : X → ℝ) 2 π := eLpNorm_mono_measure _ hνπ
+    have hπfin : ∫⁻ x, ENNReal.ofReal (|g' x| ^ (2 : ℝ)) ∂π < ∞ := by
+      have h := Lp.eLpNorm_lt_top g
+      rw [hnorm] at h
+      have h' := ENNReal.rpow_lt_top_of_nonneg (by norm_num : (0 : ℝ) ≤ 2) h.ne
+      rwa [← ENNReal.rpow_mul, show (1 / 2 : ℝ) * 2 = 1 by norm_num, ENNReal.rpow_one] at h'
+    -- ν ≤ π より ∫|g'|² dν ≤ ∫|g'|² dπ
+    have hνπsq : ∫⁻ x, ENNReal.ofReal (|g' x| ^ (2 : ℝ)) ∂ν ≤
+        ∫⁻ x, ENNReal.ofReal (|g' x| ^ (2 : ℝ)) ∂π := lintegral_mono' hνπ le_rfl
+    have hone : ∫⁻ _x, ENNReal.ofReal (|(1 : ℝ)| ^ (2 : ℝ)) ∂ν = ν univ := by simp
+    -- Hölder の不等式（r = r' = 2，g' と 1 に適用）
+    have hH := holder ν hg'm measurable_const (r := 2) (r' := 2) (by norm_num) (by norm_num)
+      (by norm_num) (hνπsq.trans_lt hπfin) (by rw [hone]; exact measure_lt_top ν univ)
+    simp only [mul_one] at hH
+    rw [hone] at hH
+    -- |L(g)| ≤ ∫|g| dν = ∫|g'| dν
+    have h1 : |L g| ≤ ∫ x, |g x| ∂ν := abs_integral_le_integral_abs
+    have h2 : ∫ x, |g x| ∂ν = (∫⁻ x, ENNReal.ofReal |g' x| ∂ν).toReal := by
+      rw [integral_congr_ae (hgg'.mono fun x hx => by rw [hx]),
+        integral_eq_lintegral_of_nonneg_ae (Eventually.of_forall fun x => abs_nonneg _)
+          (hg'm.abs.aestronglyMeasurable)]
     have hfin : ν univ ^ (1 / 2 : ℝ) ≠ ∞ :=
       ENNReal.rpow_ne_top_of_nonneg (by norm_num) (measure_ne_top ν univ)
-    calc |L g| ≤ (eLpNorm (g : X → ℝ) 1 ν).toReal := h2 ▸ h1
-      _ ≤ (eLpNorm (g : X → ℝ) 2 π * ν univ ^ (1 / 2 : ℝ)).toReal :=
-          ENNReal.toReal_mono (ENNReal.mul_ne_top (Lp.eLpNorm_ne_top g) hfin)
-            (h3.trans (mul_le_mul_left h4 _))
+    have hπfin' : (∫⁻ x, ENNReal.ofReal (|g' x| ^ (2 : ℝ)) ∂π) ^ (1 / 2 : ℝ) ≠ ∞ :=
+      ENNReal.rpow_ne_top_of_nonneg (by norm_num) hπfin.ne
+    calc |L g| ≤ (∫⁻ x, ENNReal.ofReal |g' x| ∂ν).toReal := h2 ▸ h1
+      _ ≤ ((∫⁻ x, ENNReal.ofReal (|g' x| ^ (2 : ℝ)) ∂π) ^ (1 / 2 : ℝ) *
+            ν univ ^ (1 / 2 : ℝ)).toReal := by
+          refine ENNReal.toReal_mono (ENNReal.mul_ne_top hπfin' hfin) (hH.trans ?_)
+          gcongr
       _ = ((ν univ) ^ (1 / 2 : ℝ)).toReal * ‖g‖ := by
-          rw [ENNReal.toReal_mul, Lp.norm_def, mul_comm]
+          rw [ENNReal.toReal_mul, Lp.norm_def, hnorm, mul_comm]
   -- Riesz–Fréchet の表現定理（L²(π) の完備性は補題 l2_complete による）
   obtain ⟨h, hh, -⟩ := @hilbert_riesz (Lp ℝ 2 π) _ _ (l2_complete π) L hLb
   -- 𝟙_A ∈ L²(π) を代入して ν(A) = ∫_A h dπ
