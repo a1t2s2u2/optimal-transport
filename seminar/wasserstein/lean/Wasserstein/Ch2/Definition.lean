@@ -11,11 +11,62 @@ namespace Wasserstein
 
 variable {X : Type*} [MetricSpace X] [MeasurableSpace X] [BorelSpace X]
 
+omit [MeasurableSpace X] [BorelSpace X] in
+-- 三角不等式と凸性の評価 (a+b)^p ≤ 2^{p-1}(a^p+b^p) を `[0,∞]` で書いたもの
+private lemma ofReal_dist_rpow_le {p : ℝ} (hp : 1 ≤ p) (x y z : X) :
+    ENNReal.ofReal (dist x z ^ p) ≤
+      2 ^ (p - 1) * (ENNReal.ofReal (dist x y ^ p) + ENNReal.ofReal (dist y z ^ p)) := by
+  have hp0 : 0 ≤ p := by linarith
+  -- 三角不等式 d(x,z) ≤ d(x,y) + d(y,z)
+  have h1 : dist x z ^ p ≤ (dist x y + dist y z) ^ p :=
+    Real.rpow_le_rpow dist_nonneg (dist_triangle x y z) hp0
+  calc ENNReal.ofReal (dist x z ^ p) ≤ ENNReal.ofReal ((dist x y + dist y z) ^ p) :=
+        ENNReal.ofReal_le_ofReal h1
+    _ = (ENNReal.ofReal (dist x y) + ENNReal.ofReal (dist y z)) ^ p := by
+        rw [← ENNReal.ofReal_rpow_of_nonneg (add_nonneg dist_nonneg dist_nonneg) hp0,
+          ENNReal.ofReal_add dist_nonneg dist_nonneg]
+    -- 凸性の評価
+    _ ≤ 2 ^ (p - 1) * (ENNReal.ofReal (dist x y) ^ p + ENNReal.ofReal (dist y z) ^ p) :=
+        ENNReal.rpow_add_le_mul_rpow_add_rpow _ _ hp
+    _ = 2 ^ (p - 1) * (ENNReal.ofReal (dist x y ^ p) + ENNReal.ofReal (dist y z ^ p)) := by
+        rw [ENNReal.ofReal_rpow_of_nonneg dist_nonneg hp0,
+          ENNReal.ofReal_rpow_of_nonneg dist_nonneg hp0]
+
+-- 被積分関数 x ↦ d(x,x₀)^p の可測性
+private lemma measurable_ofReal_dist_rpow (p : ℝ) (x₀ : X) :
+    Measurable (fun x => ENNReal.ofReal (dist x x₀ ^ p)) :=
+  ENNReal.measurable_ofReal.comp
+    ((continuous_id.dist continuous_const).measurable.pow_const p)
+
+omit [BorelSpace X] in
+-- 基点の変更：∫ d(x,x₀')^p dμ ≤ 2^{p-1}(∫ d(x,x₀)^p dμ + d(x₀,x₀')^p)
+private lemma moment_le {p : ℝ} (hp : 1 ≤ p) (x₀ x₀' : X) (μ : Measure X)
+    [IsProbabilityMeasure μ] :
+    moment p x₀' μ ≤ 2 ^ (p - 1) * (moment p x₀ μ + ENNReal.ofReal (dist x₀ x₀' ^ p)) := by
+  unfold moment
+  calc ∫⁻ x, ENNReal.ofReal (dist x x₀' ^ p) ∂μ
+      ≤ ∫⁻ x, 2 ^ (p - 1) * (ENNReal.ofReal (dist x x₀ ^ p) +
+          ENNReal.ofReal (dist x₀ x₀' ^ p)) ∂μ :=
+        lintegral_mono fun x => ofReal_dist_rpow_le hp x x₀ x₀'
+    _ = 2 ^ (p - 1) * (∫⁻ x, ENNReal.ofReal (dist x x₀ ^ p) ∂μ +
+          ENNReal.ofReal (dist x₀ x₀' ^ p)) := by
+        rw [lintegral_const_mul' _ _
+            (ENNReal.rpow_ne_top_of_nonneg (by linarith) ENNReal.ofNat_ne_top),
+          lintegral_add_right _ measurable_const, lintegral_const, measure_univ, mul_one]
+
 /-- **[tex: lem:wp-p-indep]** `𝒫_p(𝒳)` は基点 `x₀` の選び方によらない。 -/
 theorem moment_finite_iff {p : ℝ} (hp : 1 ≤ p) (x₀ x₀' : X) (μ : Measure X)
     [IsProbabilityMeasure μ] :
     moment p x₀ μ < ∞ ↔ moment p x₀' μ < ∞ := by
-  sorry
+  -- 2^{p-1} は有限
+  have h2 : (2 : ℝ≥0∞) ^ (p - 1) ≠ ∞ :=
+    ENNReal.rpow_ne_top_of_nonneg (by linarith) ENNReal.ofNat_ne_top
+  -- x₀ を基点とする積分が有限なら x₀' を基点とする積分も有限
+  have key : ∀ a b : X, moment p a μ < ∞ → moment p b μ < ∞ := fun a b ha =>
+    lt_of_le_of_lt (moment_le hp a b μ)
+      (ENNReal.mul_lt_top h2.lt_top (ENNReal.add_lt_top.2 ⟨ha, ENNReal.ofReal_lt_top⟩))
+  -- x₀, x₀' を入れ替えれば逆も従う
+  exact ⟨key x₀ x₀', key x₀' x₀⟩
 
 /-- **[tex: rem:wp-welldef]** 距離関数 `d : 𝒳 × 𝒳 → [0,∞)` は
 `|d(x,y) - d(x',y')| ≤ d(x,x') + d(y,y')` をみたし，連続，したがって Borel 可測である。 -/
@@ -23,12 +74,55 @@ theorem dist_spec [TopologicalSpace.SeparableSpace X] :
     (∀ x y x' y' : X, |dist x y - dist x' y'| ≤ dist x x' + dist y y') ∧
     Continuous (fun z : X × X => dist z.1 z.2) ∧
     Measurable (fun z : X × X => dist z.1 z.2) := by
-  sorry
+  -- 三角不等式から従う評価
+  have hlip : ∀ x y x' y' : X, |dist x y - dist x' y'| ≤ dist x x' + dist y y' :=
+    fun x y x' y' => by
+      rw [← Real.dist_eq]
+      exact dist_dist_dist_le x y x' y'
+  -- 連続性
+  have hcont : Continuous (fun z : X × X => dist z.1 z.2) := continuous_fst.dist continuous_snd
+  -- 連続関数は Borel 可測
+  exact ⟨hlip, hcont, hcont.measurable⟩
 
 /-- **[tex: lem:wp-finite]** `W_p` の有限性。 -/
 theorem Wp_lt_top [TopologicalSpace.SeparableSpace X] {p : ℝ} (hp : 1 ≤ p) (x₀ : X)
     {μ ν : Measure X} (hμ : μ ∈ Pp p x₀) (hν : ν ∈ Pp p x₀) :
     Wp p μ ν < ∞ := by
-  sorry
+  obtain ⟨hμp, hμm⟩ := hμ
+  obtain ⟨hνp, hνm⟩ := hν
+  have hp0 : 0 < p := by linarith
+  -- 直積確率測度 π₀ := μ ⊗ ν
+  obtain ⟨-, hprob, hrect, -⟩ := product_tonelli μ ν
+  -- π₀ は μ, ν の coupling
+  have hfst : ∀ A : Set X, MeasurableSet A → μ.prod ν (A ×ˢ univ) = μ A := fun A hA => by
+    rw [hrect A univ hA MeasurableSet.univ, measure_univ, mul_one]
+  have hsnd : ∀ B : Set X, MeasurableSet B → μ.prod ν (univ ×ˢ B) = ν B := fun B hB => by
+    rw [hrect univ B MeasurableSet.univ hB, measure_univ, one_mul]
+  have hcpl : μ.prod ν ∈ Couplings μ ν := ⟨hprob, hfst, hsnd⟩
+  -- d(x,y)^p ≤ 2^{p-1}(d(x,x₀)^p + d(x₀,y)^p) と周辺積分公式
+  have hcost : cost p (μ.prod ν) ≤ 2 ^ (p - 1) * (moment p x₀ μ + moment p x₀ ν) := by
+    have hm1 := (marginal_integral_fst (μ.prod ν) μ hfst).1 _ (measurable_ofReal_dist_rpow p x₀)
+    have hm2 := (marginal_integral_snd (μ.prod ν) ν hsnd).1 _ (measurable_ofReal_dist_rpow p x₀)
+    unfold cost moment
+    calc ∫⁻ z, ENNReal.ofReal (dist z.1 z.2 ^ p) ∂(μ.prod ν)
+        ≤ ∫⁻ z, 2 ^ (p - 1) * (ENNReal.ofReal (dist z.1 x₀ ^ p) +
+            ENNReal.ofReal (dist z.2 x₀ ^ p)) ∂(μ.prod ν) :=
+          lintegral_mono fun z => by
+            rw [dist_comm z.2 x₀]
+            exact ofReal_dist_rpow_le hp z.1 x₀ z.2
+      _ = 2 ^ (p - 1) * (∫⁻ z, ENNReal.ofReal (dist z.1 x₀ ^ p) ∂(μ.prod ν) +
+            ∫⁻ z, ENNReal.ofReal (dist z.2 x₀ ^ p) ∂(μ.prod ν)) := by
+          rw [lintegral_const_mul' _ _
+              (ENNReal.rpow_ne_top_of_nonneg (by linarith) ENNReal.ofNat_ne_top),
+            lintegral_add_left (f := fun z : X × X => ENNReal.ofReal (dist z.1 x₀ ^ p))
+              ((measurable_ofReal_dist_rpow p x₀).comp measurable_fst)]
+      _ = _ := by rw [hm1, hm2]
+  -- 最後の不等式は μ, ν ∈ 𝒫_p による
+  have hfin : cost p (μ.prod ν) < ∞ := lt_of_le_of_lt hcost
+    (ENNReal.mul_lt_top (ENNReal.rpow_ne_top_of_nonneg (by linarith) ENNReal.ofNat_ne_top).lt_top
+      (ENNReal.add_lt_top.2 ⟨hμm, hνm⟩))
+  -- 有限のコストをもつ coupling があるので下限も有限
+  calc Wp p μ ν ≤ cost p (μ.prod ν) ^ (1 / p) := iInf₂_le (μ.prod ν) hcpl
+    _ < ∞ := ENNReal.rpow_lt_top_of_nonneg (by positivity) hfin.ne
 
 end Wasserstein
