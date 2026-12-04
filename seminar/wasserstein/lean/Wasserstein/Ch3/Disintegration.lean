@@ -623,8 +623,8 @@ private lemma step7_dynkin (π : Measure (K × Y)) [IsFiniteMeasure π] (lam : Y
 end CompactCase3
 
 /-- **[tex: lem:dis-compact]** compact な場合の分解。
-（`K × 𝒴` 上の測度は Mathlib の直積 σ-代数上の測度として書く。直積 σ-代数は `Borel(K × 𝒴)` に含まれるので，
-`K × 𝒴` 上の Borel 測度を制限すればこの補題が適用でき，tex の主張が従う。） -/
+（`K × 𝒴` 上の測度は Mathlib の直積 σ-代数上の測度として書く。`K` は第2可算なので，
+直積 σ-代数は `Borel(K × 𝒴)` と一致する。） -/
 theorem disintegration_compact {K Y : Type*} [MetricSpace K] [CompactSpace K] [Nonempty K]
     [MeasurableSpace K] [BorelSpace K] [MetricSpace Y] [MeasurableSpace Y] [BorelSpace Y]
     (π : Measure (K × Y)) [IsFiniteMeasure π] (hπ : π ≠ 0) :

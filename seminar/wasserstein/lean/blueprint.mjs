@@ -83,7 +83,10 @@ export default {
     "lem:dis-compact": { lean: ["Wasserstein.disintegration_compact"], kind: "proof" },
 
     // ---- 付録 ----
-    "def:meas-sup-inf": { kind: "none", reason: "Mathlib の sSup / sInf（実数の連続性公理）をそのまま使う" },
+    "def:meas-sup-inf": {
+      kind: "none",
+      reason: "Mathlib の ⨅ / ⨆ を使う。tex の約束（inf ∅ = +∞ など）は [0,∞] 上の ⨅（Wp）で一致し，実数の ⨅（distToSet）は空でない集合にだけ使う",
+    },
     "def:meas-limsup": { kind: "none", reason: "Mathlib の limsup / liminf をそのまま使う" },
     "rem:meas-real-facts": { kind: "none", reason: "微積分の標準的事実。Mathlib の補題として使う" },
     "def:meas-metric-space": { kind: "none", reason: "Mathlib の MetricSpace（3条件を含む）をそのまま使う" },
@@ -95,7 +98,7 @@ export default {
     "rem:meas-compact-facts": { kind: "none", reason: "距離空間の標準的事実。Mathlib の補題として使う" },
     "lem:meas-distance-to-set": { lean: ["Wasserstein.distToSet", "Wasserstein.distToSet_spec"], kind: "proof" },
     "lem:meas-closed-approx": { lean: ["Wasserstein.closed_approx"], kind: "proof" },
-    "rem:meas-dirac": { lean: ["Wasserstein.dirac_spec"], kind: "known" },
+    "rem:meas-dirac": { lean: ["Wasserstein.dirac_spec"], kind: "proof" },
     "rem:meas-measurable-ops": { kind: "none", reason: "測度論の標準的事実。Mathlib の補題として使う" },
     "thm:meas-pi-lambda": { lean: ["Wasserstein.pi_lambda"], kind: "known" },
     "thm:meas-uniqueness": { lean: ["Wasserstein.measure_eq_of_piSystem"], kind: "proof" },
@@ -107,19 +110,31 @@ export default {
     "thm:meas-mct": { lean: ["Wasserstein.mct"], kind: "known" },
     "thm:meas-bounded-convergence": { lean: ["Wasserstein.bounded_convergence"], kind: "proof" },
     "def:meas-cb": { lean: ["Wasserstein.Cb"], kind: "def" },
-    "def:meas-weak-convergence": { lean: ["Wasserstein.WeakConv"], kind: "def" },
+    "def:meas-weak-convergence": {
+      lean: ["Wasserstein.WeakConv"], kind: "def",
+      note: "列の弱収束のみ形式化する。弱位相は本文の証明で使わない",
+    },
     "thm:meas-cb-determines": { lean: ["Wasserstein.eq_of_integral_Cb"], kind: "proof" },
     "def:meas-tight": { lean: ["Wasserstein.IsTight"], kind: "def" },
     "thm:meas-prokhorov": { lean: ["Wasserstein.prokhorov"], kind: "known" },
     "lem:meas-single-tight": { lean: ["Wasserstein.single_tight"], kind: "proof" },
     "thm:meas-holder": { lean: ["Wasserstein.holder"], kind: "known" },
     "thm:meas-minkowski": { lean: ["Wasserstein.minkowski"], kind: "known" },
-    "def:rn-hilbert-space": { lean: ["Wasserstein.IsBoundedFunctional"], kind: "def" },
-    "rem:rn-l2-notation": { kind: "none", reason: "Mathlib の Lp ℝ 2 π を L²(π) として使う" },
+    "def:rn-hilbert-space": {
+      lean: ["Wasserstein.IsBoundedFunctional"], kind: "def",
+      note: "内積と実 Hilbert 空間は Mathlib の InnerProductSpace ℝ H と CompleteSpace H で表す（公理は tex と同じ）",
+    },
+    "rem:rn-l2-notation": {
+      kind: "none",
+      reason: "Mathlib の Lp ℝ 2 π を L²(π) として使う（内積 ∫gh dπ は Mathlib の L2.innerProductSpace）",
+    },
     "lem:rn-l2-complete": { lean: ["Wasserstein.l2_complete"], kind: "proof" },
     "def:meas-pushforward": { lean: ["Wasserstein.pushforward_spec"], kind: "def" },
     "lem:meas-change-of-variables": { lean: ["Wasserstein.change_of_variables"], kind: "proof" },
-    "rem:meas-borel-product": { lean: ["Wasserstein.borel_product"], kind: "known" },
+    "rem:meas-borel-product": {
+      lean: ["Wasserstein.borel_product"], kind: "known",
+      note: "tex は証明の概略を付けるが，Lean では Mathlib の Prod.borelSpace から導く（例外）。k 因子の場合は2因子の繰り返しとして使う",
+    },
     "lem:meas-marginal-integral": {
       lean: ["Wasserstein.marginal_integral_fst", "Wasserstein.marginal_integral_snd"], kind: "proof",
     },

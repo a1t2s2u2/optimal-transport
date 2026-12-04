@@ -50,8 +50,14 @@ make wasserstein-lean   # リポジトリのルートで実行
 
 - `bounded_convergence`，`measure_eq_of_piSystem` などは，tex の距離空間・Borel の設定より一般の可測空間で述べる。
 - `disintegration_compact`（`lem:dis-compact`）は $K\times\mathcal{Y}$ の直積 σ-代数上の測度について述べる。
-  直積 σ-代数は Borel σ-代数に含まれるので，Borel 測度を制限すれば tex の主張が従う。
+  $K$ は compact 距離空間で第2可算なので，$\mathcal{Y}$ が可分でなくても直積 σ-代数は Borel σ-代数と一致する。
 - `product_tonelli` の Tonelli の定理は $[0,\infty]$ に値を取る関数について述べる。
+
+## tex の構成から外れる箇所
+
+- `rem:meas-borel-product`（直積の Borel σ-代数）は，tex が証明の概略を付けているが Lean では Mathlib の結果から導く（kind `known`）。
+- 列の弱収束のみ形式化し，弱位相（`def:meas-weak-convergence` の後半）は形式化しない。
+- 有限個の直積（`thm:meas-product` の末尾）は，2因子の直積の繰り返しとして使う。
 
 ## 依存関係
 
