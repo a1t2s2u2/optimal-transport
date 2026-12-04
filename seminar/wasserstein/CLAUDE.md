@@ -44,6 +44,15 @@ Villani の該当ページのスキャンは `reference/old_and_new/pNNN.jpg` �
 
 - 発表ノートの検証範囲と補足点は `reference/note-review-2026-11-11.md`（旧版）と `reference/note-review-2026-11-18.md`（準備定理と旧版の測度分解）、`reference/note-review-2026-11-25.md`（新版の測度分解）に記録する。`note/` の画像はコミットしない。
 
+## Lean による検証
+
+- `lean/` に tex の Lean 4 + Mathlib による形式化を置く（方針と対応の規約は `lean/README.md`）。**tex の変更は `make wasserstein-lean` が通ることを条件とする**
+- tex のブロック（ラベル）と Lean の宣言の対応は `lean/blueprint.mjs` に書く。ブロックを追加・削除・改名したら対応表も更新する
+- 主張は tex の文面どおりに写し，Lean の都合で変えない。tex で証明した主張は tex と同じ構成で証明し，`forbidden` に当たる Mathlib の定理で代用しない
+- tex で証明なしに認める定理（Prokhorov など）は Mathlib の証明から導く。`axiom` と `sorry` は置かない
+- Lean で主張の誤りや論理の抜けが見つかったら，Lean 側で回避せず tex を直す
+- Mathlib は `lean/lake-manifest.json` で版を固定する
+
 ## サイト
 
 - tex が source of truth。`make wasserstein-site` でサイトを生成する（生成物は追跡外）
