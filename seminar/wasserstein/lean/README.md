@@ -1,0 +1,81 @@
+# seminar/wasserstein/lean
+
+Wasserstein セミナーの tex（`../tex/`）を Lean 4 + Mathlib で形式化したもの。
+tex の論理に抜けがないことを機械的に確かめるために置く。**tex が source of truth** であり，
+Lean は tex の主張と証明の構成をそのまま写す。
+
+```sh
+make wasserstein-lean   # リポジトリのルートで実行
+```
+
+検査の内容（`tools/lean-audit/audit.mjs`）：
+
+1. tex の定義・定理・補題・命題・系・注意のラベルがすべて `blueprint.mjs` に載っている（古い対応も検出する）
+2. 対応する Lean の宣言が存在し，docstring に `[tex: ラベル]` を含む
+3. `lake build` が通る
+4. 各宣言が標準の公理（`propext`, `Classical.choice`, `Quot.sound`）以外に依存しない。`sorry` と独自の `axiom` は使わない
+5. tex で証明を付けた主張（kind `proof`）が，`blueprint.mjs` の `forbidden` に当たる Mathlib の定理を直接使わない
+
+## 方針
+
+- **主張**：tex の定義（$C_b$，弱収束，tight，coupling，$\mathcal{P}_p$，$W_p$，π-系・λ-系，絶対連続性，集合への距離）は
+  Mathlib の定義で代用せず，`Wasserstein/Defs.lean` で文面どおりに定義する。
+- **証明**：tex で証明を付けた主張（kind `proof`）は，tex と同じ構成（同じ中間対象・同じ手順・同じ引用先）で証明し，
+  手順をコメントで示す。tex が引用するブロックは，対応する Lean の補題を使う。
+  Radon–Nikodym，Riesz–Markov–Kakutani，測度分解，Riesz–Fréchet，$L^2$ の完備性，$C(K)$ の可分性，正則性，
+  一致定理，有界収束定理，変数変換公式などの Mathlib 版は `forbidden` で使用を禁じている。
+- **既知とする定理**（kind `known`）：tex で証明なしに認める標準定理（Prokhorov，単調収束定理，Dynkin，
+  Hölder，Minkowski，直積と Tonelli など）は，tex の主張の形で述べ，**Mathlib の証明から導く**。
+  `axiom` は一つも置かない。
+- **形式化の対象がないもの**（kind `none`）：記号の注意や，Mathlib の基本概念そのもの（距離空間，開球，連続性，
+  compact，上限・下限，a.e. など）。理由を `blueprint.mjs` に書く。
+
+## tex との対応の規約
+
+| tex | Lean |
+|---|---|
+| Polish 空間 $\mathcal{X}$ | `[MetricSpace X] [CompleteSpace X] [SeparableSpace X]` |
+| Borel σ-代数 | `[MeasurableSpace X] [BorelSpace X]` |
+| 直積の距離（max 距離） | Mathlib の `Prod` の距離 |
+| $\mathcal{X}\times\mathcal{Y}$ の Borel σ-代数 | Mathlib の直積 σ-代数（可分なら一致：`borel_product`） |
+| 非負関数の積分（値は $[0,\infty]$） | `∫⁻`（`lintegral`）。実数値の非負関数は `ENNReal.ofReal` を通す |
+| $W_p(\mu,\nu)$ | `Wp`（$[0,\infty]$ に値を取る下限）と，その実数値 `W` |
+| 像測度 $\mu\circ T^{-1}$ | `Measure.map T μ` |
+| $\delta_x$ | `Measure.dirac x` |
+| $L^2(\pi)$ | `Lp ℝ 2 π` |
+| $C(K)$，$\|f\|_\infty$ | `C(K, ℝ)` とその上限ノルム |
+| $\mu$-a.e. | `∀ᵐ x ∂μ`（tex は例外集合の可測性を要請する。可測関数についての主張では同じ意味） |
+
+主張の一般性が tex と異なる箇所（いずれも tex の主張を含む）：
+
+- `bounded_convergence`，`measure_eq_of_piSystem` などは，tex の距離空間・Borel の設定より一般の可測空間で述べる。
+- `disintegration_compact`（`lem:dis-compact`）は $K\times\mathcal{Y}$ の直積 σ-代数上の測度について述べる。
+  $K$ は compact 距離空間で第2可算なので，$\mathcal{Y}$ が可分でなくても直積 σ-代数は Borel σ-代数と一致する。
+- `product_tonelli` の Tonelli の定理は $[0,\infty]$ に値を取る関数について述べる。
+
+## tex の構成から外れる箇所
+
+- 列の弱収束のみ形式化し，弱位相（`def:meas-weak-convergence` の後半）は形式化しない。
+- 有限個の直積（`thm:meas-product` の末尾）は，2因子の直積の繰り返しとして使う。
+
+## 依存関係
+
+Lean のファイル順は tex の章順と一部異なる。接着補題は第3章の測度分解定理を用いるので，
+`Ch2/Metric.lean`（距離性）は `Ch3/Disintegration.lean` の後に置く。
+
+```
+Defs → Foundations/{Metric, Measure, Weak, Inequalities, Hilbert, Product, DisintegrationPrep}
+     → Ch2/{Definition, Existence} → Ch3/{RadonNikodym, RMK, Disintegration} → Ch2/Metric
+```
+
+## Mathlib の版
+
+`lake-manifest.json` で Mathlib を `v4.36.0`（commit `fc4f59e`）に固定する。更新するときは
+`lake update` の後に `lake exe cache get` を実行し，`make wasserstein-lean` が通ることを確かめてからコミットする。
+
+## 注意：Prokhorov の定理と Riesz–Markov–Kakutani
+
+tex は Prokhorov の定理を認めて Riesz–Markov–Kakutani を証明する。Mathlib の Prokhorov の証明は
+Mathlib 版の Riesz–Markov–Kakutani を内部で用いるが，これは Mathlib 内で独立に証明されたものであり，
+循環論法にはならない。本形式化の RMK の証明（`riesz_markov_kakutani`）自身は，tex どおり離散近似と
+Prokhorov の定理（`prokhorov`）だけを用い，Mathlib 版の RMK を直接は使わない（`forbidden` で検査する）。
