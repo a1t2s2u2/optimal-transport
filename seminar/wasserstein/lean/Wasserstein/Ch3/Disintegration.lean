@@ -627,7 +627,7 @@ end CompactCase3
 直積 σ-代数は `Borel(K × 𝒴)` と一致する。） -/
 theorem disintegration_compact {K Y : Type*} [MetricSpace K] [CompactSpace K] [Nonempty K]
     [MeasurableSpace K] [BorelSpace K] [MetricSpace Y] [MeasurableSpace Y] [BorelSpace Y]
-    (π : Measure (K × Y)) [IsFiniteMeasure π] (hπ : π ≠ 0) :
+    (π : Measure (K × Y)) [IsFiniteMeasure π] :
     ∃ lam : Y → Measure K, (∀ y, IsProbabilityMeasure (lam y)) ∧
       (∀ A, MeasurableSet A → Measurable (fun y => lam y A)) ∧
       ∀ A B, MeasurableSet A → MeasurableSet B →
@@ -704,7 +704,7 @@ private lemma step2_piece (π : Measure (X × Y)) [IsProbabilityMeasure π] {K' 
     rw [hνE0]
     simp only [Measure.restrict_zero, lintegral_zero_measure]
     exact measure_mono_null (prod_mono inter_subset_right (subset_univ _)) h0
-  -- `ν_n ≠ 0` の場合
+  -- `ν_n ≠ 0` の場合：`E_n` は空でなく，したがって `K_n ⊇ E_n` も空でない
   have hEne : E.Nonempty := by
     by_contra hne
     rw [not_nonempty_iff_eq_empty] at hne
@@ -738,13 +738,8 @@ private lemma step2_piece (π : Measure (X × Y)) [IsProbabilityMeasure π] {K' 
     ext B hB
     rw [Measure.map_apply measurable_snd hB, ← univ_prod, ← preimage_univ (f := Subtype.val),
       hρ_rect univ B MeasurableSet.univ, hνE_apply B hB, univ_inter]
-  have hρ0 : ρ ≠ 0 := by
-    intro h
-    have := hρ_rect univ univ MeasurableSet.univ
-    rw [h, univ_inter, preimage_univ] at this
-    exact h0 (by simpa using this.symm)
   -- 補題 dis-compact を `K = K'` として適用する
-  obtain ⟨lamt, hlamt, hlamtm, hlamtf⟩ := disintegration_compact ρ hρ0
+  obtain ⟨lamt, hlamt, hlamtm, hlamtf⟩ := disintegration_compact ρ
   -- `λ^{(n)}_y(A) := λ̃^{(n)}_y(A ∩ K')` によって `𝒳` 上に延長する
   refine ⟨fun y => Measure.map Subtype.val (lamt y),
     fun y => (pushforward_spec measurable_subtype_coe (lamt y)).2 (hlamt y), fun A hA => ?_,
@@ -789,6 +784,7 @@ theorem disintegration {X Y : Type*}
   have : IsProbabilityMeasure ν := (pushforward_spec measurable_snd π).2 inferInstance
   refine ⟨?_, ?_⟩
   · /- 存在 -/
+    -- `π(𝒳 × 𝒴) = 1` より `𝒳` は空でないので，`x₀ ∈ 𝒳` を固定する
     obtain ⟨x₀⟩ : Nonempty X := by
       by_contra h
       rw [not_nonempty_iff] at h

@@ -365,7 +365,7 @@ $C(K)$，$\norm{f}_\infty$，$f^\pm$ の記法は注意~\ref{rem:meas-compact-co
 
 \begin{lemma}{compact な場合の分解}{dis-compact}
   $K$ を空でない compact 距離空間，$\mathcal{Y}$ を距離空間とし，
-  $\pi$ を $K\times\mathcal{Y}$ 上の零でない有限 Borel 測度，
+  $\pi$ を $K\times\mathcal{Y}$ 上の有限 Borel 測度，
   $\nu(B):=\pi(K\times B)$ とする．
   このとき，$\lambda_y\in\Prob(K)$ の族で，各 $A\in\Borel(K)$ に対し $y\mapsto\lambda_y(A)$ が Borel 可測となり，
   \[
@@ -578,7 +578,7 @@ $C(K)$，$\norm{f}_\infty$，$f^\pm$ の記法は注意~\ref{rem:meas-compact-co
 \subsection{一般の Polish 空間の場合}
 
 \begin{proof}[定理~\ref{thm:meas-disintegration}の存在の証明]
-  $x_0\in\mathcal{X}$ を固定する．
+  $\pi(\mathcal{X}\times\mathcal{Y})=1$ より $\mathcal{X}$ は空でないので，$x_0\in\mathcal{X}$ を固定する．
 
   \textbf{1. compact 集合の列による分割．}
   第1周辺分布を $\mu(A):=\pi(A\times\mathcal{Y})$ とおく．
@@ -594,7 +594,8 @@ $C(K)$，$\norm{f}_\infty$，$f^\pm$ の記法は注意~\ref{rem:meas-compact-co
   \]
 
   \textbf{2. 各部分での分解．}
-  $\nu_n\neq0$ の各 $n$ では，$\pi$ の $E_n\times\mathcal{Y}$ への制限
+  $\nu_n\neq0$ の各 $n$ では，$\nu_n(\mathcal{Y})=\pi(E_n\times\mathcal{Y})>0$ より $E_n$ は空でなく，
+  したがって $K_n\supset E_n$ も空でない．$\pi$ の $E_n\times\mathcal{Y}$ への制限
   $C\mapsto\pi(C\cap(E_n\times\mathcal{Y}))$ を $K_n\times\mathcal{Y}$ 上の有限測度とみて
   （$K_n\times\mathcal{Y}$ は $\mathcal{X}\times\mathcal{Y}$ の閉集合なので，
   注意~\ref{rem:meas-subspace-borel}より $\Borel(K_n\times\mathcal{Y})\subset\Borel(\mathcal{X}\times\mathcal{Y})$ であり，この制限は well-defined である），
