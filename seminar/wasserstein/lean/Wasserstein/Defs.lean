@@ -74,7 +74,7 @@ section Wasserstein
 
 variable {X Y : Type*} [MetricSpace X] [MeasurableSpace X] [MetricSpace Y] [MeasurableSpace Y]
 
-/-- `x₀` を基点とする `p` 次モーメント `∫ d(x,x₀)^p dμ(x)`。 -/
+/-- **[tex: def:wp-p-space]** `x₀` を基点とする `p` 次モーメント `∫ d(x,x₀)^p dμ(x)`。 -/
 noncomputable def moment (p : ℝ) (x₀ : X) (μ : Measure X) : ℝ≥0∞ :=
   ∫⁻ x, ENNReal.ofReal (dist x x₀ ^ p) ∂μ
 
@@ -88,7 +88,7 @@ def Couplings (μ : Measure X) (ν : Measure Y) : Set (Measure (X × Y)) :=
     (∀ A : Set X, MeasurableSet A → π (A ×ˢ univ) = μ A) ∧
     (∀ B : Set Y, MeasurableSet B → π (univ ×ˢ B) = ν B)}
 
-/-- 輸送コスト `∫_{𝒳×𝒳} d(x,y)^p dπ(x,y)`。 -/
+/-- **[tex: def:wp-wasserstein]** 輸送コスト `∫_{𝒳×𝒳} d(x,y)^p dπ(x,y)`。 -/
 noncomputable def cost (p : ℝ) (π : Measure (X × X)) : ℝ≥0∞ :=
   ∫⁻ z, ENNReal.ofReal (dist z.1 z.2 ^ p) ∂π
 

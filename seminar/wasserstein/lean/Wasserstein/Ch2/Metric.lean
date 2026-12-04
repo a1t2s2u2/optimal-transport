@@ -49,7 +49,7 @@ theorem W_isMetric {p : ℝ} (hp : 1 ≤ p) (x₀ : X) :
 noncomputable def wassersteinSpace {p : ℝ} (hp : 1 ≤ p) (x₀ : X) : MetricSpace (Pp p x₀) :=
   sorry
 
-/-- `wassersteinSpace` の距離は `W_p` である。 -/
+/-- **[tex: def:wp-wasserstein-space]** `wassersteinSpace` の距離は `W_p` である。 -/
 theorem wassersteinSpace_dist {p : ℝ} (hp : 1 ≤ p) (x₀ : X) (μ ν : Pp p x₀) :
     (wassersteinSpace hp x₀).dist μ ν = W p μ.1 ν.1 := by
   sorry

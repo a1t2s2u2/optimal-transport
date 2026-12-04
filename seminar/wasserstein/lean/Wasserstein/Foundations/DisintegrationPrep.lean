@@ -12,14 +12,6 @@ open scoped ENNReal NNReal
 
 namespace Wasserstein
 
-/-- **[tex: rem:rn-null-characterization]** 絶対連続性の二つの定義（零集合による定義と ε-δ による定義）の同値性。 -/
-theorem absCont_iff_eps_delta {X : Type*} [MeasurableSpace X] (μ ν : Measure X)
-    [IsFiniteMeasure μ] [IsFiniteMeasure ν] :
-    AbsCont ν μ ↔
-      ∀ ε : ℝ, 0 < ε → ∃ δ : ℝ, 0 < δ ∧ ∀ A, MeasurableSet A →
-        μ A < ENNReal.ofReal δ → ν A < ENNReal.ofReal ε := by
-  sorry
-
 section Compact
 
 variable {K : Type*} [MetricSpace K] [CompactSpace K] [Nonempty K]
