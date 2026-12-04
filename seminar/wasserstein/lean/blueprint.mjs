@@ -46,7 +46,7 @@ export default {
     // tightness・Prokhorov（thm:meas-prokhorov は known の橋渡しでのみ使う）
     "TightMeasureSet", "isTightMeasureSet", "Prokhorov", "isCompact_closure_of_isTight",
     // 可算生成（lem:meas-countable-generator）
-    "CountablyGenerated", "countableGeneratingSet", "isCountablySpanning",
+    "MeasurableSpace.CountablyGenerated", "MeasurableSpace.countablyGenerated", "countableGeneratingSet",
   ],
 
   entries: {
