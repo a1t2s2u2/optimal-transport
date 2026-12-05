@@ -21,29 +21,28 @@ theorem cost_lsc {p : ℝ} (hp : 1 ≤ p) (πs : ℕ → Measure (X × X)) (π :
     (hπ : ∀ k, IsProbabilityMeasure (πs k)) [IsProbabilityMeasure π]
     (hconv : WeakConv πs π) :
     cost p π ≤ liminf (fun k => cost p (πs k)) atTop := by
-  have hp0 : 0 ≤ p := by linarith
+  have _hp0 : 0 ≤ p := by linarith
   -- d^p の大きい値を m で切り捨てた c_m := min{d^p, m}
-  let g : X × X → ℝ := fun z => dist z.1 z.2 ^ p
-  let c : ℕ → X × X → ℝ := fun m z => min (g z) m
+  let c : ℕ → X × X → ℝ := fun m z => min (dist z.1 z.2 ^ p) m
   -- d は連続（注意 rem:wp-welldef）だから c_m は有界連続
-  have hgc : Continuous g :=
-    (continuous_fst.dist continuous_snd).rpow_const (fun _ => Or.inr hp0)
-  have hcc : ∀ m, Continuous (c m) := fun m => hgc.min continuous_const
-  have hc0 : ∀ m z, 0 ≤ c m z := fun m z =>
+  have _hgc : Continuous (fun z : X × X => dist z.1 z.2 ^ p) :=
+    (continuous_fst.dist continuous_snd).rpow_const (fun _ => Or.inr _hp0)
+  have _hcc : ∀ m, Continuous (c m) := fun m => _hgc.min continuous_const
+  have _hc0 : ∀ m z, 0 ≤ c m z := fun m z =>
     le_min (Real.rpow_nonneg dist_nonneg _) (Nat.cast_nonneg m)
-  have hcm : ∀ m z, c m z ≤ m := fun m z => min_le_right _ _
+  have _hcm : ∀ m z, c m z ≤ m := fun m z => min_le_right _ _
   have hcCb : ∀ m, c m ∈ Cb (X × X) := fun m =>
-    ⟨hcc m, m, fun z => by rw [abs_of_nonneg (hc0 m z)]; exact hcm m z⟩
+    ⟨_hcc m, m, fun z => by rw [abs_of_nonneg (_hc0 m z)]; exact _hcm m z⟩
   -- 非負有界な c_m について，実数値の積分と `[0,∞]` 値の積分は一致する
-  have hconvert : ∀ (ρ : Measure (X × X)), IsProbabilityMeasure ρ → ∀ m : ℕ,
+  have _hconvert : ∀ (ρ : Measure (X × X)), IsProbabilityMeasure ρ → ∀ m : ℕ,
       ∫⁻ z, ENNReal.ofReal (c m z) ∂ρ = ENNReal.ofReal (∫ z, c m z ∂ρ) := by
     intro ρ hρ m
-    rw [integral_eq_lintegral_of_nonneg_ae (Eventually.of_forall (hc0 m))
-      (hcc m).aestronglyMeasurable, ENNReal.ofReal_toReal]
+    rw [integral_eq_lintegral_of_nonneg_ae (Eventually.of_forall (_hc0 m))
+      (_hcc m).aestronglyMeasurable, ENNReal.ofReal_toReal]
     apply ne_of_lt
     calc ∫⁻ z, ENNReal.ofReal (c m z) ∂ρ ≤ ∫⁻ _, (m : ℝ≥0∞) ∂ρ :=
           lintegral_mono fun z => by
-            simpa using ENNReal.ofReal_le_ofReal (hcm m z)
+            simpa using ENNReal.ofReal_le_ofReal (_hcm m z)
       _ < ∞ := by
           rw [lintegral_const, measure_univ, mul_one]
           exact ENNReal.natCast_lt_top m
@@ -53,19 +52,20 @@ theorem cost_lsc {p : ℝ} (hp : 1 ≤ p) (πs : ℕ → Measure (X × X)) (π :
     -- 弱収束の定義から ∫ c_m dπ_k → ∫ c_m dπ
     have hlim : Tendsto (fun k => ∫⁻ z, ENNReal.ofReal (c m z) ∂(πs k)) atTop
         (𝓝 (∫⁻ z, ENNReal.ofReal (c m z) ∂π)) := by
-      rw [hconvert π inferInstance m]
+      rw [_hconvert π inferInstance m]
       refine ((ENNReal.continuous_ofReal.tendsto _).comp (hconv _ (hcCb m))).congr
         (fun k => ?_)
-      exact (hconvert (πs k) (hπ k) m).symm
+      exact (_hconvert (πs k) (hπ k) m).symm
     rw [← hlim.liminf_eq]
     -- c_m ≤ d^p
     exact liminf_le_liminf (Eventually.of_forall fun k =>
       lintegral_mono fun z => ENNReal.ofReal_le_ofReal (min_le_left _ _))
   -- m を増やすと c_m は単調に増加して d^p に近づくので，単調収束定理を用いる
-  have hmct := mct π (fun m z => ENNReal.ofReal (c m z)) (fun z => ENNReal.ofReal (g z))
-    (fun m => ENNReal.measurable_ofReal.comp (hcc m).measurable)
+  have hmct : Tendsto (fun m => ∫⁻ z, ENNReal.ofReal (c m z) ∂π) atTop
+      (𝓝 (∫⁻ z, ENNReal.ofReal (dist z.1 z.2 ^ p) ∂π)) := mct π (fun m z => ENNReal.ofReal (c m z)) (fun z => ENNReal.ofReal (dist z.1 z.2 ^ p))
+    (fun m => ENNReal.measurable_ofReal.comp (_hcc m).measurable)
     (fun z m n hmn => ENNReal.ofReal_le_ofReal (min_le_min_left _ (Nat.cast_le.2 hmn)))
-    (fun z => tendsto_const_nhds.congr' ((eventually_ge_atTop ⌈g z⌉₊).mono fun m hm => by
+    (fun z => tendsto_const_nhds.congr' ((eventually_ge_atTop ⌈dist z.1 z.2 ^ p⌉₊).mono fun m hm => by
       simp only [c]
       rw [min_eq_left (le_trans (Nat.le_ceil _) (Nat.cast_le.2 hm))]))
   -- 右辺は m によらない

@@ -149,14 +149,12 @@ Borel $\sigma$-代数 $\Borel(\mathcal{X})$ 上の確率測度全体を
   % lean:end
   その周辺分布は $\mu,\nu$ なので，周辺積分公式（補題~\ref{lem:meas-marginal-integral}）より
   % lean:begin Wasserstein.Wp_lt_top/marginal_μ
-
   \[
     \int_{\mathcal{X}\times \mathcal{X}}d(x,x_0)^{p}\,\d (\mu\otimes \nu)(x,y)=\int_{\mathcal{X}}d(x,x_0)^{p}\,\d \mu(x)
   \]
   が成り立つ．
   % lean:end
   % lean:begin Wasserstein.Wp_lt_top/marginal_ν
-
   \[
     \int_{\mathcal{X}\times \mathcal{X}}d(x_0,y)^{p}\,\d (\mu\otimes \nu)(x,y)=\int_{\mathcal{X}}d(x_0,y)^{p}\,\d \nu(y)
   \]
@@ -164,7 +162,6 @@ Borel $\sigma$-代数 $\Borel(\mathcal{X})$ 上の確率測度全体を
   % lean:end
   したがって，$\mu,\nu\in\Pp{p}(\mathcal{X})$ とあわせて
   % lean:begin Wasserstein.Wp_lt_top/estimate
-
   \[
     \int_{\mathcal{X}\times \mathcal{X}}d(x,y)^{p}\,\d (\mu\otimes \nu)(x,y)\leq 2^{p-1}\,\biggl(\int_{\mathcal{X}}d(x,x_0)^{p}\,\d \mu(x)+\int_{\mathcal{X}}d(x_0,y)^{p}\,\d \nu(y)\biggr)<\infty
   \]
@@ -172,7 +169,6 @@ Borel $\sigma$-代数 $\Borel(\mathcal{X})$ 上の確率測度全体を
   % lean:end
   有限のコストをもつ coupling が一つ得られたので，下限の定義より
   % lean:begin Wasserstein.Wp_lt_top/inf_le
-
   \[
     \Wass_{p}(\mu,\nu)\leq \biggl(\int_{\mathcal{X}\times \mathcal{X}}d(x,y)^{p}\,\d (\mu\otimes \nu)(x,y)\biggr)^{1/p}
   \]
@@ -218,27 +214,40 @@ $\int d^p\,\d\pi$ と略記する．また，弱収束の定義
 \end{lemma}
 
 \begin{proof}
-  弱収束で積分の収束が分かるのは有界連続関数なので，
-  まず $d^p$ の大きい値を $m\in\N$ で切り捨て，
+  弱収束で積分の収束が分かるのは有界連続関数なので，まず $d^p$ の大きい値を $m\in\N$ で切り捨てる．
+  % lean:begin Wasserstein.cost_lsc/c
   \[
-    c_m(x,y):=\min\{d(x,y)^p,m\}
+    c_{m}(x,y):=\min\{d(x,y)^{p},m\}\qquad(m\in \N,(x,y)\in \mathcal{X}\times \mathcal{X})
   \]
-  とおく．$d$ は連続（注意~\ref{rem:wp-welldef}）だから $c_m$ は有界連続である．
-  各 $m$ について，弱収束の定義（定義~\ref{def:meas-weak-convergence}）と
-  $c_m\leq d^p$ より
+  と定める．
+  % lean:end
+  $d$ は連続（注意~\ref{rem:wp-welldef}）だから
+  % lean:begin Wasserstein.cost_lsc/hcCb
+  任意の $m\in \N$ に対して，$c_{m}\in C_b(\mathcal{X}\times \mathcal{X})$．
+  % lean:end
+  各 $m$ について，弱収束の定義（定義~\ref{def:meas-weak-convergence}）より
+  % lean:begin Wasserstein.cost_lsc/hstep/hlim
   \[
-    \int c_m\,\d\pi
-    =\lim_{k\to\infty}\int c_m\,\d\pi_k
-    \leq\liminf_{k\to\infty}\int d^p\,\d\pi_k.
+    \int_{\mathcal{X}\times \mathcal{X}}c_{m}(z)\,\d \pi_{k}(z)\to \int_{\mathcal{X}\times \mathcal{X}}c_{m}(z)\,\d \pi(z)\ (k\to\infty)
   \]
-  $m$ を増やすと $c_m$ は単調に増加して $d^p$ に近づく．
-  右辺は $m$ によらないので，単調収束定理（定理~\ref{thm:meas-mct}）から
+  が成り立つ．
+  % lean:end
+  また，$c_m$ は $d^p$ 以下なので
+  % lean:begin Wasserstein.cost_lsc/hstep
+  任意の $m\in \N$ に対して，
   \[
-    \int d^p\,\d\pi
-    =\lim_{m\to\infty}\int c_m\,\d\pi
-    \leq\liminf_{k\to\infty}\int d^p\,\d\pi_k
+    \int_{\mathcal{X}\times \mathcal{X}}c_{m}(z)\,\d \pi(z)\leq \liminf_{k\to\infty}\int_{\mathcal{X}\times \mathcal{X}}d(x,y)^{p}\,\d \pi_{k}(x,y)
   \]
-  を得る．
+  が成り立つ．
+  % lean:end
+  $m$ を増やすと $c_m$ は単調に増加して $d^p$ に近づくので，単調収束定理（定理~\ref{thm:meas-mct}）より
+  % lean:begin Wasserstein.cost_lsc/hmct
+  \[
+    \int_{\mathcal{X}\times \mathcal{X}}c_{m}(z)\,\d \pi(z)\to \int_{\mathcal{X}\times \mathcal{X}}d(x,y)^{p}\,\d \pi(x,y)\ (m\to\infty)
+  \]
+  が成り立つ．
+  % lean:end
+  右辺の下極限は $m$ によらないので，主張の不等式を得る．
 \end{proof}
 
 \begin{remark}{記法：測度の族}{wp-family-symbol}

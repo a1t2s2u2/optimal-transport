@@ -914,7 +914,6 @@ $\mu$ が確率測度なら $(\mu\circ T^{-1})(\Omega')=\mu(\Omega)=1$ である
   % lean:end
   であるから，
   % lean:begin Wasserstein.lintegral_comp_of_preimage/indicator_case
-
   \[
     \int_{\Omega'}c\,\mathbf{1}_{B}(y)\,\d \nu(y)=c\,\nu(B)=c\,\mu(T^{-1}(B))=\int_{\Omega}c\,\mathbf{1}_{T^{-1}(B)}(x)\,\d \mu(x)
   \]
@@ -922,7 +921,6 @@ $\mu$ が確率測度なら $(\mu\circ T^{-1})(\Omega')=\mu(\Omega)=1$ である
   % lean:end
   $f,g$ について等式が成り立てば，積分の線形性より
   % lean:begin Wasserstein.lintegral_comp_of_preimage/sum_case
-
   \[
     \int_{\Omega'}(f(y)+g(y))\,\d \nu(y)=\int_{\Omega'}f(y)\,\d \nu(y)+\int_{\Omega'}g(y)\,\d \nu(y)=\int_{\Omega}f(T(x))\,\d \mu(x)+\int_{\Omega}g(T(x))\,\d \mu(x)=\int_{\Omega}(f(T(x))+g(T(x)))\,\d \mu(x)
   \]
@@ -932,14 +930,12 @@ $\mu$ が確率測度なら $(\mu\circ T^{-1})(\Omega')=\mu(\Omega)=1$ である
   $f$ が非負可測関数のとき，$f$ に各点で単調増加に収束する非負単関数の列 $(s_n)$ をとる
   （注意~\ref{rem:meas-measurable-ops}）．単調収束定理（定理~\ref{thm:meas-mct}）を両辺に適用して
   % lean:begin Wasserstein.lintegral_comp_of_preimage/limit_left
-
   \[
     \int_{\Omega'}s_{n}(y)\,\d \nu(y)\to \int_{\Omega'}\sup_{n\in \N}s_{n}(y)\,\d \nu(y)\ (n\to\infty)
   \]
   が成り立つ．
   % lean:end
   % lean:begin Wasserstein.lintegral_comp_of_preimage/limit_right
-
   \[
     \int_{\Omega}s_{n}(T(x))\,\d \mu(x)\to \int_{\Omega}\sup_{n\in \N}s_{n}(T(x))\,\d \mu(x)\ (n\to\infty)
   \]
@@ -957,7 +953,6 @@ $\mu$ が確率測度なら $(\mu\circ T^{-1})(\Omega')=\mu(\Omega)=1$ である
   % lean:end
   特に $\abs{f}$ に適用して
   % lean:begin Wasserstein.integral_comp_of_preimage/abs_case
-
   \[
     \int_{\Omega'}\abs{f(y)}\,\d \nu(y)=\int_{\Omega}\abs{f(T(x))}\,\d \mu(x)
   \]
@@ -973,14 +968,12 @@ $\mu$ が確率測度なら $(\mu\circ T^{-1})(\Omega')=\mu(\Omega)=1$ である
   % lean:end
   また，正部分 $f^+$ と負部分 $f^-$ に適用して
   % lean:begin Wasserstein.integral_comp_of_preimage/pos_part
-
   \[
     \int_{\Omega'}f^{+}(y)\,\d \nu(y)=\int_{\Omega}f^{+}(T(x))\,\d \mu(x)
   \]
   が成り立つ．
   % lean:end
   % lean:begin Wasserstein.integral_comp_of_preimage/neg_part
-
   \[
     \int_{\Omega'}f^{-}(y)\,\d \nu(y)=\int_{\Omega}f^{-}(T(x))\,\d \mu(x)
   \]

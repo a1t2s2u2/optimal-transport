@@ -197,8 +197,19 @@ def isZeroLit (z : Expr) : Bool :=
 def nonnegFn? (t : Expr) : Option Expr :=
   match t with
   | .forallE _ _ b _ =>
-    match b.getAppFnArgs with
-    | (``LE.le, #[_, _, z, .app f (.bvar 0)]) => if isZeroLit z && !f.hasLooseBVars then some f else none
+    -- `∀ m z, 0 ≤ c m z` は `c` を返す（引数がすべて束縛変数）
+    let rec strip (e : Expr) : Expr := match e with
+      | .forallE _ _ b _ => strip b
+      | e => e
+    match (strip b).getAppFnArgs with
+    | (``LE.le, #[_, _, z, .app f (.bvar 0)]) =>
+      if isZeroLit z && !f.hasLooseBVars then some f else
+      let r := Expr.app f (.bvar 0)
+      let f := r.getAppFn
+      if isZeroLit z && !f.hasLooseBVars && r.getAppArgs.all (·.isBVar) && r.getAppNumArgs > 0 then some f else none
+    | (``LE.le, #[_, _, z, r]) =>
+      let f := r.getAppFn
+      if isZeroLit z && !f.hasLooseBVars && r.getAppArgs.all (·.isBVar) && r.getAppNumArgs > 0 then some f else none
     | _ => none
   | _ => none
 
@@ -220,8 +231,7 @@ partial def nonneg (t : Expr) : M Bool := do
     if let (``LT.lt, #[_, _, z, r]) := ty.getAppFnArgs then
       if isZeroLit z && r == t then return true
     if let some f := nonnegFn? ty then
-      if let .app g _ := t then
-        if g == f then return true
+      if t.isApp && (t.getAppFn == f || t.appFn! == f) then return true
   return false
 
 /-- `f` が有限測度か（`(μ A).toReal` を `μ(A)` と書いてよいか）。 -/
@@ -286,7 +296,11 @@ partial def math (e : Expr) : M String := do
       let t ← whnfR (← fid.getType)
       if ← isSeqType t then
         let args := e.getAppArgs
-        return s!"{texName (← fid.getDecl).userName}_\{{← math args[0]!}}({← math args[1]!})"
+        -- 点が組 `(x,y)` なら括弧を重ねない
+        let pt ← match args[1]!.getAppFnArgs with
+          | (``Prod.mk, #[_, _, a, b]) => pure s!"({← math a},{← math b})"
+          | _ => pure s!"({← math args[1]!})"
+        return s!"{texName (← fid.getDecl).userName}_\{{← math args[0]!}}{pt}"
     fail s!"変数の多変数適用 {← ppExpr e}"
   match e.getAppFnArgs with
   | (``OfNat.ofNat, #[_, n, _]) => math n
@@ -362,7 +376,7 @@ partial def math (e : Expr) : M String := do
   | (``MeasureTheory.Lp, _) => subspaceName e
   -- 集合の `min`（`A ∩ B` を簡約したもの）は共通部分
   | (``Min.min, #[α, _, a, b]) =>
-    unless (← whnfR α).isAppOf ``Set do fail "集合以外の min"
+    unless (← whnfR α).isAppOf ``Set do return s!"\\min\\\{{← math a},{← math b}\\}"
     return s!"{← math a}\\cap {← math b}"
   | (``SDiff.sdiff, #[_, _, a, b]) => return s!"{← setAtom a}\\setminus {← setAtom b}"
   | (``Set.Nonempty, #[_, a]) => return s!"{← math a}\\neq\\emptyset"

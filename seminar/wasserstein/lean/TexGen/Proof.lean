@@ -56,9 +56,25 @@ def stepTex (s : Step) : M String := do
   let t ← inferType s.x
   if ← isProp t then
     let c ← prop t (top := true)
+    -- 別行立てで始まる文の先頭の改行は落とす（区間の中に空行を作らない）
+    let c := if c.startsWith "\n" then (c.drop 1).toString else c
     return s!"{c}{finish c}"
   let some v := s.val? | fail "データの束縛は let でなければ定義として書けない"
   lambdaTelescope v fun xs body => do
+    -- 最後の変数が直積 `z : X × Y` で座標 `z.1`，`z.2` だけを通して使われるなら `(x,y)` と書く
+    if let some z := xs.back? then
+      if let (``Prod, #[α, β]) := (← whnfR (← inferType z)).getAppFnArgs then
+        let r ← withLocalDeclD `x α fun x => withLocalDeclD `y β fun y => do
+          let bd := body.replace fun t =>
+            if t.isAppOfArity ``Prod.fst 3 && t.appArg! == z then some x
+            else if t.isAppOfArity ``Prod.snd 3 && t.appArg! == z then some y else none
+          if bd.containsFVar z.fvarId! then return none
+          let pr ← mkAppM ``Prod.mk #[x, y]
+          let head ← math (mkAppN s.x (xs.pop.push pr))
+          let dom ← xs.pop.mapM fun w => do return s!"{← math w}\\in {← space (← inferType w)}"
+          let dom := dom.push s!"(x,y)\\in {← space (← inferType z)}"
+          return some s!"\\[\n  {head}:={← math bd}\\qquad({",".intercalate dom.toList})\n\\]\nと定める．"
+        if let some r := r then return r
     let head ← math (mkAppN s.x xs)
     let dom ← xs.mapM fun y => do
       return s!"{← math y}\\in {← space (← inferType y)}"
