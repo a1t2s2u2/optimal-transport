@@ -1,4 +1,4 @@
-import Wasserstein.Defs
+import Wasserstein.Foundations.Basic
 
 /-!
 # 付録：距離空間（tex: `foundations/00_preliminaries.tex` §距離空間）

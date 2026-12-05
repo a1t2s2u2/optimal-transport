@@ -21,6 +21,28 @@ def IsBoundedFunctional {H : Type*} [NormedAddCommGroup H] [InnerProductSpace �
     (L : H →ₗ[ℝ] ℝ) : Prop :=
   ∃ C : ℝ, 0 ≤ C ∧ ∀ u, |L u| ≤ C * ‖u‖
 
+/-- **[tex: def:rn-hilbert-space] の内積**：第1変数について線形で，対称・非負・非退化な写像
+（対称性から第2変数についても線形）。 -/
+def IsInnerProductTex {H : Type*} [AddCommGroup H] [Module ℝ H] (ip : H × H → ℝ) : Prop :=
+  (∀ (a b : ℝ) (u v w : H), ip (a • u + b • v, w) = a * ip (u, w) + b * ip (v, w)) ∧
+  (∀ u v, ip (u, v) = ip (v, u)) ∧ (∀ u, 0 ≤ ip (u, u)) ∧ ∀ u, ip (u, u) = 0 ↔ u = 0
+
+/-- **[tex: def:rn-hilbert-space]** Mathlib の実内積空間の内積は tex の内積で，
+ノルムは `‖u‖² = (u,u)`，距離は `d(u,v) = ‖u - v‖`。 -/
+theorem inner_spec {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] :
+    IsInnerProductTex (fun z : H × H => ⟪z.1, z.2⟫_ℝ) ∧ (∀ u : H, ‖u‖ ^ 2 = ⟪u, u⟫_ℝ) ∧
+    ∀ u v : H, dist u v = ‖u - v‖ := by
+  refine ⟨⟨fun a b u v w => ?_, fun u v => real_inner_comm v u, fun u => real_inner_self_nonneg,
+    fun u => inner_self_eq_zero⟩, fun u => (real_inner_self_eq_norm_sq u).symm,
+    fun u v => dist_eq_norm u v⟩
+  simp only [inner_add_left, real_inner_smul_left]
+
+/-- **[tex: def:rn-hilbert-space]** 有界線形汎関数は連続。 -/
+theorem bounded_continuous {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
+    (L : H →ₗ[ℝ] ℝ) (hL : IsBoundedFunctional L) : Continuous L := by
+  obtain ⟨C, -, h⟩ := hL
+  exact AddMonoidHomClass.continuous_of_bound L C fun u => by simpa [Real.norm_eq_abs] using h u
+
 -- 幾何級数の末尾：∑_{j<m} 2^{-(N+j+1)} ≤ 2^{-N}
 private lemma geom_tail_le (N m : ℕ) :
     ∑ j ∈ Finset.range m, (2⁻¹ : ℝ≥0∞) ^ (N + j + 1) ≤ (2⁻¹ : ℝ≥0∞) ^ N := by
@@ -177,6 +199,16 @@ private lemma l2_fast_tendsto {X : Type*} [MeasurableSpace X] (π : Measure X)
     rw [← hhalf, ← ENNReal.ofReal_pow (by norm_num), ENNReal.toReal_ofReal (by positivity)]
   rw [← h2]
   exact ENNReal.toReal_mono (by simp) (hgN N)
+
+/-- **[tex: rem:rn-l2-notation]** `L²(π)` の内積は `(g,h) = ∫ g h dπ`，ノルムは `‖g‖² = ∫ |g|² dπ`。 -/
+theorem l2_spec {X : Type*} [MeasurableSpace X] (π : Measure X) [IsFiniteMeasure π] :
+    (∀ g h : Lp ℝ 2 π, ⟪g, h⟫_ℝ = ∫ x, g x * h x ∂π) ∧
+    ∀ g : Lp ℝ 2 π, ‖g‖ ^ 2 = ∫ x, |g x| ^ 2 ∂π := by
+  refine ⟨fun g h => ?_, fun g => ?_⟩
+  · rw [MeasureTheory.L2.inner_def]
+    exact integral_congr_ae (Eventually.of_forall fun x => by simp [mul_comm])
+  · rw [← real_inner_self_eq_norm_sq, MeasureTheory.L2.inner_def]
+    exact integral_congr_ae (Eventually.of_forall fun x => by simp [sq_abs, sq])
 
 /-- **[tex: lem:rn-l2-complete]** `L²` の完備性（Riesz–Fischer）：有限測度 `π` について `L²(π)` は完備。 -/
 theorem l2_complete {X : Type*} [MeasurableSpace X] (π : Measure X) [IsFiniteMeasure π] :

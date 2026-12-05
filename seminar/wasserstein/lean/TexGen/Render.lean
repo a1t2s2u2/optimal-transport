@@ -32,14 +32,15 @@ partial def texName (n : Name) : String :=
   let pre := dropR s 1
   if s.endsWith "star" && s.length > 4 then texName (.mkSimple (dropR s 4)) ++ "^*" else
   if s.endsWith "s" && pre != "" && !(pre.toList.all fun c => c.toNat < 128) then texName (.mkSimple pre) else
+  if s.length == 2 && s.endsWith "s" && s.front.isLower then pre else
   let base := (s.takeWhile (fun c => c != '\'')).toString
   let primes := (s.drop base.length).toString
   let greek : List (String × String) := [
     ("μ", "\\mu"), ("ν", "\\nu"), ("π", "\\pi"), ("σ", "\\sigma"), ("ξ", "\\xi"), ("η", "\\eta"),
-    ("ρ", "\\rho"), ("γ", "\\gamma"), ("ε", "\\varepsilon"), ("δ", "\\delta"), ("φ", "\\varphi"),
+    ("ρ", "\\rho"), ("γ", "\\gamma"), ("ε", "\\varepsilon"), ("δ", "\\delta"), ("φ", "\\varphi"), ("ω", "\\omega"),
     ("lam", "\\lambda"), ("x₀", "x_0"),
     ("𝒞", "\\mathcal{C}"), ("𝒟", "\\mathcal{D}"), ("ℱ", "\\mathcal{F}"), ("ℰ", "\\mathcal{E}"),
-    ("sig", "\\sigma")]
+    ("sig", "\\sigma"), ("ip", "(\\cdot,\\cdot)")]
   let base := match greek.lookup base with
     | some t => t
     | none => base.replace "₀" "_0" |>.replace "₁" "_1" |>.replace "₂" "_2"
@@ -48,7 +49,7 @@ partial def texName (n : Name) : String :=
 /-- 型変数の名前（`X` → `\mathcal{X}`）。 -/
 def spaceName (n : Name) : String :=
   let s := n.eraseMacroScopes.toString
-  if s.length == 1 && s.all Char.isUpper && s != "K" then s!"\\mathcal\{{s}}" else s
+  if s.length == 1 && s.all Char.isUpper && s != "K" && s != "I" then s!"\\mathcal\{{s}}" else s
 
 structure St where
   /-- 直前に列挙した存在の条件（束縛変数について抽象化したもの）と，その位置（列挙の番号）。
@@ -73,6 +74,17 @@ def wrap (pre mid post : String) : String :=
   let l := if mid.startsWith "$" then " " else ""
   let r := if mid.endsWith "$" then " " else ""
   s!"{pre}{l}{mid}{r}{post}"
+
+def endsAscii (s : String) : Bool := s.back == '$' || (s.back.toNat < 128 && s.back.isAlpha)
+
+/-- 「A，かつ B」：B が数式で始まるときは空白を入れる。 -/
+def joinKatsu (its : List String) : String :=
+  match its with
+  | [] => ""
+  | a :: rest => rest.foldl (fun acc b =>
+      -- 「収束する，かつ」は「収束し，かつ」
+      let acc := if acc.endsWith "する" then (acc.dropEnd 2).toString ++ "し" else acc
+      acc ++ "，かつ" ++ (if b.startsWith "$" then " " else "") ++ b) a
 
 /-- 英字・数式で始まる語の前にだけ空白を入れる（「を Polish 空間」「を可測空間」）。 -/
 def spaced (w : String) : String :=
@@ -125,6 +137,8 @@ partial def space (ty : Expr) : M String := do
     let n := (← id.getDecl).userName
     if ← isTopological ty then return spaceName n
     let s := n.eraseMacroScopes.toString
+    -- ベクトル空間 `H` は Hilbert 空間の記号に合わせる
+    if s == "H" then return "\\mathcal{H}"
     return s.replace "Ω" "\\Omega"
   | _ =>
     match ty.getAppFnArgs with
@@ -133,6 +147,7 @@ partial def space (ty : Expr) : M String := do
     | (``Nat, #[]) => return "\\N"
     | (``Rat, #[]) => return "\\mathbb{Q}"
     | (``ENNReal, #[]) => return "[0,\\infty]"
+    | (``EReal, #[]) => return "[-\\infty,+\\infty]"
     -- 部分集合 `K` を空間と見たもの（`↥K`）
     | (``Subtype, #[_, .lam _ _ b _]) =>
       match b.getAppFnArgs with
@@ -248,6 +263,12 @@ partial def math (e : Expr) : M String := do
   if let some n := e.rawNatLit? then return toString n
   -- 関数 `fun x => e` は `x ↦ e`。距離関数そのものは `d`
   if isDistFn e then return "d"
+  if let .lam _ _ b _ := e then
+    if let (``Inner.inner, args) := b.getAppFnArgs then
+      let x := args[args.size - 2]!
+      let y := args.back!
+      if x.isAppOfArity ``Prod.fst 3 && x.appArg! == .bvar 0 && y.isAppOfArity ``Prod.snd 3 && y.appArg! == .bvar 0 then
+        return "(\\cdot,\\cdot)"
   if let .lam n ty body _ := e then
     return ← withLocalDeclD n ty fun x => do
       return s!"{texName n}\\mapsto {← math (body.instantiate1 x)}"
@@ -263,13 +284,37 @@ partial def math (e : Expr) : M String := do
     fail s!"変数の多変数適用 {← ppExpr e}"
   match e.getAppFnArgs with
   | (``OfNat.ofNat, #[_, n, _]) => math n
-  | (``Top.top, _) => return "\\infty"
+  | (``Top.top, #[α, _]) =>
+    if (← whnfR α).isConstOf ``EReal then return "+\\infty"
+    return "\\infty"
+  | (``Bot.bot, #[α, _]) =>
+    if (← whnfR α).isConstOf ``EReal then return "-\\infty"
+    fail "EReal 以外の ⊥"
+  | (``EmptyCollection.emptyCollection, _) => return "\\emptyset"
+  | (``Real.toEReal, #[a]) => math a
+  | (``GE.ge, #[_, _, a, b]) => return s!"{← math a}\\geq {← math b}"
+  | (``GT.gt, #[_, _, a, b]) => return s!"{← math a}>{← math b}"
+  | (``Set.Ici, #[_, _, a]) => return s!"[{← math a},\\infty)"
+  | (``Compl.compl, #[ty, _, F]) =>
+    let α ← match (← whnfR ty).getAppFnArgs with
+      | (``Set, #[α]) => pure α
+      | _ => fail "集合でない補集合"
+    return s!"{← space α}\\setminus {← math F}"
+  | (`Wasserstein.supTex, #[A]) => return s!"\\sup {← math A}"
+  | (`Wasserstein.infTex, #[A]) => return s!"\\inf {← math A}"
+  | (`Wasserstein.limsupTex, #[a]) => return s!"\\limsup_\{k\\to\\infty}{← math a}_\{k}"
+  | (`Wasserstein.liminfTex, #[a]) => return s!"\\liminf_\{k\\to\\infty}{← math a}_\{k}"
+  | (`Wasserstein.ballTex, #[_, _, x, r]) => return s!"B_\{{← math r}}({← math x})"
+  | (``Finset.sum, #[_, _, _, S, .lam n ty body _]) =>
+    let (``Finset.range, #[m]) := S.getAppFnArgs | fail "range 以外の有限和"
+    withLocalDeclD n ty fun i => do
+      return s!"\\sum_\{{texName n}=0}^\{{← math m}-1}{← math (body.instantiate1 i)}"
   | (``Set.univ, #[α]) => space α
   | (``abs, #[_, _, _, a]) => return s!"\\abs\{{← math a}}"
   | (``Nat.cast, #[_, _, k]) => math k
   | (``Inter.inter, #[_, _, a, b]) => return s!"{← math a}\\cap {← math b}"
   | (``Max.max, #[α, _, a, b]) =>
-    if (← whnfR α).isAppOf ``Set then fail "集合の max"
+    if (← whnfR α).isAppOf ``Set then return s!"{← math a}\\cup {← math b}"
     return s!"\\max\\\{{← math a},{← math b}\\}"
   | (``HSub.hSub, #[_, _, _, _, a, b]) => return s!"{← math a}-{← atom b 2}"
   | (``Neg.neg, #[_, _, a]) => return s!"-{← atom a 2}"
@@ -291,8 +336,14 @@ partial def math (e : Expr) : M String := do
   | (``Set.image, #[_, _, f, S]) => return s!"{← fnName f}({← math S})"
   | (``Subtype.val, #[_, _, a]) => math a
   | (``Function.comp, #[_, _, _, f, g]) => return s!"{← fnName f}\\circ {← fnName g}"
+  | (``MeasureTheory.AEEqFun.cast, args) =>
+    -- `↑↑g x`（`L²` の元の代表元の値）は `g(x)`
+    if (← whnfR (← inferType args.back!)).isAppOf ``MeasureTheory.AEEqFun then math args.back!
+    else return s!"{← fnName args[args.size - 2]!}({← math args.back!})"
   | (``Norm.norm, #[E, _, f]) =>
     if (← whnfR E).isAppOf ``ContinuousMap then return s!"\\norm\{{← math f}}_\\infty"
+    if let some L := E.find? (·.isAppOf ``MeasureTheory.Lp) then
+      return s!"\\norm\{{← math f}}_\{{← subspaceName L}}"
     return s!"\\norm\{{← math f}}"
   | (``Set.range, #[_, ι, .lam n _ body _]) =>
     withLocalDeclD n ι fun x => do
@@ -311,13 +362,16 @@ partial def math (e : Expr) : M String := do
   | (``Filter.Tendsto, #[_, _, f, l, l']) =>
     unless l.isAppOf ``Filter.atTop do fail "atTop 以外の極限"
     unless l'.isAppOf ``nhds do fail "近傍フィルター以外への収束"
+    let f ← if f.isLambda then pure f else do
+      let .forallE _ dom _ _ ← whnfR (← inferType f) | fail "収束する列が関数でない"
+      pure (Expr.lam `k dom (mkApp f (.bvar 0)) .default)
     let .lam n ty body _ := f | fail "収束する列が λ 式でない"
     withLocalDeclD n ty fun k => do
       return s!"{← math (body.instantiate1 k)}\\to {← math l'.appArg!}\\ ({texName n}\\to\\infty)"
   | (``Prod.mk, #[_, _, a, b]) => return s!"({← math a},{← math b})"
   | (``SProd.sprod, #[_, _, _, _, a, b]) => return s!"{← math a}\\times {← math b}"
   | (``HPow.hPow, #[_, _, _, _, a, b]) => return s!"{← atom a}^\{{← math b}}"
-  | (``HDiv.hDiv, #[_, _, _, _, a, b]) => return s!"{← math a}/{← atom b 3}"
+  | (``HDiv.hDiv, #[_, _, _, _, a, b]) => return s!"{← atom a 2}/{← atom b 3}"
   | (``HMul.hMul, #[_, _, _, _, a, b]) => return s!"{← math a}\\,{← math b}"
   | (``HAdd.hAdd, #[_, _, _, _, a, b]) => return s!"{← math a}+{← math b}"
   | (``Eq, #[ty, a, b]) =>
@@ -347,7 +401,15 @@ partial def math (e : Expr) : M String := do
     | (``DFunLike.coe, #[_, _, _, _, μ, _]) =>
       if ← finiteMeasure μ then math v else fail s!"有限と分からない測度の値 {← ppExpr v}"
     | _ => fail s!"toReal {← ppExpr v}"
-  | (``Inner.inner, args) => return s!"({← math args[args.size - 2]!},{← math args.back!})"
+  | (``Inner.inner, args) =>
+    let a := args[args.size - 2]!
+    -- `L²(π)` の内積は `(g,h)_π`
+    let sub ← match (← inferType a).find? (·.isAppOf ``MeasureTheory.Lp) with
+      | some L => match L.getAppArgs.back! with
+        | .fvar id => pure s!"_\{{texName (← id.getDecl).userName}}"
+        | _ => pure ""
+      | none => pure ""
+    return s!"({← math a},{← math args.back!}){sub}"
   | (`Wasserstein.AbsCont, #[_, _, ν, μ]) => return s!"{← math ν}\\ll {← math μ}"
   | (`Wasserstein.Cb, #[α, _]) => return s!"C_b({← space α})"
   | (`Wasserstein.WeakConv, #[_, _, _, _, η, η']) =>
@@ -420,9 +482,11 @@ partial def measureName (μ : Expr) : M String := do
     unless t.isForall do return s!"{n}({← math y})"
     let cod ← whnfR t.bindingBody!
     if (cod.isAppOf ``MeasureTheory.Measure ||
-        ((← whnfR t.bindingDomain!).isConstOf ``Nat && !cod.isConstOf ``Nat && !cod.isConstOf ``Real)) then
+        ((← whnfR t.bindingDomain!).isConstOf ``Nat && !cod.isConstOf ``Nat) || cod.isAppOf ``Set) then
       return s!"{n}_\{{← math y}}"
-    if let (``Prod.mk, #[_, _, a, b]) := y.getAppFnArgs then return s!"{n}({← math a},{← math b})"
+    if let (``Prod.mk, #[_, _, a, b]) := y.getAppFnArgs then
+      if n == "(\\cdot,\\cdot)" then return s!"({← math a},{← math b})"
+      return s!"{n}({← math a},{← math b})"
     return s!"{n}({← math y})"
   | μ => atom μ
 
@@ -543,7 +607,9 @@ def probFamilyDesc (x : Expr) : M String := do
 def binderDesc (x : Expr) : M String := do
   let n := texName (← x.fvarId!.getDecl).userName
   let ty ← whnfR (← inferType x)
+  if ty.isSort then return s!"集合 ${spaceName (← x.fvarId!.getDecl).userName}$"
   match ty.getAppFnArgs with
+  | (``Finset, #[α]) => return s!"有限集合 ${n}\\subset {← space α}$"
   | (``Set, #[α]) =>
     match (← whnfR α).getAppFnArgs with
     | (``MeasureTheory.Measure, #[β, _]) => return s!"${← space β}$ 上の測度の集合 ${n}$"
@@ -561,9 +627,16 @@ def binderDesc (x : Expr) : M String := do
         return s!"測度の族 $({n}_y)_\{y\\in {← space a}}$（${n}_y$ は ${← space α}$ 上の測度）"
       | (``Set, #[α]) =>
         if nat then return s!"${← space α}$ の部分集合の列 $({n}_n)_\{n\\in\\N}$"
-        fail s!"束縛変数の型 {← ppExpr ty}"
+        return s!"${← space α}$ の部分集合の族 $({n}_i)_\{i\\in {← space a}}$"
       | _ =>
         if b.hasLooseBVars then fail s!"束縛変数の型 {← ppExpr ty}"
+        if b.isProp then return s!"${← space a}$ 上の性質 ${n}$"
+        if nat then
+          if let .forallE _ c d _ := (← whnfR b) then
+            return s!"${← space c}$ から ${← space d}$ への関数の列 $({n}_n)_\{n\\in\\N}$"
+        if nat && !b.isForall && !(← whnfR b).isConstOf ``Nat then
+          if (← whnfR b).isConstOf ``Real then return s!"実数列 $({n}_k)_\{k\\in\\N}$"
+          return s!"${← space b}$ の点列 $({n}_n)_\{n\\in\\N}$"
         return s!"${n}\\colon {← space a}\\to {← space b}$"
     else return s!"${n}\\in {← space ty}$"
 
@@ -616,14 +689,82 @@ def groupParts (ps : Array Part) : Array Part := Id.run do
 def renderParts (ps : Array Part) : String :=
   "，".intercalate ((groupParts ps).toList.map Part.render)
 
-/-- 述語として定義した性質（「`ℱ` は tight」「`𝒞` は π-系」）の語と対象。 -/
-def predicate? (e : Expr) : Option (String × Expr) :=
-  match e.getAppFnArgs with
-  | (`Wasserstein.IsTight, args) => some ("tight", args.back!)
-  | (`Wasserstein.IsPiSystemTex, args) => some ("$\\pi$-系", args.back!)
-  | (`Wasserstein.IsLambdaSystem, args) => some ("$\\lambda$-系", args.back!)
-  | (`Wasserstein.IsBoundedFunctional, args) => some ("有界", args.back!)
-  | _ => none
+/-- 述語として定義した性質の述べ方：主語，語の前（「$A$ の」），語（定義では太字にする），語の後（「する」），
+定義のあとに導入する記号（「$f_n\downarrow f$ と書く」）。 -/
+structure Pred where
+  subj : Expr
+  pre : String := ""
+  term : String
+  post : String := ""
+  symb : Option String := none
+
+/-- 主語の数式：型なら空間，列なら `(x_n)_{n ∈ ℕ}`（実数列は `(a_k)_{k ∈ ℕ}`）。 -/
+def subjTex (x : Expr) : M String := do
+  let t ← whnfR (← inferType x)
+  if t.isSort then return ← space x
+  if let .fvar id := x then
+    if let .forallE _ a b _ := t then
+      if (← whnfR a).isConstOf ``Nat then
+        let k := if (← whnfR b).isConstOf ``Real then "k" else "n"
+        return s!"({texName (← id.getDecl).userName}_{k})_\{{k}\\in\\N}"
+  math x
+
+/-- 述語として定義した性質（「`ℱ` は tight」「`M` は `A` の上界」）。 -/
+def predM? (e : Expr) : M (Option Pred) := do
+  let args := e.getAppArgs
+  let simple (w : String) : M (Option Pred) := pure (some { subj := args.back!, term := w })
+  let ofType (w : String) : M (Option Pred) := pure (some { subj := args[0]!, term := w })
+  match e.getAppFn.constName? with
+  | some `Wasserstein.IsTight => simple "tight"
+  | some `Wasserstein.IsPiSystemTex => simple "$\\pi$-系"
+  | some `Wasserstein.IsLambdaSystem => simple "$\\lambda$-系"
+  | some `Wasserstein.IsBoundedFunctional => simple "有界"
+  | some `Wasserstein.BddAboveTex => simple "上に有界"
+  | some `Wasserstein.BddBelowTex => simple "下に有界"
+  | some `Wasserstein.IsUpperBoundTex =>
+    return some { subj := args[1]!, pre := s!"${← math args[0]!}$ の", term := "上界" }
+  | some `Wasserstein.IsLowerBoundTex =>
+    return some { subj := args[1]!, pre := s!"${← math args[0]!}$ の", term := "下界" }
+  | some `Wasserstein.IsSupTex =>
+    return some { subj := args[1]!, pre := s!"${← math args[0]!}$ の", term := "上限" }
+  | some `Wasserstein.IsInfTex =>
+    return some { subj := args[1]!, pre := s!"${← math args[0]!}$ の", term := "下限" }
+  | some `Wasserstein.IsMetricTex =>
+    let d := args.back!
+    let .forallE _ dom _ _ ← whnfR (← inferType d) | return none
+    let α := (← whnfR dom).getAppArgs[0]!
+    return some { subj := d, pre := s!"${← space α}$ 上の", term := "距離" }
+  | some `Wasserstein.IsInnerProductTex =>
+    return some { subj := args.back!, pre := s!"${← space args[0]!}$ 上の", term := "内積" }
+  | some `Wasserstein.IsOpenTex => simple "開集合"
+  | some `Wasserstein.IsClosedTex => simple "閉集合"
+  | some `Wasserstein.ContinuousTex => simple "連続"
+  | some `Wasserstein.IsCompactTex => simple "compact"
+  | some `Wasserstein.DenseTex => simple "稠密"
+  | some `Wasserstein.SeparableTex => ofType "可分"
+  | some `Wasserstein.CompleteTex => ofType "完備"
+  | some `Wasserstein.PolishTex => ofType "Polish 空間"
+  | some `Wasserstein.CauchySeqTex => simple "Cauchy 列"
+  | some `Wasserstein.IsSimpleTex => simple "非負単関数"
+  | some `Wasserstein.PointwiseTex =>
+    return some { subj := args[1]!, pre := s!"${← math args[2]!}$ に", term := "各点収束", post := "する" }
+  | some `Wasserstein.MonoDecTex =>
+    return some { subj := args[1]!, pre := s!"${← math args[2]!}$ に", term := "単調減少に各点収束",
+                  post := "する", symb := some s!"{← math args[1]!}_n\\downarrow {← math args[2]!}" }
+  | some `Wasserstein.MonoIncTex =>
+    return some { subj := args[1]!, pre := s!"${← math args[2]!}$ に", term := "単調増加に各点収束",
+                  post := "する", symb := some s!"{← math args[1]!}_n\\uparrow {← math args[2]!}" }
+  | some `Wasserstein.AETex =>
+    return some { subj := args.back!, term := s!"${← math args[args.size - 2]!}$-a.e.", post := " に成り立つ" }
+  | _ => return none
+
+/-- 「`$x$` は 語」（`neg` なら否定）。 -/
+def Pred.render (p : Pred) (neg := false) : M String := do
+  let tail := if !neg then p.post
+    else if p.post == "する" then "しない"
+    else if p.post.endsWith "成り立つ" then (p.post.dropEnd 2).toString ++ "たない"
+    else p.post ++ "でない"
+  return s!"${← subjTex p.subj}$ は{spaced (p.pre ++ p.term)}{tail}"
 
 /-- 列 `fun n => a n` についての性質（「`(a_n)_{n∈ℕ}` は単調増加」）。 -/
 def seqProp (f : Expr) (w : String) : M String := do
@@ -701,7 +842,7 @@ partial def prop (e : Expr) (top := false) : M String := do
     let its ← (conjuncts e).mapM (prop ·)
     -- 入れ子の列挙は (a)，(b)，… で番号と区別する
     if its.size > 2 then return enumerate its letters
-    else return "，かつ".intercalate its.toList
+    else return joinKatsu its.toList
   | (``Exists, #[_, .lam n ty body _]) => existsProp false n ty body
   | (``ExistsUnique, #[_, .lam n ty body _]) => existsProp true n ty body
   | (``MeasureTheory.IsProbabilityMeasure, #[_, _, μ]) =>
@@ -736,6 +877,9 @@ partial def prop (e : Expr) (top := false) : M String := do
   | (``StrictMono, #[_, _, _, _, f]) => return s!"${← math f}$ は狭義単調増加"
   | (``IsCompact, #[_, _, K]) => return s!"${← math K}$ は compact"
   | (``IsClosed, #[_, _, F]) => return s!"${← math F}$ は閉集合"
+  | (``MonotoneOn, args) => return s!"${← math args[args.size - 2]!}$ は ${← math args.back!}$ 上で単調増加"
+  | (``ContinuousOn, args) => return s!"${← math args[args.size - 2]!}$ は ${← math args.back!}$ 上で連続"
+  | (``ConvexOn, args) => return s!"${← math args.back!}$ は ${← math args[args.size - 2]!}$ 上で凸"
   | (``IsOpen, #[_, _, U]) => return s!"${← math U}$ は開集合"
   | (``Set.Countable, #[_, S]) => return s!"${← math S}$ は可算"
   | (``Dense, #[_, _, S]) => return s!"${← math S}$ は稠密"
@@ -753,7 +897,9 @@ partial def prop (e : Expr) (top := false) : M String := do
   | (``MeasurableSet, #[α, inst, A]) => return s!"${← math A}\\in {← sigmaOf α inst}$"
   | _ =>
     if let some f := nonnegFn? e then return s!"${← math f}\\geq 0$"
-    if let some (w, x) := predicate? e then return s!"${← math x}$ は{spaced w}"
+    if let some p ← predM? e then return ← p.render
+    if let (``Not, #[q]) := e.getAppFnArgs then
+      if let some p ← predM? q then return ← p.render true
     if e.isForall then return ← forallChain e
     match ← mathProp? e with
     | some s => return s
@@ -792,21 +938,21 @@ partial def existsProp (uniq : Bool) (n : Name) (ty body : Expr) : M String :=
       if let (``MeasureTheory.IsProbabilityMeasure, #[α, _, .fvar a]) := cs[0]!.getAppFnArgs then
         if a == x.fvarId! then
           let rest ← (cs.extract 1 cs.size).mapM (prop ·)
-          return s!"{q} ${← math x}\\in\\Prob({← space α})$ が存在して，{"，かつ".intercalate rest.toList}"
+          return s!"{q} ${← math x}\\in\\Prob({← space α})$ が存在して，{joinKatsu rest.toList}"
       -- 先頭の `MeasurableSet x` は束縛の述べ方に吸収する（「ある N ∈ 𝓑(𝒴) が存在して」）
       if let (``MeasurableSet, #[α, _, A]) := cs[0]!.getAppFnArgs then
         if A == x then
           let rest ← (cs.extract 1 cs.size).mapM (prop ·)
-          return s!"{q} ${← math x}\\in {← sigma α}$ が存在して，{"，かつ".intercalate rest.toList}"
+          return s!"{q} ${← math x}\\in {← sigma α}$ が存在して，{joinKatsu rest.toList}"
       -- 先頭の `IsCompact K` は「ある compact 集合 K ⊂ 𝒳」，`StrictMono φ` は「ある狭義単調増加な φ」に吸収する
       if let (``IsCompact, #[α, _, K]) := cs[0]!.getAppFnArgs then
         if K == x then
           let rest ← (cs.extract 1 cs.size).mapM (prop ·)
-          return s!"{q} compact 集合 ${← math x}\\subset {← space α}$ が存在して，{"，かつ".intercalate rest.toList}"
+          return s!"{q} compact 集合 ${← math x}\\subset {← space α}$ が存在して，{joinKatsu rest.toList}"
       if let (``StrictMono, #[_, _, _, _, φ]) := cs[0]!.getAppFnArgs then
         if φ == x then
           let rest ← (cs.extract 1 cs.size).mapM (prop ·)
-          return s!"{q}狭義単調増加な {← binderDesc x} が存在して，{"，かつ".intercalate rest.toList}"
+          return s!"{q}狭義単調増加な {← binderDesc x} が存在して，{joinKatsu rest.toList}"
       if cs.size > 2 then
         -- 条件を記録し（一意性の仮定から参照する），後の条件は前の条件のもとで読む
         let st ← get
@@ -832,7 +978,16 @@ partial def existsMany (xs : Array Expr) (body : Expr) : M String := do
       let n ← math x
       let α ← match (← whnfR (← inferType x)).getAppFnArgs with
         | (``Set, #[α]) => pure α
-        | _ => fail "集合でない変数の存在"
+        | _ =>
+          -- 集合の列 `A : ℕ → Set Ω` で，続く条件 `∀ i, MeasurableSet (A i)` があれば「可測集合の列」
+          let mut d := (← binderDesc x).replace "_n)_{n\\in\\N}" "_i)_{i\\in\\N}"
+          for i in [:cs.size] do
+            if used.contains i then continue
+            if let .forallE _ _ (.app (.app (.app (.const ``MeasurableSet _) α') _) (.app y (.bvar 0))) _ := cs[i]! then
+              if y == x then
+                d := s!"${← space α'}$ の可測集合の列 $({n}_i)_\{i\\in\\N}$"; used := used.push i; break
+          descs := descs.push d
+          continue
       let mut d := s!"集合 ${n}\\subset {← space α}$"
       for i in [:cs.size] do
         if used.contains i then continue
@@ -854,7 +1009,9 @@ partial def existsMany (xs : Array Expr) (body : Expr) : M String := do
     if ch.any (·.isNone) then
       its := #[]
       for c in rest do its := its.push (← prop c)
-    return s!"ある{" と".intercalate descs.toList} が存在して，{"，かつ ".intercalate its.toList}"
+    if descs.all (·.startsWith "集合") || descs.all (fun d => !d.startsWith "$") then
+      return s!"ある{" と".intercalate descs.toList} が存在して，{joinKatsu its.toList}"
+    return s!"ある {"，".intercalate descs.toList} が存在して，{joinKatsu its.toList}"
 
 /-- `∀ x₁ … xₙ, H₁ → … → Hₘ → C` を「任意の…に対して，…ならば，C」にする。
 束縛変数の直後の仮定 `MeasurableSet x`，`x ∉ N`，`x ∈ S` は束縛の述べ方に吸収する。 -/
@@ -868,7 +1025,7 @@ partial def forallChain (e : Expr) : M String :=
       let rest ← mkForallFVars (xs.extract nLead xs.size) body
       let hs ← (xs.extract 0 nLead).mapM fun h => do prop (← inferType h)
       let pre := if hs.size == 1 then toGa hs[0]! else "，".intercalate hs.toList
-      return s!"{pre}{if pre.back == '$' then " " else ""}ならば，{← prop rest}"
+      return s!"{pre}{if endsAscii pre then " " else ""}ならば，{← prop rest}"
     -- 「任意の g に対して，g が (a)，…，(d) をみたすならば」：仮定が記録した存在の条件の先頭部分と一致する
     let st ← get
     let datas ← xs.filterM fun x => return !(← isProp (← inferType x))
@@ -891,6 +1048,15 @@ partial def forallChain (e : Expr) : M String :=
       let fresh (a : FVarId) := vars.any (· == .fvar a) && !absorbed.contains a
       if let some v := probFamily? t then
         if fresh v then absorbed := absorbed.insert v (.raw (← probFamilyDesc (.fvar v))); continue
+      -- `∀ i, U i が開集合`：「開集合の族 (U_i)_{i ∈ I}」
+      if let .forallE k dom b _ := t then
+        if let .app (.fvar v) (.bvar 0) := b.getAppArgs.back?.getD (.bvar 1) then
+          if fresh v then
+            let p? ← withLocalDeclD k dom fun i => predM? (b.instantiate1 i)
+            if let some p := p? then
+              if p.pre == "" && p.post == "" then
+                absorbed := absorbed.insert v (.raw s!"{p.term}の族 $({texName (← v.getDecl).userName}_{texName k})_\{{texName k}\\in {← space dom}}$")
+                continue
       -- `∀ k, η k ∈ ℱ`：「ℱ の元の列 (η_k)」
       if let .forallE k _ (b@(.app (.app (.app (.app (.app (.const ``Membership.mem _) _) _) _) S) (.app (.fvar v) (.bvar 0)))) _ := t then
         if fresh v && !S.hasLooseBVars then
@@ -904,8 +1070,11 @@ partial def forallChain (e : Expr) : M String :=
         if fresh a && isZeroLit z then absorbed := absorbed.insert a (.raw s!"${texName (← a.getDecl).userName}>0$"); continue
       | (``HasSubset.Subset, #[_, _, .fvar a, _]) =>
         if fresh a then absorbed := absorbed.insert a (.raw s!"${← math t}$"); continue
-      | (``LE.le, #[α, _, .fvar a, _]) =>
-        if fresh a && (← whnfR α).isAppOf ``Set then absorbed := absorbed.insert a (.raw s!"${← math t}$"); continue
+      | (``LE.le, #[α, _, l, r]) =>
+        if let .fvar a := r then
+          if fresh a && isZeroLit l then absorbed := absorbed.insert a (.raw s!"${texName (← a.getDecl).userName}\\geq 0$"); continue
+        if let .fvar a := l then
+          if fresh a && (← whnfR α).isAppOf ``Set then absorbed := absorbed.insert a (.raw s!"${← math t}$"); continue
       | (``Measurable, #[_, _, _, _, .fvar a]) =>
         if fresh a then absorbed := absorbed.insert a (.raw s!"可測関数 {← binderDesc (.fvar a)}"); continue
       | (``Membership.mem, #[_, _, _, S, .fvar a]) =>
@@ -965,7 +1134,7 @@ partial def forallChain (e : Expr) : M String :=
             return s!"{head}${← math a}$ と ${← math b}$ がともに次をみたすとする．\n{enumerate items}\nこのとき，{concl}"
     if prem.size == 1 then
       let h := toGa (← prop prem[0]!)
-      return s!"{head}{h}{if h.back == '$' then " " else ""}ならば，{concl}"
+      return s!"{head}{h}{if endsAscii h then " " else ""}ならば，{concl}"
     return s!"{head}次がすべて成り立つとする．\n{enumerate (← prem.mapM (prop ·))}\nこのとき，{concl}"
 
 end
@@ -986,6 +1155,8 @@ def spaceKind (cs : Array Name) : M String := do
   if only [``NormedAddCommGroup, `RealInner, ``CompleteSpace] then return "実 Hilbert 空間"
   if only [``NormedAddCommGroup, `RealInner] then return "実内積空間"
   if only [``MetricSpace, ``CompactSpace, ``Nonempty] then return "空でない compact 距離空間"
+  if only [``MetricSpace, ``CompactSpace] then return "compact 距離空間"
+  if only [``AddCommGroup, `RealModule] then return "実ベクトル空間"
   if only [``MetricSpace, ``CompactSpace, ``Nonempty, ``MeasurableSpace] then
     return "σ-代数を備えた空でない compact 距離空間"
   if only [``MetricSpace, ``CompactSpace, ``Nonempty, ``MeasurableSpace, ``BorelSpace] then
@@ -1040,6 +1211,10 @@ structure Hyp where
 
 def Hyp.add (h : Hyp) (p : Part) : Hyp := { h with parts := h.parts.push (p, none) }
 
+
+def toSuru (hyp : String) : String :=
+  if endsAscii hyp then " とする" else "とする"
+
 /-- 束縛の並び（定理の仮定・定義の引数）を述べ方にまとめる。 -/
 def binderParts (xs : Array Expr) : M Hyp := do
   let mut spaces : Array FVarId := #[]
@@ -1065,6 +1240,9 @@ def binderParts (xs : Array Expr) : M Hyp := do
         let c ← if c == ``InnerProductSpace then
             if (← whnfR t.getAppArgs[0]!).isConstOf ``Real then pure `RealInner
             else fail "実でない内積空間"
+          else if c == ``_root_.Module then
+            if (← whnfR t.getAppArgs[0]!).isConstOf ``Real then pure `RealModule
+            else fail "実でない加群"
           else pure c
         match t.getAppArgs.find? (·.isFVar) with
         | some (.fvar a) =>
@@ -1127,6 +1305,8 @@ def binderParts (xs : Array Expr) : M Hyp := do
       adj := adj.insert a ((adj.getD a #[]).push "閉集合"); used := used.insert x.fvarId!
     | (``IsOpen, #[_, _, .fvar a]) =>
       adj := adj.insert a ((adj.getD a #[]).push "開集合"); used := used.insert x.fvarId!
+    | (``IsCompact, #[_, _, .fvar a]) =>
+      adj := adj.insert a ((adj.getD a #[]).push "compact 集合"); used := used.insert x.fvarId!
     | (`Wasserstein.IsPiSystemTex, #[_, .fvar a]) =>
       adj := adj.insert a ((adj.getD a #[]).push "$\\pi$-系"); used := used.insert x.fvarId!
     | (`Wasserstein.IsLambdaSystem, #[_, .fvar a]) =>
@@ -1189,11 +1369,11 @@ def binderParts (xs : Array Expr) : M Hyp := do
         | _ =>
           -- 「F を 𝒳 の空でない閉集合」
           let pre := String.join (as.filter (· == "空でない")).toList
-          let noun := match as.find? (fun a => a == "閉集合" || a == "開集合") with
+          let noun := match as.find? (fun a => a == "閉集合" || a == "開集合" || a == "compact 集合") with
             | some w => w
             | none => "部分集合"
           if as.isEmpty then h := h.add (.raw (← binderDesc x))
-          else h := h.add (.wo #[n] s!"${← space α}$ の{pre}{noun}")
+          else h := h.add (.wo #[n] s!"${← space α}$ の{spaced (pre ++ noun)}")
       | (``LinearMap, args) =>
         let kind := if as.contains "有界" then "有界線形汎関数" else "線形写像"
         h := h.add (.wo #[s!"{n}\\colon {← space args[5]!}\\to {← space args[6]!}"] kind)
@@ -1206,6 +1386,10 @@ def binderParts (xs : Array Expr) : M Hyp := do
           | (``MeasureTheory.Measure, #[α, _]) =>
             h := h.add (.wo #[s!"({n}_k)_\{k\\in\\N}"] s!"${← space α}$ 上の測度の列")
           | _ =>
+            if !b.isForall then
+              if b.isConstOf ``Real then h := h.add (.wo #[s!"({n}_k)_\{k\\in\\N}"] "実数列")
+              else h := h.add (.wo #[s!"({n}_n)_\{n\\in\\N}"] s!"${← space b}$ の点列")
+              continue
             let .forallE _ a c _ := b | fail s!"列の型 {← ppExpr t}"
             let noun := if as.contains "可測" then "可測関数" else "関数"
             h := h.add (.wo #[s!"({n}_n)_\{n\\in\\N}"] s!"${← space a}$ から ${← space c}$ への{noun}の列")
@@ -1215,16 +1399,12 @@ def binderParts (xs : Array Expr) : M Hyp := do
             | _ => return false : M Bool) then
           -- 関数 `f : X → ℝ`：「$f\colon X\to\R$ を μ-可積分な非負可測関数」
           let .forallE _ a b _ := t | unreachable!
+          if b.isProp then h := h.add (.wo #[n] s!"${← space a}$ 上の性質"); continue
           let pre := String.join (as.filter (· != "可測")).toList
           let noun := if as.contains "可測" then "可測関数" else "関数"
           h := h.add (.wo #[s!"{n}\\colon {← space a}\\to {← space b}"] (pre ++ noun))
         else h := h.add (.raw (← binderDesc x))
   return h
-
-def endsAscii (s : String) : Bool := s.back == '$' || (s.back.toNat < 128 && s.back.isAlpha)
-
-def toSuru (hyp : String) : String :=
-  if endsAscii hyp then " とする" else "とする"
 
 /-- 仮定の文。∀ を含む条件があれば (a)，(b)，… と列挙し，別行立ての条件は「が成り立つとする」で受ける。 -/
 def hypText (h : Hyp) : String :=
@@ -1262,6 +1442,9 @@ def theoremTex (ty : Expr) : M String := do
     let h := (← get).incl.foldl (fun h d => h.add (.wo #[d] "包含写像")) h
     let hyp := hypText h
     let stop := finish c
+    if h.parts.isEmpty && h.displays.isEmpty then
+      if c.startsWith "\\begin" then return s!"次が成り立つ．\n{c}"
+      return s!"{c}{stop}"
     let sep := if c.startsWith "\\begin" then "\n" else ""
     return s!"{hyp}このとき，{sep}{c}{stop}"
 
@@ -1271,7 +1454,7 @@ def defTex (name : Name) (val : Expr) : M String := do
   lambdaTelescope val fun xs body => do
     let intro := hypText (← binderParts xs)
     let app := mkAppN (← mkConstWithLevelParams name) xs
-    let head ← if (predicate? app).isSome then pure "" else math app
+    let head ← if (← predM? app).isSome then pure "" else math app
     match body.getAppFnArgs with
     | (``Set.ofPred, #[ty, p]) =>
       let n := match p with | .lam n _ _ _ => n | _ => `π
@@ -1286,7 +1469,7 @@ def defTex (name : Name) (val : Expr) : M String := do
             -- 関数の集合なら「$f\colon X\to\R$」
             match (← whnfR ty) with
             | .forallE _ a b _ => pure (s!"{← math π}\\colon {← space a}\\to {← space b}", cs)
-            | _ => pure (s!"{← math π}", cs)
+            | _ => pure (s!"{← math π}\\in {← space ty}", cs)
         -- 条件がすべて数式で書けるなら内包表記で，そうでなければ列挙で
         let ms ← rest.mapM fun c => do
           if c.isForall then return none
@@ -1298,14 +1481,18 @@ def defTex (name : Name) (val : Expr) : M String := do
     | _ =>
       if ← isProp body then
         let c ← prop body
-        let tail := if c.back == '$' then " が成り立つことをいう．" else "ことをいう．"
-        -- 述語の定義は「ℱ が tight であるとは」
-        let subj ← match predicate? (mkAppN (← mkConstWithLevelParams name) xs) with
-          -- 定義される語は太字にする
-          | some (w, x) => pure s!"${← math x}$ が{spaced s!"\\textbf\{{w}}"}"
-          | none => pure s!"${head}$ "
-        if c.startsWith "\\begin{enumerate}" then return s!"{intro}{subj}であるとは，次が成り立つことをいう．\n{c}"
-        return s!"{intro}{subj}であるとは，{c}{tail}"
+        let tail := if c.back == '$' then " が成り立つことをいう．"
+          else if c.endsWith "る" || c.endsWith "つ" then "ことをいう．" else "であることをいう．"
+        -- 述語の定義は「ℱ が tight であるとは」「(f_n) が f に各点収束するとは」。定義される語は太字にする
+        let (subj, toha, nota) ← match ← predM? app with
+          | some p => pure (s!"${← subjTex p.subj}$ が{spaced (p.pre ++ s!"\\textbf\{{p.term}}")}{p.post}",
+              (if p.post != "" then "とは" else "であるとは"), p.symb)
+          | none => pure (s!"${head}$ ", "であるとは", none)
+        let nota := match nota with
+          | some n => s!"\nこのとき，${n}$ と書く．"
+          | none => ""
+        if c.startsWith "\\begin{enumerate}" then return s!"{intro}{subj}{toha}，次が成り立つことをいう．\n{c}{nota}"
+        return s!"{intro}{subj}{toha}，{c}{tail}{nota}"
       -- 関数の定義は点ごとに `f(x) := …`（`x ∈ T`）
       if let .forallE n dom _ _ ← whnfR (← inferType body) then
         return ← withLocalDeclD (if n.isAnonymous || n.hasMacroScopes then `x else n) dom fun x => do
