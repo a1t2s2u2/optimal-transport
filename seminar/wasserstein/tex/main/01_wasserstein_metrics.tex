@@ -48,7 +48,7 @@ Borel $\sigma$-代数 $\Borel(\mathcal{X})$ 上の確率測度全体を
   % lean:begin Wasserstein.moment_finite_iff/bound
   任意の $a,b\in \mathcal{X}$ に対して，
   \[
-    \int_{\mathcal{X}}d(x,b)^{p}\,\d \mu(x)\leq 2^{p-1}\,(\int_{\mathcal{X}}d(x,a)^{p}\,\d \mu(x)+d(a,b)^{p})
+    \int_{\mathcal{X}}d(x,b)^{p}\,\d \mu(x)\leq 2^{p-1}\,\biggl(\int_{\mathcal{X}}d(x,a)^{p}\,\d \mu(x)+d(a,b)^{p}\biggr)
   \]
   が成り立つ．
   % lean:end
@@ -132,26 +132,53 @@ Borel $\sigma$-代数 $\Borel(\mathcal{X})$ 上の確率測度全体を
 
 \begin{proof}
   輸送コストを，送り元と送り先から基点 $x_0$ までの距離で抑える．
-  三角不等式と補題~\ref{lem:wp-p-indep}の証明で用いた凸性の評価から，
+  三角不等式と補題~\ref{lem:wp-p-indep}の証明で用いた凸性の評価から
+  % lean:begin Wasserstein.Wp_lt_top/pointwise
+  任意の $x,y\in \mathcal{X}$ に対して，$d(x,y)^{p}\leq 2^{p-1}\,(d(x,x_0)^{p}+d(x_0,y)^{p})$．
+  % lean:end
+  直積確率測度 $\mu\otimes\nu$（定理~\ref{thm:meas-product}）について
+  % lean:begin Wasserstein.Wp_lt_top/hfst
+  任意の $A\in \Borel(\mathcal{X})$ に対して，$(\mu\otimes \nu)(A\times \mathcal{X})=\mu(A)$．
+  % lean:end
+  % lean:begin Wasserstein.Wp_lt_top/hsnd
+  任意の $B\in \Borel(\mathcal{X})$ に対して，$(\mu\otimes \nu)(\mathcal{X}\times B)=\nu(B)$．
+  % lean:end
+  すなわち
+  % lean:begin Wasserstein.Wp_lt_top/coupling
+  $\mu\otimes \nu\in \Couplings(\mu,\nu)$．
+  % lean:end
+  その周辺分布は $\mu,\nu$ なので，周辺積分公式（補題~\ref{lem:meas-marginal-integral}）より
+  % lean:begin Wasserstein.Wp_lt_top/marginal_μ
+
   \[
-    d(x,y)^p\leq2^{p-1}\bigl(d(x,x_0)^p+d(x_0,y)^p\bigr).
+    \int_{\mathcal{X}\times \mathcal{X}}d(x,x_0)^{p}\,\d (\mu\otimes \nu)(x,y)=\int_{\mathcal{X}}d(x,x_0)^{p}\,\d \mu(x)
   \]
-  直積確率測度 $\pi_0:=\mu\otimes\nu$ は $\mu,\nu$ の coupling である
-  （定理~\ref{thm:meas-product}）．その周辺分布は $\mu,\nu$ なので，
-  周辺積分公式（補題~\ref{lem:meas-marginal-integral}）より
+  が成り立つ．
+  % lean:end
+  % lean:begin Wasserstein.Wp_lt_top/marginal_ν
+
   \[
-    \begin{aligned}
-      \int_{\mathcal{X}\times\mathcal{X}}d(x,y)^p\,\d\pi_0(x,y)
-      &\leq2^{p-1}\left(
-        \int_\mathcal{X}d(x,x_0)^p\,\d\mu(x)
-        +\int_\mathcal{X}d(x_0,y)^p\,\d\nu(y)
-      \right)\\
-      &<\infty.
-    \end{aligned}
+    \int_{\mathcal{X}\times \mathcal{X}}d(x_0,y)^{p}\,\d (\mu\otimes \nu)(x,y)=\int_{\mathcal{X}}d(x_0,y)^{p}\,\d \nu(y)
   \]
-  最後の不等式は $\mu,\nu\in\Pp{p}(\mathcal{X})$ による．
-  こうして有限のコストをもつ coupling が一つ得られたので，
-  その下限から定まる $\Wass_p(\mu,\nu)$ も有限である．
+  が成り立つ．
+  % lean:end
+  したがって，$\mu,\nu\in\Pp{p}(\mathcal{X})$ とあわせて
+  % lean:begin Wasserstein.Wp_lt_top/estimate
+
+  \[
+    \int_{\mathcal{X}\times \mathcal{X}}d(x,y)^{p}\,\d (\mu\otimes \nu)(x,y)\leq 2^{p-1}\,\biggl(\int_{\mathcal{X}}d(x,x_0)^{p}\,\d \mu(x)+\int_{\mathcal{X}}d(x_0,y)^{p}\,\d \nu(y)\biggr)<\infty
+  \]
+  が成り立つ．
+  % lean:end
+  有限のコストをもつ coupling が一つ得られたので，下限の定義より
+  % lean:begin Wasserstein.Wp_lt_top/inf_le
+
+  \[
+    \Wass_{p}(\mu,\nu)\leq \biggl(\int_{\mathcal{X}\times \mathcal{X}}d(x,y)^{p}\,\d (\mu\otimes \nu)(x,y)\biggr)^{1/p}
+  \]
+  が成り立つ．
+  % lean:end
+  右辺は有限なので，$\Wass_p(\mu,\nu)$ も有限である．
 \end{proof}
 
 \section{最適 coupling の存在}
@@ -229,29 +256,25 @@ $\int d^p\,\d\pi$ と略記する．また，弱収束の定義
 \end{lemma}
 
 \begin{proof}
-  $\varepsilon>0$ とする．$A,B$ の tightness より，compact 集合
-  $K\subset\mathcal{X}$，$L\subset\mathcal{Y}$ を
-  \[
-    \eta(\mathcal{X}\setminus K)\leq\frac{\varepsilon}{2}
-    \quad(\forall\eta\in A),
-    \qquad
-    \rho(\mathcal{Y}\setminus L)\leq\frac{\varepsilon}{2}
-    \quad(\forall\rho\in B)
-  \]
+  正の数 $\varepsilon$ をとる．$A,B$ の tightness より，compact 集合 $K$，$L$ を
+  % lean:begin Wasserstein.plans_tight/hKA
+  任意の $\eta\in A$ に対して，$\eta(\mathcal{X}\setminus K)\leq \varepsilon/2$．
+  % lean:end
+  % lean:begin Wasserstein.plans_tight/hLB
+  任意の $\eta\in B$ に対して，$\eta(\mathcal{Y}\setminus L)\leq \varepsilon/2$．
+  % lean:end
   となるように選ぶ．
-  任意の $\pi\in\Couplings(A,B)$ を取り，その二つの周辺分布を
-  $\eta\in A$，$\rho\in B$ とする．
-  $(x,y)$ が $K\times L$ の外にあるなら，$x$ が $K$ の外にあるか，
-  $y$ が $L$ の外にある．したがって
-  \[
-    \begin{aligned}
-      \pi\bigl((\mathcal{X}\times\mathcal{Y})\setminus(K\times L)\bigr)
-      &\leq\eta(\mathcal{X}\setminus K)+\rho(\mathcal{Y}\setminus L)\\
-      &\leq\varepsilon.
-    \end{aligned}
-  \]
-  同じ compact 集合 $K\times L$ で，すべての $\pi\in\Couplings(A,B)$ に
-  対してこの評価が成り立つので，$\Couplings(A,B)$ は tight である．
+  任意の $\pi\in\Couplings(A,B)$ をとり，その二つの周辺分布を $\eta\in A$，$\rho\in B$ とする．
+  $K\times L$ の外の点は，第1成分が $K$ の外にあるか，第2成分が $L$ の外にある．
+  % lean:begin Wasserstein.plans_tight/outside
+  $(\mathcal{X}\times \mathcal{Y})\setminus (K\times L)\subset ((\mathcal{X}\setminus K)\times \mathcal{Y})\cup (\mathcal{X}\times (\mathcal{Y}\setminus L))$．
+  % lean:end
+  したがって，周辺分布の条件より
+  % lean:begin Wasserstein.plans_tight/estimate
+  $\pi((\mathcal{X}\times \mathcal{Y})\setminus (K\times L))\leq \pi((\mathcal{X}\setminus K)\times \mathcal{Y})+\pi(\mathcal{X}\times (\mathcal{Y}\setminus L))=\eta(\mathcal{X}\setminus K)+\rho(\mathcal{Y}\setminus L)\leq \varepsilon/2+\varepsilon/2=\varepsilon$．
+  % lean:end
+  同じ compact 集合 $K\times L$ で，すべての $\pi\in\Couplings(A,B)$ に対してこの評価が成り立つので，
+  $\Couplings(A,B)$ は tight である．
 \end{proof}
 
 \begin{theorem}{$\Wass_p$ の最適 coupling の存在（Villani Thm 4.1；pp.~43--45）}{wp-optimal-coupling-existence}
@@ -338,7 +361,7 @@ $\int d^p\,\d\pi$ と略記する．また，弱収束の定義
 
 \begin{lemma}{接着補題（gluing lemma；Villani (2009) pp.~11--12）}{wp-gluing}
   % lean:begin Wasserstein.gluing
-  $\mathcal{X},\mathcal{Y},\mathcal{Z}$ を Polish 空間，$\mu\in \Prob(\mathcal{X})$，$\nu\in \Prob(\mathcal{Y})$，$\xi\in \Prob(\mathcal{Z})$，$\pi\in \Couplings(\mu,\nu)$，$\sigma\in \Couplings(\nu,\xi)$ とする．このとき，ある $\gamma\in\Prob(\mathcal{X}\times \mathcal{Y}\times \mathcal{Z})$ が存在して，任意の $A\in \Borel(\mathcal{X})$，$B\in \Borel(\mathcal{Y})$，$C\in \Borel(\mathcal{Z})$ に対して，$\gamma(A\times B\times \mathcal{Z})=\pi(A\times B)$，かつ$\gamma(\mathcal{X}\times B\times C)=\sigma(B\times C)$．
+  $\mathcal{X},\mathcal{Y},\mathcal{Z}$ を Polish 空間，$\mu\in \Prob(\mathcal{X})$，$\nu\in \Prob(\mathcal{Y})$，$\xi\in \Prob(\mathcal{Z})$，$\pi\in \Couplings(\mu,\nu)$，$\sigma\in \Couplings(\nu,\xi)$ とする．このとき，ある $\gamma\in\Prob(\mathcal{X}\times \mathcal{Y}\times \mathcal{Z})$ が存在して，任意の $A\in \Borel(\mathcal{X})$，$B\in \Borel(\mathcal{Y})$，$C\in \Borel(\mathcal{Z})$ に対して，$\gamma(A\times B\times \mathcal{Z})=\pi(A\times B)$，かつ $\gamma(\mathcal{X}\times B\times C)=\sigma(B\times C)$．
   % lean:end
   すなわち，$\gamma$ の第 $1,2$ 成分の周辺分布が $\pi$ に，
   第 $2,3$ 成分の周辺分布が $\sigma$ に一致する．

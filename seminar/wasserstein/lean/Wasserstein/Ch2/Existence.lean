@@ -81,27 +81,29 @@ theorem plans_tight {X Y : Type*}
     (hAt : IsTight A) (hBt : IsTight B) :
     IsTight (⋃ μ ∈ A, ⋃ ν ∈ B, Couplings μ ν) := by
   intro ε hε
-  -- A, B の tightness から compact 集合 K, L を ε/2 で選ぶ
+  -- tex: A, B の tightness から compact 集合 K, L を ε/2 で選ぶ
   obtain ⟨K, hK, hKA⟩ := hAt (ε / 2) (by positivity)
   obtain ⟨L, hL, hLB⟩ := hBt (ε / 2) (by positivity)
   refine ⟨K ×ˢ L, hK.prod hL, ?_⟩
-  -- 任意の π ∈ Π(A,B) とその周辺分布 η ∈ A, ρ ∈ B
+  -- tex: 任意の π ∈ Π(A,B) とその周辺分布 η ∈ A, ρ ∈ B
   intro π hπ
   simp only [mem_iUnion, exists_prop] at hπ
   obtain ⟨η, hη, ρ, hρ, -, hfst, hsnd⟩ := hπ
-  -- (x,y) が K×L の外にあるなら，x が K の外にあるか y が L の外にある
-  have hsub : univ \ K ×ˢ L ⊆ (univ \ K) ×ˢ univ ∪ univ ×ˢ (univ \ L) := by
+  -- tex: (x,y) が K×L の外にあるなら，x が K の外にあるか y が L の外にある
+  have outside : univ \ K ×ˢ L ⊆ (univ \ K) ×ˢ univ ∪ univ ×ˢ (univ \ L) := by
     intro z hz
     simp only [Set.mem_sdiff, mem_univ, true_and, mem_prod, mem_union] at hz ⊢
     tauto
-  calc π (univ \ K ×ˢ L) ≤ π ((univ \ K) ×ˢ univ ∪ univ ×ˢ (univ \ L)) := measure_mono hsub
-    _ ≤ π ((univ \ K) ×ˢ univ) + π (univ ×ˢ (univ \ L)) := measure_union_le _ _
-    _ = η (univ \ K) + ρ (univ \ L) := by
-        rw [hfst _ (MeasurableSet.univ.diff hK.isClosed.measurableSet),
-          hsnd _ (MeasurableSet.univ.diff hL.isClosed.measurableSet)]
-    _ ≤ ENNReal.ofReal (ε / 2) + ENNReal.ofReal (ε / 2) := add_le_add (hKA η hη) (hLB ρ hρ)
-    _ = ENNReal.ofReal ε := by
-        rw [← ENNReal.ofReal_add (by positivity) (by positivity), add_halves]
+  have estimate : π (univ \ K ×ˢ L) ≤ π ((univ \ K) ×ˢ univ) + π (univ ×ˢ (univ \ L)) ∧
+      π ((univ \ K) ×ˢ univ) + π (univ ×ˢ (univ \ L)) = η (univ \ K) + ρ (univ \ L) ∧
+      η (univ \ K) + ρ (univ \ L) ≤ ENNReal.ofReal (ε / 2) + ENNReal.ofReal (ε / 2) ∧
+      ENNReal.ofReal (ε / 2) + ENNReal.ofReal (ε / 2) = ENNReal.ofReal ε :=
+    ⟨(measure_mono outside).trans (measure_union_le _ _),
+      by rw [hfst _ (MeasurableSet.univ.diff hK.isClosed.measurableSet),
+        hsnd _ (MeasurableSet.univ.diff hL.isClosed.measurableSet)],
+      add_le_add (hKA η hη) (hLB ρ hρ),
+      by rw [← ENNReal.ofReal_add (by positivity) (by positivity), add_halves]⟩
+  exact estimate.1.trans (estimate.2.1.le.trans (estimate.2.2.1.trans estimate.2.2.2.le))
 
 /-- **[tex: thm:wp-optimal-coupling-existence]** `W_p` の最適 coupling の存在（Villani Thm 4.1）。 -/
 theorem optimal_coupling_exists {X : Type*}

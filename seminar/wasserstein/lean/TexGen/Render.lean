@@ -203,8 +203,15 @@ def nonnegFn? (t : Expr) : Option Expr :=
   | _ => none
 
 /-- `t` が非負と分かるか：明らかに非負な形か，文脈に仮定 `0 ≤ t` または `∀ x, 0 ≤ f x`（`t = f a`）がある。 -/
-def nonneg (t : Expr) : M Bool := do
+partial def nonneg (t : Expr) : M Bool := do
   if obviouslyNonneg t then return true
+  -- 非負なものの商・積・和（`ε / 2` など）
+  match t.getAppFnArgs with
+  | (``HDiv.hDiv, #[_, _, _, _, a, b]) | (``HMul.hMul, #[_, _, _, _, a, b])
+  | (``HAdd.hAdd, #[_, _, _, _, a, b]) =>
+    if (← nonneg a) && (← nonneg b) then return true
+  | (``OfNat.ofNat, _) => return true
+  | _ => pure ()
   for d in ← getLCtx do
     if d.isImplementationDetail then continue
     let ty ← instantiateMVars d.type
@@ -313,7 +320,7 @@ partial def math (e : Expr) : M String := do
   | (``Nat.cast, #[_, _, k]) => math k
   | (``Inter.inter, #[_, _, a, b]) => return s!"{← math a}\\cap {← math b}"
   | (``Max.max, #[α, _, a, b]) =>
-    if (← whnfR α).isAppOf ``Set then return s!"{← math a}\\cup {← math b}"
+    if (← whnfR α).isAppOf ``Set then return s!"{← setAtom a}\\cup {← setAtom b}"
     return s!"\\max\\\{{← math a},{← math b}\\}"
   | (``HSub.hSub, #[_, _, _, _, a, b]) => return s!"{← math a}-{← atom b 2}"
   | (``Neg.neg, #[_, _, a]) => return s!"-{← atom a 2}"
@@ -357,7 +364,7 @@ partial def math (e : Expr) : M String := do
   | (``Min.min, #[α, _, a, b]) =>
     unless (← whnfR α).isAppOf ``Set do fail "集合以外の min"
     return s!"{← math a}\\cap {← math b}"
-  | (``SDiff.sdiff, #[_, _, a, b]) => return s!"{← math a}\\setminus {← math b}"
+  | (``SDiff.sdiff, #[_, _, a, b]) => return s!"{← setAtom a}\\setminus {← setAtom b}"
   | (``Set.Nonempty, #[_, a]) => return s!"{← math a}\\neq\\emptyset"
   | (``Singleton.singleton, #[_, _, _, a]) => return s!"\\\{{← math a}\\}"
   | (``MeasureTheory.Measure.prod, #[_, _, _, _, μ, ν]) => return s!"{← math μ}\\otimes {← math ν}"
@@ -372,7 +379,10 @@ partial def math (e : Expr) : M String := do
     withLocalDeclD n ty fun k => do
       return s!"{← math (body.instantiate1 k)}\\to {← math l'.appArg!}\\ ({texName n}\\to\\infty)"
   | (``Prod.mk, #[_, _, a, b]) => return s!"({← math a},{← math b})"
-  | (``SProd.sprod, #[_, _, _, _, a, b]) => return s!"{← math a}\\times {← math b}"
+  | (``SProd.sprod, #[_, _, _, _, a, b]) =>
+    -- 右結合の直積 `A × (B × C)` は `A × B × C` と書く
+    let r ← if b.isAppOf ``SProd.sprod then math b else setAtom b
+    return s!"{← setAtom a}\\times {r}"
   | (``HPow.hPow, #[_, _, _, _, a, b]) => return s!"{← atom a}^\{{← math b}}"
   | (``HDiv.hDiv, #[_, _, _, _, a, b]) => return s!"{← atom a 2}/{← atom b 3}"
   | (``HMul.hMul, #[_, _, _, _, a, b]) => return s!"{← atom a 2}\\,{← atom b 2}"
@@ -437,11 +447,11 @@ partial def math (e : Expr) : M String := do
     -- 基点 x₀ を落とさず明示する
     return s!"\\Pp\{{← math p}}({← space α};{← math x₀})"
   | (`Wasserstein.moment, #[α, _, _, _, p, x₀, μ]) =>
-    return s!"\\int_\{{← space α}}d(x,{← math x₀})^\{{← math p}}\\,\\d {← math μ}(x)"
+    return s!"\\int_\{{← space α}}d(x,{← math x₀})^\{{← math p}}\\,\\d {← measureName μ}(x)"
   | (`Wasserstein.Wp, #[_, _, _, _, p, μ, ν]) => return s!"\\Wass_\{{← math p}}({← math μ},{← math ν})"
   | (`Wasserstein.W, #[_, _, _, _, p, μ, ν]) => return s!"\\Wass_\{{← math p}}({← math μ},{← math ν})"
   | (`Wasserstein.cost, #[α, _, _, _, p, π]) =>
-    return s!"\\int_\{{← space α}\\times {← space α}}d(x,y)^\{{← math p}}\\,\\d {← math π}(x,y)"
+    return s!"\\int_\{{← space α}\\times {← space α}}d(x,y)^\{{← math p}}\\,\\d {← measureName π}(x,y)"
   -- 非負関数の積分 `∫⁻ y in B, f y ∂ν`
   | (``MeasureTheory.lintegral, #[_, _, μ, f]) => lintegral μ f
   -- 実数値関数の積分 `∫ x in A, u x ∂μ`
@@ -462,6 +472,14 @@ partial def math (e : Expr) : M String := do
   -- 内包表記
   | (``Set.ofPred, #[ty, p]) => setBuilder ty p
   | (c, _) => fail s!"対応表にない定数 {c}（式 {← ppExpr e}）"
+
+/-- 集合演算（直積・合併・差）の項は括弧で囲む。直積空間全体 `𝒳 × 𝒴` も同様。 -/
+partial def setAtom (e : Expr) : M String := do
+  let m ← math e
+  let ops := [``SProd.sprod, ``SDiff.sdiff, ``Union.union, ``Max.max, ``Inter.inter, ``Min.min]
+  if ops.any (e.isAppOf ·) then return s!"({m})"
+  if e.isAppOf ``Set.univ && (m.splitOn "\\times").length > 1 then return s!"({m})"
+  return m
 
 /-- `fun x => b` を `x ↦ b` にする。直積の変数が座標 `z.1`，`z.2` だけを通して使われるなら `(x,y) ↦ b`。 -/
 partial def lamTex (n : Name) (ty body : Expr) : M String := do
@@ -488,7 +506,7 @@ partial def atom (e : Expr) (lvl : Nat := 4) : M String := do
     | some ``HPow.hPow => 3
     | some ``MeasureTheory.Measure.map | some ``MeasureTheory.Measure.prod | some ``Function.comp => 0
     | _ => 5
-  if hasInt s && lvl ≥ 3 then return s!"\\biggl({s}\\biggr)"
+  if hasInt s && (lvl ≥ 3 || prec < lvl) then return s!"\\biggl({s}\\biggr)"
   if prec < lvl then return s!"({s})"
   return s
 

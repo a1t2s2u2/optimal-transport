@@ -1114,7 +1114,7 @@
       {
         "name": "Wasserstein.optimal_coupling_exists",
         "file": "seminar/wasserstein/lean/Wasserstein/Ch2/Existence.lean",
-        "line": 106,
+        "line": 108,
         "source": "theorem optimal_coupling_exists {X : Type*}\n    [MetricSpace X] [MeasurableSpace X] [BorelSpace X] [CompleteSpace X] [TopologicalSpace.SeparableSpace X]\n    {p : ℝ} (hp : 1 ≤ p) (x₀ : X) {μ ν : Measure X} (hμ : μ ∈ Pp p x₀) (hν : ν ∈ Pp p x₀) :\n    ∃ πstar ∈ Couplings μ ν, Wp p μ ν = cost p πstar ^ (1 / p)",
         "type": "∀ {X : Type u_1} [inst : MetricSpace X] [inst_1 : MeasurableSpace X] [inst_2 : BorelSpace X] [CompleteSpace X]\n  [TopologicalSpace.SeparableSpace X] {p : ℝ},\n  1 ≤ p →\n    ∀ (x₀ : X) {μ ν : Measure X}, μ ∈ Pp p x₀ → ν ∈ Pp p x₀ → ∃ πstar ∈ Couplings μ ν, Wp p μ ν = cost p πstar ^ (1 / p)"
       }

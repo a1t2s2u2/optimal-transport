@@ -180,25 +180,25 @@
   "lem:wp-finite": {
     "kind": "proof",
     "tex": "f9f45ece07025278",
-    "texProof": "0b20a57a639bd89c",
+    "texProof": "7209629cab3a7c2f",
     "lean": "40fbd58d46f2a8ab"
   },
   "lem:wp-gluing": {
     "kind": "proof",
-    "tex": "bee2916a6c0ac8c6",
+    "tex": "02ac398e788c0e3d",
     "texProof": "6772fd4f69a3ddc2",
     "lean": "35ccc8ba06481ce5"
   },
   "lem:wp-p-indep": {
     "kind": "proof",
     "tex": "c74329f308376ce5",
-    "texProof": "330f689799ef5f8b",
+    "texProof": "7eaf141f4f4c901e",
     "lean": "3796243830fbc699"
   },
   "lem:wp-plans-tight": {
     "kind": "proof",
     "tex": "2bc80b76153c30f1",
-    "texProof": "47322504352f1ed0",
+    "texProof": "8e876ab2510d6cc5",
     "lean": "c3bc3bdd71452a5c"
   },
   "prop:wp-diagonal-coupling": {
