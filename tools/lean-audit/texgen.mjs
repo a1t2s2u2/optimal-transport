@@ -200,5 +200,6 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const { errors, count, unconverted } = texgen(seminar, { write });
   console.log(`生成部分 ${count} 件${write ? "を更新した" : "を検査した"}（段のない証明 ${unconverted} 件）`);
   for (const e of errors) console.log(e);
-  if (errors.length) process.exit(1);
+  if (unconverted) console.log(`段のない証明が ${unconverted} 件ある（TEXGEN_LIST=1 で一覧）。証明も Lean の段から生成する`);
+  if (errors.length || unconverted) process.exit(1);
 }
