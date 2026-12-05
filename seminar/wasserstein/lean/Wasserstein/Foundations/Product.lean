@@ -84,11 +84,13 @@ theorem change_of_variables {T : Ω → Ω'} (hT : Measurable T) (μ : Measure �
     (∀ f : Ω' → ℝ≥0∞, Measurable f →
       ∫⁻ y, f y ∂(Measure.map T μ) = ∫⁻ x, f (T x) ∂μ) ∧
     (∀ f : Ω' → ℝ, Measurable f →
-      (Integrable f (Measure.map T μ) ↔ Integrable (f ∘ T) μ) ∧
+      (Integrable f (Measure.map T μ) ↔ Integrable (f ∘ T) μ)) ∧
+    (∀ f : Ω' → ℝ, Measurable f → Integrable (f ∘ T) μ →
       ∫ y, f y ∂(Measure.map T μ) = ∫ x, f (T x) ∂μ) := by
   -- 像測度の定義式 `(μ ∘ T⁻¹)(B) = μ(T⁻¹(B))`
   have h := (pushforward_spec hT μ).1
-  exact ⟨lintegral_comp_of_preimage hT h, integral_comp_of_preimage hT h⟩
+  exact ⟨lintegral_comp_of_preimage hT h, fun f hf => (integral_comp_of_preimage hT h f hf).1,
+    fun f hf _ => (integral_comp_of_preimage hT h f hf).2⟩
 
 end
 

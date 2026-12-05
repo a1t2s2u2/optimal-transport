@@ -30,11 +30,11 @@ theorem pi_lambda (𝒞 𝒟 : Set (Set Ω)) (hC : IsPiSystemTex 𝒞) (hD : IsL
     (fun f hdisj _ hf => hD.2.2 f hf hdisj) A hA
 
 /-- **[tex: thm:meas-uniqueness]** 有限測度の一致定理。 -/
-theorem measure_eq_of_piSystem {m : MeasurableSpace Ω} (C : Set (Set Ω))
-    (hm : m = MeasurableSpace.generateFrom C) (hC : IsPiSystemTex C)
+theorem measure_eq_of_piSystem {m : MeasurableSpace Ω} (𝒞 : Set (Set Ω))
+    (hm : m = MeasurableSpace.generateFrom 𝒞) (hC : IsPiSystemTex 𝒞)
     (μ ν : Measure Ω) [IsFiniteMeasure μ] [IsFiniteMeasure ν]
-    (huniv : μ univ = ν univ) (hCeq : ∀ A ∈ C, μ A = ν A) : μ = ν := by
-  -- tex: D := {A ∈ σ(C) | μ(A) = ν(A)} とおく
+    (huniv : μ univ = ν univ) (hCeq : ∀ A ∈ 𝒞, μ A = ν A) : μ = ν := by
+  -- tex: D := {A ∈ σ(𝒞) | μ(A) = ν(A)} とおく
   set D : Set (Set Ω) := {A | MeasurableSet[m] A ∧ μ A = ν A} with hD_def
   have hD : IsLambdaSystem D := by
     -- tex: 全測度の一致から Ω ∈ D
@@ -49,12 +49,12 @@ theorem measure_eq_of_piSystem {m : MeasurableSpace Ω} (C : Set (Set Ω))
       refine ⟨MeasurableSet.iUnion fun n => (hA n).1, ?_⟩
       rw [measure_iUnion hdisj (fun n => (hA n).1), measure_iUnion hdisj (fun n => (hA n).1)]
       exact tsum_congr fun n => (hA n).2
-  -- tex: C ⊆ D
-  have hCD : C ⊆ D := fun A hA =>
+  -- tex: 𝒞 ⊆ D
+  have hCD : 𝒞 ⊆ D := fun A hA =>
     ⟨by rw [hm]; exact MeasurableSpace.measurableSet_generateFrom hA, hCeq A hA⟩
   -- tex: Dynkin の定理（thm:meas-pi-lambda）から結論を得る
   refine Measure.ext fun A hA => ?_
-  exact (pi_lambda C D hC hD hCD A (by rw [← hm]; exact hA)).2
+  exact (pi_lambda 𝒞 D hC hD hCD A (by rw [← hm]; exact hA)).2
 
 variable [MeasurableSpace Ω]
 

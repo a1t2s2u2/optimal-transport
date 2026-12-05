@@ -339,8 +339,8 @@ variable {X : Type*} [MetricSpace X] [MeasurableSpace X] [BorelSpace X]
 
 /-- **[tex: lem:meas-countable-generator]** 可分距離空間には Borel σ-代数を生成する可算な π-系が存在する。 -/
 theorem countable_generator [TopologicalSpace.SeparableSpace X] :
-    ∃ E : Set (Set X), E.Countable ∧ IsPiSystemTex E ∧
-      (inferInstance : MeasurableSpace X) = MeasurableSpace.generateFrom E := by
+    ∃ ℰ : Set (Set X), ℰ.Countable ∧ IsPiSystemTex ℰ ∧
+      (inferInstance : MeasurableSpace X) = MeasurableSpace.generateFrom ℰ := by
   -- `D ⊂ 𝒳`：可算稠密集合
   obtain ⟨D, hDc, hDd⟩ := TopologicalSpace.exists_countable_dense X
   -- `𝓤 := {B_q(z) | z ∈ D, q ∈ ℚ, q > 0}` は可算
