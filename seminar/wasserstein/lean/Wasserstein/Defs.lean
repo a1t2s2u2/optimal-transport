@@ -38,7 +38,7 @@ def IsLambdaSystem (D : Set (Set Ω)) : Prop :=
     ∀ A : ℕ → Set Ω, (∀ n, A n ∈ D) → Pairwise (fun m n => Disjoint (A m) (A n)) → (⋃ n, A n) ∈ D
 
 /-- **[tex: def:meas-absolute-continuity]** 零集合による絶対連続性 `ν ≪ μ`。 -/
-def AbsCont [MeasurableSpace Ω] (ν μ : Measure Ω) : Prop :=
+def AbsCont {X : Type*} [MeasurableSpace X] (ν μ : Measure X) : Prop :=
   ∀ A, MeasurableSet A → μ A = 0 → ν A = 0
 
 end Measure

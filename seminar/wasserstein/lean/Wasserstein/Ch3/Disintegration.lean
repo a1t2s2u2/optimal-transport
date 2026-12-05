@@ -622,10 +622,8 @@ private lemma step7_dynkin (π : Measure (K × Y)) [IsFiniteMeasure π] (lam : Y
 
 end CompactCase3
 
-/-- **[tex: lem:dis-compact]** compact な場合の分解。
-（`K × 𝒴` 上の測度は Mathlib の直積 σ-代数上の測度として書く。`K` は第2可算なので，
-直積 σ-代数は `Borel(K × 𝒴)` と一致する。） -/
-theorem disintegration_compact {K Y : Type*} [MetricSpace K] [CompactSpace K] [Nonempty K]
+-- 第2周辺分布を像測度で与えた形（証明の本体）
+private theorem disintegration_compact_map {K Y : Type*} [MetricSpace K] [CompactSpace K] [Nonempty K]
     [MeasurableSpace K] [BorelSpace K] [MetricSpace Y] [MeasurableSpace Y] [BorelSpace Y]
     (π : Measure (K × Y)) [IsFiniteMeasure π] :
     ∃ lam : Y → Measure K, (∀ y, IsProbabilityMeasure (lam y)) ∧
@@ -672,6 +670,24 @@ section General
 variable {X Y : Type*}
   [MetricSpace X] [MeasurableSpace X] [BorelSpace X] [CompleteSpace X] [TopologicalSpace.SeparableSpace X]
   [MetricSpace Y] [MeasurableSpace Y] [BorelSpace Y] [CompleteSpace Y] [TopologicalSpace.SeparableSpace Y]
+
+
+/-- **[tex: lem:dis-compact]** compact な場合の分解。
+（`K × 𝒴` 上の測度は Mathlib の直積 σ-代数上の測度として書く。`K` は第2可算なので，
+直積 σ-代数は `Borel(K × 𝒴)` と一致する。） -/
+theorem disintegration_compact {K Y : Type*} [MetricSpace K] [CompactSpace K] [Nonempty K]
+    [MeasurableSpace K] [BorelSpace K] [MetricSpace Y] [MeasurableSpace Y] [BorelSpace Y]
+    (π : Measure (K × Y)) [IsFiniteMeasure π]
+    (ν : Measure Y) (hν : ∀ B, MeasurableSet B → ν B = π (univ ×ˢ B)) :
+    ∃ lam : Y → Measure K, (∀ y, IsProbabilityMeasure (lam y)) ∧
+      (∀ A, MeasurableSet A → Measurable (fun y => lam y A)) ∧
+      ∀ A B, MeasurableSet A → MeasurableSet B →
+        π (A ×ˢ B) = ∫⁻ y in B, lam y A ∂ν := by
+  -- tex の ν(B) := π(K × B) は第2成分への像測度に等しい
+  have hνeq : ν = Measure.map Prod.snd π := Measure.ext fun B hB => by
+    rw [hν B hB, Measure.map_apply measurable_snd hB, univ_prod]
+  subst hνeq
+  exact disintegration_compact_map π
 
 /-- `[0,∞]` 値の可測関数の級数は可測（部分和の上限）。 -/
 private lemma measurable_tsum_ennreal {f : ℕ → Y → ℝ≥0∞} (hf : ∀ n, Measurable (f n)) :
@@ -739,7 +755,7 @@ private lemma step2_piece (π : Measure (X × Y)) [IsProbabilityMeasure π] {K' 
     rw [Measure.map_apply measurable_snd hB, ← univ_prod, ← preimage_univ (f := Subtype.val),
       hρ_rect univ B MeasurableSet.univ, hνE_apply B hB, univ_inter]
   -- 補題 dis-compact を `K = K'` として適用する
-  obtain ⟨lamt, hlamt, hlamtm, hlamtf⟩ := disintegration_compact ρ
+  obtain ⟨lamt, hlamt, hlamtm, hlamtf⟩ := disintegration_compact_map ρ
   -- `λ^{(n)}_y(A) := λ̃^{(n)}_y(A ∩ K')` によって `𝒳` 上に延長する
   refine ⟨fun y => Measure.map Subtype.val (lamt y),
     fun y => (pushforward_spec measurable_subtype_coe (lamt y)).2 (hlamt y), fun A hA => ?_,
@@ -956,7 +972,7 @@ private theorem disintegration_map {X Y : Type*}
       rw [lintegral_congr_ae hae, lintegral_tsum hmeas, hsplit A B hA hB]
       refine tsum_congr fun n => ?_
       rw [hlamnf n A B hA hB]
-      have hdi := density_integral ν (νn n) (h n) (hhm n) (hhB n)
+      have hdi := density_integral ν (νn n) (h n) (hhm n) (hh0 n) (hhB n)
         (B.indicator fun y => lamn n y A) ((hlamnm n A hA).indicator hB)
       rw [lintegral_indicator hB] at hdi
       rw [hdi, ← lintegral_indicator hB]

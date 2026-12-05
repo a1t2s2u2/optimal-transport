@@ -288,7 +288,7 @@ theorem radon_nikodym (μ ν : Measure X) [IsFiniteMeasure μ] [IsFiniteMeasure 
     ← hfν A hA, ← hgν A hA]
 
 /-- **[tex: cor:rn-density-integral]** 密度による積分の書き換え。 -/
-theorem density_integral (μ ν : Measure X) (f : X → ℝ) (hf : Measurable f)
+theorem density_integral (μ ν : Measure X) (f : X → ℝ) (hf : Measurable f) (_hf0 : ∀ x, 0 ≤ f x)
     (hfν : ∀ A, MeasurableSet A → ν A = ∫⁻ x in A, ENNReal.ofReal (f x) ∂μ) :
     ∀ g : X → ℝ≥0∞, Measurable g → ∫⁻ x, g x ∂ν = ∫⁻ x, g x * ENNReal.ofReal (f x) ∂μ := by
   -- 補題 integral_formula を (μ, π, w) := (ν, μ, f) として用いる
