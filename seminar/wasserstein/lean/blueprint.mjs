@@ -100,6 +100,9 @@ export default {
     "lem:meas-closed-approx": { lean: ["Wasserstein.closed_approx"], kind: "proof" },
     "rem:meas-dirac": { lean: ["Wasserstein.dirac_spec"], kind: "proof" },
     "rem:meas-measurable-ops": { kind: "none", reason: "測度論の標準的事実。Mathlib の補題として使う" },
+    "def:meas-pi-lambda-system": {
+      lean: ["Wasserstein.IsPiSystemTex", "Wasserstein.IsLambdaSystem"], kind: "def",
+    },
     "thm:meas-pi-lambda": { lean: ["Wasserstein.pi_lambda"], kind: "known" },
     "thm:meas-uniqueness": { lean: ["Wasserstein.measure_eq_of_piSystem"], kind: "proof" },
     "def:meas-indicator": {

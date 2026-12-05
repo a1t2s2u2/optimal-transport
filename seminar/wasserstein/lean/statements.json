@@ -79,6 +79,25 @@
     "reason": "Mathlib の Metric.ball と IsOpen をそのまま使う",
     "decls": []
   },
+  "def:meas-pi-lambda-system": {
+    "kind": "def",
+    "decls": [
+      {
+        "name": "Wasserstein.IsPiSystemTex",
+        "file": "seminar/wasserstein/lean/Wasserstein/Defs.lean",
+        "line": 31,
+        "source": "def IsPiSystemTex (𝒞 : Set (Set Ω)) : Prop :=\n  𝒞.Nonempty ∧ ∀ A ∈ 𝒞, ∀ B ∈ 𝒞, A ∩ B ∈ 𝒞",
+        "type": "{Ω : Type u_1} → Set (Set Ω) → Prop"
+      },
+      {
+        "name": "Wasserstein.IsLambdaSystem",
+        "file": "seminar/wasserstein/lean/Wasserstein/Defs.lean",
+        "line": 35,
+        "source": "def IsLambdaSystem (𝒟 : Set (Set Ω)) : Prop :=\n  univ ∈ 𝒟 ∧ (∀ A ∈ 𝒟, univ \\ A ∈ 𝒟) ∧\n    ∀ A : ℕ → Set Ω, (∀ n, A n ∈ 𝒟) → Pairwise (fun m n => Disjoint (A m) (A n)) → (⋃ n, A n) ∈ 𝒟",
+        "type": "{Ω : Type u_1} → Set (Set Ω) → Prop"
+      }
+    ]
+  },
   "def:meas-pointwise-convergence": {
     "kind": "none",
     "reason": "各点の Tendsto として直接書く",
@@ -113,8 +132,8 @@
         "name": "Wasserstein.IsTight",
         "file": "seminar/wasserstein/lean/Wasserstein/Defs.lean",
         "line": 67,
-        "source": "def IsTight (F : Set (Measure X)) : Prop :=\n  ∀ ε : ℝ, 0 < ε → ∃ K : Set X, IsCompact K ∧ ∀ η ∈ F, η (univ \\ K) ≤ ENNReal.ofReal ε",
-        "type": "{X : Type u_1} → [MetricSpace X] → [inst : MeasurableSpace X] → Set (Measure X) → Prop"
+        "source": "def IsTight [BorelSpace X] (ℱ : Set (Measure X)) : Prop :=\n  ∀ ε : ℝ, 0 < ε → ∃ K : Set X, IsCompact K ∧ ∀ η ∈ ℱ, η (univ \\ K) ≤ ENNReal.ofReal ε",
+        "type": "{X : Type u_1} → [inst : MetricSpace X] → [inst_1 : MeasurableSpace X] → [BorelSpace X] → Set (Measure X) → Prop"
       }
     ]
   },
@@ -126,8 +145,8 @@
         "name": "Wasserstein.WeakConv",
         "file": "seminar/wasserstein/lean/Wasserstein/Defs.lean",
         "line": 63,
-        "source": "def WeakConv (η : ℕ → Measure X) (η' : Measure X) : Prop :=\n  ∀ f ∈ Cb X, Tendsto (fun n => ∫ x, f x ∂(η n)) atTop (𝓝 (∫ x, f x ∂η'))",
-        "type": "{X : Type u_1} → [MetricSpace X] → [inst : MeasurableSpace X] → (ℕ → Measure X) → Measure X → Prop"
+        "source": "def WeakConv [BorelSpace X] (ηs : ℕ → Measure X) (η : Measure X) : Prop :=\n  ∀ f ∈ Cb X, Tendsto (fun k => ∫ x, f x ∂(ηs k)) atTop (𝓝 (∫ x, f x ∂η))",
+        "type": "{X : Type u_1} →\n  [inst : MetricSpace X] → [inst_1 : MeasurableSpace X] → [BorelSpace X] → (ℕ → Measure X) → Measure X → Prop"
       }
     ]
   },
@@ -326,7 +345,7 @@
         "file": "seminar/wasserstein/lean/Wasserstein/Foundations/Weak.lean",
         "line": 136,
         "source": "theorem single_tight (μ : Measure X) [IsProbabilityMeasure μ] : IsTight {μ}",
-        "type": "∀ {X : Type u_1} [inst : MetricSpace X] [inst_1 : MeasurableSpace X] [BorelSpace X] [CompleteSpace X]\n  [TopologicalSpace.SeparableSpace X] (μ : Measure X) [IsProbabilityMeasure μ], IsTight {μ}"
+        "type": "∀ {X : Type u_1} [inst : MetricSpace X] [inst_1 : MeasurableSpace X] [inst_2 : BorelSpace X] [CompleteSpace X]\n  [TopologicalSpace.SeparableSpace X] (μ : Measure X) [IsProbabilityMeasure μ], IsTight {μ}"
       }
     ]
   },
@@ -374,7 +393,7 @@
         "file": "seminar/wasserstein/lean/Wasserstein/Ch2/Existence.lean",
         "line": 19,
         "source": "theorem cost_lsc {p : ℝ} (hp : 1 ≤ p) (πs : ℕ → Measure (X × X)) (π : Measure (X × X))\n    (hπ : ∀ k, IsProbabilityMeasure (πs k)) [IsProbabilityMeasure π]\n    (hconv : WeakConv πs π) :\n    cost p π ≤ liminf (fun k => cost p (πs k)) atTop",
-        "type": "∀ {X : Type u_1} [inst : MetricSpace X] [inst_1 : MeasurableSpace X] [inst_2 : BorelSpace X]\n  [TopologicalSpace.SeparableSpace X] {p : ℝ},\n  1 ≤ p →\n    ∀ (πs : ℕ → Measure (X × X)) (π : Measure (X × X)),\n      (∀ (k : ℕ), IsProbabilityMeasure (πs k)) →\n        ∀ [IsProbabilityMeasure π], WeakConv πs π → cost p π ≤ liminf (fun k => cost p (πs k)) atTop"
+        "type": "∀ {X : Type u_1} [inst : MetricSpace X] [inst_1 : MeasurableSpace X] [inst_2 : BorelSpace X]\n  [inst_3 : TopologicalSpace.SeparableSpace X] {p : ℝ},\n  1 ≤ p →\n    ∀ (πs : ℕ → Measure (X × X)) (π : Measure (X × X)),\n      (∀ (k : ℕ), IsProbabilityMeasure (πs k)) →\n        ∀ [IsProbabilityMeasure π], WeakConv πs π → cost p π ≤ liminf (fun k => cost p (πs k)) atTop"
       }
     ]
   },
@@ -422,7 +441,7 @@
         "file": "seminar/wasserstein/lean/Wasserstein/Ch2/Existence.lean",
         "line": 76,
         "source": "theorem plans_tight {X Y : Type*}\n    [MetricSpace X] [MeasurableSpace X] [BorelSpace X] [CompleteSpace X] [TopologicalSpace.SeparableSpace X]\n    [MetricSpace Y] [MeasurableSpace Y] [BorelSpace Y] [CompleteSpace Y] [TopologicalSpace.SeparableSpace Y]\n    (A : Set (Measure X)) (B : Set (Measure Y)) (hA : A ⊆ Prob X) (hB : B ⊆ Prob Y)\n    (hAt : IsTight A) (hBt : IsTight B) :\n    IsTight (⋃ μ ∈ A, ⋃ ν ∈ B, Couplings μ ν)",
-        "type": "∀ {X : Type u_1} {Y : Type u_2} [inst : MetricSpace X] [inst_1 : MeasurableSpace X] [inst_2 : BorelSpace X]\n  [CompleteSpace X] [TopologicalSpace.SeparableSpace X] [inst_5 : MetricSpace Y] [inst_6 : MeasurableSpace Y]\n  [inst_7 : BorelSpace Y] [CompleteSpace Y] [TopologicalSpace.SeparableSpace Y] (A : Set (Measure X))\n  (B : Set (Measure Y)), A ⊆ Prob X → B ⊆ Prob Y → IsTight A → IsTight B → IsTight (⋃ μ ∈ A, ⋃ ν ∈ B, Couplings μ ν)"
+        "type": "∀ {X : Type u_1} {Y : Type u_2} [inst : MetricSpace X] [inst_1 : MeasurableSpace X] [inst_2 : BorelSpace X]\n  [CompleteSpace X] [TopologicalSpace.SeparableSpace X] [inst_5 : MetricSpace Y] [inst_6 : MeasurableSpace Y]\n  [inst_7 : BorelSpace Y] [inst_8 : CompleteSpace Y] [inst_9 : TopologicalSpace.SeparableSpace Y] (A : Set (Measure X))\n  (B : Set (Measure Y)), A ⊆ Prob X → B ⊆ Prob Y → IsTight A → IsTight B → IsTight (⋃ μ ∈ A, ⋃ ν ∈ B, Couplings μ ν)"
       }
     ]
   },
@@ -663,8 +682,8 @@
         "name": "Wasserstein.pi_lambda",
         "file": "seminar/wasserstein/lean/Wasserstein/Foundations/Measure.lean",
         "line": 16,
-        "source": "theorem pi_lambda (C D : Set (Set Ω)) (hC : IsPiSystemTex C) (hD : IsLambdaSystem D)\n    (hCD : C ⊆ D) :\n    ∀ A, MeasurableSet[MeasurableSpace.generateFrom C] A → A ∈ D",
-        "type": "∀ {Ω : Type u_1} (C D : Set (Set Ω)),\n  IsPiSystemTex C → IsLambdaSystem D → C ⊆ D → ∀ (A : Set Ω), MeasurableSet A → A ∈ D"
+        "source": "theorem pi_lambda (𝒞 𝒟 : Set (Set Ω)) (hC : IsPiSystemTex 𝒞) (hD : IsLambdaSystem 𝒟)\n    (hCD : 𝒞 ⊆ 𝒟) :\n    ∀ A, MeasurableSet[MeasurableSpace.generateFrom 𝒞] A → A ∈ 𝒟",
+        "type": "∀ {Ω : Type u_1} (𝒞 𝒟 : Set (Set Ω)),\n  IsPiSystemTex 𝒞 → IsLambdaSystem 𝒟 → 𝒞 ⊆ 𝒟 → ∀ (A : Set Ω), MeasurableSet A → A ∈ 𝒟"
       }
     ]
   },
@@ -687,8 +706,8 @@
         "name": "Wasserstein.prokhorov",
         "file": "seminar/wasserstein/lean/Wasserstein/Foundations/Weak.lean",
         "line": 89,
-        "source": "theorem prokhorov (F : Set (Measure X)) (hF : F ⊆ Prob X) :\n    (∀ η : ℕ → Measure X, (∀ k, η k ∈ F) →\n      ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∃ η' ∈ Prob X, WeakConv (fun j => η (φ j)) η') ↔\n    IsTight F",
-        "type": "∀ {X : Type u_1} [inst : MetricSpace X] [inst_1 : MeasurableSpace X] [BorelSpace X] [CompleteSpace X]\n  [TopologicalSpace.SeparableSpace X],\n  ∀ F ⊆ Prob X,\n    (∀ (η : ℕ → Measure X), (∀ (k : ℕ), η k ∈ F) → ∃ φ, StrictMono φ ∧ ∃ η' ∈ Prob X, WeakConv (fun j => η (φ j)) η') ↔\n      IsTight F"
+        "source": "theorem prokhorov (ℱ : Set (Measure X)) (hF : ℱ ⊆ Prob X) :\n    (∀ η : ℕ → Measure X, (∀ k, η k ∈ ℱ) →\n      ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∃ η' ∈ Prob X, WeakConv (fun j => η (φ j)) η') ↔\n    IsTight ℱ",
+        "type": "∀ {X : Type u_1} [inst : MetricSpace X] [inst_1 : MeasurableSpace X] [inst_2 : BorelSpace X] [CompleteSpace X]\n  [TopologicalSpace.SeparableSpace X],\n  ∀ ℱ ⊆ Prob X,\n    (∀ (η : ℕ → Measure X), (∀ (k : ℕ), η k ∈ ℱ) → ∃ φ, StrictMono φ ∧ ∃ η' ∈ Prob X, WeakConv (fun j => η (φ j)) η') ↔\n      IsTight ℱ"
       }
     ]
   },

@@ -16,7 +16,7 @@
   },
   "def:meas-cb": {
     "kind": "def",
-    "tex": "d0411291935772f3",
+    "tex": "bf3b89614ff5b64c",
     "lean": "c3014f660ae9e33b"
   },
   "def:meas-continuous-compact": {
@@ -40,6 +40,11 @@
     "kind": "none",
     "tex": "f76c9ce12c70b71d"
   },
+  "def:meas-pi-lambda-system": {
+    "kind": "def",
+    "tex": "cbfa53225f330360",
+    "lean": "7a354d967913f52f"
+  },
   "def:meas-pointwise-convergence": {
     "kind": "none",
     "tex": "56043e1a5a1d9bca"
@@ -59,13 +64,13 @@
   },
   "def:meas-tight": {
     "kind": "def",
-    "tex": "bdb2869d12c36fd8",
-    "lean": "9cadd72c1826e798"
+    "tex": "07e9409f0c7d94c8",
+    "lean": "9f72ee636575b31a"
   },
   "def:meas-weak-convergence": {
     "kind": "def",
-    "tex": "41008f260a9b3045",
-    "lean": "878e67afac615166"
+    "tex": "686c7417a8654f55",
+    "lean": "5e6860c55e731fd2"
   },
   "def:rn-hilbert-space": {
     "kind": "def",
@@ -138,7 +143,7 @@
     "kind": "proof",
     "tex": "338ccad108d916e5",
     "texProof": "61c9ac7591cd2f23",
-    "lean": "8ef896a5e4458879"
+    "lean": "c3fee4e343bd4155"
   },
   "lem:rn-integral-formula": {
     "kind": "proof",
@@ -162,7 +167,7 @@
     "kind": "proof",
     "tex": "86cd283d7e24961f",
     "texProof": "1421df9f15752bf8",
-    "lean": "92b947af3a02f4e9"
+    "lean": "4cac7d8f7138cc8d"
   },
   "lem:wp-finite": {
     "kind": "proof",
@@ -186,7 +191,7 @@
     "kind": "proof",
     "tex": "2bc80b76153c30f1",
     "texProof": "47322504352f1ed0",
-    "lean": "ff816037cc6a8e02"
+    "lean": "c3bc3bdd71452a5c"
   },
   "prop:wp-diagonal-coupling": {
     "kind": "proof",
@@ -280,7 +285,7 @@
   },
   "thm:meas-holder": {
     "kind": "known",
-    "tex": "d262cdb96f130b4e",
+    "tex": "bd26938c97ca4b92",
     "lean": "e6ee3d7804993919"
   },
   "thm:meas-kernel-composition": {
@@ -291,28 +296,28 @@
   },
   "thm:meas-mct": {
     "kind": "known",
-    "tex": "8a5e61252e469abf",
+    "tex": "853efb986fcb6ded",
     "lean": "9ffc4c0a57337d1c"
   },
   "thm:meas-minkowski": {
     "kind": "known",
-    "tex": "99399bea0f3d5f35",
+    "tex": "d1fceec38eae106c",
     "lean": "7995997242cc7479"
   },
   "thm:meas-pi-lambda": {
     "kind": "known",
-    "tex": "aee2fa986e8eaa35",
-    "lean": "30115f8235fdd23d"
+    "tex": "3c97979f9a334540",
+    "lean": "b2507b106d5fdc99"
   },
   "thm:meas-product": {
     "kind": "known",
-    "tex": "144cd7cd5fb34eb6",
+    "tex": "47c8cbd6da9aadec",
     "lean": "fd9c1ec5b95c2589"
   },
   "thm:meas-prokhorov": {
     "kind": "known",
-    "tex": "d28fdfd34bf25204",
-    "lean": "95f19242efbcb776"
+    "tex": "ca1a0da03a4b9778",
+    "lean": "2e5cdc326377bf01"
   },
   "thm:meas-radon-nikodym": {
     "kind": "proof",
