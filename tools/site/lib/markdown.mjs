@@ -162,10 +162,11 @@ export class MarkdownRenderer {
       paragraph = [];
     };
 
-    const openList = (type) => {
+    const openList = (type, start = 1) => {
       if (listType === type) return;
       closeList();
-      html.push(`<${type}>`);
+      // 項目の途中に別行立てや入れ子の列挙が入るとリストが分かれるので，番号を引き継ぐ
+      html.push(start !== 1 ? `<${type} start="${start}">` : `<${type}>`);
       listType = type;
     };
 
@@ -299,11 +300,11 @@ export class MarkdownRenderer {
         continue;
       }
 
-      const ordered = /^\d+\.\s+(.+)$/.exec(trimmed);
+      const ordered = /^(\d+)\.\s+(.+)$/.exec(trimmed);
       if (ordered) {
         flushParagraph();
-        openList("ol");
-        html.push(`<li>${this.renderInline(ordered[1])}</li>`);
+        openList("ol", Number(ordered[1]));
+        html.push(`<li>${this.renderInline(ordered[2])}</li>`);
         continue;
       }
 
