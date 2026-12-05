@@ -297,7 +297,7 @@
   "thm:meas-disintegration": {
     "kind": "proof",
     "tex": "4a9e68eb6b3af8ea",
-    "texProof": "b79186be7c9db2f5",
+    "texProof": "55e52d9d5f1f4b80",
     "lean": "43765126ea7b837b"
   },
   "thm:meas-holder": {

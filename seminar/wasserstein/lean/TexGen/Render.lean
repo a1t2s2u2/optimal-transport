@@ -255,6 +255,7 @@ partial def nonneg (t : Expr) : M Bool := do
   | (``HAdd.hAdd, #[_, _, _, _, a, b]) =>
     if (← nonneg a) && (← nonneg b) then return true
   | (``OfNat.ofNat, _) => return true
+  | (``Nat.cast, _) => return true
   | _ => pure ()
   for d in ← getLCtx do
     if d.isImplementationDetail then continue
@@ -371,6 +372,10 @@ partial def math (e : Expr) : M String := do
       if (← isSeqType t) && (← whnfR (← inferType e)).isAppOf ``ContinuousMap then
         let args := e.getAppArgs
         return s!"{texName (← fid.getDecl).userName}_\{{← math args[0]!},{← math args[1]!}}"
+      -- 測度の列の族 `lamn n y` は `λ^{(n)}_y`
+      if (← fid.getDecl).userName.eraseMacroScopes == `lamn then
+        let args := e.getAppArgs
+        return s!"\\lambda^\{({← math args[0]!})}_\{{← math args[1]!}}"
       if ← isSeqType t then
         let args := e.getAppArgs
         -- 点が組 `(x,y)` なら括弧を重ねない
@@ -415,6 +420,7 @@ partial def math (e : Expr) : M String := do
       return s!"\\sum_\{{texName n}=0}^\{{← math m}-1}{← math (body.instantiate1 i)}"
   | (``Set.univ, #[α]) => space α
   | (``Metric.ball, #[_, _, x, r]) => return s!"B_\{{← math r}}({← math x})"
+  | (``Disjoint, #[_, _, _, a, b]) => return s!"{← math a}\\cap {← math b}=\\emptyset"
   | (``Ne, #[_, a, b]) => return s!"{← math a}\\neq {← math b}"
   | (``Set.range, #[_, ι, f]) =>
     if let .lam n _ body _ := f then
@@ -585,6 +591,7 @@ partial def math (e : Expr) : M String := do
       return s!"\\liminf_\{{texName n}\\to\\infty}{← math (body.instantiate1 k)}"
   -- 合併・下限 `⋃_{μ ∈ A}`，`inf_{π ∈ Π}`
   | (``Set.iUnion, #[_, _, f]) => bigOp "\\bigcup" e f
+  | (``MeasureTheory.Measure.sum, #[_, _, _, f]) => bigOp "\\sum" e f
   | (``tsum, #[_, _, _, _, f, _]) => bigOp "\\sum" e f
   | (``iInf, #[_, _, _, f]) => bigOp "\\inf" e f
   | (``iSup, #[_, _, _, f]) => bigOp "\\sup" e f
