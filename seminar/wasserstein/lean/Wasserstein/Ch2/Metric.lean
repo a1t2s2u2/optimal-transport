@@ -42,8 +42,10 @@ theorem gluing {X Y Z : Type*}
     rw [Measure.map_apply measurable_snd hB, ← univ_prod, hσt_rect _ _ MeasurableSet.univ hB,
       hσ.2.1 B hB]
   -- 測度分解定理を `π` と `σ̃` に適用する
-  obtain ⟨⟨lam, hlam, hlamm, hlamf⟩, -⟩ := disintegration π
-  obtain ⟨⟨sig, hsig, hsigm, hsigf⟩, -⟩ := disintegration σt
+  obtain ⟨⟨lam, hlam, hlamm, hlamf⟩, -⟩ := disintegration π _
+    (fun B hB => by rw [Measure.map_apply measurable_snd hB, univ_prod])
+  obtain ⟨⟨sig, hsig, hsigm, hsigf⟩, -⟩ := disintegration σt _
+    (fun B hB => by rw [Measure.map_apply measurable_snd hB, univ_prod])
   rw [hπν] at hlamf
   rw [hσtν] at hsigf
   -- 定理（確率測度の族を平均した確率測度）で `γ(A × B × C) = ∫_B λ_y(A) σ_y(C) dν(y)` を作る

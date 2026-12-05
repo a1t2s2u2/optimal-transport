@@ -757,9 +757,8 @@ private lemma step2_piece (π : Measure (X × Y)) [IsProbabilityMeasure π] {K' 
 
 end General
 
-/-- **[tex: thm:meas-disintegration]** 測度分解定理（接着補題で用いる形）。存在と `ν`-a.e. の一意性。
-`ν(B) := π(𝒳 × B)` は `Measure.map Prod.snd π` で表す。 -/
-theorem disintegration {X Y : Type*}
+/-- 測度分解定理の本体。第2周辺分布 `ν(B) := π(𝒳 × B)` を `Measure.map Prod.snd π` として示す。 -/
+private theorem disintegration_map {X Y : Type*}
     [MetricSpace X] [MeasurableSpace X] [BorelSpace X] [CompleteSpace X] [TopologicalSpace.SeparableSpace X]
     [MetricSpace Y] [MeasurableSpace Y] [BorelSpace Y] [CompleteSpace Y] [TopologicalSpace.SeparableSpace Y]
     (π : Measure (X × Y)) [IsProbabilityMeasure π] :
@@ -1005,5 +1004,29 @@ theorem disintegration {X Y : Type*}
     refine measure_eq_of_piSystem ℰ hℰgen hℰpi (lam y) (lam' y) (by simp) fun A hA => ?_
     by_contra hne
     exact hy (mem_biUnion hA hne)
+
+/-- **[tex: thm:meas-disintegration]** 測度分解定理（接着補題で用いる形）。存在と `ν`-a.e. の一意性。
+第2周辺分布 `ν` は tex どおり `ν(B) := π(𝒳 × B)`（`B ∈ 𝓑(𝒴)`）で定める。 -/
+theorem disintegration {X Y : Type*}
+    [MetricSpace X] [MeasurableSpace X] [BorelSpace X] [CompleteSpace X] [TopologicalSpace.SeparableSpace X]
+    [MetricSpace Y] [MeasurableSpace Y] [BorelSpace Y] [CompleteSpace Y] [TopologicalSpace.SeparableSpace Y]
+    (π : Measure (X × Y)) [IsProbabilityMeasure π]
+    (ν : Measure Y) (hν : ∀ B, MeasurableSet B → ν B = π (univ ×ˢ B)) :
+    (∃ lam : Y → Measure X, (∀ y, IsProbabilityMeasure (lam y)) ∧
+      (∀ A, MeasurableSet A → Measurable (fun y => lam y A)) ∧
+      ∀ A B, MeasurableSet A → MeasurableSet B → π (A ×ˢ B) = ∫⁻ y in B, lam y A ∂ν) ∧
+    ∀ lam lam' : Y → Measure X,
+      (∀ y, IsProbabilityMeasure (lam y)) →
+      (∀ A, MeasurableSet A → Measurable (fun y => lam y A)) →
+      (∀ A B, MeasurableSet A → MeasurableSet B → π (A ×ˢ B) = ∫⁻ y in B, lam y A ∂ν) →
+      (∀ y, IsProbabilityMeasure (lam' y)) →
+      (∀ A, MeasurableSet A → Measurable (fun y => lam' y A)) →
+      (∀ A B, MeasurableSet A → MeasurableSet B → π (A ×ˢ B) = ∫⁻ y in B, lam' y A ∂ν) →
+      ∃ N : Set Y, MeasurableSet N ∧ ν N = 0 ∧ ∀ y ∉ N, lam y = lam' y := by
+  -- `ν` は第2周辺分布 `Measure.map Prod.snd π` に等しい
+  have hνeq : ν = Measure.map Prod.snd π := Measure.ext fun B hB => by
+    rw [hν B hB, Measure.map_apply measurable_snd hB, univ_prod]
+  subst hνeq
+  exact disintegration_map π
 
 end Wasserstein

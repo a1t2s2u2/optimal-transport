@@ -207,14 +207,14 @@
       {
         "name": "Wasserstein.wassersteinSpace",
         "file": "seminar/wasserstein/lean/Wasserstein/Ch2/Metric.lean",
-        "line": 299,
+        "line": 301,
         "source": "noncomputable def wassersteinSpace {p : ℝ} (hp : 1 ≤ p) (x₀ : X) : MetricSpace (Pp p x₀) where\n  dist μ ν := W p μ.1 ν.1\n  dist_self μ := ((W_isMetric hp x₀ μ.1 μ.2 μ.1 μ.2 μ.1 μ.2).2.1).2 rfl\n  dist_comm μ ν := (W_isMetric hp x₀ μ.1 μ.2 ν.1 ν.2 ν.1 ν.2).2.2.1\n  dist_triangle μ ν ξ := (W_isMetric hp x₀ μ.1 μ.2 ν.1 ν.2 ξ.1 ξ.2).2.2.2\n  eq_of_dist_eq_zero {μ ν} h := Subtype.ext (((W_isMetric hp x₀ μ.1 μ.2 ν.1 ν.2 ν.1 ν.2).2.1).1 h)",
         "type": "{X : Type u_1} →\n  [inst : MetricSpace X] →\n    [inst_1 : MeasurableSpace X] →\n      [BorelSpace X] →\n        [CompleteSpace X] → [TopologicalSpace.SeparableSpace X] → {p : ℝ} → 1 ≤ p → (x₀ : X) → MetricSpace ↑(Pp p x₀)"
       },
       {
         "name": "Wasserstein.wassersteinSpace_dist",
         "file": "seminar/wasserstein/lean/Wasserstein/Ch2/Metric.lean",
-        "line": 307,
+        "line": 309,
         "source": "theorem wassersteinSpace_dist {p : ℝ} (hp : 1 ≤ p) (x₀ : X) (μ ν : Pp p x₀) :\n    (wassersteinSpace hp x₀).dist μ ν = W p μ.1 ν.1",
         "type": "∀ {X : Type u_1} [inst : MetricSpace X] [inst_1 : MeasurableSpace X] [inst_2 : BorelSpace X] [inst_3 : CompleteSpace X]\n  [inst_4 : TopologicalSpace.SeparableSpace X] {p : ℝ} (hp : 1 ≤ p) (x₀ : X) (μ ν : ↑(Pp p x₀)), dist μ ν = W p ↑μ ↑ν"
       }
@@ -432,7 +432,7 @@
       {
         "name": "Wasserstein.diagonal_coupling",
         "file": "seminar/wasserstein/lean/Wasserstein/Ch2/Metric.lean",
-        "line": 80,
+        "line": 82,
         "source": "theorem diagonal_coupling (μ : Measure X) [IsProbabilityMeasure μ] :\n    ∃ π ∈ Couplings μ μ, π {z : X × X | ∃ x, z = (x, x)} = 1",
         "type": "∀ {X : Type u_1} [inst : MetricSpace X] [inst_1 : MeasurableSpace X] [BorelSpace X] [CompleteSpace X]\n  [TopologicalSpace.SeparableSpace X] (μ : Measure X) [IsProbabilityMeasure μ],\n  ∃ π ∈ Couplings μ μ, π {z | ∃ x, z = (x, x)} = 1"
       }
@@ -444,7 +444,7 @@
       {
         "name": "Wasserstein.W_isMetric",
         "file": "seminar/wasserstein/lean/Wasserstein/Ch2/Metric.lean",
-        "line": 267,
+        "line": 269,
         "source": "theorem W_isMetric {p : ℝ} (hp : 1 ≤ p) (x₀ : X) :\n    ∀ μ ∈ Pp p x₀, ∀ ν ∈ Pp p x₀, ∀ ξ ∈ Pp p x₀,\n      (0 ≤ W p μ ν ∧ Wp p μ ν < ∞) ∧\n      (W p μ ν = 0 ↔ μ = ν) ∧\n      W p μ ν = W p ν μ ∧\n      W p μ ξ ≤ W p μ ν + W p ν ξ",
         "type": "∀ {X : Type u_1} [inst : MetricSpace X] [inst_1 : MeasurableSpace X] [BorelSpace X] [CompleteSpace X]\n  [TopologicalSpace.SeparableSpace X] {p : ℝ},\n  1 ≤ p →\n    ∀ (x₀ : X),\n      ∀ μ ∈ Pp p x₀,\n        ∀ ν ∈ Pp p x₀,\n          ∀ ξ ∈ Pp p x₀,\n            (0 ≤ W p μ ν ∧ Wp p μ ν < ∞) ∧ (W p μ ν = 0 ↔ μ = ν) ∧ W p μ ν = W p ν μ ∧ W p μ ξ ≤ W p μ ν + W p ν ξ"
       }
@@ -602,9 +602,9 @@
       {
         "name": "Wasserstein.disintegration",
         "file": "seminar/wasserstein/lean/Wasserstein/Ch3/Disintegration.lean",
-        "line": 760,
-        "source": "theorem disintegration {X Y : Type*}\n    [MetricSpace X] [MeasurableSpace X] [BorelSpace X] [CompleteSpace X] [TopologicalSpace.SeparableSpace X]\n    [MetricSpace Y] [MeasurableSpace Y] [BorelSpace Y] [CompleteSpace Y] [TopologicalSpace.SeparableSpace Y]\n    (π : Measure (X × Y)) [IsProbabilityMeasure π] :\n    (∃ lam : Y → Measure X, (∀ y, IsProbabilityMeasure (lam y)) ∧\n      (∀ A, MeasurableSet A → Measurable (fun y => lam y A)) ∧\n      ∀ A B, MeasurableSet A → MeasurableSet B →\n        π (A ×ˢ B) = ∫⁻ y in B, lam y A ∂(Measure.map Prod.snd π)) ∧\n    ∀ lam lam' : Y → Measure X,\n      (∀ y, IsProbabilityMeasure (lam y)) →\n      (∀ A, MeasurableSet A → Measurable (fun y => lam y A)) →\n      (∀ A B, MeasurableSet A → MeasurableSet B →\n        π (A ×ˢ B) = ∫⁻ y in B, lam y A ∂(Measure.map Prod.snd π)) →\n      (∀ y, IsProbabilityMeasure (lam' y)) →\n      (∀ A, MeasurableSet A → Measurable (fun y => lam' y A)) →\n      (∀ A B, MeasurableSet A → MeasurableSet B →\n        π (A ×ˢ B) = ∫⁻ y in B, lam' y A ∂(Measure.map Prod.snd π)) →\n      ∃ N : Set Y, MeasurableSet N ∧ Measure.map Prod.snd π N = 0 ∧ ∀ y ∉ N, lam y = lam' y",
-        "type": "∀ {X : Type u_1} {Y : Type u_2} [inst : MetricSpace X] [inst_1 : MeasurableSpace X] [BorelSpace X] [CompleteSpace X]\n  [TopologicalSpace.SeparableSpace X] [inst : MetricSpace Y] [inst_4 : MeasurableSpace Y] [BorelSpace Y]\n  [CompleteSpace Y] [TopologicalSpace.SeparableSpace Y] (π : Measure (X × Y)) [IsProbabilityMeasure π],\n  (∃ lam,\n      (∀ (y : Y), IsProbabilityMeasure (lam y)) ∧\n        (∀ (A : Set X), MeasurableSet A → Measurable fun y => (lam y) A) ∧\n          ∀ (A : Set X) (B : Set Y),\n            MeasurableSet A → MeasurableSet B → π (A ×ˢ B) = ∫⁻ (y : Y) in B, (lam y) A ∂Measure.map Prod.snd π) ∧\n    ∀ (lam lam' : Y → Measure X),\n      (∀ (y : Y), IsProbabilityMeasure (lam y)) →\n        (∀ (A : Set X), MeasurableSet A → Measurable fun y => (lam y) A) →\n          (∀ (A : Set X) (B : Set Y),\n              MeasurableSet A → MeasurableSet B → π (A ×ˢ B) = ∫⁻ (y : Y) in B, (lam y) A ∂Measure.map Prod.snd π) →\n            (∀ (y : Y), IsProbabilityMeasure (lam' y)) →\n              (∀ (A : Set X), MeasurableSet A → Measurable fun y => (lam' y) A) →\n                (∀ (A : Set X) (B : Set Y),\n                    MeasurableSet A →\n                      MeasurableSet B → π (A ×ˢ B) = ∫⁻ (y : Y) in B, (lam' y) A ∂Measure.map Prod.snd π) →\n                  ∃ N, MeasurableSet N ∧ (Measure.map Prod.snd π) N = 0 ∧ ∀ y ∉ N, lam y = lam' y"
+        "line": 1008,
+        "source": "theorem disintegration {X Y : Type*}\n    [MetricSpace X] [MeasurableSpace X] [BorelSpace X] [CompleteSpace X] [TopologicalSpace.SeparableSpace X]\n    [MetricSpace Y] [MeasurableSpace Y] [BorelSpace Y] [CompleteSpace Y] [TopologicalSpace.SeparableSpace Y]\n    (π : Measure (X × Y)) [IsProbabilityMeasure π]\n    (ν : Measure Y) (hν : ∀ B, MeasurableSet B → ν B = π (univ ×ˢ B)) :\n    (∃ lam : Y → Measure X, (∀ y, IsProbabilityMeasure (lam y)) ∧\n      (∀ A, MeasurableSet A → Measurable (fun y => lam y A)) ∧\n      ∀ A B, MeasurableSet A → MeasurableSet B → π (A ×ˢ B) = ∫⁻ y in B, lam y A ∂ν) ∧\n    ∀ lam lam' : Y → Measure X,\n      (∀ y, IsProbabilityMeasure (lam y)) →\n      (∀ A, MeasurableSet A → Measurable (fun y => lam y A)) →\n      (∀ A B, MeasurableSet A → MeasurableSet B → π (A ×ˢ B) = ∫⁻ y in B, lam y A ∂ν) →\n      (∀ y, IsProbabilityMeasure (lam' y)) →\n      (∀ A, MeasurableSet A → Measurable (fun y => lam' y A)) →\n      (∀ A B, MeasurableSet A → MeasurableSet B → π (A ×ˢ B) = ∫⁻ y in B, lam' y A ∂ν) →\n      ∃ N : Set Y, MeasurableSet N ∧ ν N = 0 ∧ ∀ y ∉ N, lam y = lam' y",
+        "type": "∀ {X : Type u_1} {Y : Type u_2} [inst : MetricSpace X] [inst_1 : MeasurableSpace X] [BorelSpace X] [CompleteSpace X]\n  [TopologicalSpace.SeparableSpace X] [inst : MetricSpace Y] [inst_4 : MeasurableSpace Y] [BorelSpace Y]\n  [CompleteSpace Y] [TopologicalSpace.SeparableSpace Y] (π : Measure (X × Y)) [IsProbabilityMeasure π] (ν : Measure Y),\n  (∀ (B : Set Y), MeasurableSet B → ν B = π (univ ×ˢ B)) →\n    (∃ lam,\n        (∀ (y : Y), IsProbabilityMeasure (lam y)) ∧\n          (∀ (A : Set X), MeasurableSet A → Measurable fun y => (lam y) A) ∧\n            ∀ (A : Set X) (B : Set Y), MeasurableSet A → MeasurableSet B → π (A ×ˢ B) = ∫⁻ (y : Y) in B, (lam y) A ∂ν) ∧\n      ∀ (lam lam' : Y → Measure X),\n        (∀ (y : Y), IsProbabilityMeasure (lam y)) →\n          (∀ (A : Set X), MeasurableSet A → Measurable fun y => (lam y) A) →\n            (∀ (A : Set X) (B : Set Y),\n                MeasurableSet A → MeasurableSet B → π (A ×ˢ B) = ∫⁻ (y : Y) in B, (lam y) A ∂ν) →\n              (∀ (y : Y), IsProbabilityMeasure (lam' y)) →\n                (∀ (A : Set X), MeasurableSet A → Measurable fun y => (lam' y) A) →\n                  (∀ (A : Set X) (B : Set Y),\n                      MeasurableSet A → MeasurableSet B → π (A ×ˢ B) = ∫⁻ (y : Y) in B, (lam' y) A ∂ν) →\n                    ∃ N, MeasurableSet N ∧ ν N = 0 ∧ ∀ y ∉ N, lam y = lam' y"
       }
     ]
   },
