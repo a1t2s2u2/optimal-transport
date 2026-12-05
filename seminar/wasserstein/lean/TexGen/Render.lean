@@ -168,6 +168,7 @@ def sigma (α : Expr) : M String := do
   match ← space α with
   | "\\Omega" => return "\\mathcal{A}"
   | "\\Omega'" => return "\\mathcal{A}'"
+  | "\\Omega''" => return "\\mathcal{A}''"
   | _ => return "\\Sigma"
 
 /-- `MeasurableSet[m] A` の可測集合の族。`m = generateFrom 𝒞` なら `σ(𝒞)`。 -/
@@ -1373,7 +1374,7 @@ def binderParts (xs : Array Expr) : M Hyp := do
             | some w => w
             | none => "部分集合"
           if as.isEmpty then h := h.add (.raw (← binderDesc x))
-          else h := h.add (.wo #[n] s!"${← space α}$ の{spaced (pre ++ noun)}")
+          else h := h.add (.wo #[n] s!"${← space α}$ の{spaced (pre ++ (if pre == "" then noun else spaced noun))}")
       | (``LinearMap, args) =>
         let kind := if as.contains "有界" then "有界線形汎関数" else "線形写像"
         h := h.add (.wo #[s!"{n}\\colon {← space args[5]!}\\to {← space args[6]!}"] kind)

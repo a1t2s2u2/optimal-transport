@@ -16,129 +16,227 @@ Villani \emph{Optimal Transport} (2009) 第1章を参照．
 \section{実数の上限・下限}
 
 \begin{definition}{上限と下限}{meas-sup-inf}
-  $A\subset\R$ とする．
-  $M\in\R$ が $A$ の\textbf{上界}であるとは，
-  すべての $a\in A$ で $a\leq M$ が成り立つことをいい，
-  上界が存在するとき $A$ は\textbf{上に有界}であるという．
-  \begin{itemize}
-    \item $A$ が空でなく上に有界であるとき，
-      $A$ の上界のうち最小のものがただ一つ存在する
-      （実数の連続性公理．本資料では証明せず認める）．
-      これを $A$ の\textbf{上限}（supremum）とよび，$\sup A$ と書く．
-    \item $A$ が上に有界でないとき $\sup A:=+\infty$，
-      $A=\emptyset$ のとき $\sup\emptyset:=-\infty$ と約束する．
-  \end{itemize}
-  \textbf{下界}・\textbf{下に有界}も同様に定め，
-  $A$ が空でなく下に有界であるとき，最大の下界を
-  $A$ の\textbf{下限}（infimum）とよび，$\inf A$ と書く．
-  $A$ が下に有界でないとき $\inf A:=-\infty$，
-  $A=\emptyset$ のとき $\inf\emptyset:=+\infty$ と約束する．
+  % lean:begin Wasserstein.IsUpperBoundTex
+  集合 $A\subset \R$，$M\in \R$ とする．$M$ が $A$ の\textbf{上界}であるとは，任意の $a\in A$ に対して，$a\leq M$ が成り立つことをいう．
+  % lean:end
+
+  % lean:begin Wasserstein.BddAboveTex
+  集合 $A\subset \R$ とする．$A$ が \textbf{上に有界}であるとは，ある $M\in \R$ が存在して，$M$ は $A$ の上界であることをいう．
+  % lean:end
+
+  % lean:begin Wasserstein.IsSupTex
+  集合 $A\subset \R$，$s\in \R$ とする．$s$ が $A$ の\textbf{上限}であるとは，$s$ は $A$ の上界，かつ任意の $M\in \R$ に対して，$M$ が $A$ の上界ならば，$s\leq M$ が成り立つことをいう．
+  % lean:end
+
+  次は実数の連続性公理であり，本資料では証明せず認める．
+  % lean:begin Wasserstein.sup_exists
+  $A$ を $\R$ の空でない部分集合，$A$ は上に有界とする．このとき，ただ一つの $s\in \R$ が存在して，$s$ は $A$ の上限である．
+  % lean:end
+
+  上限は $[-\infty,+\infty]$ に値をとる記号 $\sup A$ で書き，次のように約束する．
+  % lean:begin Wasserstein.supTex_spec
+  集合 $A\subset \R$ とする．このとき，
+  \begin{enumerate}
+    \item 任意の $s\in \R$ に対して，$s$ が $A$ の上限ならば，$\sup A=s$
+    \item $A$ が上に有界でないならば，$\sup A=+\infty$
+    \item $\sup \emptyset=-\infty$
+  \end{enumerate}
+  % lean:end
+
+  下界・下に有界・下限も同様に定める．
+  % lean:begin Wasserstein.IsLowerBoundTex
+  集合 $A\subset \R$，$m\in \R$ とする．$m$ が $A$ の\textbf{下界}であるとは，任意の $a\in A$ に対して，$m\leq a$ が成り立つことをいう．
+  % lean:end
+
+  % lean:begin Wasserstein.BddBelowTex
+  集合 $A\subset \R$ とする．$A$ が \textbf{下に有界}であるとは，ある $m\in \R$ が存在して，$m$ は $A$ の下界であることをいう．
+  % lean:end
+
+  % lean:begin Wasserstein.IsInfTex
+  集合 $A\subset \R$，$s\in \R$ とする．$s$ が $A$ の\textbf{下限}であるとは，$s$ は $A$ の下界，かつ任意の $m\in \R$ に対して，$m$ が $A$ の下界ならば，$m\leq s$ が成り立つことをいう．
+  % lean:end
+
+  % lean:begin Wasserstein.inf_exists
+  $A$ を $\R$ の空でない部分集合，$A$ は下に有界とする．このとき，ただ一つの $s\in \R$ が存在して，$s$ は $A$ の下限である．
+  % lean:end
+
+  % lean:begin Wasserstein.infTex_spec
+  集合 $A\subset \R$ とする．このとき，
+  \begin{enumerate}
+    \item 任意の $s\in \R$ に対して，$s$ が $A$ の下限ならば，$\inf A=s$
+    \item $A$ が下に有界でないならば，$\inf A=-\infty$
+    \item $\inf \emptyset=+\infty$
+  \end{enumerate}
+  % lean:end
 \end{definition}
 
 \begin{definition}{実数列の上極限と下極限}{meas-limsup}
-  実数列 $(a_k)$ に対し
+  % lean:begin Wasserstein.limsupTex
+  $(a_k)_{k\in\N}$ を実数列とする．
   \[
-    \limsup_{k\to\infty}a_k
-    :=\inf_{n\in\N}\,\sup_{k\geq n}a_k,
-    \qquad
-    \liminf_{k\to\infty}a_k
-    :=\sup_{n\in\N}\,\inf_{k\geq n}a_k
+    \limsup_{k\to\infty}a_{k}:=\inf_{n\in \N}\sup_{k\geq n}a_{k}
   \]
-  と定める（値は $[-\infty,+\infty]$ に取る）．
-  つねに $\liminf_ka_k\leq\limsup_ka_k$ であり，
-  両者が一致することと $(a_k)$ が（その共通値に）収束することは
-  同値である．また，すべての $k$ で $a_k\leq b_k$ ならば
-  $\liminf_ka_k\leq\liminf_kb_k$ である（\textbf{$\liminf$ の単調性}）．また
-  $k_1<k_2<\cdots$ に対し $(a_{k_j})_{j\in\N}$ を $(a_k)$ の
-  \textbf{部分列}という．
-  （これらの基本性質は微積分の標準的事実として証明なしに用いる．）
+  と定める．
+  % lean:end
+
+  % lean:begin Wasserstein.liminfTex
+  $(a_k)_{k\in\N}$ を実数列とする．
+  \[
+    \liminf_{k\to\infty}a_{k}:=\sup_{n\in \N}\inf_{k\geq n}a_{k}
+  \]
+  と定める．
+  % lean:end
+  値は $[-\infty,+\infty]$ に取る．次は微積分の標準的事実として証明なしに用いる．
+  % lean:begin Wasserstein.limsup_spec
+  $(a_k)_{k\in\N},(b_k)_{k\in\N}$ を実数列とする．このとき，
+  \begin{enumerate}
+    \item $\liminf_{k\to\infty}a_{k}\leq \limsup_{k\to\infty}a_{k}$
+    \item 任意の $c\in \R$ に対して，次は同値である．
+  \begin{enumerate}
+    \item[(a)] $\liminf_{k\to\infty}a_{k}=c$，かつ $\limsup_{k\to\infty}a_{k}=c$
+    \item[(b)] $a_{k}\to c\ (k\to\infty)$
+  \end{enumerate}
+    \item 任意の $k\in \N$ に対して，$a_{k}\leq b_{k}$ ならば，$\liminf_{k\to\infty}a_{k}\leq \liminf_{k\to\infty}b_{k}$
+  \end{enumerate}
+  % lean:end
+  3 を\textbf{$\liminf$ の単調性}という．
 \end{definition}
+
+$k_1<k_2<\cdots$ に対し，$(a_{k_j})_{j\in\N}$ を $(a_k)$ の\textbf{部分列}という．
 
 \begin{remark}{実数についての前提とする事実}{meas-real-facts}
   次はいずれも微積分の標準的事実であり，本資料では証明なしに用いる．
-  \begin{itemize}
-    \item $\R$ は完備である（Cauchy 列は収束する．連続性公理から従う）．
-    \item $p\geq1$ に対し $t\mapsto t^p$ は $[0,\infty)$ 上で
-      単調増加かつ凸である．特に
-      $\bigl(\frac{a+b}{2}\bigr)^p\leq\frac{a^p+b^p}{2}$（$a,b\geq0$）．
-  \end{itemize}
+  % lean:begin Wasserstein.real_facts
+  次が成り立つ．
+  \begin{enumerate}
+    \item $\R$ は完備
+    \item 任意の $p\in \R$ に対して，$1\leq p$ ならば，次が成り立つ．
+  \begin{enumerate}
+    \item[(a)] $t\mapsto t^{p}$ は $[0,\infty)$ 上で単調増加
+    \item[(b)] $t\mapsto t^{p}$ は $[0,\infty)$ 上で凸
+    \item[(c)] 任意の $a\geq 0$，$b\geq 0$ に対して，$((a+b)/2)^{p}\leq (a^{p}+b^{p})/2$
+  \end{enumerate}
+  \end{enumerate}
+  % lean:end
 \end{remark}
 
 \section{距離空間}
 
 \begin{definition}{距離空間}{meas-metric-space}
-  集合 $M$ 上の関数 $d\colon M\times M\to[0,\infty)$ が
-  次の3条件をみたすとき，$d$ を $M$ 上の\textbf{距離}，
-  組 $(M,d)$ を\textbf{距離空間}という．
+  % lean:begin Wasserstein.IsMetricTex
+  $M$ を集合，$d\colon M\times M\to \R$ を関数とする．$d$ が $M$ 上の\textbf{距離}であるとは，次が成り立つことをいう．
   \begin{enumerate}
-    \item （一致の公理）$d(x,y)=0\iff x=y$，
-    \item （対称性）$d(x,y)=d(y,x)$，
-    \item （三角不等式）$d(x,z)\leq d(x,y)+d(y,z)$．
+    \item[(a)] 任意の $x,y\in M$ に対して，$0\leq d(x,y)$
+    \item[(b)] 任意の $x,y\in M$ に対して，$d(x,y)=0\iff x=y$
+    \item[(c)] 任意の $x,y\in M$ に対して，$d(x,y)=d(y,x)$
+    \item[(d)] 任意の $x,y,z\in M$ に対して，$d(x,z)\leq d(x,y)+d(y,z)$
   \end{enumerate}
+  % lean:end
+  (b) を\textbf{一致の公理}，(c) を\textbf{対称性}，(d) を\textbf{三角不等式}という．
+  $d$ が $M$ 上の距離であるとき，組 $(M,d)$ を\textbf{距離空間}という．
 \end{definition}
 
 \begin{definition}{開球と開集合}{meas-open-ball}
-  距離空間 $(\mathcal{X},d)$，$x\in \mathcal{X}$，$r>0$ に対し
+  % lean:begin Wasserstein.ballTex
+  $\mathcal{X}$ を距離空間，$x\in \mathcal{X}$，$r\in \R$ とする．
   \[
-    B_r(x):=\{y\in \mathcal{X}\mid d(x,y)<r\}
+    B_{r}(x):=\left\{y\in \mathcal{X}\;\middle|\;d(x,y)<r\right\}
   \]
-  を $x$ を中心とする半径 $r$ の\textbf{開球}という．
-  $U\subset \mathcal{X}$ が\textbf{開集合}であるとは，
-  任意の $x\in U$ に対しある $r>0$ で $B_r(x)\subset U$
-  となることをいう．
-  補集合が開集合である集合を\textbf{閉集合}という．
+  と定める．
+  % lean:end
+  $B_r(x)$ を $x$ を中心とする半径 $r$ の\textbf{開球}という．
+
+  % lean:begin Wasserstein.IsOpenTex
+  $\mathcal{X}$ を距離空間，集合 $U\subset \mathcal{X}$ とする．$U$ が \textbf{開集合}であるとは，任意の $x\in U$ に対して，ある $r>0$ が存在して，$B_{r}(x)\subset U$ が成り立つことをいう．
+  % lean:end
+
+  % lean:begin Wasserstein.IsClosedTex
+  $\mathcal{X}$ を距離空間，集合 $F\subset \mathcal{X}$ とする．$F$ が \textbf{閉集合}であるとは，$\mathcal{X}\setminus F$ は開集合であることをいう．
+  % lean:end
 \end{definition}
 
 \begin{definition}{連続写像と compact 集合}{meas-continuous-compact}
-  距離空間 $\mathcal{X},\mathcal{Y}$ の間の写像 $T\colon \mathcal{X}\to \mathcal{Y}$ が
-  \textbf{連続}であるとは，任意の開集合 $V\subset \mathcal{Y}$ に対して
-  $T^{-1}(V)$ が $\mathcal{X}$ の開集合であることをいう．
+  % lean:begin Wasserstein.ContinuousTex
+  $\mathcal{X},\mathcal{Y}$ を距離空間，$T\colon \mathcal{X}\to \mathcal{Y}$ を関数とする．$T$ が \textbf{連続}であるとは，任意の集合 $V\subset \mathcal{Y}$ に対して，$V$ が開集合ならば，$T^{-1}(V)$ は開集合であることをいう．
+  % lean:end
 
-  距離空間 $\mathcal{X}$ の部分集合 $K\subset \mathcal{X}$ が \textbf{compact} であるとは，
-  $K$ の任意の開被覆から有限部分被覆が取れることをいう．
-  すなわち，開集合族 $(U_i)_{i\in I}$ が
-  $K\subset\bigcup_{i\in I}U_i$ をみたすなら，ある有限個
-  $i_1,\dots,i_m\in I$ が存在して
-  $K\subset U_{i_1}\cup\cdots\cup U_{i_m}$ となる．
-  有限個の compact 集合の直積は compact である
-  （距離空間の標準的事実として用いる）．
-  また，有限個の compact 集合の合併は compact である
-  （開被覆を各々に制限して有限部分被覆を合わせればよい）．
+  % lean:begin Wasserstein.IsCompactTex
+  $\mathcal{X}$ を距離空間，集合 $K\subset \mathcal{X}$ とする．$K$ が \textbf{compact}であるとは，任意の集合 $I$，開集合の族 $(U_i)_{i\in I}$ に対して，$K\subset \bigcup_{i\in I}U_{i}$ ならば，ある有限集合 $s\subset I$ が存在して，$K\subset \bigcup_{i\in s}U_{i}$ が成り立つことをいう．
+  % lean:end
+  すなわち，$K$ の任意の開被覆から有限部分被覆が取れることをいう．
 \end{definition}
 
 
 \begin{definition}{可分・完備・Polish 空間}{meas-polish}
-  距離空間 $(\mathcal{X},d)$ について：
-  \begin{itemize}
-    \item $D\subset \mathcal{X}$ が\textbf{稠密}であるとは，
-      任意の $x\in \mathcal{X}$ と $r>0$ で $B_r(x)\cap D\neq\emptyset$
-      となることをいう．
-      可算な稠密部分集合が存在するとき，$\mathcal{X}$ は\textbf{可分}であるという．
-    \item 点列 $(x_n)_{n\in\N}$ が \textbf{Cauchy 列}であるとは，
-      任意の $\varepsilon>0$ に対しある $N\in\N$ が存在して
-      $m,n\geq N$ ならば $d(x_m,x_n)<\varepsilon$ となることをいう．
-      すべての Cauchy 列が $\mathcal{X}$ 内の点に収束するとき，
-      $\mathcal{X}$ は\textbf{完備}であるという．
-    \item 完備かつ可分な距離空間を \textbf{Polish 空間}という．
-  \end{itemize}
+  % lean:begin Wasserstein.DenseTex
+  $\mathcal{X}$ を距離空間，集合 $D\subset \mathcal{X}$ とする．$D$ が \textbf{稠密}であるとは，任意の $x\in \mathcal{X}$，$r>0$ に対して，$B_{r}(x)\cap D\neq\emptyset$ が成り立つことをいう．
+  % lean:end
+
+  % lean:begin Wasserstein.SeparableTex
+  $\mathcal{X}$ を距離空間とする．$\mathcal{X}$ が \textbf{可分}であるとは，ある集合 $D\subset \mathcal{X}$ が存在して，$D$ は可算，かつ $D$ は稠密であることをいう．
+  % lean:end
+
+  % lean:begin Wasserstein.CauchySeqTex
+  $\mathcal{X}$ を距離空間，$(x_n)_{n\in\N}$ を $\mathcal{X}$ の点列とする．$(x_n)_{n\in\N}$ が \textbf{Cauchy 列}であるとは，任意の $\varepsilon>0$ に対して，ある $N\in \N$ が存在して，任意の $m,n\in \N$ に対して，$m\geq N$，かつ $n\geq N$ ならば，$d(x_{m},x_{n})<\varepsilon$ が成り立つことをいう．
+  % lean:end
+
+  % lean:begin Wasserstein.CompleteTex
+  $\mathcal{X}$ を距離空間とする．$\mathcal{X}$ が \textbf{完備}であるとは，任意の $\mathcal{X}$ の点列 $(x_n)_{n\in\N}$ に対して，$(x_n)_{n\in\N}$ が Cauchy 列ならば，ある $y\in \mathcal{X}$ が存在して，$x_{n}\to y\ (n\to\infty)$ が成り立つことをいう．
+  % lean:end
+
+  % lean:begin Wasserstein.PolishTex
+  $\mathcal{X}$ を距離空間とする．$\mathcal{X}$ が \textbf{Polish 空間}であるとは，$\mathcal{X}$ は完備，かつ $\mathcal{X}$ は可分であることをいう．
+  % lean:end
 \end{definition}
 
 \begin{remark}{compact 集合について前提とする事実}{meas-compact-facts}
   次は距離空間の基本的な事実として，証明なしに用いる
   （Rudin \emph{Principles of Mathematical Analysis}，第3版，第2章・第4章参照）．
-  \begin{itemize}
-    \item 距離空間の compact 集合は閉であり，その閉部分集合は compact である．
-    \item 空でない compact 集合上の実数値連続関数は最大値と最小値をとる．特に有界である．
-    \item compact 距離空間上の実数値連続関数 $f$ は\textbf{一様連続}である．すなわち，
-      任意の $\varepsilon>0$ に対しある $\delta>0$ が存在して，
-      $d(x,y)<\delta$ ならば $\abs{f(x)-f(y)}<\varepsilon$ となる．
-    \item 距離空間の部分集合 $K$ が compact であることと，
-      $K$ 内の任意の点列が $K$ 内の点に収束する部分列をもつことは同値である．
-    \item compact 距離空間は Polish 空間である．可分性は，各 $n\geq1$ で半径 $1/n$ の
-      有限個の球による被覆を取り，その中心をすべて集めれば従う．
-      また，Cauchy 列は収束部分列をもち，三角不等式から全列も同じ極限に収束するので完備である．
-  \end{itemize}
+  % lean:begin Wasserstein.compact_closed
+  $\mathcal{X}$ を距離空間，$K$ を $\mathcal{X}$ の compact 集合とする．このとき，$K$ は閉集合である．
+  % lean:end
+
+  % lean:begin Wasserstein.compact_closed_subset
+  $\mathcal{X}$ を距離空間，$K$ を $\mathcal{X}$ の compact 集合，$F$ を $\mathcal{X}$ の閉集合，$F\subset K$ とする．このとき，$F$ は compact である．
+  % lean:end
+
+  % lean:begin Wasserstein.compact_union
+  $\mathcal{X}$ を距離空間，$K,L$ を $\mathcal{X}$ の compact 集合とする．このとき，$K\cup L$ は compact である．
+  % lean:end
+
+  % lean:begin Wasserstein.compact_prod
+  $\mathcal{X},\mathcal{Y}$ を距離空間，$K$ を $\mathcal{X}$ の compact 集合，$L$ を $\mathcal{Y}$ の compact 集合とする．このとき，$K\times L$ は compact である．
+  % lean:end
+
+  % lean:begin Wasserstein.compact_extreme
+  $\mathcal{X}$ を距離空間，$K$ を $\mathcal{X}$ の空でない compact 集合，$f\colon \mathcal{X}\to \R$ を関数，$f$ は $K$ 上で連続とする．このとき，ある $x\in K$ が存在して，ある $y\in K$ が存在して，任意の $z\in K$ に対して，$f(x)\leq f(z)\leq f(y)$．
+  % lean:end
+
+  % lean:begin Wasserstein.compact_uniform
+  $\mathcal{X}$ を compact 距離空間，$f\colon \mathcal{X}\to \R$ を関数，$f$ は連続，$\varepsilon>0$ とする．このとき，ある $\delta>0$ が存在して，任意の $x,y\in \mathcal{X}$ に対して，$d(x,y)<\delta$ ならば，$\abs{f(x)-f(y)}<\varepsilon$．
+  % lean:end
+  このことを，$f$ は\textbf{一様連続}であるという．
+
+  % lean:begin Wasserstein.compact_iff_seq
+  $\mathcal{X}$ を距離空間，集合 $K\subset \mathcal{X}$ とする．このとき，次は同値である．
+  \begin{enumerate}
+    \item $K$ は compact
+    \item 任意の $K$ の元の列 $(x_n)_{n\in\N}$ に対して，ある $y\in K$ が存在して，ある狭義単調増加な $\varphi\colon \N\to \N$ が存在して，$x_{\varphi(j)}\to y\ (j\to\infty)$
+  \end{enumerate}
+  % lean:end
+
+  % lean:begin Wasserstein.compact_polish
+  $\mathcal{X}$ を compact 距離空間とする．このとき，
+  \begin{enumerate}
+    \item $\mathcal{X}$ は完備
+    \item $\mathcal{X}$ は可分
+  \end{enumerate}
+  % lean:end
 \end{remark}
+
+compact 集合の合併が compact であることは，開被覆を各々に制限して有限部分被覆を合わせればよい．
+compact 距離空間の可分性は，各 $n\geq1$ で半径 $1/n$ の有限個の球による被覆を取り，その中心をすべて集めれば従う．
+また，Cauchy 列は収束部分列をもち，三角不等式から全列も同じ極限に収束するので完備である．
 
 \begin{lemma}{集合への距離}{meas-distance-to-set}
   % lean:begin Wasserstein.distToSet
@@ -228,17 +326,41 @@ $\mathcal{X}$ 上の Borel 確率測度全体を $\Prob(\mathcal{X})$ と書く�
 
 \begin{remark}{可測関数の基本操作（前提とする事実）}{meas-measurable-ops}
   次はいずれも測度論の標準的な事実であり，本資料では証明なしに用いる．
-  \begin{itemize}
-    \item 連続関数は Borel 可測である．
-      可測関数どうしの和・積・絶対値は可測である．
-      可測写像の合成は可測である．
-    \item 可測関数列 $(f_n)$ に対し，
-      $\sup_n f_n$，$\inf_n f_n$，および各点極限 $\lim_n f_n$
-      （存在するとき）は可測である．
-    \item 非負可測関数 $f$ に対し，非負単関数
-      （可測集合の指示関数の非負線形結合）の列 $(s_n)$ で
-      $s_n\uparrow f$（各点）となるものが存在する．
-  \end{itemize}
+  % lean:begin Wasserstein.continuous_measurable
+  $\mathcal{X},\mathcal{Y}$ を距離空間，$f\colon \mathcal{X}\to \mathcal{Y}$ を関数，$f$ は連続とする．このとき，$f$ は Borel 可測である．
+  % lean:end
+
+  % lean:begin Wasserstein.measurable_ops
+  $(\Omega,\mathcal{A}),(\Omega',\mathcal{A}'),(\Omega'',\mathcal{A}'')$ を可測空間，$f\colon \Omega\to \R,g\colon \Omega\to \R,T\colon \Omega\to \Omega',S\colon \Omega'\to \Omega''$ を可測関数とする．このとき，
+  \begin{enumerate}
+    \item $x\mapsto f(x)+g(x)$ は可測
+    \item $x\mapsto f(x)\,g(x)$ は可測
+    \item $x\mapsto \abs{f(x)}$ は可測
+    \item $S\circ T$ は可測
+  \end{enumerate}
+  % lean:end
+
+  % lean:begin Wasserstein.measurable_seq
+  $(\Omega,\mathcal{A})$ を可測空間，$(f_n)_{n\in\N}$ を $\Omega$ から $\R$ への可測関数の列とする．このとき，
+  \begin{enumerate}
+    \item $x\mapsto \sup_{n\in \N}f_{n}(x)$ は可測
+    \item $x\mapsto \inf_{n\in \N}f_{n}(x)$ は可測
+    \item 任意の $f\colon \Omega\to \R$ に対して，任意の $x\in \Omega$ に対して，$f_{n}(x)\to f(x)\ (n\to\infty)$ ならば，$f$ は可測
+  \end{enumerate}
+  % lean:end
+
+  % lean:begin Wasserstein.IsSimpleTex
+  $(\Omega,\mathcal{A})$ を可測空間，$s\colon \Omega\to [0,\infty]$ を関数とする．$s$ が \textbf{非負単関数}であるとは，ある $m\in \N$，$[0,\infty]$ の点列 $(c_i)_{i\in\N}$，$\Omega$ の可測集合の列 $(A_i)_{i\in\N}$ が存在して，任意の $x\in \Omega$ に対して，$s(x)=\sum_{i=0}^{m-1}c_{i}\,\mathbf{1}_{A_{i}}(x)$ が成り立つことをいう．
+  % lean:end
+
+  % lean:begin Wasserstein.simple_approx
+  $(\Omega,\mathcal{A})$ を可測空間，$f\colon \Omega\to [0,\infty]$ を可測関数とする．このとき，次をみたす $\Omega$ から $[0,\infty]$ への関数の列 $(s_n)_{n\in\N}$ が存在する．
+  \begin{enumerate}
+    \item[(a)] 任意の $n\in \N$ に対して，$s_{n}$ は非負単関数
+    \item[(b)] 任意の $x\in \Omega$ に対して，$(s_{n}(x))_{n\in\N}$ は単調増加
+    \item[(c)] 任意の $x\in \Omega$ に対して，$s_{n}(x)\to f(x)\ (n\to\infty)$
+  \end{enumerate}
+  % lean:end
 \end{remark}
 
 \begin{definition}{$\pi$-系と $\lambda$-系}{meas-pi-lambda-system}
@@ -310,28 +432,28 @@ $\mathcal{X}$ 上の Borel 確率測度全体を $\Prob(\mathcal{X})$ と書く�
 \end{definition}
 
 \begin{definition}{ほとんど至るところ（a.e.）}{meas-ae}
-  測度空間 $(\Omega,\mathcal{A},\mu)$ において，
-  点 $\omega\in\Omega$ に関する性質 $P(\omega)$ が
-  $\mu$\textbf{-a.e.}（almost everywhere）で成り立つとは，
-  \[
-    \mu(\{\omega\in\Omega\mid P(\omega)\text{ が成り立たない}\})=0
-  \]
-  であることをいう（例外集合が可測であることを含めて要請する）．
+  % lean:begin Wasserstein.AETex
+  $(\Omega,\mathcal{A})$ を可測空間，$\mu$ を $\Omega$ 上の測度，$P$ を $\Omega$ 上の性質とする．$P$ が \textbf{$\mu$-a.e.} に成り立つとは，ある $N\in \mathcal{A}$ が存在して，$\mu(N)=0$，かつ任意の $\omega\notin N$ に対して，$P(\omega)$ が成り立つことをいう．
+  % lean:end
+  このとき，$P$ が成り立たない点の集合は $\mu$-零集合 $N$ に含まれる．
 \end{definition}
 
 \section{収束定理}
 
 \begin{definition}{各点収束}{meas-pointwise-convergence}
-  関数列 $f_n\colon \mathcal{X}\to\R$ が $f\colon \mathcal{X}\to\R$ に\textbf{各点収束}するとは，
-  すべての $x\in \mathcal{X}$ に対して
-  \[
-    \lim_{n\to\infty}f_n(x)=f(x)
-  \]
-  が成り立つことをいう．
-  さらに各 $x$ で $f_1(x)\geq f_2(x)\geq\cdots$ であるとき
-  \textbf{単調減少に各点収束する}といい，$f_n\downarrow f$ と書く．
-  同様に，各 $x$ で $f_1(x)\leq f_2(x)\leq\cdots$ であるとき
-  \textbf{単調増加に各点収束する}といい，$f_n\uparrow f$ と書く．
+  % lean:begin Wasserstein.PointwiseTex
+  $X$ を集合，$(f_n)_{n\in\N}$ を $X$ から $\R$ への関数の列，$f\colon X\to \R$ を関数とする．$(f_n)_{n\in\N}$ が $f$ に\textbf{各点収束}するとは，任意の $x\in X$ に対して，$f_{n}(x)\to f(x)\ (n\to\infty)$ が成り立つことをいう．
+  % lean:end
+
+  % lean:begin Wasserstein.MonoDecTex
+  $X$ を集合，$(f_n)_{n\in\N}$ を $X$ から $\R$ への関数の列，$f\colon X\to \R$ を関数とする．$(f_n)_{n\in\N}$ が $f$ に\textbf{単調減少に各点収束}するとは，$(f_n)_{n\in\N}$ は $f$ に各点収束し，かつ任意の $x\in X$ に対して，$(f_{n}(x))_{n\in\N}$ は単調減少であることをいう．
+  このとき，$f_n\downarrow f$ と書く．
+  % lean:end
+
+  % lean:begin Wasserstein.MonoIncTex
+  $X$ を集合，$(f_n)_{n\in\N}$ を $X$ から $\R$ への関数の列，$f\colon X\to \R$ を関数とする．$(f_n)_{n\in\N}$ が $f$ に\textbf{単調増加に各点収束}するとは，$(f_n)_{n\in\N}$ は $f$ に各点収束し，かつ任意の $x\in X$ に対して，$(f_{n}(x))_{n\in\N}$ は単調増加であることをいう．
+  このとき，$f_n\uparrow f$ と書く．
+  % lean:end
 \end{definition}
 
 \begin{theorem}{単調収束定理}{meas-mct}
@@ -578,20 +700,34 @@ Riesz--Fréchet の表現定理を証明する．
 これらを既知とする場合は，この節の証明を省略して本編を読み進められる．
 
 \begin{definition}{実 Hilbert 空間と有界線形汎関数}{rn-hilbert-space}
-  実ベクトル空間 $\mathcal{H}$ 上の\textbf{内積}とは，各変数について線形で，
-  $(u,v)=(v,u)$，$(u,u)\geq0$ をみたし，
-  $(u,u)=0$ が $u=0$ と同値になる写像
-  $(\cdot,\cdot)\colon\mathcal{H}\times\mathcal{H}\to\R$ である．
-  $\norm{u}:=(u,u)^{1/2}$ とおく．
-  距離 $d(u,v):=\norm{u-v}$ に関して完備な内積空間を\textbf{実 Hilbert 空間}という．
+  % lean:begin Wasserstein.IsInnerProductTex
+  $\mathcal{H}$ を実ベクトル空間，$(\cdot,\cdot)\colon \mathcal{H}\times \mathcal{H}\to \R$ を関数とする．$(\cdot,\cdot)$ が $\mathcal{H}$ 上の\textbf{内積}であるとは，次が成り立つことをいう．
+  \begin{enumerate}
+    \item[(a)] 任意の $a,b\in \R$，$u,v,w\in \mathcal{H}$ に対して，$(a\,u+b\,v,w)=a\,(u,w)+b\,(v,w)$
+    \item[(b)] 任意の $u,v\in \mathcal{H}$ に対して，$(u,v)=(v,u)$
+    \item[(c)] 任意の $u\in \mathcal{H}$ に対して，$0\leq (u,u)$
+    \item[(d)] 任意の $u\in \mathcal{H}$ に対して，$(u,u)=0\iff u=0$
+  \end{enumerate}
+  % lean:end
+  内積 $(\cdot,\cdot)$ を備えた実ベクトル空間を\textbf{実内積空間}という．
+  % lean:begin Wasserstein.inner_spec
+  $\mathcal{H}$ を実内積空間とする．このとき，
+  \begin{enumerate}
+    \item $(\cdot,\cdot)$ は $\mathcal{H}$ 上の内積
+    \item 任意の $u\in \mathcal{H}$ に対して，$\norm{u}^{2}=(u,u)$
+    \item 任意の $u,v\in \mathcal{H}$ に対して，$d(u,v)=\norm{u-v}$
+  \end{enumerate}
+  % lean:end
+  $\norm{u}$ を $u$ の\textbf{ノルム}という．$d$ に関して完備な実内積空間を\textbf{実 Hilbert 空間}という．
 
-  線形写像 $L\colon\mathcal{H}\to\R$ を\textbf{線形汎関数}という．
-  ある定数 $C\geq0$ が存在して
-  \[
-    \abs{L(u)}\leq C\norm{u}\qquad(u\in\mathcal{H})
-  \]
-  となるとき $L$ は\textbf{有界}であるという．
-  このとき $\abs{L(u)-L(v)}\leq C\norm{u-v}$ なので $L$ は連続である．
+  $\mathcal{H}$ から $\R$ への線形写像を\textbf{線形汎関数}という．
+  % lean:begin Wasserstein.IsBoundedFunctional
+  $\mathcal{H}$ を実内積空間，$L\colon \mathcal{H}\to \R$ を線形写像とする．$L$ が \textbf{有界}であるとは，ある $C\geq 0$ が存在して，任意の $u\in \mathcal{H}$ に対して，$\abs{L(u)}\leq C\,\norm{u}$ が成り立つことをいう．
+  % lean:end
+
+  % lean:begin Wasserstein.bounded_continuous
+  $\mathcal{H}$ を実内積空間，$L\colon \mathcal{H}\to \R$ を有界線形汎関数とする．このとき，$L$ は連続である．
+  % lean:end
 \end{definition}
 
 内積から得られる基本公式を確認しておく．$v\neq0$ のとき
@@ -607,16 +743,26 @@ $\norm{u+v}^2\leq(\norm{u}+\norm{v})^2$ であり，$\norm{\cdot}$ はノルム�
 
 \begin{remark}{記法 $L^2(\pi)$}{rn-l2-notation}
   $(X,\Sigma,\pi)$ を有限測度空間とする．
-  $L^2(\pi)$ は，$\int_X\abs{g}^2\,\d\pi<\infty$ をみたす可測関数 $g\colon X\to\R$ を，
+  $L^2(\pi)$ は，$\abs{g}^2$ が $\pi$-可積分な可測関数 $g$ を，
   $\pi$-a.e. に等しいもの同士で同一視した実ベクトル空間である．
-  同値類とその代表元を同じ記号 $g$ で書き，
+  同値類とその代表元を同じ記号 $g$ で書く．
+  Minkowski の不等式より和も $L^2(\pi)$ に属し，Hölder の不等式より積 $gh$ は可積分である．
+  $L^2(\pi)$ の内積 $(g,h)_\pi$ とノルム $\norm{g}_{L^2(\pi)}$ は次で与えられる．
+  % lean:begin Wasserstein.l2_spec
+  $(X,\Sigma)$ を可測空間，$\pi$ を $X$ 上の有限測度とする．このとき，
+  \begin{enumerate}
+    \item 任意の $g\in L^{2}(\pi)$，$h\in L^{2}(\pi)$ に対して，
   \[
-    (g,h)_\pi:=\int_Xgh\,\d\pi,\qquad
-    \norm{g}_{L^2(\pi)}:=\left(\int_X\abs{g}^2\,\d\pi\right)^{1/2}
+    (g,h)_{\pi}=\int_{X}g(x)\,h(x)\,\d \pi(x)
   \]
-  とおく．Minkowski の不等式より和も $L^2(\pi)$ に属し，
-  Hölder の不等式より積 $gh$ は可積分である．
-  積分は代表元によらず，$\int_Xg^2\,\d\pi=0$ と $g=0$ $\pi$-a.e. は同値なので，これは内積を定める．
+  が成り立つ
+    \item 任意の $g\in L^{2}(\pi)$ に対して，
+  \[
+    \norm{g}_{L^{2}(\pi)}^{2}=\int_{X}\abs{g(x)}^{2}\,\d \pi(x)
+  \]
+  が成り立つ
+  \end{enumerate}
+  % lean:end
 \end{remark}
 
 \begin{lemma}{$L^2$ の完備性（Riesz--Fischer）}{rn-l2-complete}

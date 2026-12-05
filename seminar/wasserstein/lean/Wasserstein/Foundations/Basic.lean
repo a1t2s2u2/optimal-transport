@@ -84,10 +84,10 @@ private theorem ereal_isGLB {A : Set ℝ} {s : ℝ} (hne : A.Nonempty) (h : IsGL
     | coe r => exact EReal.coe_le_coe_iff.2 (h.2 fun a ha => EReal.coe_le_coe_iff.1 (hb ⟨a, ha, rfl⟩))
     | top => obtain ⟨a, ha⟩ := hne; exact absurd (hb ⟨a, ha, rfl⟩) (by simp)
 
-/-- 上限（値は `[-∞, +∞]`）。 -/
+/-- **[tex: def:meas-sup-inf]** 上限 `sup A`（値は `[-∞, +∞]`）。 -/
 noncomputable def supTex (A : Set ℝ) : EReal := sSup ((↑) '' A)
 
-/-- 下限（値は `[-∞, +∞]`）。 -/
+/-- **[tex: def:meas-sup-inf]** 下限 `inf A`（値は `[-∞, +∞]`）。 -/
 noncomputable def infTex (A : Set ℝ) : EReal := sInf ((↑) '' A)
 
 /-- **[tex: def:meas-sup-inf]** 上限の約束：上限が存在すればその値，上に有界でなければ `+∞`，空集合なら `-∞`。 -/

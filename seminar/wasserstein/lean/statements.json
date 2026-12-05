@@ -24,9 +24,16 @@
     ]
   },
   "def:meas-ae": {
-    "kind": "none",
-    "reason": "Mathlib の ∀ᵐ（ae）をそのまま使う",
-    "decls": []
+    "kind": "def",
+    "decls": [
+      {
+        "name": "Wasserstein.AETex",
+        "file": "seminar/wasserstein/lean/Wasserstein/Foundations/Basic.lean",
+        "line": 385,
+        "source": "def AETex (μ : Measure Ω) (P : Ω → Prop) : Prop :=\n  ∃ N : Set Ω, MeasurableSet N ∧ μ N = 0 ∧ ∀ ω, ω ∉ N → P ω",
+        "type": "{Ω : Type u_1} → [inst : MeasurableSpace Ω] → Measure Ω → (Ω → Prop) → Prop"
+      }
+    ]
   },
   "def:meas-cb": {
     "kind": "def",
@@ -41,9 +48,23 @@
     ]
   },
   "def:meas-continuous-compact": {
-    "kind": "none",
-    "reason": "Mathlib の Continuous と IsCompact をそのまま使う",
-    "decls": []
+    "kind": "def",
+    "decls": [
+      {
+        "name": "Wasserstein.ContinuousTex",
+        "file": "seminar/wasserstein/lean/Wasserstein/Foundations/Basic.lean",
+        "line": 222,
+        "source": "def ContinuousTex {Y : Type*} [MetricSpace Y] (T : X → Y) : Prop :=\n  ∀ V : Set Y, IsOpenTex V → IsOpenTex (T ⁻¹' V)",
+        "type": "{X : Type u_1} → [MetricSpace X] → {Y : Type u_2} → [MetricSpace Y] → (X → Y) → Prop"
+      },
+      {
+        "name": "Wasserstein.IsCompactTex",
+        "file": "seminar/wasserstein/lean/Wasserstein/Foundations/Basic.lean",
+        "line": 230,
+        "source": "def IsCompactTex {X : Type u} [MetricSpace X] (K : Set X) : Prop :=\n  ∀ (I : Type u) (U : I → Set X), (∀ i, IsOpenTex (U i)) → K ⊆ ⋃ i, U i →\n    ∃ s : Finset I, K ⊆ ⋃ i ∈ s, U i",
+        "type": "{X : Type u} → [MetricSpace X] → Set X → Prop"
+      }
+    ]
   },
   "def:meas-indicator": {
     "kind": "def",
@@ -65,19 +86,75 @@
     ]
   },
   "def:meas-limsup": {
-    "kind": "none",
-    "reason": "Mathlib の limsup / liminf をそのまま使う",
-    "decls": []
+    "kind": "def",
+    "decls": [
+      {
+        "name": "Wasserstein.limsupTex",
+        "file": "seminar/wasserstein/lean/Wasserstein/Foundations/Basic.lean",
+        "line": 131,
+        "source": "noncomputable def limsupTex (a : ℕ → ℝ) : EReal := ⨅ n : ℕ, ⨆ k ≥ n, (a k : EReal)",
+        "type": "(ℕ → ℝ) → EReal"
+      },
+      {
+        "name": "Wasserstein.liminfTex",
+        "file": "seminar/wasserstein/lean/Wasserstein/Foundations/Basic.lean",
+        "line": 134,
+        "source": "noncomputable def liminfTex (a : ℕ → ℝ) : EReal := ⨆ n : ℕ, ⨅ k ≥ n, (a k : EReal)",
+        "type": "(ℕ → ℝ) → EReal"
+      },
+      {
+        "name": "Wasserstein.limsup_spec",
+        "file": "seminar/wasserstein/lean/Wasserstein/Foundations/Basic.lean",
+        "line": 143,
+        "source": "theorem limsup_spec (a b : ℕ → ℝ) :\n    liminfTex a ≤ limsupTex a ∧\n    (∀ c : ℝ, (liminfTex a = c ∧ limsupTex a = c) ↔ Tendsto a atTop (𝓝 c)) ∧\n    ((∀ k, a k ≤ b k) → liminfTex a ≤ liminfTex b)",
+        "type": "∀ (a b : ℕ → ℝ),\n  liminfTex a ≤ limsupTex a ∧\n    (∀ (c : ℝ), liminfTex a = ↑c ∧ limsupTex a = ↑c ↔ Tendsto a atTop (𝓝 c)) ∧\n      ((∀ (k : ℕ), a k ≤ b k) → liminfTex a ≤ liminfTex b)"
+      }
+    ]
   },
   "def:meas-metric-space": {
-    "kind": "none",
-    "reason": "Mathlib の MetricSpace（3条件を含む）をそのまま使う",
-    "decls": []
+    "kind": "def",
+    "decls": [
+      {
+        "name": "Wasserstein.IsMetricTex",
+        "file": "seminar/wasserstein/lean/Wasserstein/Foundations/Basic.lean",
+        "line": 179,
+        "source": "def IsMetricTex {M : Type*} (d : M × M → ℝ) : Prop :=\n  (∀ x y, 0 ≤ d (x, y)) ∧ (∀ x y, d (x, y) = 0 ↔ x = y) ∧ (∀ x y, d (x, y) = d (y, x)) ∧\n  ∀ x y z, d (x, z) ≤ d (x, y) + d (y, z)",
+        "type": "{M : Type u_1} → (M × M → ℝ) → Prop"
+      },
+      {
+        "name": "Wasserstein.isMetricTex_dist",
+        "file": "seminar/wasserstein/lean/Wasserstein/Foundations/Basic.lean",
+        "line": 184,
+        "source": "theorem isMetricTex_dist {X : Type*} [MetricSpace X] :\n    IsMetricTex (fun z : X × X => dist z.1 z.2)",
+        "type": "∀ {X : Type u_1} [inst : MetricSpace X], IsMetricTex fun z => dist z.1 z.2"
+      }
+    ]
   },
   "def:meas-open-ball": {
-    "kind": "none",
-    "reason": "Mathlib の Metric.ball と IsOpen をそのまま使う",
-    "decls": []
+    "kind": "def",
+    "decls": [
+      {
+        "name": "Wasserstein.ballTex",
+        "file": "seminar/wasserstein/lean/Wasserstein/Foundations/Basic.lean",
+        "line": 203,
+        "source": "def ballTex (x : X) (r : ℝ) : Set X := {y | dist x y < r}",
+        "type": "{X : Type u_1} → [MetricSpace X] → X → ℝ → Set X"
+      },
+      {
+        "name": "Wasserstein.IsOpenTex",
+        "file": "seminar/wasserstein/lean/Wasserstein/Foundations/Basic.lean",
+        "line": 206,
+        "source": "def IsOpenTex (U : Set X) : Prop := ∀ x ∈ U, ∃ r : ℝ, 0 < r ∧ ballTex x r ⊆ U",
+        "type": "{X : Type u_1} → [MetricSpace X] → Set X → Prop"
+      },
+      {
+        "name": "Wasserstein.IsClosedTex",
+        "file": "seminar/wasserstein/lean/Wasserstein/Foundations/Basic.lean",
+        "line": 209,
+        "source": "def IsClosedTex (F : Set X) : Prop := IsOpenTex Fᶜ",
+        "type": "{X : Type u_1} → [MetricSpace X] → Set X → Prop"
+      }
+    ]
   },
   "def:meas-pi-lambda-system": {
     "kind": "def",
@@ -99,14 +176,70 @@
     ]
   },
   "def:meas-pointwise-convergence": {
-    "kind": "none",
-    "reason": "各点の Tendsto として直接書く",
-    "decls": []
+    "kind": "def",
+    "decls": [
+      {
+        "name": "Wasserstein.PointwiseTex",
+        "file": "seminar/wasserstein/lean/Wasserstein/Foundations/Basic.lean",
+        "line": 399,
+        "source": "def PointwiseTex {X : Type*} (fs : ℕ → X → ℝ) (f : X → ℝ) : Prop :=\n  ∀ x, Tendsto (fun n => fs n x) atTop (𝓝 (f x))",
+        "type": "{X : Type u_4} → (ℕ → X → ℝ) → (X → ℝ) → Prop"
+      },
+      {
+        "name": "Wasserstein.MonoDecTex",
+        "file": "seminar/wasserstein/lean/Wasserstein/Foundations/Basic.lean",
+        "line": 403,
+        "source": "def MonoDecTex {X : Type*} (fs : ℕ → X → ℝ) (f : X → ℝ) : Prop :=\n  PointwiseTex fs f ∧ ∀ x, Antitone (fun n => fs n x)",
+        "type": "{X : Type u_4} → (ℕ → X → ℝ) → (X → ℝ) → Prop"
+      },
+      {
+        "name": "Wasserstein.MonoIncTex",
+        "file": "seminar/wasserstein/lean/Wasserstein/Foundations/Basic.lean",
+        "line": 407,
+        "source": "def MonoIncTex {X : Type*} (fs : ℕ → X → ℝ) (f : X → ℝ) : Prop :=\n  PointwiseTex fs f ∧ ∀ x, Monotone (fun n => fs n x)",
+        "type": "{X : Type u_4} → (ℕ → X → ℝ) → (X → ℝ) → Prop"
+      }
+    ]
   },
   "def:meas-polish": {
-    "kind": "none",
-    "reason": "Mathlib の Dense / SeparableSpace / CauchySeq / CompleteSpace をそのまま使う",
-    "decls": []
+    "kind": "def",
+    "decls": [
+      {
+        "name": "Wasserstein.DenseTex",
+        "file": "seminar/wasserstein/lean/Wasserstein/Foundations/Basic.lean",
+        "line": 239,
+        "source": "def DenseTex (D : Set X) : Prop := ∀ x : X, ∀ r : ℝ, 0 < r → (ballTex x r ∩ D).Nonempty",
+        "type": "{X : Type u_1} → [MetricSpace X] → Set X → Prop"
+      },
+      {
+        "name": "Wasserstein.SeparableTex",
+        "file": "seminar/wasserstein/lean/Wasserstein/Foundations/Basic.lean",
+        "line": 242,
+        "source": "def SeparableTex (X : Type*) [MetricSpace X] : Prop := ∃ D : Set X, D.Countable ∧ DenseTex D",
+        "type": "(X : Type u_2) → [MetricSpace X] → Prop"
+      },
+      {
+        "name": "Wasserstein.CauchySeqTex",
+        "file": "seminar/wasserstein/lean/Wasserstein/Foundations/Basic.lean",
+        "line": 245,
+        "source": "def CauchySeqTex (x : ℕ → X) : Prop :=\n  ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ m n : ℕ, m ≥ N ∧ n ≥ N → dist (x m) (x n) < ε",
+        "type": "{X : Type u_1} → [MetricSpace X] → (ℕ → X) → Prop"
+      },
+      {
+        "name": "Wasserstein.CompleteTex",
+        "file": "seminar/wasserstein/lean/Wasserstein/Foundations/Basic.lean",
+        "line": 249,
+        "source": "def CompleteTex (X : Type*) [MetricSpace X] : Prop :=\n  ∀ x : ℕ → X, CauchySeqTex x → ∃ y : X, Tendsto (fun n => x n) atTop (𝓝 y)",
+        "type": "(X : Type u_2) → [MetricSpace X] → Prop"
+      },
+      {
+        "name": "Wasserstein.PolishTex",
+        "file": "seminar/wasserstein/lean/Wasserstein/Foundations/Basic.lean",
+        "line": 253,
+        "source": "def PolishTex (X : Type*) [MetricSpace X] : Prop := CompleteTex X ∧ SeparableTex X",
+        "type": "(X : Type u_2) → [MetricSpace X] → Prop"
+      }
+    ]
   },
   "def:meas-pushforward": {
     "kind": "def",
@@ -121,9 +254,93 @@
     ]
   },
   "def:meas-sup-inf": {
-    "kind": "none",
-    "reason": "Mathlib の ⨅ / ⨆ を使う。tex の約束（inf ∅ = +∞ など）は [0,∞] 上の ⨅（Wp）で一致し，実数の ⨅（distToSet）は空でない集合にだけ使う",
-    "decls": []
+    "kind": "def",
+    "decls": [
+      {
+        "name": "Wasserstein.IsUpperBoundTex",
+        "file": "seminar/wasserstein/lean/Wasserstein/Foundations/Basic.lean",
+        "line": 21,
+        "source": "def IsUpperBoundTex (A : Set ℝ) (M : ℝ) : Prop := ∀ a ∈ A, a ≤ M",
+        "type": "Set ℝ → ℝ → Prop"
+      },
+      {
+        "name": "Wasserstein.BddAboveTex",
+        "file": "seminar/wasserstein/lean/Wasserstein/Foundations/Basic.lean",
+        "line": 24,
+        "source": "def BddAboveTex (A : Set ℝ) : Prop := ∃ M : ℝ, IsUpperBoundTex A M",
+        "type": "Set ℝ → Prop"
+      },
+      {
+        "name": "Wasserstein.IsSupTex",
+        "file": "seminar/wasserstein/lean/Wasserstein/Foundations/Basic.lean",
+        "line": 27,
+        "source": "def IsSupTex (A : Set ℝ) (s : ℝ) : Prop :=\n  IsUpperBoundTex A s ∧ ∀ M : ℝ, IsUpperBoundTex A M → s ≤ M",
+        "type": "Set ℝ → ℝ → Prop"
+      },
+      {
+        "name": "Wasserstein.sup_exists",
+        "file": "seminar/wasserstein/lean/Wasserstein/Foundations/Basic.lean",
+        "line": 55,
+        "source": "theorem sup_exists {A : Set ℝ} (hne : A.Nonempty) (hA : BddAboveTex A) : ∃! s : ℝ, IsSupTex A s",
+        "type": "∀ {A : Set ℝ}, A.Nonempty → BddAboveTex A → ∃! s, IsSupTex A s"
+      },
+      {
+        "name": "Wasserstein.supTex",
+        "file": "seminar/wasserstein/lean/Wasserstein/Foundations/Basic.lean",
+        "line": 87,
+        "source": "noncomputable def supTex (A : Set ℝ) : EReal := sSup ((↑) '' A)",
+        "type": "Set ℝ → EReal"
+      },
+      {
+        "name": "Wasserstein.supTex_spec",
+        "file": "seminar/wasserstein/lean/Wasserstein/Foundations/Basic.lean",
+        "line": 93,
+        "source": "theorem supTex_spec (A : Set ℝ) :\n    (∀ s : ℝ, IsSupTex A s → supTex A = s) ∧ (¬ BddAboveTex A → supTex A = ⊤) ∧\n    supTex ∅ = ⊥",
+        "type": "∀ (A : Set ℝ), (∀ (s : ℝ), IsSupTex A s → supTex A = ↑s) ∧ (¬BddAboveTex A → supTex A = ⊤) ∧ supTex ∅ = ⊥"
+      },
+      {
+        "name": "Wasserstein.IsLowerBoundTex",
+        "file": "seminar/wasserstein/lean/Wasserstein/Foundations/Basic.lean",
+        "line": 31,
+        "source": "def IsLowerBoundTex (A : Set ℝ) (m : ℝ) : Prop := ∀ a ∈ A, m ≤ a",
+        "type": "Set ℝ → ℝ → Prop"
+      },
+      {
+        "name": "Wasserstein.BddBelowTex",
+        "file": "seminar/wasserstein/lean/Wasserstein/Foundations/Basic.lean",
+        "line": 34,
+        "source": "def BddBelowTex (A : Set ℝ) : Prop := ∃ m : ℝ, IsLowerBoundTex A m",
+        "type": "Set ℝ → Prop"
+      },
+      {
+        "name": "Wasserstein.IsInfTex",
+        "file": "seminar/wasserstein/lean/Wasserstein/Foundations/Basic.lean",
+        "line": 37,
+        "source": "def IsInfTex (A : Set ℝ) (s : ℝ) : Prop :=\n  IsLowerBoundTex A s ∧ ∀ m : ℝ, IsLowerBoundTex A m → m ≤ s",
+        "type": "Set ℝ → ℝ → Prop"
+      },
+      {
+        "name": "Wasserstein.inf_exists",
+        "file": "seminar/wasserstein/lean/Wasserstein/Foundations/Basic.lean",
+        "line": 61,
+        "source": "theorem inf_exists {A : Set ℝ} (hne : A.Nonempty) (hA : BddBelowTex A) : ∃! s : ℝ, IsInfTex A s",
+        "type": "∀ {A : Set ℝ}, A.Nonempty → BddBelowTex A → ∃! s, IsInfTex A s"
+      },
+      {
+        "name": "Wasserstein.infTex",
+        "file": "seminar/wasserstein/lean/Wasserstein/Foundations/Basic.lean",
+        "line": 90,
+        "source": "noncomputable def infTex (A : Set ℝ) : EReal := sInf ((↑) '' A)",
+        "type": "Set ℝ → EReal"
+      },
+      {
+        "name": "Wasserstein.infTex_spec",
+        "file": "seminar/wasserstein/lean/Wasserstein/Foundations/Basic.lean",
+        "line": 112,
+        "source": "theorem infTex_spec (A : Set ℝ) :\n    (∀ s : ℝ, IsInfTex A s → infTex A = s) ∧ (¬ BddBelowTex A → infTex A = ⊥) ∧\n    infTex ∅ = ⊤",
+        "type": "∀ (A : Set ℝ), (∀ (s : ℝ), IsInfTex A s → infTex A = ↑s) ∧ (¬BddBelowTex A → infTex A = ⊥) ∧ infTex ∅ = ⊤"
+      }
+    ]
   },
   "def:meas-tight": {
     "kind": "def",
@@ -152,14 +369,34 @@
   },
   "def:rn-hilbert-space": {
     "kind": "def",
-    "note": "内積と実 Hilbert 空間は Mathlib の InnerProductSpace ℝ H と CompleteSpace H で表す（公理は tex と同じ）",
     "decls": [
+      {
+        "name": "Wasserstein.IsInnerProductTex",
+        "file": "seminar/wasserstein/lean/Wasserstein/Foundations/Hilbert.lean",
+        "line": 24,
+        "source": "def IsInnerProductTex {H : Type*} [AddCommGroup H] [Module ℝ H] (ip : H × H → ℝ) : Prop :=\n  (∀ (a b : ℝ) (u v w : H), ip (a • u + b • v, w) = a * ip (u, w) + b * ip (v, w)) ∧\n  (∀ u v, ip (u, v) = ip (v, u)) ∧ (∀ u, 0 ≤ ip (u, u)) ∧ ∀ u, ip (u, u) = 0 ↔ u = 0",
+        "type": "{H : Type u_1} → [inst : AddCommGroup H] → [Module ℝ H] → (H × H → ℝ) → Prop"
+      },
+      {
+        "name": "Wasserstein.inner_spec",
+        "file": "seminar/wasserstein/lean/Wasserstein/Foundations/Hilbert.lean",
+        "line": 30,
+        "source": "theorem inner_spec {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] :\n    IsInnerProductTex (fun z : H × H => ⟪z.1, z.2⟫_ℝ) ∧ (∀ u : H, ‖u‖ ^ 2 = ⟪u, u⟫_ℝ) ∧\n    ∀ u v : H, dist u v = ‖u - v‖",
+        "type": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℝ H],\n  (IsInnerProductTex fun z => inner ℝ z.1 z.2) ∧ (∀ (u : H), ‖u‖ ^ 2 = inner ℝ u u) ∧ ∀ (u v : H), dist u v = ‖u - v‖"
+      },
       {
         "name": "Wasserstein.IsBoundedFunctional",
         "file": "seminar/wasserstein/lean/Wasserstein/Foundations/Hilbert.lean",
         "line": 19,
         "source": "def IsBoundedFunctional {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]\n    (L : H →ₗ[ℝ] ℝ) : Prop :=\n  ∃ C : ℝ, 0 ≤ C ∧ ∀ u, |L u| ≤ C * ‖u‖",
         "type": "{H : Type u_1} → [inst : NormedAddCommGroup H] → [inst_1 : InnerProductSpace ℝ H] → (H →ₗ[ℝ] ℝ) → Prop"
+      },
+      {
+        "name": "Wasserstein.bounded_continuous",
+        "file": "seminar/wasserstein/lean/Wasserstein/Foundations/Hilbert.lean",
+        "line": 40,
+        "source": "theorem bounded_continuous {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]\n    (L : H →ₗ[ℝ] ℝ) (hL : IsBoundedFunctional L) : Continuous L",
+        "type": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℝ H] (L : H →ₗ[ℝ] ℝ),\n  IsBoundedFunctional L → Continuous ⇑L"
       }
     ]
   },
@@ -367,7 +604,7 @@
       {
         "name": "Wasserstein.l2_complete",
         "file": "seminar/wasserstein/lean/Wasserstein/Foundations/Hilbert.lean",
-        "line": 181,
+        "line": 213,
         "source": "theorem l2_complete {X : Type*} [MeasurableSpace X] (π : Measure X) [IsFiniteMeasure π] :\n    CompleteSpace (Lp ℝ 2 π)",
         "type": "∀ {X : Type u_1} [inst : MeasurableSpace X] (π : Measure X) [IsFiniteMeasure π], CompleteSpace ↥(Lp ℝ 2 π)"
       }
@@ -495,9 +732,65 @@
     ]
   },
   "rem:meas-compact-facts": {
-    "kind": "none",
-    "reason": "距離空間の標準的事実。Mathlib の補題として使う",
-    "decls": []
+    "kind": "known",
+    "decls": [
+      {
+        "name": "Wasserstein.compact_closed",
+        "file": "seminar/wasserstein/lean/Wasserstein/Foundations/Basic.lean",
+        "line": 278,
+        "source": "theorem compact_closed {K : Set X} (hK : IsCompact K) : IsClosed K := hK.isClosed",
+        "type": "∀ {X : Type u_1} [inst : MetricSpace X] {K : Set X}, IsCompact K → IsClosed K"
+      },
+      {
+        "name": "Wasserstein.compact_closed_subset",
+        "file": "seminar/wasserstein/lean/Wasserstein/Foundations/Basic.lean",
+        "line": 281,
+        "source": "theorem compact_closed_subset {K F : Set X} (hK : IsCompact K) (hF : IsClosed F) (hFK : F ⊆ K) :\n    IsCompact F := hK.of_isClosed_subset hF hFK",
+        "type": "∀ {X : Type u_1} [inst : MetricSpace X] {K F : Set X}, IsCompact K → IsClosed F → F ⊆ K → IsCompact F"
+      },
+      {
+        "name": "Wasserstein.compact_union",
+        "file": "seminar/wasserstein/lean/Wasserstein/Foundations/Basic.lean",
+        "line": 285,
+        "source": "theorem compact_union {K L : Set X} (hK : IsCompact K) (hL : IsCompact L) : IsCompact (K ∪ L)",
+        "type": "∀ {X : Type u_1} [inst : MetricSpace X] {K L : Set X}, IsCompact K → IsCompact L → IsCompact (K ∪ L)"
+      },
+      {
+        "name": "Wasserstein.compact_prod",
+        "file": "seminar/wasserstein/lean/Wasserstein/Foundations/Basic.lean",
+        "line": 289,
+        "source": "theorem compact_prod {Y : Type*} [MetricSpace Y] {K : Set X} {L : Set Y} (hK : IsCompact K)\n    (hL : IsCompact L) : IsCompact (K ×ˢ L) := hK.prod hL",
+        "type": "∀ {X : Type u_1} [inst : MetricSpace X] {Y : Type u_2} [inst_1 : MetricSpace Y] {K : Set X} {L : Set Y},\n  IsCompact K → IsCompact L → IsCompact (K ×ˢ L)"
+      },
+      {
+        "name": "Wasserstein.compact_extreme",
+        "file": "seminar/wasserstein/lean/Wasserstein/Foundations/Basic.lean",
+        "line": 293,
+        "source": "theorem compact_extreme {K : Set X} (hK : IsCompact K) (hne : K.Nonempty) (f : X → ℝ)\n    (hf : ContinuousOn f K) : ∃ x ∈ K, ∃ y ∈ K, ∀ z ∈ K, f x ≤ f z ∧ f z ≤ f y",
+        "type": "∀ {X : Type u_1} [inst : MetricSpace X] {K : Set X},\n  IsCompact K → K.Nonempty → ∀ (f : X → ℝ), ContinuousOn f K → ∃ x ∈ K, ∃ y ∈ K, ∀ z ∈ K, f x ≤ f z ∧ f z ≤ f y"
+      },
+      {
+        "name": "Wasserstein.compact_uniform",
+        "file": "seminar/wasserstein/lean/Wasserstein/Foundations/Basic.lean",
+        "line": 300,
+        "source": "theorem compact_uniform [CompactSpace X] (f : X → ℝ) (hf : Continuous f) :\n    ∀ ε : ℝ, 0 < ε → ∃ δ : ℝ, 0 < δ ∧ ∀ x y : X, dist x y < δ → |f x - f y| < ε",
+        "type": "∀ {X : Type u_1} [inst : MetricSpace X] [CompactSpace X] (f : X → ℝ),\n  Continuous f → ∀ (ε : ℝ), 0 < ε → ∃ δ, 0 < δ ∧ ∀ (x y : X), dist x y < δ → |f x - f y| < ε"
+      },
+      {
+        "name": "Wasserstein.compact_iff_seq",
+        "file": "seminar/wasserstein/lean/Wasserstein/Foundations/Basic.lean",
+        "line": 307,
+        "source": "theorem compact_iff_seq (K : Set X) :\n    IsCompact K ↔ ∀ x : ℕ → X, (∀ n, x n ∈ K) →\n      ∃ y ∈ K, ∃ φ : ℕ → ℕ, StrictMono φ ∧ Tendsto (fun j => x (φ j)) atTop (𝓝 y)",
+        "type": "∀ {X : Type u_1} [inst : MetricSpace X] (K : Set X),\n  IsCompact K ↔\n    ∀ (x : ℕ → X), (∀ (n : ℕ), x n ∈ K) → ∃ y ∈ K, ∃ φ, StrictMono φ ∧ Tendsto (fun j => x (φ j)) atTop (𝓝 y)"
+      },
+      {
+        "name": "Wasserstein.compact_polish",
+        "file": "seminar/wasserstein/lean/Wasserstein/Foundations/Basic.lean",
+        "line": 315,
+        "source": "theorem compact_polish [CompactSpace X] :\n    CompleteSpace X ∧ TopologicalSpace.SeparableSpace X",
+        "type": "∀ {X : Type u_1} [inst : MetricSpace X] [CompactSpace X], CompleteSpace X ∧ TopologicalSpace.SeparableSpace X"
+      }
+    ]
   },
   "rem:meas-dirac": {
     "kind": "proof",
@@ -512,14 +805,56 @@
     ]
   },
   "rem:meas-measurable-ops": {
-    "kind": "none",
-    "reason": "測度論の標準的事実。Mathlib の補題として使う",
-    "decls": []
+    "kind": "known",
+    "decls": [
+      {
+        "name": "Wasserstein.continuous_measurable",
+        "file": "seminar/wasserstein/lean/Wasserstein/Foundations/Basic.lean",
+        "line": 326,
+        "source": "theorem continuous_measurable {X Y : Type*} [MetricSpace X] [MeasurableSpace X] [BorelSpace X]\n    [MetricSpace Y] [MeasurableSpace Y] [BorelSpace Y] (f : X → Y) (hf : Continuous f) :\n    Measurable f",
+        "type": "∀ {X : Type u_1} {Y : Type u_2} [inst : MetricSpace X] [inst_1 : MeasurableSpace X] [BorelSpace X]\n  [inst_3 : MetricSpace Y] [inst_4 : MeasurableSpace Y] [BorelSpace Y] (f : X → Y), Continuous f → Measurable f"
+      },
+      {
+        "name": "Wasserstein.measurable_ops",
+        "file": "seminar/wasserstein/lean/Wasserstein/Foundations/Basic.lean",
+        "line": 334,
+        "source": "theorem measurable_ops (f g : Ω → ℝ) (hf : Measurable f) (hg : Measurable g)\n    (T : Ω → Ω') (S : Ω' → Ω'') (hT : Measurable T) (hS : Measurable S) :\n    Measurable (fun x => f x + g x) ∧ Measurable (fun x => f x * g x) ∧\n    Measurable (fun x => |f x|) ∧ Measurable (S ∘ T)",
+        "type": "∀ {Ω : Type u_1} {Ω' : Type u_2} {Ω'' : Type u_3} [inst : MeasurableSpace Ω] [inst_1 : MeasurableSpace Ω']\n  [inst_2 : MeasurableSpace Ω''] (f g : Ω → ℝ),\n  Measurable f →\n    Measurable g →\n      ∀ (T : Ω → Ω') (S : Ω' → Ω''),\n        Measurable T →\n          Measurable S →\n            (Measurable fun x => f x + g x) ∧\n              (Measurable fun x => f x * g x) ∧ (Measurable fun x => |f x|) ∧ Measurable (S ∘ T)"
+      },
+      {
+        "name": "Wasserstein.measurable_seq",
+        "file": "seminar/wasserstein/lean/Wasserstein/Foundations/Basic.lean",
+        "line": 341,
+        "source": "theorem measurable_seq (fs : ℕ → Ω → ℝ) (hf : ∀ n, Measurable (fs n)) :\n    Measurable (fun x => ⨆ n, (fs n x : EReal)) ∧ Measurable (fun x => ⨅ n, (fs n x : EReal)) ∧\n    ∀ f : Ω → ℝ, (∀ x, Tendsto (fun n => fs n x) atTop (𝓝 (f x))) → Measurable f",
+        "type": "∀ {Ω : Type u_1} [inst : MeasurableSpace Ω] (fs : ℕ → Ω → ℝ),\n  (∀ (n : ℕ), Measurable (fs n)) →\n    (Measurable fun x => ⨆ n, ↑(fs n x)) ∧\n      (Measurable fun x => ⨅ n, ↑(fs n x)) ∧\n        ∀ (f : Ω → ℝ), (∀ (x : Ω), Tendsto (fun n => fs n x) atTop (𝓝 (f x))) → Measurable f"
+      },
+      {
+        "name": "Wasserstein.IsSimpleTex",
+        "file": "seminar/wasserstein/lean/Wasserstein/Foundations/Basic.lean",
+        "line": 348,
+        "source": "def IsSimpleTex (s : Ω → ENNReal) : Prop :=\n  ∃ (m : ℕ) (c : ℕ → ENNReal) (A : ℕ → Set Ω), (∀ i, MeasurableSet (A i)) ∧\n    ∀ x, s x = ∑ i ∈ Finset.range m, c i * (A i).indicator 1 x",
+        "type": "{Ω : Type u_1} → [MeasurableSpace Ω] → (Ω → ℝ≥0∞) → Prop"
+      },
+      {
+        "name": "Wasserstein.simple_approx",
+        "file": "seminar/wasserstein/lean/Wasserstein/Foundations/Basic.lean",
+        "line": 378,
+        "source": "theorem simple_approx (f : Ω → ENNReal) (hf : Measurable f) :\n    ∃ s : ℕ → Ω → ENNReal, (∀ n, IsSimpleTex (s n)) ∧ (∀ x, Monotone (fun n => s n x)) ∧\n      ∀ x, Tendsto (fun n => s n x) atTop (𝓝 (f x))",
+        "type": "∀ {Ω : Type u_1} [inst : MeasurableSpace Ω] (f : Ω → ℝ≥0∞),\n  Measurable f →\n    ∃ s,\n      (∀ (n : ℕ), IsSimpleTex (s n)) ∧\n        (∀ (x : Ω), Monotone fun n => s n x) ∧ ∀ (x : Ω), Tendsto (fun n => s n x) atTop (𝓝 (f x))"
+      }
+    ]
   },
   "rem:meas-real-facts": {
-    "kind": "none",
-    "reason": "微積分の標準的事実。Mathlib の補題として使う",
-    "decls": []
+    "kind": "known",
+    "decls": [
+      {
+        "name": "Wasserstein.real_facts",
+        "file": "seminar/wasserstein/lean/Wasserstein/Foundations/Basic.lean",
+        "line": 157,
+        "source": "theorem real_facts :\n    CompleteSpace ℝ ∧\n    ∀ p : ℝ, 1 ≤ p →\n      MonotoneOn (fun t : ℝ => t ^ p) (Ici 0) ∧ ConvexOn ℝ (Ici 0) (fun t : ℝ => t ^ p) ∧\n      ∀ a b : ℝ, 0 ≤ a → 0 ≤ b → ((a + b) / 2) ^ p ≤ (a ^ p + b ^ p) / 2",
+        "type": "CompleteSpace ℝ ∧\n  ∀ (p : ℝ),\n    1 ≤ p →\n      MonotoneOn (fun t => t ^ p) (Ici 0) ∧\n        (ConvexOn ℝ (Ici 0) fun t => t ^ p) ∧ ∀ (a b : ℝ), 0 ≤ a → 0 ≤ b → ((a + b) / 2) ^ p ≤ (a ^ p + b ^ p) / 2"
+      }
+    ]
   },
   "rem:meas-subspace-borel": {
     "kind": "proof",
@@ -541,9 +876,16 @@
     ]
   },
   "rem:rn-l2-notation": {
-    "kind": "none",
-    "reason": "Mathlib の Lp ℝ 2 π を L²(π) として使う（内積 ∫gh dπ は Mathlib の L2.innerProductSpace）",
-    "decls": []
+    "kind": "def",
+    "decls": [
+      {
+        "name": "Wasserstein.l2_spec",
+        "file": "seminar/wasserstein/lean/Wasserstein/Foundations/Hilbert.lean",
+        "line": 203,
+        "source": "theorem l2_spec {X : Type*} [MeasurableSpace X] (π : Measure X) [IsFiniteMeasure π] :\n    (∀ g h : Lp ℝ 2 π, ⟪g, h⟫_ℝ = ∫ x, g x * h x ∂π) ∧\n    ∀ g : Lp ℝ 2 π, ‖g‖ ^ 2 = ∫ x, |g x| ^ 2 ∂π",
+        "type": "∀ {X : Type u_1} [inst : MeasurableSpace X] (π : Measure X) [IsFiniteMeasure π],\n  (∀ (g h : ↥(Lp ℝ 2 π)), inner ℝ g h = ∫ (x : X), ↑↑g x * ↑↑h x ∂π) ∧\n    ∀ (g : ↥(Lp ℝ 2 π)), ‖g‖ ^ 2 = ∫ (x : X), |↑↑g x| ^ 2 ∂π"
+      }
+    ]
   },
   "rem:rn-null-characterization": {
     "kind": "proof",
@@ -760,7 +1102,7 @@
       {
         "name": "Wasserstein.hilbert_riesz",
         "file": "seminar/wasserstein/lean/Wasserstein/Foundations/Hilbert.lean",
-        "line": 199,
+        "line": 231,
         "source": "theorem hilbert_riesz {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]\n    [CompleteSpace H] (L : H →ₗ[ℝ] ℝ) (hL : IsBoundedFunctional L) :\n    ∃! h : H, ∀ g : H, L g = ⟪h, g⟫_ℝ",
         "type": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℝ H] [CompleteSpace H] (L : H →ₗ[ℝ] ℝ),\n  IsBoundedFunctional L → ∃! h, ∀ (g : H), L g = inner ℝ h g"
       }

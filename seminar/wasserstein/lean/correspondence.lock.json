@@ -11,8 +11,9 @@
     "lean": "2272d2f7f87da301"
   },
   "def:meas-ae": {
-    "kind": "none",
-    "tex": "b2584c0185ee16f7"
+    "kind": "def",
+    "tex": "1d7bc409aebdfd3c",
+    "lean": "be7fb0031629586e"
   },
   "def:meas-cb": {
     "kind": "def",
@@ -20,8 +21,9 @@
     "lean": "c3014f660ae9e33b"
   },
   "def:meas-continuous-compact": {
-    "kind": "none",
-    "tex": "e7dbd4da51bdff82"
+    "kind": "def",
+    "tex": "115e6707a295e846",
+    "lean": "779f86e9670ea802"
   },
   "def:meas-indicator": {
     "kind": "def",
@@ -29,16 +31,19 @@
     "lean": "0d7079bb48a5496c"
   },
   "def:meas-limsup": {
-    "kind": "none",
-    "tex": "54491839adf32092"
+    "kind": "def",
+    "tex": "b8784ecedc486567",
+    "lean": "d2f861688e6fc852"
   },
   "def:meas-metric-space": {
-    "kind": "none",
-    "tex": "b8592755d0ecbb0f"
+    "kind": "def",
+    "tex": "63f7d1542232f619",
+    "lean": "c6c39fc8be17ae8e"
   },
   "def:meas-open-ball": {
-    "kind": "none",
-    "tex": "f76c9ce12c70b71d"
+    "kind": "def",
+    "tex": "1ea3751d3512daea",
+    "lean": "9398639da3e2e4e2"
   },
   "def:meas-pi-lambda-system": {
     "kind": "def",
@@ -46,12 +51,14 @@
     "lean": "7a354d967913f52f"
   },
   "def:meas-pointwise-convergence": {
-    "kind": "none",
-    "tex": "56043e1a5a1d9bca"
+    "kind": "def",
+    "tex": "56eff5333df5fe8c",
+    "lean": "b0f6a474d252aa8e"
   },
   "def:meas-polish": {
-    "kind": "none",
-    "tex": "5504ba326a2a4776"
+    "kind": "def",
+    "tex": "9a8bcc5dd3070b19",
+    "lean": "e0abaf8c3035f298"
   },
   "def:meas-pushforward": {
     "kind": "def",
@@ -59,8 +66,9 @@
     "lean": "548065c71526d001"
   },
   "def:meas-sup-inf": {
-    "kind": "none",
-    "tex": "503d3dd3b27aa595"
+    "kind": "def",
+    "tex": "2e38d1df075ac11e",
+    "lean": "f78fec1ba57d716e"
   },
   "def:meas-tight": {
     "kind": "def",
@@ -74,8 +82,8 @@
   },
   "def:rn-hilbert-space": {
     "kind": "def",
-    "tex": "0cd5b459bf2febde",
-    "lean": "87e5196b9f61b778"
+    "tex": "5cd501d0fa0b7af6",
+    "lean": "c3a84092888b0b91"
   },
   "def:wp-coupling": {
     "kind": "def",
@@ -216,8 +224,9 @@
     "lean": "72521fa8ae4b5a77"
   },
   "rem:meas-compact-facts": {
-    "kind": "none",
-    "tex": "fe7661d79d4d3fca"
+    "kind": "known",
+    "tex": "d99a2460a4123aac",
+    "lean": "b6c1ae7550f7df09"
   },
   "rem:meas-dirac": {
     "kind": "proof",
@@ -225,12 +234,14 @@
     "lean": "d43916c5ba09bb52"
   },
   "rem:meas-measurable-ops": {
-    "kind": "none",
-    "tex": "e27bcd88fcb3fa14"
+    "kind": "known",
+    "tex": "6ac9a3a7947e2598",
+    "lean": "14e027a481021099"
   },
   "rem:meas-real-facts": {
-    "kind": "none",
-    "tex": "76daf06a210a0b52"
+    "kind": "known",
+    "tex": "906345984b5c3e60",
+    "lean": "1555bc4062ee903c"
   },
   "rem:meas-subspace-borel": {
     "kind": "proof",
@@ -238,8 +249,9 @@
     "lean": "102e01d3c00a5005"
   },
   "rem:rn-l2-notation": {
-    "kind": "none",
-    "tex": "060146795c192248"
+    "kind": "def",
+    "tex": "a99f92333cde20af",
+    "lean": "a6573dd2160e3b6f"
   },
   "rem:rn-null-characterization": {
     "kind": "proof",
