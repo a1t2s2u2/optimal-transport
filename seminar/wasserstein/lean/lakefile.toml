@@ -16,3 +16,6 @@ name = "Wasserstein"
 
 [[lean_lib]]
 name = "Audit"
+
+[[lean_lib]]
+name = "TexGen"

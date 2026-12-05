@@ -1,0 +1,34 @@
+% 自動生成（tools/lean-audit/texgen-pilot.mjs）。数学の層は Lean の主張から，日本語の層は prose.mjs から。
+
+\begin{definition}{Coupling（Villani Def 1.1）}{wp-coupling}
+$\mathcal{X}$ を可測空間，$\mathcal{Y}$ を可測空間，$\mu$ を $\mathcal{X}$ 上の測度，$\nu$ を $\mathcal{Y}$ 上の測度 とする．$\Couplings(\mu,\nu)$ を，次をみたす$\pi$（$\mathcal{X}\times \mathcal{Y}$ 上の測度）の全体と定める．
+\begin{enumerate}
+  \item $\pi$ は確率測度
+  \item 任意の $A\in\Borel(\mathcal{X})$ に対して，$\pi(A\times \mathcal{Y})=\mu(A)$
+  \item 任意の $B\in\Borel(\mathcal{Y})$ に対して，$\pi(\mathcal{X}\times B)=\nu(B)$
+\end{enumerate}
+$\pi\in\Couplings(\mu,\nu)$ を $\mu$ と $\nu$ の \textbf{coupling} という．二つの条件は，送り元の分布が $\mu$，送り先の分布が $\nu$ であることを表す．
+\end{definition}
+
+\begin{theorem}{$\Wass_p$ の最適 coupling の存在（Villani Thm 4.1；pp.~43--45）}{wp-optimal-coupling-existence}
+$\mathcal{X}$ を Polish 空間，$1\leq p$，$x_0\in \mathcal{X}$，$\mu\in \Pp{p}(\mathcal{X};x_0)$，$\nu\in \Pp{p}(\mathcal{X};x_0)$ とする．このとき，ある $\pi\in \Couplings(\mu,\nu)$ が存在して，$\Wass_{p}(\mu,\nu)=\biggl(\int_{\mathcal{X}\times \mathcal{X}}d(x,y)^{p}\,\d \pi(x,y)\biggr)^{1/p}$．
+\end{theorem}
+
+\begin{theorem}{測度分解定理（接着補題で用いる形）}{meas-disintegration}
+$\mathcal{X}$ を Polish 空間，$\mathcal{Y}$ を Polish 空間，$\pi\in\Prob(\mathcal{X}\times \mathcal{Y})$ とする．このとき，\begin{enumerate}
+  \item 次をみたす 測度の族 $(\lambda_y)_{y\in \mathcal{Y}}$（$\lambda_y$ は $\mathcal{X}$ 上の測度） が存在する．
+\begin{enumerate}
+  \item 任意の $y\in \mathcal{Y}$ に対して，$\lambda_{y}$ は確率測度
+  \item 任意の $A\in\Borel(\mathcal{X})$ に対して，$y\mapsto \lambda_{y}(A)$ は Borel 可測
+  \item 任意の $A\in\Borel(\mathcal{X})$，$B\in\Borel(\mathcal{Y})$ に対して，$\pi(A\times B)=\int_{B}\lambda_{y}(A)\,\d (\pi\circ \mathrm{pr}_2^{-1})(y)$
+\end{enumerate}
+  \item 任意の 測度の族 $(\lambda_y)_{y\in \mathcal{Y}}$（$\lambda_y$ は $\mathcal{X}$ 上の測度），測度の族 $(\lambda'_y)_{y\in \mathcal{Y}}$（$\lambda'_y$ は $\mathcal{X}$ 上の測度） に対して，$\lambda$ と $\lambda'$ がともに次をみたすとする．
+\begin{enumerate}
+  \item 任意の $y\in \mathcal{Y}$ に対して，$\lambda_{y}$ は確率測度
+  \item 任意の $A\in\Borel(\mathcal{X})$ に対して，$y\mapsto \lambda_{y}(A)$ は Borel 可測
+  \item 任意の $A\in\Borel(\mathcal{X})$，$B\in\Borel(\mathcal{Y})$ に対して，$\pi(A\times B)=\int_{B}\lambda_{y}(A)\,\d (\pi\circ \mathrm{pr}_2^{-1})(y)$
+\end{enumerate}
+このとき，ある $N\in\Borel(\mathcal{Y})$ が存在して，$(\pi\circ \mathrm{pr}_2^{-1})(N)=0$，かつ任意の $y\notin N$ に対して，$\lambda_{y}=\lambda'_{y}$
+\end{enumerate}
+1 を存在，2 を一意性という．
+\end{theorem}
