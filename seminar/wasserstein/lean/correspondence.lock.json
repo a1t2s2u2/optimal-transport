@@ -138,7 +138,7 @@
   "lem:meas-distance-to-set": {
     "kind": "proof",
     "tex": "877cc2ef3e173ebe",
-    "texProof": "56fa6a3c5e7bb3fd",
+    "texProof": "4d3281088ba46dec",
     "lean": "41d25177d11a57c6"
   },
   "lem:meas-marginal-integral": {

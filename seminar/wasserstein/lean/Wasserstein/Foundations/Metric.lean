@@ -32,14 +32,16 @@ theorem distToSet_spec {A : Set X} (hA : A.Nonempty) :
     Continuous (fun x => distToSet x A) ∧
     (IsClosed A → ∀ x, distToSet x A = 0 ↔ x ∈ A) := by
   have : Nonempty A := hA.to_subtype
-  -- tex 1: 任意の a ∈ A で d(x,A) ≤ d(x,a) ≤ d(x,y) + d(y,a)，a について下限を取る
+  -- tex 1: 任意の a ∈ A で d(x,A) ≤ d(x,a) ≤ d(x,y) + d(y,a)
+  have tri : ∀ x y : X, ∀ a ∈ A, distToSet x A ≤ dist x a ∧ dist x a ≤ dist x y + dist y a :=
+    fun x y a ha => ⟨distToSet_le ha, dist_triangle x y a⟩
+  -- tex: a について下限を取る
   have key : ∀ x y : X, distToSet x A ≤ dist x y + distToSet y A := by
     intro x y
     have : distToSet x A - dist x y ≤ distToSet y A := by
       refine le_ciInf fun a => ?_
-      have h1 := distToSet_le (x := x) a.2
-      have h2 := dist_triangle x y a
-      linarith
+      have := tri x y a a.2
+      linarith [this.1, this.2]
     linarith
   -- tex: x, y を入れ替えれば主張の不等式
   have h1 : ∀ x y : X, |distToSet x A - distToSet y A| ≤ dist x y := by
@@ -48,28 +50,34 @@ theorem distToSet_spec {A : Set X} (hA : A.Nonempty) :
     constructor
     · linarith [key x y]
     · linarith [key y x, dist_comm x y]
-  refine ⟨h1, ?_, ?_⟩
-  · -- tex: 連続性はこれから従う
-    exact (LipschitzWith.of_le_add fun x y => by linarith [key x y]).continuous
-  · -- tex 2
-    intro hAc x
-    constructor
-    · intro h0
-      by_contra hx
-      -- tex: x ∉ A なら補集合は開集合なので B_r(x) ∩ A = ∅ となる r > 0 がある
+  -- tex: 連続性はこれから従う
+  have hcont : Continuous (fun x => distToSet x A) :=
+    (LipschitzWith.of_le_add fun x y => by linarith [key x y]).continuous
+  refine ⟨h1, hcont, ?_⟩
+  -- tex 2
+  intro hAc x
+  constructor
+  · intro h0
+    by_contra hx
+    -- tex: x ∉ A なら補集合は開集合なので B_r(x) ∩ A = ∅ となる r > 0 がある
+    have ball_disj : ∃ r > 0, ballTex x r ∩ A = ∅ := by
       obtain ⟨r, hr, hball⟩ := Metric.isOpen_iff.1 hAc.isOpen_compl x hx
-      -- tex: d(x,A) ≥ r > 0
-      have : r ≤ distToSet x A := by
-        refine le_ciInf fun a => ?_
-        by_contra hlt
-        rw [not_le] at hlt
-        exact hball (Metric.mem_ball.2 (by rw [dist_comm]; exact hlt)) a.2
-      linarith
-    · -- tex: x ∈ A なら d(x,A) ≤ d(x,x) = 0
-      intro hx
-      have := distToSet_le (x := x) hx
-      rw [dist_self] at this
-      exact le_antisymm this (distToSet_nonneg hA)
+      refine ⟨r, hr, eq_empty_iff_forall_notMem.2 fun y hy => hball ?_ hy.2⟩
+      simpa [ballTex, Metric.mem_ball, dist_comm] using hy.1
+    obtain ⟨r, hr, hball⟩ := ball_disj
+    -- tex: d(x,A) ≥ r > 0
+    have pos : 0 < r ∧ r ≤ distToSet x A := by
+      refine ⟨hr, le_ciInf fun a => ?_⟩
+      by_contra hlt
+      rw [not_le] at hlt
+      have : (a : X) ∈ ballTex x r ∩ A := ⟨by simpa [ballTex] using hlt, a.2⟩
+      rw [hball] at this
+      exact this
+    linarith [pos.1, pos.2]
+  · -- tex: x ∈ A なら d(x,A) ≤ d(x,x) = 0
+    intro hx
+    have zero : distToSet x A ≤ dist x x ∧ dist x x = 0 := ⟨distToSet_le hx, dist_self x⟩
+    exact le_antisymm (zero.2 ▸ zero.1) (distToSet_nonneg hA)
 
 /-- **[tex: lem:meas-closed-approx]** 閉集合の指示関数の連続関数による近似
 `φ_k(x) := max{1 - k d(x,F), 0}`。 -/

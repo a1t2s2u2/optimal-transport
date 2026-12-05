@@ -258,13 +258,36 @@ compact 距離空間の可分性は，各 $n\geq1$ で半径 $1/n$ の有限個�
 \end{lemma}
 
 \begin{proof}
-  1. 任意の $a\in A$ で $d(x,A)\leq d(x,a)\leq d(x,y)+d(y,a)$ である．
-  $a$ について下限を取れば $d(x,A)\leq d(x,y)+d(y,A)$ を得る．
-  $x,y$ を入れ替えれば主張の不等式になり，連続性はこれから従う．
+  1 を示す．下限の定義と三角不等式より
+  % lean:begin Wasserstein.distToSet_spec/tri
+  任意の $x,y\in \mathcal{X}$，$a\in A$ に対して，$d(x,A)\leq d(x,a)\leq d(x,y)+d(y,a)$．
+  % lean:end
+  $a$ について下限を取れば
+  % lean:begin Wasserstein.distToSet_spec/key
+  任意の $x,y\in \mathcal{X}$ に対して，$d(x,A)\leq d(x,y)+d(y,A)$．
+  % lean:end
+  $x,y$ を入れ替えれば
+  % lean:begin Wasserstein.distToSet_spec/h1
+  任意の $x,y\in \mathcal{X}$ に対して，$\abs{d(x,A)-d(y,A)}\leq d(x,y)$．
+  % lean:end
+  連続性はこれから従う．
+  % lean:begin Wasserstein.distToSet_spec/hcont
+  $x\mapsto d(x,A)$ は連続である．
+  % lean:end
 
-  2. $x\in A$ なら $d(x,A)\leq d(x,x)=0$ である．
-  $x\notin A$ なら，$\mathcal{X}\setminus A$ は開集合なので
-  ある $r>0$ で $B_r(x)\cap A=\emptyset$ となり，$d(x,A)\geq r>0$ である．
+  2 を示す．$A$ を閉集合とし，$x\in\mathcal{X}$ をとる．
+  $x$ が $A$ に属さないとき，$A$ の補集合は開集合なので
+  % lean:begin Wasserstein.distToSet_spec/ball_disj
+  ある $r>0$ が存在して，$B_{r}(x)\cap A=\emptyset$．
+  % lean:end
+  この $r$ について
+  % lean:begin Wasserstein.distToSet_spec/pos
+  $0<r\leq d(x,A)$．
+  % lean:end
+  よって $d(x,A)$ は $0$ でない．$x\in A$ のとき
+  % lean:begin Wasserstein.distToSet_spec/zero
+  $d(x,A)\leq d(x,x)=0$．
+  % lean:end
 \end{proof}
 
 \begin{lemma}{閉集合の指示関数の連続関数による近似}{meas-closed-approx}

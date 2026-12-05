@@ -506,7 +506,7 @@
       {
         "name": "Wasserstein.closed_approx",
         "file": "seminar/wasserstein/lean/Wasserstein/Foundations/Metric.lean",
-        "line": 74,
+        "line": 82,
         "source": "theorem closed_approx {F : Set X} (hFne : F.Nonempty) (hF : IsClosed F) :\n    (∀ k : ℕ, Continuous (fun x => max (1 - k * distToSet x F) 0)) ∧\n    (∀ k : ℕ, ∀ x, 0 ≤ max (1 - k * distToSet x F) 0 ∧ max (1 - k * distToSet x F) 0 ≤ 1) ∧\n    (∀ x, Antitone (fun k : ℕ => max (1 - k * distToSet x F) 0)) ∧\n    (∀ x, Tendsto (fun k : ℕ => max (1 - k * distToSet x F) 0) atTop\n      (𝓝 (indicatorOne F x)))",
         "type": "∀ {X : Type u_1} [inst : MetricSpace X] {F : Set X},\n  F.Nonempty →\n    IsClosed F →\n      (∀ (k : ℕ), Continuous fun x => max (1 - ↑k * distToSet x F) 0) ∧\n        (∀ (k : ℕ) (x : X), 0 ≤ max (1 - ↑k * distToSet x F) 0 ∧ max (1 - ↑k * distToSet x F) 0 ≤ 1) ∧\n          (∀ (x : X), Antitone fun k => max (1 - ↑k * distToSet x F) 0) ∧\n            ∀ (x : X), Tendsto (fun k => max (1 - ↑k * distToSet x F) 0) atTop (𝓝 (indicatorOne F x))"
       }

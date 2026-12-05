@@ -788,28 +788,44 @@ def relSides? (e : Expr) : Option (Expr × Expr) :=
   | (``LE.le, #[_, _, a, b]) => some (a, b)
   | (``LT.lt, #[_, _, a, b]) => some (a, b)
   | (``HasSubset.Subset, #[_, _, a, b]) => some (a, b)
+  | (``Eq, #[_, a, b]) => some (a, b)
   | _ => none
+
+/-- 関係の記号（連鎖では `0 < r` も `r > 0` と書き換えない）。 -/
+def relOp (e : Expr) : M String := do
+  match e.getAppFnArgs with
+  | (``LE.le, #[α, _, _, _]) => if (← whnfR α).isAppOf ``Set then return "\\subset " else return "\\leq "
+  | (``LT.lt, _) => return "<"
+  | (``HasSubset.Subset, _) => return "\\subset "
+  | (``Eq, _) => return "="
+  | _ => fail "関係でない"
 
 /-- 隣り合う関係で右辺と左辺が一致するものを連鎖 `a ≤ b ≤ c` にまとめる。
 数式の配列（まとめたもの）を返す。 -/
 def chainRels (cs : Array Expr) : M (Array (Option String)) := do
   let mut out : Array (Option String) := #[]
   let mut prev : Option Expr := none
+  -- 直前の数式が連鎖の始まりなら，その関係（`0 < r` を `r > 0` と書いたものを `0<r` に戻すため）
+  let mut start : Option Expr := none
   for c in cs do
     match relSides? c, prev with
     | some (a, b), some r =>
       if a == r then
         -- 直前の数式に右側だけを継ぎ足す
-        let full ← math c
-        let lhs ← math a
-        let tail := (full.drop lhs.length).toString
+        let tail := s!"{← relOp c}{← math b}"
         match out.back? with
-        | some (some m) => out := out.pop.push (some (m ++ tail)); prev := some b; continue
+        | some (some m) =>
+          let m ← match start with
+            | some c0 => match relSides? c0 with
+              | some (a0, b0) => pure s!"{← math a0}{← relOp c0}{← math b0}"
+              | none => pure m
+            | none => pure m
+          out := out.pop.push (some (m ++ tail)); prev := some b; start := none; continue
         | _ => pure ()
-      out := out.push (← try pure (some (← math c)) catch _ => pure none); prev := some b
+      out := out.push (← try pure (some (← math c)) catch _ => pure none); prev := some b; start := some c
     | some (_, b), none =>
-      out := out.push (← try pure (some (← math c)) catch _ => pure none); prev := some b
-    | none, _ => out := out.push none; prev := none
+      out := out.push (← try pure (some (← math c)) catch _ => pure none); prev := some b; start := some c
+    | none, _ => out := out.push none; prev := none; start := none
   return out
 
 /-- 「$x$ は W」を条件の形「$x$ が W」にする（「ならば」の前）。 -/
@@ -918,6 +934,9 @@ partial def existsProp (uniq : Bool) (n : Name) (ty body : Expr) : M String :=
     match body.getAppFnArgs with
     | (``And, #[m, rest]) =>
       -- 「ある δ > 0 が存在して」「ある C ≥ 0 が存在して」：残りはその仮定のもとで読む
+      if let (``GT.gt, #[_, _, .fvar a, z]) := m.getAppFnArgs then
+        if a == x.fvarId! && isZeroLit z then
+          return s!"{q} ${← math x}>0$ が存在して，{← withHyps [m] (prop rest)}"
       if let (``LT.lt, #[_, _, z, .fvar a]) := m.getAppFnArgs then
         if a == x.fvarId! && isZeroLit z then
           return s!"{q} ${← math x}>0$ が存在して，{← withHyps [m] (prop rest)}"
