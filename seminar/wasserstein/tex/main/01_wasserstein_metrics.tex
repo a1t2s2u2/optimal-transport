@@ -380,34 +380,81 @@ $\int d^p\,\d\pi$ と略記する．また，弱収束の定義
 
 \begin{proof}
   共通の変数 $y$ に沿って二つの測度を分解し，得られた分布を直積にしてから $\nu$ で平均する．
-  定理~\ref{thm:meas-disintegration}を $\pi$ と，$\sigma$ の写像 $(y,z)\mapsto(z,y)$ による
-  像測度 $\widetilde{\sigma}\in\Prob(\mathcal{Z}\times\mathcal{Y})$ に適用する．
-  $\pi\in\Couplings(\mu,\nu)$ より $\pi(\mathcal{X}\times B)=\nu(B)$，
-  $\sigma\in\Couplings(\nu,\xi)$ より $\widetilde{\sigma}(\mathcal{Z}\times B)=\sigma(B\times\mathcal{Z})=\nu(B)$ なので，
-  定理の第2周辺分布はどちらも $\nu$ である．
-  $\sigma(B\times C)=\widetilde{\sigma}(C\times B)$ にも注意すると，確率測度の族
-  $\lambda_y\in\Prob(\mathcal{X})$，$\sigma_y\in\Prob(\mathcal{Z})$ で
+  $\pi\in\Couplings(\mu,\nu)$ より
+  % lean:begin Wasserstein.gluing/marginal_π
+  任意の $B\in \Borel(\mathcal{Y})$ に対して，$\pi(\mathcal{X}\times B)=\nu(B)$．
+  % lean:end
+  次に，成分を入れ替える写像による $\sigma$ の像測度を考える．
+  % lean:begin Wasserstein.gluing/S
   \[
-    \pi(A\times B)=\int_B\lambda_y(A)\,\d\nu(y),\qquad
-    \sigma(B\times C)=\int_B\sigma_y(C)\,\d\nu(y)
+    S(x,y):=(y,x)\qquad((x,y)\in \mathcal{Y}\times \mathcal{Z})
   \]
-  をみたし，$y\mapsto\lambda_y(A)$，$y\mapsto\sigma_y(C)$ が Borel 可測となるものを得る．
-
-  そこで，$\gamma\in\Prob(\mathcal{X}\times\mathcal{Y}\times\mathcal{Z})$ を
+  と定める．
+  % lean:end
+  % lean:begin Wasserstein.gluing/S_measurable
+  $S$ は Borel 可測である．
+  % lean:end
+  % lean:begin Wasserstein.gluing/σ'
   \[
-    \gamma(A\times B\times C):=\int_B\lambda_y(A)\,\sigma_y(C)\,\d\nu(y)
+    \sigma':=\sigma\circ S^{-1}
   \]
-  と定める．このような確率測度がただ一つ存在することは
-  定理~\ref{thm:meas-kernel-composition}による．
-  $\sigma_y(\mathcal{Z})=1$ より，$C=\mathcal{Z}$ とすると
+  と定める．
+  % lean:end
+  % lean:begin Wasserstein.gluing/rect_σ'
+  任意の $C\in \Borel(\mathcal{Z})$，$B\in \Borel(\mathcal{Y})$ に対して，$\sigma'(C\times B)=\sigma(B\times C)$．
+  % lean:end
+  $\sigma\in\Couplings(\nu,\xi)$ とあわせて
+  % lean:begin Wasserstein.gluing/marginal_σ'
+  任意の $B\in \Borel(\mathcal{Y})$ に対して，$\sigma'(\mathcal{Z}\times B)=\nu(B)$．
+  % lean:end
+  したがって，定理~\ref{thm:meas-disintegration}を $\pi$ と $\sigma'$ に適用でき，第2周辺分布はどちらも $\nu$ である．
+  得られた確率測度の族を $\lambda_y$，$\sigma_y$ とすると
+  % lean:begin Wasserstein.gluing/disint_π
+  任意の $A\in \Borel(\mathcal{X})$，$B\in \Borel(\mathcal{Y})$ に対して，
   \[
-    \gamma(A\times B\times\mathcal{Z})=\int_B\lambda_y(A)\,\d\nu(y)=\pi(A\times B)
+    \pi(A\times B)=\int_{B}\lambda_{y}(A)\,\d \nu(y)
   \]
-  である．同様に $\lambda_y(\mathcal{X})=1$ より，$A=\mathcal{X}$ とすると
+  が成り立つ．
+  % lean:end
+  % lean:begin Wasserstein.gluing/disint_σ'
+  任意の $A\in \Borel(\mathcal{Z})$，$B\in \Borel(\mathcal{Y})$ に対して，
   \[
-    \gamma(\mathcal{X}\times B\times C)=\int_B\sigma_y(C)\,\d\nu(y)=\sigma(B\times C)
+    \sigma'(A\times B)=\int_{B}\sigma_{y}(A)\,\d \nu(y)
   \]
-  である．
+  が成り立つ．
+  % lean:end
+  であり，後者から
+  % lean:begin Wasserstein.gluing/disint_σ
+  任意の $B\in \Borel(\mathcal{Y})$，$C\in \Borel(\mathcal{Z})$ に対して，
+  \[
+    \sigma(B\times C)=\int_{B}\sigma_{y}(C)\,\d \nu(y)
+  \]
+  が成り立つ．
+  % lean:end
+  定理~\ref{thm:meas-kernel-composition}より，次をみたす確率測度 $\gamma$ がただ一つ存在する．
+  % lean:begin Wasserstein.gluing/compose
+  任意の $A\in \Borel(\mathcal{X})$，$B\in \Borel(\mathcal{Y})$，$C\in \Borel(\mathcal{Z})$ に対して，
+  \[
+    \gamma(A\times B\times C)=\int_{B}\lambda_{y}(A)\,\sigma_{y}(C)\,\d \nu(y)
+  \]
+  が成り立つ．
+  % lean:end
+  $\sigma_y$ は確率測度なので，$C$ を全体にとると
+  % lean:begin Wasserstein.gluing/glue_left
+  任意の $A\in \Borel(\mathcal{X})$，$B\in \Borel(\mathcal{Y})$ に対して，
+  \[
+    \gamma(A\times B\times \mathcal{Z})=\int_{B}\lambda_{y}(A)\,\d \nu(y)=\pi(A\times B)
+  \]
+  が成り立つ．
+  % lean:end
+  同様に，$\lambda_y$ は確率測度なので，$A$ を全体にとると
+  % lean:begin Wasserstein.gluing/glue_right
+  任意の $B\in \Borel(\mathcal{Y})$，$C\in \Borel(\mathcal{Z})$ に対して，
+  \[
+    \gamma(\mathcal{X}\times B\times C)=\int_{B}\sigma_{y}(C)\,\d \nu(y)=\sigma(B\times C)
+  \]
+  が成り立つ．
+  % lean:end
 \end{proof}
 
 \subsection{距離の公理の確認}

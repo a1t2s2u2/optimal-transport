@@ -25,40 +25,49 @@ theorem gluing {X Y Z : Type*}
       ∀ A B C, MeasurableSet A → MeasurableSet B → MeasurableSet C →
         γ (A ×ˢ B ×ˢ (univ : Set Z)) = π (A ×ˢ B) ∧
         γ ((univ : Set X) ×ˢ B ×ˢ C) = σ (B ×ˢ C) := by
-  -- 第2周辺分布の確認：`π(𝒳 × B) = ν(B)`
-  have hπν : Measure.map Prod.snd π = ν := by
-    ext B hB
-    rw [Measure.map_apply measurable_snd hB, ← univ_prod, hπ.2.2 B hB]
-  -- `σ̃ := σ ∘ (y,z ↦ (z,y))⁻¹` は `𝒵 × 𝒴` 上の確率測度で `σ̃(C × B) = σ(B × C)`
-  set σt : Measure (Z × Y) := Measure.map Prod.swap σ with hσt
   have : IsProbabilityMeasure σ := hσ.1
   have : IsProbabilityMeasure π := hπ.1
-  have : IsProbabilityMeasure σt := (pushforward_spec measurable_swap σ).2 hσ.1
-  have hσt_rect : ∀ C B, MeasurableSet C → MeasurableSet B → σt (C ×ˢ B) = σ (B ×ˢ C) := by
+  -- tex: π ∈ Π(μ,ν) より π(𝒳 × B) = ν(B)
+  have marginal_π : ∀ B, MeasurableSet B → π (univ ×ˢ B) = ν B := hπ.2.2
+  -- tex: σ の写像 (y,z) ↦ (z,y) による像測度 σ'
+  let S : Y × Z → Z × Y := fun w => (w.2, w.1)
+  have S_measurable : Measurable S := measurable_snd.prodMk measurable_fst
+  let σ' : Measure (Z × Y) := Measure.map S σ
+  have : IsProbabilityMeasure σ' := (pushforward_spec S_measurable σ).2 hσ.1
+  have rect_σ' : ∀ C B, MeasurableSet C → MeasurableSet B → σ' (C ×ˢ B) = σ (B ×ˢ C) := by
     intro C B hC hB
-    rw [hσt, Measure.map_apply measurable_swap (hC.prod hB), preimage_swap_prod]
-  have hσtν : Measure.map Prod.snd σt = ν := by
-    ext B hB
-    rw [Measure.map_apply measurable_snd hB, ← univ_prod, hσt_rect _ _ MeasurableSet.univ hB,
-      hσ.2.1 B hB]
-  -- 測度分解定理を `π` と `σ̃` に適用する
-  obtain ⟨⟨lam, hlam, hlamm, hlamf⟩, -⟩ := disintegration π _
-    (fun B hB => by rw [Measure.map_apply measurable_snd hB, univ_prod])
-  obtain ⟨⟨sig, hsig, hsigm, hsigf⟩, -⟩ := disintegration σt _
-    (fun B hB => by rw [Measure.map_apply measurable_snd hB, univ_prod])
-  rw [hπν] at hlamf
-  rw [hσtν] at hsigf
-  -- 定理（確率測度の族を平均した確率測度）で `γ(A × B × C) = ∫_B λ_y(A) σ_y(C) dν(y)` を作る
-  obtain ⟨γ, ⟨hγ, hγf⟩, -⟩ := kernel_composition ν lam sig hlam hsig hlamm hsigm
-  refine ⟨γ, hγ, fun A B C hA hB hC => ⟨?_, ?_⟩⟩
-  · -- `σ_y(𝒵) = 1` より `γ(A × B × 𝒵) = π(A × B)`
-    rw [hγf A B univ hA hB MeasurableSet.univ, hlamf A B hA hB]
+    rw [Measure.map_apply S_measurable (hC.prod hB)]
+    congr 1
+    ext w; simp [S, and_comm]
+  have marginal_σ' : ∀ B, MeasurableSet B → σ' (univ ×ˢ B) = ν B := by
+    intro B hB
+    rw [rect_σ' _ _ MeasurableSet.univ hB, hσ.2.1 B hB]
+  -- tex: 測度分解定理を π と σ' に適用する（第2周辺分布はどちらも ν）
+  obtain ⟨⟨lam, hlam, hlamm, disint_π⟩, -⟩ := disintegration π ν (fun B hB => (marginal_π B hB).symm)
+  obtain ⟨⟨sig, hsig, hsigm, disint_σ'⟩, -⟩ := disintegration σ' ν (fun B hB => (marginal_σ' B hB).symm)
+  have disint_σ : ∀ B C, MeasurableSet B → MeasurableSet C → σ (B ×ˢ C) = ∫⁻ y in B, sig y C ∂ν :=
+    fun B C hB hC => by rw [← rect_σ' C B hC hB, disint_σ' C B hC hB]
+  -- tex: γ(A × B × C) = ∫_B λ_y(A) σ_y(C) dν(y)（定理 kernel-composition）
+  obtain ⟨γ, ⟨hγ, compose⟩, -⟩ := kernel_composition ν lam sig hlam hsig hlamm hsigm
+  -- tex: σ_y(𝒵) = 1 より
+  have glue_left : ∀ A B, MeasurableSet A → MeasurableSet B →
+      γ (A ×ˢ B ×ˢ (univ : Set Z)) = ∫⁻ y in B, lam y A ∂ν ∧ ∫⁻ y in B, lam y A ∂ν = π (A ×ˢ B) := by
+    intro A B hA hB
+    refine ⟨?_, (disint_π A B hA hB).symm⟩
+    rw [compose A B univ hA hB MeasurableSet.univ]
     refine setLIntegral_congr_fun hB (fun y _ => ?_)
     simp [measure_univ]
-  · -- `λ_y(𝒳) = 1` より `γ(𝒳 × B × C) = σ(B × C)`
-    rw [hγf univ B C MeasurableSet.univ hB hC, ← hσt_rect C B hC hB, hsigf C B hC hB]
+  -- tex: λ_y(𝒳) = 1 より
+  have glue_right : ∀ B C, MeasurableSet B → MeasurableSet C →
+      γ ((univ : Set X) ×ˢ B ×ˢ C) = ∫⁻ y in B, sig y C ∂ν ∧ ∫⁻ y in B, sig y C ∂ν = σ (B ×ˢ C) := by
+    intro B C hB hC
+    refine ⟨?_, (disint_σ B C hB hC).symm⟩
+    rw [compose univ B C MeasurableSet.univ hB hC]
     refine setLIntegral_congr_fun hB (fun y _ => ?_)
     simp [measure_univ]
+  exact ⟨γ, hγ, fun A B C hA hB hC =>
+    ⟨(glue_left A B hA hB).1.trans (glue_left A B hA hB).2,
+      (glue_right B C hB hC).1.trans (glue_right B C hB hC).2⟩⟩
 
 variable {X : Type*} [MetricSpace X] [MeasurableSpace X] [BorelSpace X] [CompleteSpace X]
   [TopologicalSpace.SeparableSpace X]

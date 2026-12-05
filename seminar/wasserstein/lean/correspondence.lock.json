@@ -186,7 +186,7 @@
   "lem:wp-gluing": {
     "kind": "proof",
     "tex": "02ac398e788c0e3d",
-    "texProof": "6772fd4f69a3ddc2",
+    "texProof": "58a1e63baad91745",
     "lean": "35ccc8ba06481ce5"
   },
   "lem:wp-p-indep": {
