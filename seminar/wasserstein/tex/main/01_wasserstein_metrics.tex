@@ -18,29 +18,25 @@ Borel $\sigma$-代数 $\Borel(\mathcal{X})$ 上の確率測度全体を
 とおく．
 
 \begin{definition}{有限 $p$ 次モーメントをもつ確率測度（Villani Def 6.4）}{wp-p-space}
-  任意に点 $x_0\in \mathcal{X}$ を一つ固定する．$1\leq p<\infty$ に対し
+  % lean:begin Wasserstein.Pp
+  $\mathcal{X}$ を距離空間，$p\in \R$，$x_0\in \mathcal{X}$ とする．
   \[
-    \Pp{p}(\mathcal{X})
-    :=
-    \left\{
-      \mu\in\Prob(\mathcal{X})
-      \;\middle|\;
-      \int_\mathcal{X} d(x,x_0)^p\,\d\mu(x)<\infty
-    \right\}
+    \Pp{p}(\mathcal{X};x_0):=\left\{\mu\in\Prob(\mathcal{X})\;\middle|\;\int_{\mathcal{X}}d(x,x_0)^{p}\,\d \mu(x)<\infty\right\}
   \]
-  と定める．積分 $\int_{\mathcal{X}}d(x,x_0)^p\,\d\mu(x)$ を
+  と定める．
+  % lean:end
+  積分 $\int_{\mathcal{X}}d(x,x_0)^{p}\,\d \mu(x)$ を
   $\mu$ の（$x_0$ を基点とする）\textbf{$p$ 次モーメント}という．
 \end{definition}
 
 \begin{lemma}{$\Pp{p}(\mathcal{X})$ の $x_0$ 非依存性（Villani Def 6.4）}{wp-p-indep}
-  $1\leq p<\infty$ のとき，$\Pp{p}(\mathcal{X})$ は点 $x_0$ の選び方によらない．
-  すなわち，任意の $x_0,x_0'\in \mathcal{X}$ と $\mu\in\Prob(\mathcal{X})$ に対して
+  % lean:begin Wasserstein.moment_finite_iff
+  $\mathcal{X}$ を距離空間，$1\leq p$，$x_0,x_0'\in \mathcal{X}$，$\mu\in \Prob(\mathcal{X})$ とする．このとき，
   \[
-    \int_\mathcal{X} d(x,x_0)^p\,\d\mu(x)<\infty
-    \iff
-    \int_\mathcal{X} d(x,x_0')^p\,\d\mu(x)<\infty
+    \int_{\mathcal{X}}d(x,x_0)^{p}\,\d \mu(x)<\infty\iff \int_{\mathcal{X}}d(x,x_0')^{p}\,\d \mu(x)<\infty
   \]
   が成り立つ．
+  % lean:end
 \end{lemma}
 
 \begin{proof}
@@ -56,37 +52,31 @@ Borel $\sigma$-代数 $\Borel(\mathcal{X})$ 上の確率測度全体を
   $x_0,x_0'$ を入れ替えれば逆も従う．
 \end{proof}
 
+補題~\ref{lem:wp-p-indep}より，$p$ 次モーメントが有限であるという条件は基点 $x_0$ の選び方によらない．
+そこで以下では，$\Pp{p}(\mathcal{X};x_0)$ を単に $\Pp{p}(\mathcal{X})$ とも書く．
+
 \begin{definition}{Coupling（Villani Def 1.1）}{wp-coupling}
-  距離空間 $\mathcal{X},\mathcal{Y}$ 上の確率測度
-  $\mu\in\Prob(\mathcal{X})$，$\nu\in\Prob(\mathcal{Y})$ に対し
-  \[
-    \Couplings(\mu,\nu)
-    :=
-    \left\{
-      \pi\in\Prob(\mathcal{X}\times\mathcal{Y})
-      \;\middle|\;
-      \begin{aligned}
-        \pi(A\times\mathcal{Y})&=\mu(A) &&(\forall A\in\Borel(\mathcal{X})),\\
-        \pi(\mathcal{X}\times B)&=\nu(B) &&(\forall B\in\Borel(\mathcal{Y}))
-      \end{aligned}
-    \right\}
-  \]
-  と定め，$\pi\in\Couplings(\mu,\nu)$ を $\mu$ と $\nu$ の
+  % lean:begin Wasserstein.Couplings
+  $\mathcal{X},\mathcal{Y}$ を距離空間，$\mu$ を $\mathcal{X}$ 上の測度，$\nu$ を $\mathcal{Y}$ 上の測度とする．$\Couplings(\mu,\nu)$ を，次をみたす $\pi\in\Prob(\mathcal{X}\times \mathcal{Y})$ の全体と定める．
+  \begin{enumerate}
+    \item 任意の $A\in \Borel(\mathcal{X})$ に対して，$\pi(A\times \mathcal{Y})=\mu(A)$
+    \item 任意の $B\in \Borel(\mathcal{Y})$ に対して，$\pi(\mathcal{X}\times B)=\nu(B)$
+  \end{enumerate}
+  % lean:end
+  $\pi\in\Couplings(\mu,\nu)$ を $\mu$ と $\nu$ の
   \textbf{coupling} という．
   二つの条件は，送り元の分布が $\mu$，送り先の分布が $\nu$ であることを表す．
 \end{definition}
 
 \begin{definition}{Wasserstein 距離（Villani Def 6.1）}{wp-wasserstein}
-  $1\leq p<\infty$ と $\mu,\nu\in\Pp{p}(\mathcal{X})$ に対し
+  % lean:begin Wasserstein.Wp
+  $\mathcal{X}$ を距離空間，$p\in \R$，$\mu,\nu$ を $\mathcal{X}$ 上の測度とする．
   \[
-    \Wass_p(\mu,\nu)
-    :=
-    \inf_{\pi\in\Couplings(\mu,\nu)}
-    \left(
-      \int_{\mathcal{X}\times \mathcal{X}}d(x,y)^p\,\d\pi(x,y)
-    \right)^{1/p}
+    \Wass_{p}(\mu,\nu):=\inf_{\pi\in \Couplings(\mu,\nu)}\biggl(\int_{\mathcal{X}\times \mathcal{X}}d(x,y)^{p}\,\d \pi(x,y)\biggr)^{1/p}
   \]
-  を $\mu,\nu$ の\textbf{Wasserstein 距離}と定める．
+  と定める．
+  % lean:end
+  $\Wass_{p}(\mu,\nu)$ を $\mu,\nu$ の\textbf{Wasserstein 距離}という．
 \end{definition}
 
 \begin{remark}{距離関数の可測性}{wp-welldef}
@@ -99,8 +89,9 @@ Borel $\sigma$-代数 $\Borel(\mathcal{X})$ 上の確率測度全体を
 \end{remark}
 
 \begin{lemma}{$\Wass_p$ の有限性（Villani Def 6.4）}{wp-finite}
-  $1\leq p<\infty$，$\mu,\nu\in\Pp{p}(\mathcal{X})$ とすると，
-  $\Wass_p(\mu,\nu)<\infty$ である．
+  % lean:begin Wasserstein.Wp_lt_top
+  $\mathcal{X}$ を可分距離空間，$1\leq p$，$x_0\in \mathcal{X}$，$\mu,\nu\in \Pp{p}(\mathcal{X};x_0)$ とする．このとき，$\Wass_{p}(\mu,\nu)<\infty$．
+  % lean:end
 \end{lemma}
 
 \begin{proof}
@@ -154,16 +145,13 @@ $\int d^p\,\d\pi$ と略記する．また，弱収束の定義
 \]
 
 \begin{lemma}{$p$ 次輸送コストの下半連続性（Villani Lem 4.3）}{wp-cost-lsc}
-  $1\leq p<\infty$ とする．
-  $\Prob(\mathcal{X}\times\mathcal{X})$ の列 $(\pi_k)$ が
-  $\pi\in\Prob(\mathcal{X}\times\mathcal{X})$ に弱収束，すなわち
-  $\pi_k\weakto\pi$ とする．このとき
+  % lean:begin Wasserstein.cost_lsc
+  $\mathcal{X}$ を可分距離空間，$1\leq p$，$\pi\in \Prob(\mathcal{X}\times \mathcal{X})$，$\Prob(\mathcal{X}\times \mathcal{X})$ の列 $(\pi_k)_{k\in\N}$，$\pi_k\weakto \pi$ とする．このとき，
   \[
-    \int_{\mathcal{X}\times\mathcal{X}}d(x,y)^p\,\d\pi(x,y)
-    \leq
-    \liminf_{k\to\infty}
-    \int_{\mathcal{X}\times\mathcal{X}}d(x,y)^p\,\d\pi_k(x,y).
+    \int_{\mathcal{X}\times \mathcal{X}}d(x,y)^{p}\,\d \pi(x,y)\leq \liminf_{k\to\infty}\int_{\mathcal{X}\times \mathcal{X}}d(x,y)^{p}\,\d \pi_{k}(x,y)
   \]
+  が成り立つ．
+  % lean:end
 \end{lemma}
 
 \begin{proof}
@@ -197,16 +185,11 @@ $\int d^p\,\d\pi$ と略記する．また，弱収束の定義
 \end{remark}
 
 \begin{lemma}{輸送計画の tightness（Villani Lem 4.4）}{wp-plans-tight}
-  $\mathcal{X},\mathcal{Y}$ を Polish 空間とし，
-  $A\subset\Prob(\mathcal{X})$，$B\subset\Prob(\mathcal{Y})$ を
-  tight（定義~\ref{def:meas-tight}）な確率測度の族とする．
+  % lean:begin Wasserstein.plans_tight
+  $\mathcal{X},\mathcal{Y}$ を Polish 空間，$A\subset \Prob(\mathcal{X})$，$B\subset \Prob(\mathcal{Y})$，$A$ は tight，$B$ は tight とする．このとき，$\bigcup_{\mu\in A,\nu\in B}\Couplings(\mu,\nu)$ は tight である．
+  % lean:end
   周辺分布がそれぞれ $A$，$B$ に属する coupling の全体を
-  \[
-    \Couplings(A,B)
-    :=\bigcup_{\mu\in A,\,\nu\in B}\Couplings(\mu,\nu)
-  \]
-  と定めると，$\Couplings(A,B)$ は $\Prob(\mathcal{X}\times\mathcal{Y})$
-  で tight である．
+  $\Couplings(A,B):=\bigcup_{\mu\in A,\nu\in B}\Couplings(\mu,\nu)$ と書く．
 \end{lemma}
 
 \begin{proof}
@@ -236,18 +219,13 @@ $\int d^p\,\d\pi$ と略記する．また，弱収束の定義
 \end{proof}
 
 \begin{theorem}{$\Wass_p$ の最適 coupling の存在（Villani Thm 4.1；pp.~43--45）}{wp-optimal-coupling-existence}
-  $\mathcal{X}$ を Polish 空間，$1\leq p<\infty$ とする．
-  任意の $\mu,\nu\in\Pp{p}(\mathcal{X})$ に対して，
-  ある $\pi^*\in\Couplings(\mu,\nu)$ が存在し，
+  % lean:begin Wasserstein.optimal_coupling_exists
+  $\mathcal{X}$ を Polish 空間，$1\leq p$，$x_0\in \mathcal{X}$，$\mu,\nu\in \Pp{p}(\mathcal{X};x_0)$ とする．このとき，ある $\pi^*\in \Couplings(\mu,\nu)$ が存在して，
   \[
-    \Wass_p(\mu,\nu)
-    =
-    \left(
-      \int_{\mathcal{X}\times\mathcal{X}}
-      d(x,y)^p\,\d\pi^*(x,y)
-    \right)^{1/p}
+    \Wass_{p}(\mu,\nu)=\biggl(\int_{\mathcal{X}\times \mathcal{X}}d(x,y)^{p}\,\d \pi^*(x,y)\biggr)^{1/p}
   \]
   が成り立つ．
+  % lean:end
   すなわち，$\Wass_p$ の定義に現れる下限は最小値として達成される．
   この $\pi^*$ を $\Wass_p$ の\textbf{最適 coupling}という．
 \end{theorem}
@@ -323,20 +301,9 @@ $\int d^p\,\d\pi$ と略記する．また，弱収束の定義
 \subsection{接着補題}
 
 \begin{lemma}{接着補題（gluing lemma；Villani (2009) pp.~11--12）}{wp-gluing}
-  $\mathcal{X},\mathcal{Y},\mathcal{Z}$ を Polish 空間とする．
-  $\mu\in\Prob(\mathcal{X})$，$\nu\in\Prob(\mathcal{Y})$，
-  $\xi\in\Prob(\mathcal{Z})$，$\pi\in\Couplings(\mu,\nu)$，
-  $\sigma\in\Couplings(\nu,\xi)$ とする．
-  このとき $\gamma\in\Prob(\mathcal{X}\times\mathcal{Y}\times\mathcal{Z})$ で，任意の
-  $A\in\Borel(\mathcal{X})$，$B\in\Borel(\mathcal{Y})$，
-  $C\in\Borel(\mathcal{Z})$ に対し
-  \[
-    \begin{aligned}
-      \gamma(A\times B\times\mathcal{Z})&=\pi(A\times B),\\
-      \gamma(\mathcal{X}\times B\times C)&=\sigma(B\times C)
-    \end{aligned}
-  \]
-  をみたすものが存在する．
+  % lean:begin Wasserstein.gluing
+  $\mathcal{X},\mathcal{Y},\mathcal{Z}$ を Polish 空間，$\mu\in \Prob(\mathcal{X})$，$\nu\in \Prob(\mathcal{Y})$，$\xi\in \Prob(\mathcal{Z})$，$\pi\in \Couplings(\mu,\nu)$，$\sigma\in \Couplings(\nu,\xi)$ とする．このとき，ある $\gamma\in\Prob(\mathcal{X}\times \mathcal{Y}\times \mathcal{Z})$ が存在して，任意の $A\in \Borel(\mathcal{X})$，$B\in \Borel(\mathcal{Y})$，$C\in \Borel(\mathcal{Z})$ に対して，$\gamma(A\times B\times \mathcal{Z})=\pi(A\times B)$，かつ$\gamma(\mathcal{X}\times B\times C)=\sigma(B\times C)$．
+  % lean:end
   すなわち，$\gamma$ の第 $1,2$ 成分の周辺分布が $\pi$ に，
   第 $2,3$ 成分の周辺分布が $\sigma$ に一致する．
 
@@ -378,9 +345,10 @@ $\int d^p\,\d\pi$ と略記する．また，弱収束の定義
 \subsection{距離の公理の確認}
 
 \begin{proposition}{対角集合に集中する coupling}{wp-diagonal-coupling}
-  $\mathcal{X}$ を Polish 空間，$\mu\in\Prob(\mathcal{X})$ とし，
-  対角集合を $\Delta:=\{(x,x)\mid x\in\mathcal{X}\}$ とおく．
-  このとき，$\pi(\Delta)=1$ をみたす $\pi\in\Couplings(\mu,\mu)$ が存在する．
+  % lean:begin Wasserstein.diagonal_coupling
+  $\mathcal{X}$ を Polish 空間，$\mu\in \Prob(\mathcal{X})$ とする．このとき，ある $\pi\in \Couplings(\mu,\mu)$ が存在して，$\pi(\{(x,x)\mid x\in \mathcal{X}\})=1$．
+  % lean:end
+  以下，この集合を対角集合とよび，$\Delta:=\{(x,x)\mid x\in \mathcal{X}\}$ と書く．
 \end{proposition}
 
 \begin{proof}
@@ -418,8 +386,17 @@ $\int d^p\,\d\pi$ と略記する．また，弱収束の定義
 \end{proof}
 
 \begin{proposition}{Wasserstein 距離は距離である（Villani Def 6.4）}{wp-metric}
-  $1\leq p<\infty$ に対し，
-  $\Wass_p$ は $\Pp{p}(\mathcal{X})$ 上の距離である．
+  % lean:begin Wasserstein.W_isMetric
+  $\mathcal{X}$ を Polish 空間，$1\leq p$，$x_0\in \mathcal{X}$，$\mu,\nu,\xi\in \Pp{p}(\mathcal{X};x_0)$ とする．このとき，
+  \begin{enumerate}
+    \item $0\leq \Wass_{p}(\mu,\nu)$，かつ$\Wass_{p}(\mu,\nu)<\infty$
+    \item $\Wass_{p}(\mu,\nu)=0\iff \mu=\nu$
+    \item $\Wass_{p}(\mu,\nu)=\Wass_{p}(\nu,\mu)$
+    \item $\Wass_{p}(\mu,\xi)\leq \Wass_{p}(\mu,\nu)+\Wass_{p}(\nu,\xi)$
+  \end{enumerate}
+  % lean:end
+  すなわち，$\Wass_{p}$ は $\Pp{p}(\mathcal{X};x_0)$ 上の距離である
+  （定義~\ref{def:meas-metric-space}）．
 \end{proposition}
 
 \begin{proof}

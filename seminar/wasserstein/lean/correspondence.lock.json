@@ -74,23 +74,23 @@
   },
   "def:wp-coupling": {
     "kind": "def",
-    "tex": "67e2e9a40d034f28",
-    "lean": "c194841d95cc39a2"
+    "tex": "3989e27fc658f682",
+    "lean": "2f6100d8aef8ead3"
   },
   "def:wp-p-space": {
     "kind": "def",
-    "tex": "1c9e9417aa460983",
-    "lean": "a90ba9de59373043"
+    "tex": "fef343e24ff360ca",
+    "lean": "32954cc8b1ea25a0"
   },
   "def:wp-wasserstein": {
     "kind": "def",
-    "tex": "31ccda5cc97140d8",
-    "lean": "5b14b672cbb85464"
+    "tex": "f89c0cc0f50ff6c2",
+    "lean": "93109796c13a44dc"
   },
   "def:wp-wasserstein-space": {
     "kind": "def",
     "tex": "f6ab1381774beb23",
-    "lean": "3e0e7bd5f33cf9b6"
+    "lean": "8fb7eae48fcd576b"
   },
   "lem:dis-compact": {
     "kind": "proof",
@@ -160,45 +160,45 @@
   },
   "lem:wp-cost-lsc": {
     "kind": "proof",
-    "tex": "86ebdcdac8ad694f",
+    "tex": "86cd283d7e24961f",
     "texProof": "1421df9f15752bf8",
-    "lean": "f3387aa5a246a1e0"
+    "lean": "92b947af3a02f4e9"
   },
   "lem:wp-finite": {
     "kind": "proof",
-    "tex": "a784435bd19da268",
+    "tex": "f9f45ece07025278",
     "texProof": "0b20a57a639bd89c",
-    "lean": "b8b04521de02fd13"
+    "lean": "40fbd58d46f2a8ab"
   },
   "lem:wp-gluing": {
     "kind": "proof",
-    "tex": "0d26e3feb5ab2ab7",
+    "tex": "bee2916a6c0ac8c6",
     "texProof": "6772fd4f69a3ddc2",
-    "lean": "77e3238c1d472f63"
+    "lean": "35ccc8ba06481ce5"
   },
   "lem:wp-p-indep": {
     "kind": "proof",
-    "tex": "7a8fb08b257bbae0",
+    "tex": "c74329f308376ce5",
     "texProof": "01d8b98fee221625",
-    "lean": "d438a1f8e732ff05"
+    "lean": "3796243830fbc699"
   },
   "lem:wp-plans-tight": {
     "kind": "proof",
-    "tex": "31b2402e1d09d465",
+    "tex": "2bc80b76153c30f1",
     "texProof": "47322504352f1ed0",
-    "lean": "dacc212b16b1bfa5"
+    "lean": "ff816037cc6a8e02"
   },
   "prop:wp-diagonal-coupling": {
     "kind": "proof",
-    "tex": "568221d8d944d74e",
+    "tex": "31084151ff4a3d1a",
     "texProof": "643be0ac6b9a5928",
-    "lean": "88ee90e33b79a274"
+    "lean": "55a7a599ee72dd3e"
   },
   "prop:wp-metric": {
     "kind": "proof",
-    "tex": "6c47fbab16b6ad12",
+    "tex": "51b949f158d72854",
     "texProof": "c85912c3098b4f73",
-    "lean": "7e5c35824c996da6"
+    "lean": "b620063d7a589b2e"
   },
   "rem:meas-borel-product": {
     "kind": "proof",
@@ -340,8 +340,8 @@
   },
   "thm:wp-optimal-coupling-existence": {
     "kind": "proof",
-    "tex": "e294bacd868c7b69",
+    "tex": "fada984c9777c020",
     "texProof": "476740566abe16e9",
-    "lean": "92496e4f326550f4"
+    "lean": "3fb4cc8e48e0dcc6"
   }
 }
