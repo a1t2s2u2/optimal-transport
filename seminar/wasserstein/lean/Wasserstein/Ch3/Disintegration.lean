@@ -622,47 +622,6 @@ private lemma step7_dynkin (π : Measure (K × Y)) [IsFiniteMeasure π] (lam : Y
 
 end CompactCase3
 
--- 第2周辺分布を像測度で与えた形（証明の本体）
-private theorem disintegration_compact_map {K Y : Type*} [MetricSpace K] [CompactSpace K] [Nonempty K]
-    [MeasurableSpace K] [BorelSpace K] [MetricSpace Y] [MeasurableSpace Y] [BorelSpace Y]
-    (π : Measure (K × Y)) [IsFiniteMeasure π] :
-    ∃ lam : Y → Measure K, (∀ y, IsProbabilityMeasure (lam y)) ∧
-      (∀ A, MeasurableSet A → Measurable (fun y => lam y A)) ∧
-      ∀ A B, MeasurableSet A → MeasurableSet B →
-        π (A ×ˢ B) = ∫⁻ y in B, lam y A ∂(Measure.map Prod.snd π) := by
-  classical
-  set ν := Measure.map Prod.snd π with hν
-  -- 3：可算稠密集合 `D`（`1` を含み有理係数の線形結合で閉じる）と共通の零集合 `N`
-  obtain ⟨-, D, hDc, hDd, hD1, hDlin⟩ := ck_separable (K := K)
-  have hNm : MeasurableSet (NSet π D) := NSet_measurable π hDc
-  have hN0 : ν (NSet π D) = 0 := NSet_null π hDc
-  -- 4, 5：`y ∉ N` では Riesz–Markov–Kakutani の表現定理で `λ_y`，`y ∈ N` では `λ_y := δ_{x₀}`
-  have x₀ : K := Classical.arbitrary K
-  choose lam hlamP hlamD hlamN using exists_lam π hDd hD1 hDlin x₀
-  -- 6：`f ∈ D` ならば `∫ f dλ_y = l_f(y)`（`y ∉ N`），`f(x₀)`（`y ∈ N`）
-  have h6D : ∀ f ∈ D, Measurable (fun y => ∫ x, f x ∂lam y) ∧ ∀ B, MeasurableSet B →
-      ∫ y in B, (∫ x, f x ∂lam y) ∂ν = ∫ z in univ ×ˢ B, f z.1 ∂π := by
-    intro f hf
-    have hcase : ∀ y, ∫ x, f x ∂lam y = if y ∈ NSet π D then f x₀ else lFun π f y := by
-      intro y
-      split_ifs with hy
-      · rw [hlamN y hy, integral_dirac' _ _ f.continuous.measurable.stronglyMeasurable]
-      · exact hlamD y hy f hf
-    have hm : Measurable (fun y => ∫ x, f x ∂lam y) := by
-      simp only [hcase]
-      exact Measurable.ite hNm measurable_const (lFun_measurable π f)
-    refine ⟨hm, fun B hB => ?_⟩
-    -- `ν(N) = 0` と (2)
-    have hae : (fun y => ∫ x, f x ∂lam y) =ᵐ[ν.restrict B] lFun π f := by
-      refine ae_restrict_of_ae ((measure_eq_zero_iff_ae_notMem.1 hN0).mono fun y hy => ?_)
-      exact hlamD y hy f hf
-    rw [integral_congr_ae hae, setIntegral_lFun π f hB]
-  -- 6：一様近似によりすべての `f ∈ C(K)` へ
-  have h6 := step6 π lam hlamP hDd h6D
-  -- 7：閉集合，そして Dynkin の定理で Borel 集合へ
-  have hall := step7_dynkin π lam hlamP fun A hA => step7_closed π lam hlamP h6 hA
-  exact ⟨lam, hlamP, fun A hA => (hall A hA).1, fun A B hA hB => (hall A hA).2 B hB⟩
-
 /-! ### 定理 meas-disintegration の証明のための準備 -/
 
 section General
@@ -683,11 +642,64 @@ theorem disintegration_compact {K Y : Type*} [MetricSpace K] [CompactSpace K] [N
       (∀ A, MeasurableSet A → Measurable (fun y => lam y A)) ∧
       ∀ A B, MeasurableSet A → MeasurableSet B →
         π (A ×ˢ B) = ∫⁻ y in B, lam y A ∂ν := by
-  -- tex の ν(B) := π(K × B) は第2成分への像測度に等しい
-  have hνeq : ν = Measure.map Prod.snd π := Measure.ext fun B hB => by
+  classical
+  -- tex: ν(B) = π(K × B) は第2成分への像測度に等しい
+  have _hνeq : ν = Measure.map Prod.snd π := Measure.ext fun B hB => by
     rw [hν B hB, Measure.map_apply measurable_snd hB, univ_prod]
-  subst hνeq
-  exact disintegration_compact_map π
+  /- 1. Radon–Nikodym の定理による l_f の構成 -/
+  obtain ⟨l, _hl⟩ : ∃ l : C(K, ℝ) → Y → ℝ, l = lFun π := ⟨_, rfl⟩
+  have l_measurable : ∀ f, Measurable (l f) := by subst _hl; exact lFun_measurable π
+  have l_formula : ∀ f B, MeasurableSet B →
+      ∫ y in B, l f y ∂ν = ∫ z in univ ×ˢ B, f z.1 ∂π := by
+    subst _hl _hνeq; exact fun f B hB => setIntegral_lFun π f hB
+  /- 2. f ↦ l_f の性質 -/
+  have l_linear : ∀ (f g : C(K, ℝ)) (a b : ℝ),
+      l (a • f + b • g) =ᵐ[ν] fun y => a * l f y + b * l g y := by
+    subst _hl _hνeq; exact lFun_linear π
+  have l_one : l 1 =ᵐ[ν] fun _ => (1 : ℝ) := by subst _hl _hνeq; exact lFun_one π
+  have l_bound : ∀ f : C(K, ℝ), ∀ᵐ y ∂ν, |l f y| ≤ ‖f‖ := by subst _hl _hνeq; exact lFun_bound π
+  /- 3. 可算稠密集合と共通の零集合 -/
+  obtain ⟨-, D, hDc, hDd, hD1, hDlin⟩ := ck_separable (K := K)
+  obtain ⟨N, _hN⟩ : ∃ N : Set Y, N = NSet π D := ⟨_, rfl⟩
+  have N_measurable : MeasurableSet N := by subst _hN; exact NSet_measurable π hDc
+  have N_null : ν N = 0 := by subst _hN _hνeq; exact NSet_null π hDc
+  /- 4, 5. y ∉ N では Riesz–Markov–Kakutani の表現定理で λ_y，y ∈ N では λ_y := δ_{x₀} -/
+  obtain ⟨x₀⟩ : Nonempty K := inferInstance
+  have choice : ∀ y, ∃ m : Measure K, IsProbabilityMeasure m ∧
+      (y ∉ N → ∀ f ∈ D, ∫ x, f x ∂m = l f y) ∧ (y ∈ N → m = Measure.dirac x₀) := by
+    subst _hl _hN; exact exists_lam π hDd hD1 hDlin x₀
+  obtain ⟨lam, hlamP, hlamD, hlamN⟩ : ∃ lam : Y → Measure K, (∀ y, IsProbabilityMeasure (lam y)) ∧
+      (∀ y, y ∉ N → ∀ f ∈ D, ∫ x, f x ∂lam y = l f y) ∧ (∀ y, y ∈ N → lam y = Measure.dirac x₀) :=
+    ⟨fun y => (choice y).choose, fun y => (choice y).choose_spec.1,
+      fun y => (choice y).choose_spec.2.1, fun y => (choice y).choose_spec.2.2⟩
+  /- 6. 連続関数に対する可測性と積分公式 -/
+  have h6D : ∀ f ∈ D, Measurable (fun y => ∫ x, f x ∂lam y) ∧ ∀ B, MeasurableSet B →
+      ∫ y in B, (∫ x, f x ∂lam y) ∂ν = ∫ z in univ ×ˢ B, f z.1 ∂π := by
+    intro f hf
+    have hcase : ∀ y, ∫ x, f x ∂lam y = if y ∈ N then f x₀ else l f y := by
+      intro y
+      split_ifs with hy
+      · rw [hlamN y hy, integral_dirac' _ _ f.continuous.measurable.stronglyMeasurable]
+      · exact hlamD y hy f hf
+    have hm : Measurable (fun y => ∫ x, f x ∂lam y) := by
+      simp only [hcase]
+      exact Measurable.ite N_measurable measurable_const (l_measurable f)
+    refine ⟨hm, fun B hB => ?_⟩
+    have hae : (fun y => ∫ x, f x ∂lam y) =ᵐ[ν.restrict B] l f := by
+      refine ae_restrict_of_ae ((measure_eq_zero_iff_ae_notMem.1 N_null).mono fun y hy => ?_)
+      exact hlamD y hy f hf
+    rw [integral_congr_ae hae, l_formula f B hB]
+  have h6 : ∀ f : C(K, ℝ), Measurable (fun y => ∫ x, f x ∂lam y) ∧ ∀ B, MeasurableSet B →
+      ∫ y in B, (∫ x, f x ∂lam y) ∂ν = ∫ z in univ ×ˢ B, f z.1 ∂π := by
+    subst _hνeq; exact step6 π lam hlamP hDd h6D
+  /- 7. 閉集合と Borel 集合への拡張 -/
+  have closed_case : ∀ A : Set K, IsClosed A → Measurable (fun y => lam y A) ∧
+      ∀ B, MeasurableSet B → π (A ×ˢ B) = ∫⁻ y in B, lam y A ∂ν := by
+    subst _hνeq; exact fun A hA => step7_closed π lam hlamP h6 hA
+  have borel_case : ∀ A : Set K, MeasurableSet A → Measurable (fun y => lam y A) ∧
+      ∀ B, MeasurableSet B → π (A ×ˢ B) = ∫⁻ y in B, lam y A ∂ν := by
+    subst _hνeq; exact step7_dynkin π lam hlamP closed_case
+  exact ⟨lam, hlamP, fun A hA => (borel_case A hA).1, fun A B hA hB => (borel_case A hA).2 B hB⟩
 
 /-- `[0,∞]` 値の可測関数の級数は可測（部分和の上限）。 -/
 private lemma measurable_tsum_ennreal {f : ℕ → Y → ℝ≥0∞} (hf : ∀ n, Measurable (f n)) :
@@ -755,7 +767,8 @@ private lemma step2_piece (π : Measure (X × Y)) [IsProbabilityMeasure π] {K' 
     rw [Measure.map_apply measurable_snd hB, ← univ_prod, ← preimage_univ (f := Subtype.val),
       hρ_rect univ B MeasurableSet.univ, hνE_apply B hB, univ_inter]
   -- 補題 dis-compact を `K = K'` として適用する
-  obtain ⟨lamt, hlamt, hlamtm, hlamtf⟩ := disintegration_compact_map ρ
+  obtain ⟨lamt, hlamt, hlamtm, hlamtf⟩ := disintegration_compact ρ (Measure.map Prod.snd ρ)
+    (fun B hB => by rw [Measure.map_apply measurable_snd hB, univ_prod])
   -- `λ^{(n)}_y(A) := λ̃^{(n)}_y(A ∩ K')` によって `𝒳` 上に延長する
   refine ⟨fun y => Measure.map Subtype.val (lamt y),
     fun y => (pushforward_spec measurable_subtype_coe (lamt y)).2 (hlamt y), fun A hA => ?_,

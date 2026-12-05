@@ -108,7 +108,7 @@
   "lem:dis-compact": {
     "kind": "proof",
     "tex": "691248e3ff288b81",
-    "texProof": "2685956a24882aff",
+    "texProof": "31f56dcbd0d5f266",
     "lean": "3f07220f68edfb03"
   },
   "lem:meas-change-of-variables": {

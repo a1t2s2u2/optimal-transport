@@ -378,6 +378,10 @@ partial def math (e : Expr) : M String := do
           | (``Prod.mk, #[_, _, a, b]) => pure s!"({← math a},{← math b})"
           | _ => pure s!"({← math args[1]!})"
         return s!"{texName (← fid.getDecl).userName}_\{{← math args[0]!}}{pt}"
+    -- 一般の二変数の関数族 `l f y` は `l_f(y)`
+    if e.getAppNumArgs == 2 then
+      let args := e.getAppArgs
+      return s!"{texName (← fid.getDecl).userName}_\{{← math args[0]!}}({← math args[1]!})"
     fail s!"変数の多変数適用 {← ppExpr e}"
   match e.getAppFnArgs with
   | (``OfNat.ofNat, #[_, n, _]) => math n
@@ -636,7 +640,7 @@ partial def measureName (μ : Expr) : M String := do
     let t ← whnfR (← id.getType)
     unless t.isForall do return s!"{n}({← math y})"
     let cod ← whnfR t.bindingBody!
-    if (cod.isAppOf ``MeasureTheory.Measure ||
+    if (cod.isAppOf ``MeasureTheory.Measure || cod.isForall ||
         ((← whnfR t.bindingDomain!).isConstOf ``Nat && !cod.isConstOf ``Nat) || cod.isAppOf ``Set) then
       return s!"{n}_\{{← math y}}"
     if let (``Prod.mk, #[_, _, a, b]) := y.getAppFnArgs then
@@ -1029,7 +1033,13 @@ partial def prop (e : Expr) (top := false) : M String := do
       return s!"${← fnName f}$ は{← measWord a}"
   | (``MeasureTheory.Integrable, args) =>
     return s!"${← math args[args.size - 2]!}$ は ${← math args.back!}$-可積分"
-  | (``Filter.EventuallyEq, #[_, _, l, f, g]) =>
+  | (``Filter.EventuallyEq, #[α, _, l, f, g]) =>
+    -- 片方が λ 式なら点ごとに書く：`ν`-a.e. `y` に対して `f(y) = g(y)`
+    if f.isLambda || g.isLambda then
+      return ← withLocalDeclD `y α fun y => do
+        let fy := (mkApp f y).headBeta
+        let gy := (mkApp g y).headBeta
+        return s!"${← aeMeasure l}$-a.e. ${← math y}\\in {← space α}$ に対して ${← math fy}={← math gy}$"
     return s!"${← math f}={← math g}$ が ${← aeMeasure l}$-a.e. に成り立つ"
   | (``Filter.Eventually, #[_, p, l]) =>
     let .lam n ty body _ := p | fail "a.e. の中身が λ 式でない"

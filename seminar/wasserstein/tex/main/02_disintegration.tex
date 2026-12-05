@@ -626,202 +626,137 @@ $C(K)$，$\norm{f}_\infty$，$f^\pm$ の記法は注意~\ref{rem:meas-compact-co
 
 \begin{proof}
   \textbf{1. Radon--Nikodym の定理による $l_f$ の構成．}
-  $f\in C(K)$ に対し
+  $f\in C(K)$ に対し，$K\times B$ の上での $f$ の積分を $\nu_f(B)$ とおく．
+  $f$ は有界で $\pi$ は有限測度なので，$\nu_f(B)$ は有限値であり，その絶対値は $\norm{f}_\infty\,\nu(B)$ 以下である．
+  $f$ が非負なら $\nu_f$ は有限測度で，$\nu$ に関して絶対連続である．
+  Radon--Nikodym の定理（定理~\ref{thm:meas-radon-nikodym}）を，基準測度を $\nu$ として $f$ の正部分と負部分に適用し，それぞれの密度の差を $l_f$ とする．
+  % lean:begin Wasserstein.disintegration_compact/l_measurable
+  任意の $f\in C(K)$ に対して，$l_{f}$ は Borel 可測である．
+  % lean:end
+  % lean:begin Wasserstein.disintegration_compact/l_formula
+  任意の $f\in C(K)$，$B\in \Borel(\mathcal{Y})$ に対して，
   \[
-    \nu_f(B):=\int_{K\times B}f(x)\,\d\pi(x,y)
-    \qquad(B\in\Borel(\mathcal{Y}))
-  \]
-  とおく．$f$ は有界で $\pi$ は有限測度なので，$\nu_f(B)$ は有限値である．
-  $-\norm{f}_\infty\leq f\leq\norm{f}_\infty$ と $\pi(K\times B)=\nu(B)$ より
-  \[
-    -\norm{f}_\infty\,\nu(B)\leq\nu_f(B)\leq\norm{f}_\infty\,\nu(B)
-    \qquad(B\in\Borel(\mathcal{Y})).\tag{1}
-  \]
-  $f\geq0$ ならば，単調収束定理より $\nu_f$ は有限測度であり，
-  (1) から $\nu(B)=0$ ならば $\nu_f(B)=0$，すなわち $\nu_f\ll\nu$ である．
-  Radon--Nikodym の定理（定理~\ref{thm:meas-radon-nikodym}）を，
-  基準測度 $\mu$ を $\nu$ として適用し，非負で $\nu$-可積分な
-  有限値 Borel 可測関数 $l_f=\d\nu_f/\d\nu$ を一つずつ選ぶ．
-  特に零関数に対しては $l_0=0$ を選ぶ．
-  一般の $f\in C(K)$ では $\nu_f=\nu_{f^+}-\nu_{f^-}$ なので，$l_f:=l_{f^+}-l_{f^-}$ とおけば
-  \[
-    \nu_f(B)=\int_Bl_f(y)\,\d\nu(y)\qquad(B\in\Borel(\mathcal{Y}))\tag{2}
+    \int_{B}l_{f}(y)\,\d \nu(y)=\int_{K\times B}f(x)\,\d \pi(x,y)
   \]
   が成り立つ．
-  (2) をみたす $\nu$-可積分関数は $\nu$-a.e. の意味で一意である
-  （定理~\ref{thm:meas-radon-nikodym}の証明の3）．
+  % lean:end
+  この等式をみたす $\nu$-可積分関数は $\nu$-a.e. の意味で一意である（定理~\ref{thm:meas-radon-nikodym}の証明の3）．
 
-  \textbf{2. $f\mapsto l_f$ の性質．}
-  $f,g\in C(K)$，$a,b\in\R$ に対し，次が $\nu$-a.e. に成り立つ．
-  \begin{enumerate}
-    \item[(a)] 線形性：$l_{af+bg}=a\,l_f+b\,l_g$．
-    \item[(b)] 定数関数の値：$l_1=1$．
-    \item[(c)] 有界性：$\abs{l_f}\leq\norm{f}_\infty$．
-  \end{enumerate}
-  いずれも，$\nu_f$ についての関係を (2) で $l_f$ の $B$ 上の積分の関係に書き換え，
-  すべての $B\in\Borel(\mathcal{Y})$ で成り立つことから各点の関係に戻す．
-  戻す段階では，等式なら 1 の一意性を，不等式なら補題~\ref{lem:rn-pointwise-bound}を
-  $\mu=\nu$ として用いる．$l_f$ は Borel 可測なので，補題の適用に必要な可測性はみたされている．
-
-  (a) 積分の線形性から $\nu_{af+bg}=a\nu_f+b\nu_g$ なので，(2) より
-  $l_{af+bg}$ と $al_f+bl_g$ はすべての $B$ で同じ積分値をもつ．
-  (b) $\nu_1(B)=\pi(K\times B)=\nu(B)$ なので，$l_1$ と $1$ はすべての $B$ で同じ積分値をもつ．
-  (c) (1) と (2) より，すべての $B$ で
-  \[
-    \int_Bl_f\,\d\nu\leq\norm{f}_\infty\,\nu(B),\qquad
-    \int_B(-l_f)\,\d\nu\leq\norm{f}_\infty\,\nu(B)
-  \]
-  である．補題を $u=l_f$ と $u=-l_f$（$c=\norm{f}_\infty$）に適用すればよい．
-
-  $f\geq0$ ならば $l_f\geq0$ $\nu$-a.e. であることも，$\nu_f\geq0$ から同じ補題で従う．
-  しかし $m_y$ の正値性は 4 で (b)，(c) から導くので，この性質は用いない．
+  \textbf{2. $l_f$ の性質．}
+  いずれも，$\nu_f$ についての関係を $l_f$ の集合上の積分の関係に書き換え，各点の関係に戻す．
+  戻す段階では，等式なら 1 の一意性を，不等式なら補題~\ref{lem:rn-pointwise-bound}を用いる．
+  $l_f$ は Borel 可測なので，補題の適用に必要な可測性はみたされている．
+  積分の線形性より
+  % lean:begin Wasserstein.disintegration_compact/l_linear
+  任意の $f,g\in C(K)$，$a,b\in \R$ に対して，$\nu$-a.e. $y\in \mathcal{Y}$ に対して $l_{a\,f+b\,g}(y)=a\,l_{f}(y)+b\,l_{g}(y)$．
+  % lean:end
+  $K\times B$ の上での定数関数 $1$ の積分は $\nu(B)$ なので
+  % lean:begin Wasserstein.disintegration_compact/l_one
+  $\nu$-a.e. $y\in \mathcal{Y}$ に対して $l_{1}(y)=1$．
+  % lean:end
+  $\nu_f(B)$ の評価と補題~\ref{lem:rn-pointwise-bound}より
+  % lean:begin Wasserstein.disintegration_compact/l_bound
+  任意の $f\in C(K)$ に対して，$\nu$-a.e. $y\in \mathcal{Y}$ に対して $\abs{l_{f}(y)}\leq \norm{f}_\infty$．
+  % lean:end
 
   \textbf{3. 可算稠密集合と共通の零集合．}
-  (a)--(c) の例外集合は関数に依存するので，関数を可算個に絞る．
-  定理~\ref{thm:meas-ck-separable}により，$C(K)$ の可算稠密集合 $S=\{f_i\mid i\in\N\}$ を取る．
-  $\mathbb{Q}$ を有理数全体とし，
-  \[
-    D:=\Bigl\{q_0\,1+\sum_{i=1}^nq_if_i\Bigm| n\in\N,\ q_0,\dots,q_n\in\mathbb{Q}\Bigr\}
-  \]
-  とおく．各 $n$ で係数の選び方は可算個なので $D$ は可算であり，
-  $S\subset D\subset C(K)$ より $D$ は稠密である．
-  また，$D$ は定数関数 $0,1$ を含み，有理係数の線形結合について閉じている．
-
-  $f,g\in D$，$a,b\in\mathbb{Q}$ に対して，例外集合を
-  \[
-    \begin{aligned}
-      N^{(a)}_{f,g,a,b}&:=\{y\mid l_{af+bg}(y)\neq a\,l_f(y)+b\,l_g(y)\},\\
-      N^{(b)}&:=\{y\mid l_1(y)\neq1\},\\
-      N^{(c)}_f&:=\{y\mid\abs{l_f(y)}>\norm{f}_\infty\}
-    \end{aligned}
-  \]
-  と定める．これらは $l_f$ の Borel 可測性から Borel 集合であり，2 より $\nu$-零集合である．
-  \[
-    N:=\bigcup_{\substack{f,g\in D\\a,b\in\mathbb{Q}}}N^{(a)}_{f,g,a,b}
-      \cup N^{(b)}\cup\bigcup_{f\in D}N^{(c)}_f
-  \]
-  は可算個の Borel 零集合の合併なので，$N\in\Borel(\mathcal{Y})$，$\nu(N)=0$ である．
-  したがって，$y\notin N$ では (a)--(c) が $D$ 上で同時に成り立つ．
+  これらの例外集合は関数に依存するので，関数を可算個に絞る．
+  定理~\ref{thm:meas-ck-separable}により，次をみたす $C(K)$ の部分集合 $D$ をとる．
+  % lean:begin Wasserstein.disintegration_compact/hDc
+  $D$ は可算である．
+  % lean:end
+  % lean:begin Wasserstein.disintegration_compact/hDd
+  $D$ は稠密である．
+  % lean:end
+  % lean:begin Wasserstein.disintegration_compact/hD1
+  $1\in D$．
+  % lean:end
+  % lean:begin Wasserstein.disintegration_compact/hDlin
+  任意の $f,g\in D$，$a,b\in \mathbb{Q}$ に対して，$a\,f+b\,g\in D$．
+  % lean:end
+  $D$ の元と有理係数について，2 の三つの性質の例外集合の合併を $N$ とする．
+  これは可算個の集合の合併であり，各集合は $l_f$ の Borel 可測性から Borel 集合，2 より $\nu$-零集合なので
+  % lean:begin Wasserstein.disintegration_compact/N_measurable
+  $N\in \Borel(\mathcal{Y})$．
+  % lean:end
+  % lean:begin Wasserstein.disintegration_compact/N_null
+  $\nu(N)=0$．
+  % lean:end
+  したがって，$N$ の外では2 の三つの性質が $D$ 上で同時に成り立つ．
 
   \textbf{4. 線形汎関数 $m_y$ の構成と $C(K)$ 全体への拡張．}
-  $y\in\mathcal{Y}\setminus N$ を固定し，$m_y\colon D\to\R$ を $m_y(f):=l_f(y)$ で定める．
-  (a) より $m_y$ は有理係数について線形であり，(c) より
-  \[
-    \abs{m_y(f)}\leq\norm{f}_\infty\qquad(f\in D).\tag{3}
-  \]
-  $f\in C(K)$ に対し，$\norm{f_k-f}_\infty\to0$ となる $f_k\in D$ を取る．
-  $f_k-f_j\in D$ なので，(3) と三角不等式より
-  \[
-    \abs{m_y(f_k)-m_y(f_j)}=\abs{m_y(f_k-f_j)}\leq\norm{f_k-f}_\infty+\norm{f-f_j}_\infty\longrightarrow0
-  \]
-  となる．したがって $(m_y(f_k))_k$ は $\R$ の Cauchy 列であり，$\R$ の完備性から収束する．そこで
-  \[
-    m_y(f):=\lim_{k\to\infty}m_y(f_k)
-  \]
-  と定める．別の近似列 $g_k\to f$ に対しても
-  $\abs{m_y(f_k)-m_y(g_k)}\leq\norm{f_k-f}_\infty+\norm{f-g_k}_\infty\to0$ なので，
-  極限は近似列によらない．$f\in D$ なら定数列を取れるので，元の値と一致する．
-  極限を取ることで，有理係数についての線形性と
-  $\abs{m_y(f)-m_y(g)}\leq\norm{f-g}_\infty$（$f,g\in C(K)$）が保たれる．
-  実数 $a$ に有理数列 $q_j\to a$ を取れば
-  $\abs{m_y(af)-q_jm_y(f)}=\abs{m_y(af)-m_y(q_jf)}\leq\abs{a-q_j}\norm{f}_\infty\to0$ なので，
-  $m_y\colon C(K)\to\R$ は実線形である．
-
-  (b) より $m_y(1)=l_1(y)=1$ であり，(3) の極限から
-  $\abs{m_y(f)}\leq\norm{f}_\infty$ はすべての $f\in C(K)$ で成り立つ．
-  $f\geq0$ として $M:=\norm{f}_\infty$ とおくと，$0\leq M\,1-f\leq M\,1$ なので，
-  \[
-    m_y(f)=M-m_y(M\,1-f)\geq M-\norm{M\,1-f}_\infty\geq0.
-  \]
-  よって $m_y$ は正値である．この議論では $D$ が最大・最小について閉じている必要はない．
+  $N$ に属さない $y\in\mathcal{Y}$ を固定し，$D$ の元 $f$ に $l_f(y)$ を対応させる写像を $m_y$ とする．
+  これは有理係数について線形であり，その絶対値は $\norm{f}_\infty$ 以下である．
+  $D$ は稠密なので，$m_y$ は一様近似の極限によって $C(K)$ 全体へ一意に延長され，延長は実線形で，絶対値は一様ノルム以下である．
+  定数関数 $1$ での値は $1$ なので，非負の $f$ に対しては，一様ノルムから $f$ を引いた関数の評価から $m_y(f)$ は非負である．
+  よって $m_y$ は正の線形汎関数である．この議論では $D$ が最大・最小について閉じている必要はない．
 
   \textbf{5. Riesz--Markov--Kakutani の表現定理による測度の構成．}
-  以上より，$m_y$ は $C(K)$ 上の正の線形汎関数で $m_y(1)=1$ をみたす．
-  Riesz--Markov--Kakutani の表現定理（定理~\ref{thm:meas-riesz-representation}）により，
+  Riesz--Markov--Kakutani の表現定理（定理~\ref{thm:meas-riesz-representation}）を $m_y$ に適用して確率測度を得る．
+  $y\in N$ に対しては，点 $x_0\in K$ を一つ固定して Dirac 測度を用いる．
+  % lean:begin Wasserstein.disintegration_compact/choice
+  任意の $y\in \mathcal{Y}$ に対して，ある $m\in\Prob(K)$ が存在して，$y\notin N$ ならば，任意の $f\in D$ に対して，
   \[
-    m_y(f)=\int_{K}f\,\d\lambda_y\qquad(f\in C(K))
+    \int_{K}f(x)\,\d m(x)=l_{f}(y)
   \]
-  となる $\lambda_y\in\Prob(K)$ がただ一つ存在する．
-  $y\in N$ に対しては，$x_0\in K$ を一つ固定して $\lambda_y:=\delta_{x_0}$ と定める．
-
-  ここで $m_y(f)=l_f(y)$ を $y\notin N$ のすべてで使えるのは，まず $f\in D$ に限る．
-  一般の $f\in C(K)$ について，最初に選んだ $l_f$ との一致を同じ $N$ の外で仮定してはならない．
-  残りは，この族 $(\lambda_y)$ が補題の二つの条件をみたすことの確認である．
+  が成り立つ，かつ $y\in N$ ならば，$m=\delta_{x_0}$．
+  % lean:end
+  これらを一つずつ選んで，確率測度の族 $(\lambda_y)$ を得る．
+  % lean:begin Wasserstein.disintegration_compact/hlamP
+  任意の $y\in \mathcal{Y}$ に対して，$\lambda_{y}$ は確率測度である．
+  % lean:end
+  % lean:begin Wasserstein.disintegration_compact/hlamD
+  任意の $y\notin N$，$f\in D$ に対して，
+  \[
+    \int_{K}f(x)\,\d \lambda_{y}(x)=l_{f}(y)
+  \]
+  が成り立つ．
+  % lean:end
+  % lean:begin Wasserstein.disintegration_compact/hlamN
+  任意の $y\in N$ に対して，$\lambda_{y}=\delta_{x_0}$．
+  % lean:end
+  ここで $m_y(f)$ と $l_f(y)$ の一致を $N$ の外のすべての $y$ で使えるのは，$f\in D$ に限る．
+  残りは，この族が補題の二つの条件をみたすことの確認である．
 
   \textbf{6. 連続関数に対する可測性と積分公式．}
-  まず $f\in D$ ならば
+  $f\in D$ なら，$K$ 上の積分は $N$ の外で $l_f(y)$，$N$ の上で $f(x_0)$ であり，$\nu(N)$ は $0$ なので
+  % lean:begin Wasserstein.disintegration_compact/h6D
+  任意の $f\in D$ に対して，$y\mapsto \int_{K}f(x)\,\d \lambda_{y}(x)$ は Borel 可測，かつ任意の $B\in \Borel(\mathcal{Y})$ に対して，
   \[
-    \int_Kf\,\d\lambda_y=
-    \begin{cases}
-      l_f(y)&(y\notin N),\\
-      f(x_0)&(y\in N).
-    \end{cases}
+    \int_{B}\int_{K}f(x)\,\d \lambda_{y}(x)\,\d \nu(y)=\int_{K\times B}f(x)\,\d \pi(x,y)
   \]
-  $l_f$ と $N$ の Borel 可測性から左辺は $y$ の Borel 可測関数であり，
-  $\nu(N)=0$ と (2) より
+  が成り立つ．
+  % lean:end
+  一般の $f\in C(K)$ に対しては，$f$ に一様収束する $D$ の列をとる．
+  各 $\lambda_y$ は確率測度なので，積分の差は一様ノルムの差で抑えられ，可測関数の各点極限として可測性が従う．
+  $\nu(B)$ は有限なので，両辺の積分も極限をとれて
+  % lean:begin Wasserstein.disintegration_compact/h6
+  任意の $f\in C(K)$ に対して，$y\mapsto \int_{K}f(x)\,\d \lambda_{y}(x)$ は Borel 可測，かつ任意の $B\in \Borel(\mathcal{Y})$ に対して，
   \[
-    \int_B\left(\int_K f\,\d\lambda_y\right)\d\nu(y)
-    =\nu_f(B)=\int_{K\times B}f(x)\,\d\pi(x,y).
+    \int_{B}\int_{K}f(x)\,\d \lambda_{y}(x)\,\d \nu(y)=\int_{K\times B}f(x)\,\d \pi(x,y)
   \]
-  次に $f\in C(K)$ に対し，$f_k\in D$，$\norm{f_k-f}_\infty\to0$ を取る．
-  すべての $y$ で $\lambda_y(K)=1$ なので，
-  \[
-    \left|\int_K f_k\,\d\lambda_y-\int_Kf\,\d\lambda_y\right|
-    \leq\norm{f_k-f}_\infty.
-  \]
-  よって $y\mapsto\int_Kf\,\d\lambda_y$ は可測関数の各点極限として Borel 可測である．
-  任意の $B\in\Borel(\mathcal{Y})$ について，さらに
-  \[
-    \begin{aligned}
-      \left|\int_B\left(\int_K(f_k-f)\,\d\lambda_y\right)\d\nu(y)\right|
-      &\leq\norm{f_k-f}_\infty\,\nu(B)\longrightarrow0,\\
-      \left|\int_{K\times B}(f_k(x)-f(x))\,\d\pi(x,y)\right|
-      &\leq\norm{f_k-f}_\infty\,\nu(B)\longrightarrow0.
-    \end{aligned}
-  \]
-  ここでは $\nu(B)<\infty$ を用いた．したがって
-  \[
-    \int_B\left(\int_Kf\,\d\lambda_y\right)\d\nu(y)
-    =\int_{K\times B}f(x)\,\d\pi(x,y).
-  \]
+  が成り立つ．
+  % lean:end
 
   \textbf{7. 閉集合と Borel 集合への拡張．}
-  空でない閉集合 $A\subset K$ に対して
+  空でない閉集合 $A$ に対して，補題~\ref{lem:meas-closed-approx}の連続関数の列を 6 に代入し，両辺で有界収束定理（定理~\ref{thm:meas-bounded-convergence}）を用いれば
+  % lean:begin Wasserstein.disintegration_compact/closed_case
+  任意の集合 $A\subset K$ に対して，$A$ が閉集合ならば，$y\mapsto \lambda_{y}(A)$ は Borel 可測，かつ任意の $B\in \Borel(\mathcal{Y})$ に対して，
   \[
-    u_n(x):=\max\{1-n\,d(x,A),0\}
+    \pi(A\times B)=\int_{B}\lambda_{y}(A)\,\d \nu(y)
   \]
-  とおく．補題~\ref{lem:meas-closed-approx}より $u_n\in C(K)$，
-  $0\leq u_n\leq1$，$u_n\downarrow\mathbf{1}_A$ である．
-  $\lambda_y(K)=1$ なので有界収束定理から
-  $\int_Ku_n\,\d\lambda_y\to\lambda_y(A)$ となり，$y\mapsto\lambda_y(A)$ は Borel 可測である．
-  6 の積分公式に $f=u_n$ を代入し，
-  $\pi(K\times B)=\nu(B)<\infty$ と $0\leq\int_Ku_n\,\d\lambda_y\leq1$ を用いて
-  両辺で再び有界収束定理を適用すれば
+  が成り立つ．
+  % lean:end
+  $A$ が空集合のときは明らかである．
+  可測性と積分公式をみたす Borel 集合の全体は，$K$ を含み，補集合と互いに素な可算合併について閉じているので $\lambda$-系である．
+  閉集合の族は $\pi$-系で Borel 集合族を生成するので，Dynkin の定理（定理~\ref{thm:meas-pi-lambda}）より
+  % lean:begin Wasserstein.disintegration_compact/borel_case
+  任意の $A\in \Borel(K)$ に対して，$y\mapsto \lambda_{y}(A)$ は Borel 可測，かつ任意の $B\in \Borel(\mathcal{Y})$ に対して，
   \[
-    \pi(A\times B)=\int_B\lambda_y(A)\,\d\nu(y)
+    \pi(A\times B)=\int_{B}\lambda_{y}(A)\,\d \nu(y)
   \]
-  を得る．$A=\emptyset$ では可測性もこの等式も明らかである．
-
-  可測性とすべての $B$ に対する積分公式をみたす $A\in\Borel(K)$ の全体を $\mathcal{G}$ とする．
-  $\lambda_y(K)=1$ と $\pi(K\times B)=\nu(B)$ より $K\in\mathcal{G}$ である．
-  $A\in\mathcal{G}$ ならば $\lambda_y(K\setminus A)=1-\lambda_y(A)$ は可測であり，
-  \[
-    \pi((K\setminus A)\times B)
-    =\nu(B)-\pi(A\times B)=\int_B(1-\lambda_y(A))\,\d\nu(y)
-  \]
-  より $K\setminus A\in\mathcal{G}$ である．
-  互いに素な $A_n\in\mathcal{G}$ に対し，
-  $\lambda_y(\bigcup_nA_n)=\sum_n\lambda_y(A_n)$ は可測であり，可算加法性と単調収束定理より
-  \[
-    \pi\left(\left(\bigcup_nA_n\right)\times B\right)
-    =\sum_n\int_B\lambda_y(A_n)\,\d\nu(y)
-    =\int_B\lambda_y\left(\bigcup_nA_n\right)\,\d\nu(y).
-  \]
-  したがって $\mathcal{G}$ は $\lambda$-系（Dynkin 系）である．
-  閉集合の族 $\mathcal{F}$ は有限共通部分について閉じているので $\pi$-系であり，
-  $\sigma(\mathcal{F})=\Borel(K)$ である．前段より $\mathcal{F}\subset\mathcal{G}$ だから，
-  Dynkin の定理（定理~\ref{thm:meas-pi-lambda}）により
-  $\Borel(K)=\sigma(\mathcal{F})\subset\mathcal{G}\subset\Borel(K)$ を得る．
+  が成り立つ．
+  % lean:end
 \end{proof}
 
 \subsection{一般の Polish 空間の場合}
