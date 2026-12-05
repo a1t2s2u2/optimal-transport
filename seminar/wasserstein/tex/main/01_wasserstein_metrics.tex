@@ -40,16 +40,31 @@ Borel $\sigma$-代数 $\Borel(\mathcal{X})$ 上の確率測度全体を
 \end{lemma}
 
 \begin{proof}
-  基点を $x_0$ から $x_0'$ に変えても，距離は高々 $d(x_0,x_0')$ しか増えない．
-  三角不等式と，凸性から従う評価
-  $(a+b)^p\leq2^{p-1}(a^p+b^p)$（$a,b\geq0$；注意~\ref{rem:meas-real-facts}）により，
+  三角不等式と，凸性から従う評価（注意~\ref{rem:meas-real-facts}）により
+  % lean:begin Wasserstein.moment_finite_iff/pointwise
+  任意の $x,a,b\in \mathcal{X}$ に対して，$d(x,b)^{p}\leq 2^{p-1}\,(d(x,a)^{p}+d(a,b)^{p})$．
+  % lean:end
+  両辺を $\mu$ で積分すれば
+  % lean:begin Wasserstein.moment_finite_iff/bound
+  任意の $a,b\in \mathcal{X}$ に対して，
   \[
-    \int_\mathcal{X}d(x,x_0')^p\,\d\mu(x)
-    \leq
-    2^{p-1}\left(\int_\mathcal{X}d(x,x_0)^p\,\d\mu(x)+d(x_0,x_0')^p\right).
+    \int_{\mathcal{X}}d(x,b)^{p}\,\d \mu(x)\leq 2^{p-1}\,(\int_{\mathcal{X}}d(x,a)^{p}\,\d \mu(x)+d(a,b)^{p})
   \]
-  したがって，$x_0$ を基点とする積分が有限なら，$x_0'$ を基点とする積分も有限である．
-  $x_0,x_0'$ を入れ替えれば逆も従う．
+  が成り立つ．
+  % lean:end
+  したがって
+  % lean:begin Wasserstein.moment_finite_iff/key
+  任意の $a,b\in \mathcal{X}$ に対して，
+  \[
+    \int_{\mathcal{X}}d(x,a)^{p}\,\d \mu(x)<\infty
+  \]
+  が成り立つならば，
+  \[
+    \int_{\mathcal{X}}d(x,b)^{p}\,\d \mu(x)<\infty
+  \]
+  が成り立つ．
+  % lean:end
+  $a:=x_0$，$b:=x_0'$ とし，また $x_0,x_0'$ を入れ替えれば主張を得る．
 \end{proof}
 
 補題~\ref{lem:wp-p-indep}より，$p$ 次モーメントが有限であるという条件は基点 $x_0$ の選び方によらない．
@@ -373,37 +388,46 @@ $\int d^p\,\d\pi$ と略記する．また，弱収束の定義
 \end{proposition}
 
 \begin{proof}
-  $\Delta=\{(x,y)\in\mathcal{X}\times\mathcal{X}\mid d(x,y)=0\}$ であり，
-  $d$ は連続なので（注意~\ref{rem:wp-welldef}），$\Delta$ は閉集合，特に Borel 集合である．
-  $E\in\Borel(\mathcal{X}\times\mathcal{X})$ に対して
+  距離関数は連続なので（注意~\ref{rem:wp-welldef}），対角集合は閉集合，特に Borel 集合である．
+  % lean:begin Wasserstein.diagonal_coupling/diag_measurable
+  $\{(x,x)\mid x\in \mathcal{X}\}\in \Borel(\mathcal{X}\times \mathcal{X})$．
+  % lean:end
+  % lean:begin Wasserstein.diagonal_coupling/T
   \[
-    \pi(E):=\mu\bigl(\{x\in\mathcal{X}\mid(x,x)\in E\}\bigr)
+    T(x):=(x,x)\qquad(x\in \mathcal{X})
   \]
-  と定める．これは連続写像 $T(x):=(x,x)$ による像測度 $\mu\circ T^{-1}$
-  （定義~\ref{def:meas-pushforward}）であり，
-  $\pi(\mathcal{X}\times\mathcal{X})=\mu(\mathcal{X})=1$ より確率測度である．
+  と定める．
+  % lean:end
+  % lean:begin Wasserstein.diagonal_coupling/T_measurable
+  $T$ は Borel 可測である．
+  % lean:end
+  像測度 $\mu\circ T^{-1}$（定義~\ref{def:meas-pushforward}）を考える．
+  % lean:begin Wasserstein.diagonal_coupling/prob
+  $\mu\circ T^{-1}$ は確率測度である．
+  % lean:end
 
   \textbf{coupling であること．}
-  $A,B\in\Borel(\mathcal{X})$ に対し
-  \[
-    \pi(A\times B)
-    =\mu\bigl(\{x\in\mathcal{X}\mid x\in A,\ x\in B\}\bigr)
-    =\mu(A\cap B).
-  \]
-  $B=\mathcal{X}$ とすれば $\pi(A\times\mathcal{X})=\mu(A)$，
-  $A=\mathcal{X}$ とすれば $\pi(\mathcal{X}\times B)=\mu(B)$ であるから，
-  $\pi\in\Couplings(\mu,\mu)$ である．
+  % lean:begin Wasserstein.diagonal_coupling/rect
+  任意の $A,B\in \Borel(\mathcal{X})$ に対して，$(\mu\circ T^{-1})(A\times B)=\mu(A\cap B)$．
+  % lean:end
+  $B$ または $A$ を全体にとれば
+  % lean:begin Wasserstein.diagonal_coupling/marginal_fst
+  任意の $A\in \Borel(\mathcal{X})$ に対して，$(\mu\circ T^{-1})(A\times \mathcal{X})=\mu(A)$．
+  % lean:end
+  % lean:begin Wasserstein.diagonal_coupling/marginal_snd
+  任意の $B\in \Borel(\mathcal{X})$ に対して，$(\mu\circ T^{-1})(\mathcal{X}\times B)=\mu(B)$．
+  % lean:end
+  よって $\mu\circ T^{-1}$ は $\mu$ と $\mu$ の coupling である．
 
-  \textbf{$\pi(\Delta)=1$ であること．}
-  $A:=\{x\in\mathcal{X}\mid(x,x)\in\Delta\}$ とおくと $\pi(\Delta)=\mu(A)$ である．
-  $A\subset\mathcal{X}$ より $\mu(A)\leq\mu(\mathcal{X})$．
-  逆に，任意の $a\in\mathcal{X}$ について $(a,a)\in\Delta$ だから $a\in A$，
-  すなわち $\mathcal{X}\subset A$ であり，$\mu(\mathcal{X})\leq\mu(A)$．
+  \textbf{対角集合の測度が $1$ であること．}
+  任意の点 $x$ について $(x,x)$ は対角集合に属するので
+  % lean:begin Wasserstein.diagonal_coupling/preimage_diag
+  $T^{-1}(\{(x,x)\mid x\in \mathcal{X}\})=\mathcal{X}$．
+  % lean:end
   したがって
-  \[
-    \mu(\mathcal{X})\leq\pi(\Delta)\leq\mu(\mathcal{X})
-  \]
-  であり，$\mu(\mathcal{X})=1$ より $\pi(\Delta)=1$ である．
+  % lean:begin Wasserstein.diagonal_coupling/diag_full
+  $(\mu\circ T^{-1})(\{(x,x)\mid x\in \mathcal{X}\})=\mu(T^{-1}(\{(x,x)\mid x\in \mathcal{X}\}))=\mu(\mathcal{X})=1$．
+  % lean:end
 \end{proof}
 
 \begin{proposition}{Wasserstein 距離は距離である（Villani Def 6.4）}{wp-metric}

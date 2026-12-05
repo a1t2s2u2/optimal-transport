@@ -82,27 +82,30 @@ private lemma cost_integrand_measurable (p : ℝ) :
 /-- **[tex: prop:wp-diagonal-coupling]** 対角集合に集中する coupling。 -/
 theorem diagonal_coupling (μ : Measure X) [IsProbabilityMeasure μ] :
     ∃ π ∈ Couplings μ μ, π {z : X × X | ∃ x, z = (x, x)} = 1 := by
-  -- 対角集合 `Δ` は閉集合，特に Borel 集合
-  have hΔ := diag_measurableSet (X := X)
-  -- `π := μ ∘ T⁻¹`，`T(x) := (x,x)`
-  set T : X → X × X := fun x => (x, x) with hTdef
-  have hT : Measurable T := measurable_id.prodMk measurable_id
-  refine ⟨Measure.map T μ, ⟨(pushforward_spec hT μ).2 inferInstance, ?_, ?_⟩, ?_⟩
-  · -- coupling であること：`π(A × 𝒳) = μ(A)`
-    intro A hA
-    rw [Measure.map_apply hT (hA.prod MeasurableSet.univ)]
-    congr 1
-    ext x; simp [hTdef]
-  · -- `π(𝒳 × B) = μ(B)`
-    intro B hB
-    rw [Measure.map_apply hT (MeasurableSet.univ.prod hB)]
-    congr 1
-    ext x; simp [hTdef]
-  · -- `π(Δ) = μ({x ∣ (x,x) ∈ Δ}) = μ(𝒳) = 1`
-    rw [Measure.map_apply hT hΔ]
-    have : T ⁻¹' {z : X × X | ∃ x, z = (x, x)} = univ := by
-      ext a; simp only [mem_preimage, mem_ofPred_eq, mem_univ, iff_true]; exact ⟨a, rfl⟩
-    rw [this, measure_univ]
+  -- tex: d は連続なので Δ は閉集合，特に Borel 集合
+  have diag_measurable : MeasurableSet {z : X × X | ∃ x, z = (x, x)} := diag_measurableSet
+  -- tex: π := μ ∘ T⁻¹，T(x) := (x,x)
+  let T : X → X × X := fun x => (x, x)
+  have T_measurable : Measurable T := measurable_id.prodMk measurable_id
+  have prob : IsProbabilityMeasure (Measure.map T μ) := (pushforward_spec T_measurable μ).2 inferInstance
+  -- tex: π(A × B) = μ(A ∩ B)
+  have rect : ∀ A B : Set X, MeasurableSet A → MeasurableSet B →
+      Measure.map T μ (A ×ˢ B) = μ (A ∩ B) := by
+    intro A B hA hB
+    rw [Measure.map_apply T_measurable (hA.prod hB)]
+    rfl
+  have marginal_fst : ∀ A : Set X, MeasurableSet A → Measure.map T μ (A ×ˢ univ) = μ A := by
+    intro A hA; rw [rect A univ hA MeasurableSet.univ, inter_univ]
+  have marginal_snd : ∀ B : Set X, MeasurableSet B → Measure.map T μ (univ ×ˢ B) = μ B := by
+    intro B hB; rw [rect univ B MeasurableSet.univ hB, univ_inter]
+  -- tex: π(Δ) = μ({x ∣ (x,x) ∈ Δ}) = μ(𝒳) = 1
+  have preimage_diag : T ⁻¹' {z : X × X | ∃ x, z = (x, x)} = univ := by
+    ext a; simp only [mem_preimage, mem_ofPred_eq, mem_univ, iff_true]; exact ⟨a, rfl⟩
+  have diag_full : Measure.map T μ {z : X × X | ∃ x, z = (x, x)} = μ (T ⁻¹' {z : X × X | ∃ x, z = (x, x)}) ∧
+      μ (T ⁻¹' {z : X × X | ∃ x, z = (x, x)}) = μ univ ∧ μ univ = 1 :=
+    ⟨Measure.map_apply T_measurable diag_measurable, by rw [preimage_diag], measure_univ⟩
+  exact ⟨Measure.map T μ, ⟨prob, marginal_fst, marginal_snd⟩,
+    diag_full.1.trans (diag_full.2.1.trans diag_full.2.2)⟩
 
 /-- 2（⇐）：`μ = ν` のとき，対角 coupling により `W_p(μ,μ) = 0`。 -/
 private lemma Wp_self_eq_zero {p : ℝ} (hp : 1 ≤ p) (μ : Measure X) [IsProbabilityMeasure μ] :

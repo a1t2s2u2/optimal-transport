@@ -57,13 +57,21 @@ private lemma moment_le {p : ℝ} (hp : 1 ≤ p) (x₀ x₀' : X) (μ : Measure 
 theorem moment_finite_iff {p : ℝ} (hp : 1 ≤ p) (x₀ x₀' : X) (μ : Measure X)
     [IsProbabilityMeasure μ] :
     moment p x₀ μ < ∞ ↔ moment p x₀' μ < ∞ := by
-  -- 2^{p-1} は有限
-  have h2 : (2 : ℝ≥0∞) ^ (p - 1) ≠ ∞ :=
+  -- tex: 三角不等式と凸性から従う評価 (a+b)^p ≤ 2^{p-1}(a^p + b^p)
+  have pointwise : ∀ x a b : X, ENNReal.ofReal (dist x b ^ p) ≤
+      2 ^ (p - 1) * (ENNReal.ofReal (dist x a ^ p) + ENNReal.ofReal (dist a b ^ p)) :=
+    fun x a b => ofReal_dist_rpow_le hp x a b
+  -- tex: 積分すると
+  have bound : ∀ a b : X, ∫⁻ x, ENNReal.ofReal (dist x b ^ p) ∂μ ≤
+      2 ^ (p - 1) * (∫⁻ x, ENNReal.ofReal (dist x a ^ p) ∂μ + ENNReal.ofReal (dist a b ^ p)) :=
+    fun a b => moment_le hp a b μ
+  have : (2 : ℝ≥0∞) ^ (p - 1) ≠ ∞ :=
     ENNReal.rpow_ne_top_of_nonneg (by linarith) ENNReal.ofNat_ne_top
-  -- x₀ を基点とする積分が有限なら x₀' を基点とする積分も有限
-  have key : ∀ a b : X, moment p a μ < ∞ → moment p b μ < ∞ := fun a b ha =>
-    lt_of_le_of_lt (moment_le hp a b μ)
-      (ENNReal.mul_lt_top h2.lt_top (ENNReal.add_lt_top.2 ⟨ha, ENNReal.ofReal_lt_top⟩))
+  -- tex: x₀ を基点とする積分が有限なら x₀' を基点とする積分も有限
+  have key : ∀ a b : X, ∫⁻ x, ENNReal.ofReal (dist x a ^ p) ∂μ < ∞ →
+      ∫⁻ x, ENNReal.ofReal (dist x b ^ p) ∂μ < ∞ := fun a b ha =>
+    lt_of_le_of_lt (bound a b)
+      (ENNReal.mul_lt_top this.lt_top (ENNReal.add_lt_top.2 ⟨ha, ENNReal.ofReal_lt_top⟩))
   -- x₀, x₀' を入れ替えれば逆も従う
   exact ⟨key x₀ x₀', key x₀' x₀⟩
 

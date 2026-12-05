@@ -192,7 +192,7 @@
   "lem:wp-p-indep": {
     "kind": "proof",
     "tex": "c74329f308376ce5",
-    "texProof": "01d8b98fee221625",
+    "texProof": "330f689799ef5f8b",
     "lean": "3796243830fbc699"
   },
   "lem:wp-plans-tight": {
@@ -204,7 +204,7 @@
   "prop:wp-diagonal-coupling": {
     "kind": "proof",
     "tex": "31084151ff4a3d1a",
-    "texProof": "643be0ac6b9a5928",
+    "texProof": "b7728b470a7f52d5",
     "lean": "55a7a599ee72dd3e"
   },
   "prop:wp-metric": {
