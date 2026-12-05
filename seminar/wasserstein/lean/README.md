@@ -15,6 +15,34 @@ make wasserstein-lean   # リポジトリのルートで実行
 3. `lake build` が通る
 4. 各宣言が標準の公理（`propext`, `Classical.choice`, `Quot.sound`）以外に依存しない。`sorry` と独自の `axiom` は使わない
 5. tex で証明を付けた主張（kind `proof`）が，`blueprint.mjs` の `forbidden` に当たる Mathlib の定理を直接使わない
+6. tex の主張・証明と Lean の主張が，`correspondence.lock.json` に記録した対応から変わっていない
+
+検査の後，サイトに表示する Lean の主張を `statements.json` に書き出す（`make wasserstein-site` が読む）。
+
+## 対応の固定（`correspondence.lock.json`）
+
+各ブロックについて，tex の主張（環境の中身）・tex の証明（kind `proof` のみ）・Lean の主張（宣言の型と定義の本体）の
+ハッシュを記録する。空白の違いは無視する。どれか一つでも記録と食い違うと検査は失敗し，
+どのブロックの何が変わったかを表示する。
+
+- tex だけを直した場合：Lean の主張がまだ tex と一致するかを確認する。合わなければ Lean を直す
+- Lean だけを直した場合：tex の主張と一致するかを確認する
+- tex の証明を直した場合：Lean の証明の構成を同じように直す
+
+確認が済んだら，そのブロックだけ記録を更新する。
+
+```sh
+make wasserstein-lean-accept LABELS=lem:wp-plans-tight,thm:wp-optimal-coupling-existence
+```
+
+`--accept-all`（`node tools/lean-audit/audit.mjs seminar/wasserstein --accept-all`）は記録を作り直すときだけ使う。
+Lean の整形の仕方を変えたときなど，主張が変わらないのにハッシュが変わる場合に限る。
+
+## サイトでの表示
+
+`site.config.mjs` の `lean` を設定すると，サイトの各ブロックの下に kind の印と，
+Lean のソースから切り出した主張（折りたたみ）を表示する。`section` の `variable` で与えた仮定も含む
+省略なしの型も併せて表示する。表示は検証済みの Lean から自動生成するので，手で書き写した主張とずれることはない。
 
 ## 方針
 

@@ -1,0 +1,347 @@
+{
+  "cor:rn-density-integral": {
+    "kind": "proof",
+    "tex": "b1be914595128e0b",
+    "texProof": "45bd15b77d429ab4",
+    "lean": "219e8f2cab7e030c"
+  },
+  "def:meas-absolute-continuity": {
+    "kind": "def",
+    "tex": "ef3dbab222e045e1",
+    "lean": "b33f2bd86ae54efd"
+  },
+  "def:meas-ae": {
+    "kind": "none",
+    "tex": "b2584c0185ee16f7"
+  },
+  "def:meas-cb": {
+    "kind": "def",
+    "tex": "d0411291935772f3",
+    "lean": "c3014f660ae9e33b"
+  },
+  "def:meas-continuous-compact": {
+    "kind": "none",
+    "tex": "e7dbd4da51bdff82"
+  },
+  "def:meas-indicator": {
+    "kind": "def",
+    "tex": "816f8ee21356efa6",
+    "lean": "0d7079bb48a5496c"
+  },
+  "def:meas-limsup": {
+    "kind": "none",
+    "tex": "54491839adf32092"
+  },
+  "def:meas-metric-space": {
+    "kind": "none",
+    "tex": "b8592755d0ecbb0f"
+  },
+  "def:meas-open-ball": {
+    "kind": "none",
+    "tex": "f76c9ce12c70b71d"
+  },
+  "def:meas-pointwise-convergence": {
+    "kind": "none",
+    "tex": "56043e1a5a1d9bca"
+  },
+  "def:meas-polish": {
+    "kind": "none",
+    "tex": "5504ba326a2a4776"
+  },
+  "def:meas-pushforward": {
+    "kind": "def",
+    "tex": "35b4422438c4afc4",
+    "lean": "548065c71526d001"
+  },
+  "def:meas-sup-inf": {
+    "kind": "none",
+    "tex": "503d3dd3b27aa595"
+  },
+  "def:meas-tight": {
+    "kind": "def",
+    "tex": "bdb2869d12c36fd8",
+    "lean": "9cadd72c1826e798"
+  },
+  "def:meas-weak-convergence": {
+    "kind": "def",
+    "tex": "41008f260a9b3045",
+    "lean": "878e67afac615166"
+  },
+  "def:rn-hilbert-space": {
+    "kind": "def",
+    "tex": "0cd5b459bf2febde",
+    "lean": "87e5196b9f61b778"
+  },
+  "def:wp-coupling": {
+    "kind": "def",
+    "tex": "67e2e9a40d034f28",
+    "lean": "c194841d95cc39a2"
+  },
+  "def:wp-p-space": {
+    "kind": "def",
+    "tex": "1c9e9417aa460983",
+    "lean": "a90ba9de59373043"
+  },
+  "def:wp-wasserstein": {
+    "kind": "def",
+    "tex": "31ccda5cc97140d8",
+    "lean": "5b14b672cbb85464"
+  },
+  "def:wp-wasserstein-space": {
+    "kind": "def",
+    "tex": "f6ab1381774beb23",
+    "lean": "3e0e7bd5f33cf9b6"
+  },
+  "lem:dis-compact": {
+    "kind": "proof",
+    "tex": "13bc4415fb7a8ea5",
+    "texProof": "2685956a24882aff",
+    "lean": "bc5c93099af02069"
+  },
+  "lem:meas-change-of-variables": {
+    "kind": "proof",
+    "tex": "89fdac07afce773b",
+    "texProof": "956d09dde8f105d8",
+    "lean": "5a0690ea7e272b4d"
+  },
+  "lem:meas-closed-approx": {
+    "kind": "proof",
+    "tex": "f9fca82f4e003f28",
+    "texProof": "f2ad1f1268304368",
+    "lean": "2a9c6a17b2f02f7a"
+  },
+  "lem:meas-compact-regular": {
+    "kind": "proof",
+    "tex": "9b13bbe8a1d59f6f",
+    "texProof": "1166fb63fa603f86",
+    "lean": "2476b94230f0f189"
+  },
+  "lem:meas-countable-generator": {
+    "kind": "proof",
+    "tex": "3c6ea062a5636657",
+    "texProof": "54d29e77d72eff6c",
+    "lean": "28fd2847af1d27f0"
+  },
+  "lem:meas-distance-to-set": {
+    "kind": "proof",
+    "tex": "7ce51e958bfac18c",
+    "texProof": "56fa6a3c5e7bb3fd",
+    "lean": "41d25177d11a57c6"
+  },
+  "lem:meas-marginal-integral": {
+    "kind": "proof",
+    "tex": "b9645c1b28b7dde8",
+    "texProof": "5c4b90ca1bf9684a",
+    "lean": "eb5139f3e02ae01f"
+  },
+  "lem:meas-single-tight": {
+    "kind": "proof",
+    "tex": "338ccad108d916e5",
+    "texProof": "61c9ac7591cd2f23",
+    "lean": "8ef896a5e4458879"
+  },
+  "lem:rn-integral-formula": {
+    "kind": "proof",
+    "tex": "976ffd3c10e5ce6c",
+    "texProof": "49dabae3c87a0bc7",
+    "lean": "76f1fed5265ab2f4"
+  },
+  "lem:rn-l2-complete": {
+    "kind": "proof",
+    "tex": "603da8a65b6727ff",
+    "texProof": "7ab38286394ba87f",
+    "lean": "9379cc6d21c3e99b"
+  },
+  "lem:rn-pointwise-bound": {
+    "kind": "proof",
+    "tex": "86aedb5b62efd148",
+    "texProof": "c118bc6d1d6126cb",
+    "lean": "2856aced1ce9620e"
+  },
+  "lem:wp-cost-lsc": {
+    "kind": "proof",
+    "tex": "86ebdcdac8ad694f",
+    "texProof": "1421df9f15752bf8",
+    "lean": "f3387aa5a246a1e0"
+  },
+  "lem:wp-finite": {
+    "kind": "proof",
+    "tex": "a784435bd19da268",
+    "texProof": "0b20a57a639bd89c",
+    "lean": "b8b04521de02fd13"
+  },
+  "lem:wp-gluing": {
+    "kind": "proof",
+    "tex": "0d26e3feb5ab2ab7",
+    "texProof": "6772fd4f69a3ddc2",
+    "lean": "77e3238c1d472f63"
+  },
+  "lem:wp-p-indep": {
+    "kind": "proof",
+    "tex": "7a8fb08b257bbae0",
+    "texProof": "01d8b98fee221625",
+    "lean": "d438a1f8e732ff05"
+  },
+  "lem:wp-plans-tight": {
+    "kind": "proof",
+    "tex": "31b2402e1d09d465",
+    "texProof": "47322504352f1ed0",
+    "lean": "dacc212b16b1bfa5"
+  },
+  "prop:wp-diagonal-coupling": {
+    "kind": "proof",
+    "tex": "568221d8d944d74e",
+    "texProof": "643be0ac6b9a5928",
+    "lean": "88ee90e33b79a274"
+  },
+  "prop:wp-metric": {
+    "kind": "proof",
+    "tex": "6c47fbab16b6ad12",
+    "texProof": "c85912c3098b4f73",
+    "lean": "7e5c35824c996da6"
+  },
+  "rem:meas-borel-product": {
+    "kind": "proof",
+    "tex": "b05b4852553a37f6",
+    "lean": "4add393a22670dfe"
+  },
+  "rem:meas-compact-continuous": {
+    "kind": "known",
+    "tex": "de48f888b6b9f9b9",
+    "lean": "72521fa8ae4b5a77"
+  },
+  "rem:meas-compact-facts": {
+    "kind": "none",
+    "tex": "fe7661d79d4d3fca"
+  },
+  "rem:meas-dirac": {
+    "kind": "proof",
+    "tex": "f8fd22aef87c79ef",
+    "lean": "d43916c5ba09bb52"
+  },
+  "rem:meas-measurable-ops": {
+    "kind": "none",
+    "tex": "e27bcd88fcb3fa14"
+  },
+  "rem:meas-real-facts": {
+    "kind": "none",
+    "tex": "76daf06a210a0b52"
+  },
+  "rem:meas-subspace-borel": {
+    "kind": "proof",
+    "tex": "657d6bbcb7066a5c",
+    "lean": "102e01d3c00a5005"
+  },
+  "rem:rn-l2-notation": {
+    "kind": "none",
+    "tex": "060146795c192248"
+  },
+  "rem:rn-null-characterization": {
+    "kind": "proof",
+    "tex": "2c31b0312c8ec53a",
+    "lean": "284fbde3dc2e3bf9"
+  },
+  "rem:wp-family-symbol": {
+    "kind": "none",
+    "tex": "974a2fc6bcba8b14"
+  },
+  "rem:wp-metric-references": {
+    "kind": "none",
+    "tex": "363035e0b9a13dbe"
+  },
+  "rem:wp-welldef": {
+    "kind": "proof",
+    "tex": "9328b3edcf240658",
+    "lean": "e1a120a8aea8eebf"
+  },
+  "thm:meas-bounded-convergence": {
+    "kind": "proof",
+    "tex": "5b4fe69a9ae39b88",
+    "texProof": "7f4e17598d2c79c2",
+    "lean": "020e88b1ae3ba307"
+  },
+  "thm:meas-cb-determines": {
+    "kind": "proof",
+    "tex": "81267213b539a8e2",
+    "texProof": "c2ebaccf269a7af8",
+    "lean": "1def05bf5daf02b9"
+  },
+  "thm:meas-ck-separable": {
+    "kind": "proof",
+    "tex": "efb745e337765cfc",
+    "texProof": "dde3d79698046b4c",
+    "lean": "39f6f3cbb8a0f33e"
+  },
+  "thm:meas-disintegration": {
+    "kind": "proof",
+    "tex": "6152255b77e4dcf3",
+    "texProof": "cbed529480c21201",
+    "lean": "aa50733e745e9486"
+  },
+  "thm:meas-holder": {
+    "kind": "known",
+    "tex": "d262cdb96f130b4e",
+    "lean": "e6ee3d7804993919"
+  },
+  "thm:meas-kernel-composition": {
+    "kind": "proof",
+    "tex": "0cd55e83c51bc106",
+    "texProof": "017babbd14d4ce5b",
+    "lean": "ee3d670ec70ae8c8"
+  },
+  "thm:meas-mct": {
+    "kind": "known",
+    "tex": "8a5e61252e469abf",
+    "lean": "9ffc4c0a57337d1c"
+  },
+  "thm:meas-minkowski": {
+    "kind": "known",
+    "tex": "99399bea0f3d5f35",
+    "lean": "7995997242cc7479"
+  },
+  "thm:meas-pi-lambda": {
+    "kind": "known",
+    "tex": "aee2fa986e8eaa35",
+    "lean": "30115f8235fdd23d"
+  },
+  "thm:meas-product": {
+    "kind": "known",
+    "tex": "144cd7cd5fb34eb6",
+    "lean": "fd9c1ec5b95c2589"
+  },
+  "thm:meas-prokhorov": {
+    "kind": "known",
+    "tex": "d28fdfd34bf25204",
+    "lean": "95f19242efbcb776"
+  },
+  "thm:meas-radon-nikodym": {
+    "kind": "proof",
+    "tex": "30bbdc5fc027e99f",
+    "texProof": "fd33b800a73c285a",
+    "lean": "f27a2c8707459ed0"
+  },
+  "thm:meas-riesz-representation": {
+    "kind": "proof",
+    "tex": "d795c6a1048334d5",
+    "texProof": "ec7cb7e0a8b943f9",
+    "lean": "0296f16724e1fea7"
+  },
+  "thm:meas-uniqueness": {
+    "kind": "proof",
+    "tex": "817633e8fa213d07",
+    "texProof": "040561cc0d24174e",
+    "lean": "023769047cf9912e"
+  },
+  "thm:rn-hilbert-riesz": {
+    "kind": "proof",
+    "tex": "9ca91fa0f4779804",
+    "texProof": "71863164dee83006",
+    "lean": "532524b8beeae061"
+  },
+  "thm:wp-optimal-coupling-existence": {
+    "kind": "proof",
+    "tex": "e294bacd868c7b69",
+    "texProof": "476740566abe16e9",
+    "lean": "92496e4f326550f4"
+  }
+}
