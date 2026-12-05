@@ -15,17 +15,17 @@ variable {Ω : Type*}
 
 /-- **[tex: thm:meas-pi-lambda]**（既知）Dynkin の π-λ 定理。
 π-系 `C` が λ-系 `D` に含まれるならば `σ(C) ⊆ D`。 -/
-theorem pi_lambda (C D : Set (Set Ω)) (hC : IsPiSystemTex C) (hD : IsLambdaSystem D)
-    (hCD : C ⊆ D) :
-    ∀ A, MeasurableSet[MeasurableSpace.generateFrom C] A → A ∈ D := by
+theorem pi_lambda (𝒞 𝒟 : Set (Set Ω)) (hC : IsPiSystemTex 𝒞) (hD : IsLambdaSystem 𝒟)
+    (hCD : 𝒞 ⊆ 𝒟) :
+    ∀ A, MeasurableSet[MeasurableSpace.generateFrom 𝒞] A → A ∈ 𝒟 := by
   intro A hA
   -- Mathlib の π-系（交わりが空でないときだけ閉じる）は tex の π-系から従う
-  have hpi : IsPiSystem C := fun s hs t ht _ => hC.2 s hs t ht
-  have hempty : (∅ : Set Ω) ∈ D := by
+  have hpi : IsPiSystem 𝒞 := fun s hs t ht _ => hC.2 s hs t ht
+  have hempty : (∅ : Set Ω) ∈ 𝒟 := by
     have := hD.2.1 univ hD.1
     rwa [sdiff_self] at this
-  exact MeasurableSpace.induction_on_inter (m := MeasurableSpace.generateFrom C)
-    (C := fun s _ => s ∈ D) rfl hpi hempty (fun t ht => hCD ht)
+  exact MeasurableSpace.induction_on_inter (m := MeasurableSpace.generateFrom 𝒞)
+    (C := fun s _ => s ∈ 𝒟) rfl hpi hempty (fun t ht => hCD ht)
     (fun t _ ht => by rw [compl_eq_univ_sdiff]; exact hD.2.1 t ht)
     (fun f hdisj _ hf => hD.2.2 f hf hdisj) A hA
 

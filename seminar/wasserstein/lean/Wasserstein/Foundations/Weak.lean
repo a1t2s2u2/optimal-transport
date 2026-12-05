@@ -70,7 +70,7 @@ private lemma weakConv_iff_tendsto (P : ℕ → ProbabilityMeasure X) (Q : Proba
     exact h g
 
 -- tex の tight と Mathlib の `IsTightMeasureSet` の対応
-omit [BorelSpace X] [CompleteSpace X] [TopologicalSpace.SeparableSpace X] in
+omit [CompleteSpace X] [TopologicalSpace.SeparableSpace X] in
 private lemma isTight_iff_isTightMeasureSet (F : Set (Measure X)) :
     IsTight F ↔ IsTightMeasureSet F := by
   rw [isTightMeasureSet_iff_exists_isCompact_measure_compl_le]
@@ -90,13 +90,13 @@ private lemma isTight_iff_isTightMeasureSet (F : Set (Measure X)) :
 1. `F` 内の任意の列は弱収束する部分列をもつ（極限は `𝒫(𝒳)` の元），
 2. `F` は tight，
 は同値である。 -/
-theorem prokhorov (F : Set (Measure X)) (hF : F ⊆ Prob X) :
-    (∀ η : ℕ → Measure X, (∀ k, η k ∈ F) →
+theorem prokhorov (ℱ : Set (Measure X)) (hF : ℱ ⊆ Prob X) :
+    (∀ η : ℕ → Measure X, (∀ k, η k ∈ ℱ) →
       ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∃ η' ∈ Prob X, WeakConv (fun j => η (φ j)) η') ↔
-    IsTight F := by
-  -- F を `ProbabilityMeasure X` の部分集合 S とみる
-  set S : Set (ProbabilityMeasure X) := {P | (P : Measure X) ∈ F} with hS
-  have hSF : {((P : ProbabilityMeasure X) : Measure X) | P ∈ S} = F := by
+    IsTight ℱ := by
+  -- ℱ を `ProbabilityMeasure X` の部分集合 S とみる
+  set S : Set (ProbabilityMeasure X) := {P | (P : Measure X) ∈ ℱ} with hS
+  have hSF : {((P : ProbabilityMeasure X) : Measure X) | P ∈ S} = ℱ := by
     ext μ
     constructor
     · rintro ⟨P, hP, rfl⟩
@@ -130,7 +130,7 @@ theorem prokhorov (F : Set (Measure X)) (hF : F ⊆ Prob X) :
       isCompact_closure_of_isTightMeasureSet (by rw [hSF]; exact hT)
     let P : ℕ → ProbabilityMeasure X := fun k => ⟨η k, hF (hηF k)⟩
     obtain ⟨Q, -, φ, hφ, hPQ⟩ :=
-      hcomp.isSeqCompact (x := P) (fun k => subset_closure (show (P k : Measure X) ∈ F from hηF k))
+      hcomp.isSeqCompact (x := P) (fun k => subset_closure (show (P k : Measure X) ∈ ℱ from hηF k))
     exact ⟨φ, hφ, (Q : Measure X), Q.2, (weakConv_iff_tendsto (P ∘ φ) Q).2 hPQ⟩
 
 /-- **[tex: lem:meas-single-tight]** Polish 空間上の一つの確率測度の tightness（補足の直接証明）。 -/

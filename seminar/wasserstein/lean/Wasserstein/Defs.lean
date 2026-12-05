@@ -28,14 +28,14 @@ variable {Ω : Type*}
 `indicatorOne A x = 1`（`x ∈ A`），`0`（`x ∉ A`）。 -/
 noncomputable def indicatorOne (A : Set Ω) : Ω → ℝ := A.indicator (fun _ => 1)
 
-/-- **[tex: thm:meas-pi-lambda] の π-系**：空でなく，共通部分について閉じている集合族。 -/
-def IsPiSystemTex (C : Set (Set Ω)) : Prop :=
-  C.Nonempty ∧ ∀ A ∈ C, ∀ B ∈ C, A ∩ B ∈ C
+/-- **[tex: def:meas-pi-lambda-system] の π-系**：空でなく，共通部分について閉じている集合族。 -/
+def IsPiSystemTex (𝒞 : Set (Set Ω)) : Prop :=
+  𝒞.Nonempty ∧ ∀ A ∈ 𝒞, ∀ B ∈ 𝒞, A ∩ B ∈ 𝒞
 
-/-- **[tex: thm:meas-pi-lambda] の λ-系**：全体を含み，補集合と互いに素な可算合併について閉じている。 -/
-def IsLambdaSystem (D : Set (Set Ω)) : Prop :=
-  univ ∈ D ∧ (∀ A ∈ D, univ \ A ∈ D) ∧
-    ∀ A : ℕ → Set Ω, (∀ n, A n ∈ D) → Pairwise (fun m n => Disjoint (A m) (A n)) → (⋃ n, A n) ∈ D
+/-- **[tex: def:meas-pi-lambda-system] の λ-系**：全体を含み，補集合と互いに素な可算合併について閉じている。 -/
+def IsLambdaSystem (𝒟 : Set (Set Ω)) : Prop :=
+  univ ∈ 𝒟 ∧ (∀ A ∈ 𝒟, univ \ A ∈ 𝒟) ∧
+    ∀ A : ℕ → Set Ω, (∀ n, A n ∈ 𝒟) → Pairwise (fun m n => Disjoint (A m) (A n)) → (⋃ n, A n) ∈ 𝒟
 
 /-- **[tex: def:meas-absolute-continuity]** 零集合による絶対連続性 `ν ≪ μ`。 -/
 def AbsCont {X : Type*} [MeasurableSpace X] (ν μ : Measure X) : Prop :=
@@ -61,12 +61,12 @@ def Prob (X : Type*) [MeasurableSpace X] : Set (Measure X) :=
   {μ | IsProbabilityMeasure μ}
 
 /-- **[tex: def:meas-weak-convergence]** 確率測度列の弱収束 `η_n ⇀ η`。 -/
-def WeakConv (η : ℕ → Measure X) (η' : Measure X) : Prop :=
-  ∀ f ∈ Cb X, Tendsto (fun n => ∫ x, f x ∂(η n)) atTop (𝓝 (∫ x, f x ∂η'))
+def WeakConv [BorelSpace X] (ηs : ℕ → Measure X) (η : Measure X) : Prop :=
+  ∀ f ∈ Cb X, Tendsto (fun k => ∫ x, f x ∂(ηs k)) atTop (𝓝 (∫ x, f x ∂η))
 
 /-- **[tex: def:meas-tight]** tight な確率測度族。 -/
-def IsTight (F : Set (Measure X)) : Prop :=
-  ∀ ε : ℝ, 0 < ε → ∃ K : Set X, IsCompact K ∧ ∀ η ∈ F, η (univ \ K) ≤ ENNReal.ofReal ε
+def IsTight [BorelSpace X] (ℱ : Set (Measure X)) : Prop :=
+  ∀ ε : ℝ, 0 < ε → ∃ K : Set X, IsCompact K ∧ ∀ η ∈ ℱ, η (univ \ K) ≤ ENNReal.ofReal ε
 
 end Metric
 
