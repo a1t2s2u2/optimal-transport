@@ -88,8 +88,26 @@ Borel $\sigma$-代数 $\Borel(\mathcal{X})$ 上の確率測度全体を
     \item $d$ は Borel 可測
   \end{enumerate}
   % lean:end
-  2 は 1 から，3 は 2 から従う（注意~\ref{rem:meas-measurable-ops}）．
 \end{remark}
+
+\begin{proof}
+  三角不等式より
+  % lean:begin Wasserstein.dist_spec/triangle
+  任意の $x,y,x',y'\in \mathcal{X}$ に対して，$d(x,y)\leq d(x,x')+d(x',y')+d(y',y)$．
+  % lean:end
+  $x,y$ と $x',y'$ の役割を入れ替えれば 1 を得る．
+  % lean:begin Wasserstein.dist_spec/hlip
+  任意の $x,y,x',y'\in \mathcal{X}$ に対して，$\abs{d(x,y)-d(x',y')}\leq d(x,x')+d(y,y')$．
+  % lean:end
+  2 は 1 から従う．
+  % lean:begin Wasserstein.dist_spec/hcont
+  $d$ は連続である．
+  % lean:end
+  連続関数は Borel 可測なので（注意~\ref{rem:meas-measurable-ops}），3 を得る．
+  % lean:begin Wasserstein.dist_spec/hmeas
+  $d$ は Borel 可測である．
+  % lean:end
+\end{proof}
 
 \begin{lemma}{$\Wass_p$ の有限性（Villani Def 6.4）}{wp-finite}
   % lean:begin Wasserstein.Wp_lt_top

@@ -270,9 +270,7 @@ partial def math (e : Expr) : M String := do
       let y := args.back!
       if x.isAppOfArity ``Prod.fst 3 && x.appArg! == .bvar 0 && y.isAppOfArity ``Prod.snd 3 && y.appArg! == .bvar 0 then
         return "(\\cdot,\\cdot)"
-  if let .lam n ty body _ := e then
-    return ← withLocalDeclD n ty fun x => do
-      return s!"{texName n}\\mapsto {← math (body.instantiate1 x)}"
+  if let .lam n ty body _ := e then return ← lamTex n ty body
   -- 変数の関数適用：測度族 `λ y` は添字 `λ_y`
   if let .fvar fid := e.getAppFn then
     if e.getAppNumArgs == 1 then return ← measureName e
@@ -323,6 +321,10 @@ partial def math (e : Expr) : M String := do
   | (``HSMul.hSMul, #[_, _, _, _, a, f]) => return s!"{← atom a 3}\\,{← atom f 3}"
   -- 指示関数 `𝟏_A(x)`
   | (``Set.indicator, #[_, _, _, A, f, x]) =>
+    -- 定数 `c` の指示関数 `c 𝟏_A(x)`
+    if let .lam _ _ c _ := f then
+      if !c.hasLooseBVars && !isConstOne f then
+        return s!"{← atom c 2}\\,\\mathbf\{1}_\{{← math A}}({← math x})"
     unless isConstOne f do fail s!"値が 1 でない指示関数 {← ppExpr e}"
     return s!"\\mathbf\{1}_\{{← math A}}({← math x})"
   | (`Wasserstein.indicatorOne, args) =>
@@ -394,8 +396,13 @@ partial def math (e : Expr) : M String := do
     | (``Eq, #[_, a, b]) => return s!"{← math a}\\neq {← math b}"
     | _ => fail s!"否定 {← ppExpr p}"
   | (``Dist.dist, #[_, _, a, b]) => return s!"d({← math a},{← math b})"
+  | (``ENorm.eNorm, #[_, _, a]) => return s!"\\abs\{{← math a}}"
   | (``ENNReal.ofReal, #[t]) =>
-    if ← nonneg t then math t
+    if ← nonneg t then return ← math t
+    -- 正部分・負部分 `f^+(y) = max{f(y), 0}`，`f^-(y) = max{-f(y), 0}`
+    if let .app (.fvar f) y := t then return s!"{texName (← f.getDecl).userName}^\{+}({← math y})"
+    if let (``Neg.neg, #[_, _, .app (.fvar f) y]) := t.getAppFnArgs then
+      return s!"{texName (← f.getDecl).userName}^\{-}({← math y})"
     else fail s!"非負と分からない ofReal {← ppExpr t}"
   | (``ENNReal.toReal, #[v]) =>
     match v.getAppFnArgs with
@@ -449,11 +456,24 @@ partial def math (e : Expr) : M String := do
       return s!"\\liminf_\{{texName n}\\to\\infty}{← math (body.instantiate1 k)}"
   -- 合併・下限 `⋃_{μ ∈ A}`，`inf_{π ∈ Π}`
   | (``Set.iUnion, #[_, _, f]) => bigOp "\\bigcup" e f
+  | (``tsum, #[_, _, _, _, f, _]) => bigOp "\\sum" e f
   | (``iInf, #[_, _, _, f]) => bigOp "\\inf" e f
   | (``iSup, #[_, _, _, f]) => bigOp "\\sup" e f
   -- 内包表記
   | (``Set.ofPred, #[ty, p]) => setBuilder ty p
   | (c, _) => fail s!"対応表にない定数 {c}（式 {← ppExpr e}）"
+
+/-- `fun x => b` を `x ↦ b` にする。直積の変数が座標 `z.1`，`z.2` だけを通して使われるなら `(x,y) ↦ b`。 -/
+partial def lamTex (n : Name) (ty body : Expr) : M String := do
+  if let (``Prod, #[a, b]) := (← whnfR ty).getAppFnArgs then
+    let r ← withLocalDeclD `z ty fun z => withLocalDeclD `x a fun x => withLocalDeclD `y b fun y => do
+      let bd := (body.instantiate1 z).replace fun t =>
+        if t.isAppOfArity ``Prod.fst 3 && t.appArg! == z then some x
+        else if t.isAppOfArity ``Prod.snd 3 && t.appArg! == z then some y else none
+      if bd.containsFVar z.fvarId! then return none
+      return some s!"(x,y)\\mapsto {← math bd}"
+    if let some r := r then return r
+  withLocalDeclD n ty fun x => return s!"{texName n}\\mapsto {← math (body.instantiate1 x)}"
 
 /-- 括弧が必要なら付ける。`lvl` は置く位置の強さ（2：積・差の右辺，3：分母・スカラー倍，4：冪の底・測度名）で，
 式の演算子がそれより弱いときに括弧を付ける。 -/
@@ -540,7 +560,7 @@ partial def lintegral (μ f : Expr) : M String := do
       return some s!"\\int_\{{domS}}{← math bd}\\,\\d {← measureName ν}(x,y)"
     if let some r := r then return r
   withLocalDeclD n ty fun y => do
-    let b ← math (body.instantiate1 y)
+    let b ← atom (body.instantiate1 y) 2
     let domS ← match dom with
       | some B => math B
       | none => space ty
@@ -846,10 +866,12 @@ partial def prop (e : Expr) (top := false) : M String := do
   | (``And, _) =>
     -- 二つの関係が連鎖するなら `$a ≤ b ≤ c$`
     let cs := conjuncts e
-    if cs.size == 2 then
+    if cs.size ≥ 2 then
       let ch ← chainRels cs
       if ch.size == 1 then
-        if let some (some m) := ch[0]? then return s!"${m}$"
+        if let some (some m) := ch[0]? then
+          if hasInt m then return s!"\n\\[\n  {m}\n\\]\nが成り立つ"
+          return s!"${m}$"
     if top then
       let mut its := #[]
       for c in conjuncts e do
@@ -871,11 +893,10 @@ partial def prop (e : Expr) (top := false) : M String := do
     if isDistFn f.headBeta then return "$d$ は Borel 可測"
     match f.headBeta with
     | .lam n ty body _ =>
-      withLocalDeclD n ty fun y => do
-        return s!"${texName n}\\mapsto {← math (body.instantiate1 y)}$ は{← measWord ty}"
+      return s!"${← lamTex n ty body}$ は{← measWord ty}"
     | f =>
       let .forallE _ a _ _ ← whnfR (← inferType f) | fail "可測性の対象が関数でない"
-      return s!"${← math f}$ は{← measWord a}"
+      return s!"${← fnName f}$ は{← measWord a}"
   | (``MeasureTheory.Integrable, args) =>
     return s!"${← math args[args.size - 2]!}$ は ${← math args.back!}$-可積分"
   | (``Filter.EventuallyEq, #[_, _, l, f, g]) =>
@@ -1068,6 +1089,11 @@ partial def forallChain (e : Expr) : M String :=
       let fresh (a : FVarId) := vars.any (· == .fvar a) && !absorbed.contains a
       if let some v := probFamily? t then
         if fresh v then absorbed := absorbed.insert v (.raw (← probFamilyDesc (.fvar v))); continue
+      -- `∀ n, MeasurableSet (A n)`：「Ω の可測集合の列 (A_n)」
+      if let .forallE k _ (.app (.app (.app (.const ``MeasurableSet _) α') _) (.app (.fvar v) (.bvar 0))) _ := t then
+        if fresh v then
+          absorbed := absorbed.insert v (.raw s!"${← space α'}$ の可測集合の列 $({texName (← v.getDecl).userName}_{texName k})_\{{texName k}\\in\\N}$")
+          continue
       -- `∀ i, U i が開集合`：「開集合の族 (U_i)_{i ∈ I}」
       if let .forallE k dom b _ := t then
         if let .app (.fvar v) (.bvar 0) := b.getAppArgs.back?.getD (.bvar 1) then

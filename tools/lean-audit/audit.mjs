@@ -179,12 +179,12 @@ for (const label of [...texLabels.keys()].sort()) {
     kind: e.kind,
     tex: fp(texStatement.get(label)),
     // 注意（rem:）は証明を本文に含むので，主張のハッシュが証明も覆う
-    ...(e.kind === "proof" && !label.startsWith("rem:") ? { texProof: fp(texProof.get(label) ?? "") } : {}),
+    ...(e.kind === "proof" ? { texProof: fp(texProof.get(label) ?? "") } : {}),
     ...(e.lean?.length ? { lean: fp(leanText) } : {}),
   };
 }
 for (const [label, cur] of Object.entries(current))
-  if (cur.kind === "proof" && !label.startsWith("rem:") && !texProof.get(label)) err(`[証明なし] ${label}: kind proof だが tex の証明が見つからない`);
+  if (cur.kind === "proof" && !texProof.get(label)) err(`[証明なし] ${label}: kind proof だが tex の証明が見つからない`);
 const nextLock = {};
 const what = { kind: "kind", tex: "tex の主張", texProof: "tex の証明", lean: "Lean の主張" };
 for (const [label, cur] of Object.entries(current)) {

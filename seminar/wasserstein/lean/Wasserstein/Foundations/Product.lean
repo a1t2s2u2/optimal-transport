@@ -16,9 +16,10 @@ section
 
 variable {Ω Ω' : Type*} [MeasurableSpace Ω] [MeasurableSpace Ω']
 
-/-- 変数変換公式・周辺積分公式の共通部分（非負可測関数）：可測集合 `B` で `ν(B) = μ(T⁻¹(B))` ならば，
-指示関数 → 非負単関数 → 単調極限（単調収束定理）の順に `∫ f dν = ∫ f ∘ T dμ`。 -/
-private theorem lintegral_comp_of_preimage {T : Ω → Ω'} (hT : Measurable T) {μ : Measure Ω}
+/-- **[tex: lem:meas-change-of-variables]** 変数変換公式・周辺積分公式の共通部分（非負可測関数）：
+可測集合 `B` で `ν(B) = μ(T⁻¹(B))` ならば，指示関数 → 非負単関数 → 単調極限（単調収束定理）の順に
+`∫ f dν = ∫ f ∘ T dμ`。 -/
+theorem lintegral_comp_of_preimage {T : Ω → Ω'} (hT : Measurable T) {μ : Measure Ω}
     {ν : Measure Ω'} (h : ∀ B, MeasurableSet B → ν B = μ (T ⁻¹' B)) :
     ∀ f : Ω' → ℝ≥0∞, Measurable f → ∫⁻ y, f y ∂ν = ∫⁻ x, f (T x) ∂μ := by
   intro f hf
@@ -26,50 +27,62 @@ private theorem lintegral_comp_of_preimage {T : Ω → Ω'} (hT : Measurable T) 
     (motive := fun f => ∫⁻ y, f y ∂ν = ∫⁻ x, f (T x) ∂μ) ?_ ?_ ?_ hf
   · -- `f = c 1_B` のとき：`1_B ∘ T = 1_{T⁻¹(B)}` だから両辺は `c ν(B) = c μ(T⁻¹(B))`
     intro c B hB
-    have hcomp : (fun x => B.indicator (fun _ => c) (T x)) = (T ⁻¹' B).indicator (fun _ => c) := by
-      ext x; by_cases hx : T x ∈ B <;> simp [hx]
-    rw [hcomp, lintegral_indicator_const hB, lintegral_indicator_const (hT hB), h B hB]
+    have comp_indicator : ∀ x, B.indicator (fun _ => c) (T x) = (T ⁻¹' B).indicator (fun _ => c) x := by
+      intro x; by_cases hx : T x ∈ B <;> simp [hx]
+    have indicator_case : ∫⁻ y, B.indicator (fun _ => c) y ∂ν = c * ν B ∧ c * ν B = c * μ (T ⁻¹' B) ∧
+        c * μ (T ⁻¹' B) = ∫⁻ x, (T ⁻¹' B).indicator (fun _ => c) x ∂μ :=
+      ⟨lintegral_indicator_const hB c, by rw [h B hB], (lintegral_indicator_const (hT hB) c).symm⟩
+    rw [funext comp_indicator, indicator_case.1, indicator_case.2.1, indicator_case.2.2]
   · -- 非負単関数のとき：積分の線形性
     intro f g _ hf hg ihf ihg
+    have sum_case : ∫⁻ y, f y + g y ∂ν = ∫⁻ y, f y ∂ν + ∫⁻ y, g y ∂ν ∧
+        ∫⁻ y, f y ∂ν + ∫⁻ y, g y ∂ν = ∫⁻ x, f (T x) ∂μ + ∫⁻ x, g (T x) ∂μ ∧
+        ∫⁻ x, f (T x) ∂μ + ∫⁻ x, g (T x) ∂μ = ∫⁻ x, f (T x) + g (T x) ∂μ :=
+      ⟨lintegral_add_left hf _, by rw [ihf, ihg],
+        (lintegral_add_left (f := fun x => f (T x)) (hf.comp hT) _).symm⟩
     simp only [Pi.add_apply]
-    rw [lintegral_add_left hf, lintegral_add_left (f := fun x => f (T x)) (hf.comp hT), ihf, ihg]
+    rw [sum_case.1, sum_case.2.1, sum_case.2.2]
   · -- 非負可測関数のとき：単調列 `s_n ↑ f` に単調収束定理を両辺で適用
-    intro f hf hmono ih
-    have h1 := mct ν f (fun y => ⨆ n, f n y) hf (fun y m n hmn => hmono hmn y)
-      (fun y => tendsto_atTop_iSup (fun m n hmn => hmono hmn y))
-    have h2 := mct μ (fun n x => f n (T x)) (fun x => ⨆ n, f n (T x)) (fun n => (hf n).comp hT)
-      (fun x m n hmn => hmono hmn (T x))
-      (fun x => tendsto_atTop_iSup (fun m n hmn => hmono hmn (T x)))
-    simp only [ih] at h1
-    exact tendsto_nhds_unique h1 h2
+    intro s hs hmono ih
+    have limit_left : Tendsto (fun n => ∫⁻ y, s n y ∂ν) atTop (𝓝 (∫⁻ y, ⨆ n, s n y ∂ν)) :=
+      mct ν s (fun y => ⨆ n, s n y) hs (fun y m n hmn => hmono hmn y)
+        (fun y => tendsto_atTop_iSup (fun m n hmn => hmono hmn y))
+    have limit_right : Tendsto (fun n => ∫⁻ x, s n (T x) ∂μ) atTop (𝓝 (∫⁻ x, ⨆ n, s n (T x) ∂μ)) :=
+      mct μ (fun n x => s n (T x)) (fun x => ⨆ n, s n (T x)) (fun n => (hs n).comp hT)
+        (fun x m n hmn => hmono hmn (T x))
+        (fun x => tendsto_atTop_iSup (fun m n hmn => hmono hmn (T x)))
+    simp only [ih] at limit_left
+    simpa using tendsto_nhds_unique limit_left limit_right
 
-/-- 変数変換公式・周辺積分公式の共通部分（実数値関数）：`f = f⁺ - f⁻` と分解して非負の場合を適用する。 -/
-private theorem integral_comp_of_preimage {T : Ω → Ω'} (hT : Measurable T) {μ : Measure Ω}
+/-- **[tex: lem:meas-change-of-variables]** 変数変換公式・周辺積分公式の共通部分（実数値関数）：
+`f = f⁺ - f⁻` と分解して非負の場合を適用する。 -/
+theorem integral_comp_of_preimage {T : Ω → Ω'} (hT : Measurable T) {μ : Measure Ω}
     {ν : Measure Ω'} (h : ∀ B, MeasurableSet B → ν B = μ (T ⁻¹' B)) :
     ∀ f : Ω' → ℝ, Measurable f →
       (Integrable f ν ↔ Integrable (f ∘ T) μ) ∧ ∫ y, f y ∂ν = ∫ x, f (T x) ∂μ := by
   intro f hf
   have hl := lintegral_comp_of_preimage hT h
   -- 絶対収束の条件：`|f|` に非負の場合を適用
-  have habs := hl (fun y => ‖f y‖ₑ) hf.eNorm
-  have hint : Integrable f ν ↔ Integrable (f ∘ T) μ := by
+  have abs_case : ∫⁻ y, ‖f y‖ₑ ∂ν = ∫⁻ x, ‖f (T x)‖ₑ ∂μ := hl (fun y => ‖f y‖ₑ) hf.eNorm
+  have integrable_iff : Integrable f ν ↔ Integrable (f ∘ T) μ := by
     constructor
     · rintro ⟨-, hfi⟩
       exact ⟨(hf.comp hT).aestronglyMeasurable, by
-        rw [hasFiniteIntegral_def] at hfi ⊢; simpa [habs] using hfi⟩
+        rw [hasFiniteIntegral_def] at hfi ⊢; simpa [abs_case] using hfi⟩
     · rintro ⟨-, hfi⟩
       exact ⟨hf.aestronglyMeasurable, by
-        rw [hasFiniteIntegral_def] at hfi ⊢; simpa [habs] using hfi⟩
-  refine ⟨hint, ?_⟩
+        rw [hasFiniteIntegral_def] at hfi ⊢; simpa [abs_case] using hfi⟩
+  refine ⟨integrable_iff, ?_⟩
+  -- `f⁺ = max{f,0}`，`f⁻ = max{-f,0}` のそれぞれに非負の場合を適用して差を取る
+  have pos_part : ∫⁻ y, ENNReal.ofReal (f y) ∂ν = ∫⁻ x, ENNReal.ofReal (f (T x)) ∂μ :=
+    hl (fun y => ENNReal.ofReal (f y)) (ENNReal.measurable_ofReal.comp hf)
+  have neg_part : ∫⁻ y, ENNReal.ofReal (-f y) ∂ν = ∫⁻ x, ENNReal.ofReal (-f (T x)) ∂μ :=
+    hl (fun y => ENNReal.ofReal (-f y)) (ENNReal.measurable_ofReal.comp hf.neg)
   by_cases hi : Integrable f ν
-  · -- `f⁺ = max{f,0}`，`f⁻ = max{-f,0}` のそれぞれに非負の場合を適用して差を取る
-    have hi' : Integrable (fun x => f (T x)) μ := hint.1 hi
-    rw [integral_eq_lintegral_pos_part_sub_lintegral_neg_part hi,
-      integral_eq_lintegral_pos_part_sub_lintegral_neg_part hi',
-      hl (fun y => ENNReal.ofReal (f y)) (ENNReal.measurable_ofReal.comp hf),
-      hl (fun y => ENNReal.ofReal (-f y)) (ENNReal.measurable_ofReal.comp hf.neg)]
-  · have hi' : ¬ Integrable (fun x => f (T x)) μ := fun h' => hi (hint.2 h')
-    rw [integral_undef hi, integral_undef hi']
+  · rw [integral_eq_lintegral_pos_part_sub_lintegral_neg_part hi,
+      integral_eq_lintegral_pos_part_sub_lintegral_neg_part (f := fun x => f (T x)) (integrable_iff.1 hi),
+      pos_part, neg_part]
+  · rw [integral_undef hi, integral_undef (f := fun x => f (T x)) fun h' => hi (integrable_iff.2 h')]
 
 /-- **[tex: def:meas-pushforward]** 像測度は `(μ ∘ T⁻¹)(B) = μ(T⁻¹(B))` をみたす測度であり，
 `μ` が確率測度なら確率測度である。 -/
@@ -183,13 +196,22 @@ theorem marginal_integral_fst (π : Measure (X × Y)) [IsProbabilityMeasure π]
     (∀ f : X → ℝ≥0∞, Measurable f → ∫⁻ z, f z.1 ∂π = ∫⁻ x, f x ∂μ) ∧
     (∀ f : X → ℝ, Measurable f → Integrable f μ → ∫ z, f z.1 ∂π = ∫ x, f x ∂μ) := by
   -- 指示関数の場合：`π(A × 𝒴) = μ(A)`。座標写像 `(x,y) ↦ x` は可測
-  have h : ∀ A, MeasurableSet A → μ A = π (Prod.fst ⁻¹' A) := fun A hA => by
+  have coord_measurable : Measurable (fun z : X × Y => z.1) := measurable_fst
+  have indicator_case : ∀ A, MeasurableSet A →
+      ∫⁻ z, A.indicator 1 z.1 ∂π = π (A ×ˢ univ) ∧ π (A ×ˢ univ) = μ A ∧
+        μ A = ∫⁻ x, A.indicator 1 x ∂μ := by
+    intro A hA
+    refine ⟨?_, hμ A hA, (lintegral_indicator_one hA).symm⟩
+    have e : (fun z : X × Y => A.indicator (1 : X → ℝ≥0∞) z.1) = (Prod.fst ⁻¹' A).indicator 1 := by
+      ext z; by_cases hz : z.1 ∈ A <;> simp [hz]
+    rw [e, lintegral_indicator_one (coord_measurable hA), ← prod_univ]
+  have : ∀ A, MeasurableSet A → μ A = π (Prod.fst ⁻¹' A) := fun A hA => by
     rw [← prod_univ, hμ A hA]
   -- 指示関数 → 非負単関数 → 非負可測関数（単調収束定理）
-  refine ⟨fun f hf => (lintegral_comp_of_preimage measurable_fst h f hf).symm, ?_⟩
+  refine ⟨fun f hf => (lintegral_comp_of_preimage measurable_fst this f hf).symm, ?_⟩
   -- 可積分な場合：`f = f⁺ - f⁻`
   intro f hf _
-  exact ((integral_comp_of_preimage measurable_fst h f hf).2).symm
+  exact ((integral_comp_of_preimage measurable_fst this f hf).2).symm
 
 /-- **[tex: lem:meas-marginal-integral]** 周辺積分公式（第2周辺分布）。 -/
 theorem marginal_integral_snd (π : Measure (X × Y)) [IsProbabilityMeasure π]
@@ -198,13 +220,22 @@ theorem marginal_integral_snd (π : Measure (X × Y)) [IsProbabilityMeasure π]
     (∀ f : Y → ℝ≥0∞, Measurable f → ∫⁻ z, f z.2 ∂π = ∫⁻ y, f y ∂ν) ∧
     (∀ f : Y → ℝ, Measurable f → Integrable f ν → ∫ z, f z.2 ∂π = ∫ y, f y ∂ν) := by
   -- 指示関数の場合：`π(𝒳 × B) = ν(B)`。座標写像 `(x,y) ↦ y` は可測
-  have h : ∀ B, MeasurableSet B → ν B = π (Prod.snd ⁻¹' B) := fun B hB => by
+  have coord_measurable : Measurable (fun z : X × Y => z.2) := measurable_snd
+  have indicator_case : ∀ B, MeasurableSet B →
+      ∫⁻ z, B.indicator 1 z.2 ∂π = π (univ ×ˢ B) ∧ π (univ ×ˢ B) = ν B ∧
+        ν B = ∫⁻ y, B.indicator 1 y ∂ν := by
+    intro B hB
+    refine ⟨?_, hν B hB, (lintegral_indicator_one hB).symm⟩
+    have e : (fun z : X × Y => B.indicator (1 : Y → ℝ≥0∞) z.2) = (Prod.snd ⁻¹' B).indicator 1 := by
+      ext z; by_cases hz : z.2 ∈ B <;> simp [hz]
+    rw [e, lintegral_indicator_one (coord_measurable hB), ← univ_prod]
+  have : ∀ B, MeasurableSet B → ν B = π (Prod.snd ⁻¹' B) := fun B hB => by
     rw [← univ_prod, hν B hB]
   -- 指示関数 → 非負単関数 → 非負可測関数（単調収束定理）
-  refine ⟨fun f hf => (lintegral_comp_of_preimage measurable_snd h f hf).symm, ?_⟩
+  refine ⟨fun f hf => (lintegral_comp_of_preimage measurable_snd this f hf).symm, ?_⟩
   -- 可積分な場合：`f = f⁺ - f⁻`
   intro f hf _
-  exact ((integral_comp_of_preimage measurable_snd h f hf).2).symm
+  exact ((integral_comp_of_preimage measurable_snd this f hf).2).symm
 
 /-- **[tex: thm:meas-product]**（既知）直積確率測度と Tonelli の定理。 -/
 theorem product_tonelli [TopologicalSpace.SeparableSpace X] [TopologicalSpace.SeparableSpace Y]

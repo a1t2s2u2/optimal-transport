@@ -73,15 +73,21 @@ theorem dist_spec [TopologicalSpace.SeparableSpace X] :
     (∀ x y x' y' : X, |dist x y - dist x' y'| ≤ dist x x' + dist y y') ∧
     Continuous (fun z : X × X => dist z.1 z.2) ∧
     Measurable (fun z : X × X => dist z.1 z.2) := by
-  -- 三角不等式から従う評価
-  have hlip : ∀ x y x' y' : X, |dist x y - dist x' y'| ≤ dist x x' + dist y y' :=
-    fun x y x' y' => by
-      rw [← Real.dist_eq]
-      exact dist_dist_dist_le x y x' y'
-  -- 連続性
+  -- tex: 三角不等式
+  have triangle : ∀ x y x' y' : X, dist x y ≤ dist x x' + dist x' y' + dist y' y :=
+    fun x y x' y' => (dist_triangle x y' y).trans (by linarith [dist_triangle x x' y'])
+  -- tex: x, y と x', y' を入れ替える
+  have hlip : ∀ x y x' y' : X, |dist x y - dist x' y'| ≤ dist x x' + dist y y' := by
+    intro x y x' y'
+    rw [abs_sub_le_iff]
+    constructor
+    · linarith [triangle x y x' y', dist_comm y' y]
+    · linarith [triangle x' y' x y, dist_comm x' x]
+  -- tex: 2 は 1 から
   have hcont : Continuous (fun z : X × X => dist z.1 z.2) := continuous_fst.dist continuous_snd
-  -- 連続関数は Borel 可測
-  exact ⟨hlip, hcont, hcont.measurable⟩
+  -- tex: 3 は 2 から（連続関数は Borel 可測）
+  have hmeas : Measurable (fun z : X × X => dist z.1 z.2) := hcont.measurable
+  exact ⟨hlip, hcont, hmeas⟩
 
 /-- **[tex: lem:wp-finite]** `W_p` の有限性。 -/
 theorem Wp_lt_top [TopologicalSpace.SeparableSpace X] {p : ℝ} (hp : 1 ≤ p) (x₀ : X)

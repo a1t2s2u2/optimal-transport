@@ -387,30 +387,33 @@ theorem countable_generator [TopologicalSpace.SeparableSpace X] :
 theorem subspace_borel {K : Set X} (hK : IsClosed K) :
     (∀ S : Set K, MeasurableSet S ↔ MeasurableSet (Subtype.val '' S : Set X)) ∧
     (∀ A : Set X, A ⊆ K → (MeasurableSet A ↔ MeasurableSet (Subtype.val ⁻¹' A : Set K))) := by
-  -- `K` は閉集合なので可測であり，包含写像 `i : K → 𝒳` は可測な埋め込み
-  have hi : MeasurableEmbedding (Subtype.val : K → X) :=
-    MeasurableEmbedding.subtype_coe hK.measurableSet
+  -- tex: 包含写像 i は連続なので Borel 可測
+  have incl_measurable : Measurable (Subtype.val : K → X) := continuous_subtype_val.measurable
+  -- tex: {A ∈ 𝓑(𝒳) | A ⊂ K} は K 上の σ-代数で K の開集合をすべて含むので，𝓑(K) の元の像は 𝒳 の Borel 集合
+  have image_measurable : ∀ S : Set K, MeasurableSet S → MeasurableSet (Subtype.val '' S : Set X) :=
+    fun S hS => (MeasurableEmbedding.subtype_coe hK.measurableSet).measurableSet_image.2 hS
+  -- tex: A ⊂ K ならば A = i(i⁻¹(A))
+  have image_preimage : ∀ A : Set X, A ⊆ K → (Subtype.val '' (Subtype.val ⁻¹' A : Set K) : Set X) = A := by
+    intro A hAK
+    rw [image_preimage_eq_inter_range, Subtype.range_coe, inter_eq_left.2 hAK]
   have h1 : ∀ S : Set K, MeasurableSet S ↔ MeasurableSet (Subtype.val '' S : Set X) := by
     intro S
-    refine ⟨fun hS => hi.measurableSet_image.2 hS, fun hS => ?_⟩
-    -- `S = i⁻¹(i(S))`
+    refine ⟨image_measurable S, fun hS => ?_⟩
     rw [← preimage_image_eq S Subtype.val_injective]
-    exact measurable_subtype_coe hS
-  refine ⟨h1, fun A hAK => ⟨fun hA => measurable_subtype_coe hA, fun hA => ?_⟩⟩
-  -- `A ⊂ K` ならば `A = i(i⁻¹(A))`
-  have : (Subtype.val '' (Subtype.val ⁻¹' A : Set K) : Set X) = A := by
-    rw [image_preimage_eq_inter_range, Subtype.range_coe, inter_eq_left.2 hAK]
-  rw [← this]
-  exact (h1 _).1 hA
+    exact incl_measurable hS
+  refine ⟨h1, fun A hAK => ⟨fun hA => incl_measurable hA, fun hA => ?_⟩⟩
+  rw [← image_preimage A hAK]
+  exact image_measurable _ hA
 
 /-- **[tex: rem:meas-subspace-borel]** 閉部分空間上の Borel 測度は `A ↦ ρ(A ∩ K)` により `𝒳` 上の Borel 測度に延長できる。 -/
 theorem subspace_extend {K : Set X} (hK : IsClosed K) (ρ : Measure K) :
     ∀ A : Set X, MeasurableSet A →
       Measure.map Subtype.val ρ A = ρ (Subtype.val ⁻¹' (A ∩ K)) := by
   intro A hA
-  -- `(ρ ∘ i⁻¹)(A) = ρ(i⁻¹(A)) = ρ(A ∩ K)`
-  rw [Measure.map_apply measurable_subtype_coe hA, preimage_inter, Subtype.coe_preimage_self,
-    inter_univ]
+  -- tex: i⁻¹(A) = i⁻¹(A ∩ K)
+  have preimage_inter : (Subtype.val ⁻¹' A : Set K) = Subtype.val ⁻¹' (A ∩ K) := by
+    rw [preimage_inter, Subtype.coe_preimage_self, inter_univ]
+  rw [Measure.map_apply measurable_subtype_coe hA, preimage_inter]
 
 end
 

@@ -62,6 +62,14 @@ variable [MeasurableSpace Ω]
 theorem dirac_spec (x : Ω) :
     IsProbabilityMeasure (Measure.dirac x) ∧
     ∀ A, MeasurableSet A → Measure.dirac x A = A.indicator 1 x := by
+  -- tex: 互いに素な可測集合族では x を含む集合は高々一つなので，A ↦ 1_A(x) は可算加法的
+  have countable_additive : ∀ A : ℕ → Set Ω, (∀ n, MeasurableSet (A n)) → Pairwise (fun i j => Disjoint (A i) (A j)) →
+      (⋃ n, A n).indicator (1 : Ω → ℝ≥0∞) x = ∑' n, (A n).indicator 1 x := by
+    intro A hA hd
+    rw [← Measure.dirac_apply' x (MeasurableSet.iUnion hA), measure_iUnion hd hA]
+    exact tsum_congr fun n => Measure.dirac_apply' x (hA n)
+  -- tex: 1_Ω(x) = 1
+  have total : (univ : Set Ω).indicator (1 : Ω → ℝ≥0∞) x = 1 := by simp
   exact ⟨inferInstance, fun A hA => Measure.dirac_apply' x hA⟩
 
 /-- **[tex: def:meas-indicator]** `μ` が確率測度で `A` が可測のとき `∫ 1_A dμ = μ(A)`。 -/

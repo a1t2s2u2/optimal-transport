@@ -114,7 +114,7 @@
   "lem:meas-change-of-variables": {
     "kind": "proof",
     "tex": "815c2981e062d7b9",
-    "texProof": "956d09dde8f105d8",
+    "texProof": "d5d40e1b17bdfed5",
     "lean": "e422c939c9d997a2"
   },
   "lem:meas-closed-approx": {
@@ -144,7 +144,7 @@
   "lem:meas-marginal-integral": {
     "kind": "proof",
     "tex": "2b483a837fe717fe",
-    "texProof": "5c4b90ca1bf9684a",
+    "texProof": "7db46dc30f6a41cf",
     "lean": "eb5139f3e02ae01f"
   },
   "lem:meas-single-tight": {
@@ -216,6 +216,7 @@
   "rem:meas-borel-product": {
     "kind": "proof",
     "tex": "9466b946c68ee3b2",
+    "texProof": "863d78a43f56bda2",
     "lean": "4add393a22670dfe"
   },
   "rem:meas-compact-continuous": {
@@ -231,6 +232,7 @@
   "rem:meas-dirac": {
     "kind": "proof",
     "tex": "fde257ca65cafe70",
+    "texProof": "9d90a1e7d4b777b9",
     "lean": "d43916c5ba09bb52"
   },
   "rem:meas-measurable-ops": {
@@ -246,6 +248,7 @@
   "rem:meas-subspace-borel": {
     "kind": "proof",
     "tex": "566bf94a551e27b7",
+    "texProof": "8918572289aa9adb",
     "lean": "102e01d3c00a5005"
   },
   "rem:rn-l2-notation": {
@@ -256,6 +259,7 @@
   "rem:rn-null-characterization": {
     "kind": "proof",
     "tex": "3eb1f6cecf095b87",
+    "texProof": "0c4ec33f2d2ca0a8",
     "lean": "284fbde3dc2e3bf9"
   },
   "rem:wp-family-symbol": {
@@ -268,7 +272,8 @@
   },
   "rem:wp-welldef": {
     "kind": "proof",
-    "tex": "272ff88719a10018",
+    "tex": "42ab96c4a9965606",
+    "texProof": "fd345bb8ee92df9a",
     "lean": "e1a120a8aea8eebf"
   },
   "thm:meas-bounded-convergence": {
