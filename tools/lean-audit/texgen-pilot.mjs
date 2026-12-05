@@ -32,6 +32,33 @@ try {
 const generated = new Map();
 for (const line of out.split("\n")) if (line.startsWith("{")) { const r = JSON.parse(line); generated.set(r.name, r.tex); }
 
+// ---- 日本語の層の検査：数学の主張を書かない ----
+// 日本語の層の数式は命名（「π ∈ Π(μ,ν) を coupling という」）に限る。
+//   1. 関係記号（=，≤，<，⊂ など）と別行立ての数式を書かない（\in だけは命名に使ってよい）
+//   2. 数学の層に現れない記号（英字・ギリシャ文字・マクロ）を使わない
+const errors = [];
+const RELATIONS = /=|<|>|\\(?:leq?|geq?|neq|subset|supset|subseteq|supseteq|notin|to|mapsto|forall|exists)(?![a-zA-Z])/;
+const IGNORED = new Set(["\\mathcal", "\\in", "\\d", "\\left", "\\right", "\\qquad"]);
+const tokens = (m) => new Set((m.match(/\\[a-zA-Z]+|[a-zA-Z]/g) ?? []).filter((t) => !IGNORED.has(t)));
+for (const p of prose) {
+  const math = generated.get(p.decl) ?? "";
+  const pieces = [...math.matchAll(/\$([^$]+)\$|\\\[([^]*?)\\\]/g)].map((m) => m[1] ?? m[2]);
+  const mathTokens = new Set(pieces.flatMap((m) => [...tokens(m)]));
+  for (const field of ["before", "after"]) {
+    const text = p[field] ?? "";
+    if (/\\\[/.test(text)) errors.push(`${p.label}.${field}: 別行立ての数式を書かない`);
+    for (const [, m] of text.matchAll(/\$([^$]+)\$/g)) {
+      if (RELATIONS.test(m)) errors.push(`${p.label}.${field}: $${m}$ は関係を述べている（数学の主張は Lean の層に置く）`);
+      for (const t of tokens(m))
+        if (!mathTokens.has(t)) errors.push(`${p.label}.${field}: $${m}$ の ${t} は数学の層に現れない`);
+    }
+  }
+}
+if (errors.length) {
+  for (const e of errors) console.log(`[日本語の層] ${e}`);
+  process.exit(1);
+}
+
 // ---- 日本語の層と組み立てる ----
 const blocks = prose.map((p) => {
   const math = generated.get(p.decl);
