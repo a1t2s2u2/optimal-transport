@@ -112,32 +112,34 @@ theorem optimal_coupling_exists {X : Type*}
     ∃ πstar ∈ Couplings μ ν, Wp p μ ν = cost p πstar ^ (1 / p) := by
   have := hμ.1
   have := hν.1
-  have h1p : 0 < 1 / p := by have : 0 < p := by linarith
-                             positivity
+  have _h1p : 0 < 1 / p := by
+    have : 0 < p := by linarith
+    positivity
   -- 輸送コスト J(π) = cost p π の下限 I
-  obtain ⟨I, hI⟩ : ∃ I, I = ⨅ π ∈ Couplings μ ν, cost p π := ⟨_, rfl⟩
+  let I : ℝ≥0∞ := ⨅ π ∈ Couplings μ ν, cost p π
+  have _hI : I = ⨅ π ∈ Couplings μ ν, cost p π := rfl
   -- t ↦ t^{1/p} は連続かつ単調増加なので W_p = I^{1/p}
   have hWI : Wp p μ ν = I ^ (1 / p) := by
     unfold Wp
-    rw [hI, ENNReal.iInf_rpow_of_pos h1p]
+    rw [_hI, ENNReal.iInf_rpow_of_pos _h1p]
     refine iInf_congr fun π => ?_
-    rw [ENNReal.iInf_rpow_of_pos h1p]
+    rw [ENNReal.iInf_rpow_of_pos _h1p]
   -- 補題 lem:wp-finite より I < ∞
   have hItop : I < ∞ := by
     have := Wp_lt_top hp x₀ hμ hν
-    rwa [hWI, ENNReal.rpow_lt_top_iff_of_pos h1p] at this
+    rwa [hWI, ENNReal.rpow_lt_top_iff_of_pos _h1p] at this
   -- 1. コストを下限に近づける：I ≤ J(π_k) < I + 1/(k+1)
   have hk : ∀ k : ℕ, ∃ π ∈ Couplings μ ν, cost p π < I + ((k + 1 : ℕ) : ℝ≥0∞)⁻¹ := by
     intro k
     have hlt : I < I + ((k + 1 : ℕ) : ℝ≥0∞)⁻¹ :=
       ENNReal.lt_add_right hItop.ne (ENNReal.inv_ne_zero.2 (ENNReal.natCast_ne_top _))
-    conv_lhs at hlt => rw [hI]
+    conv_lhs at hlt => rw [_hI]
     obtain ⟨π, hπ'⟩ := iInf_lt_iff.1 hlt
     obtain ⟨hπ, h⟩ := iInf_lt_iff.1 hπ'
     exact ⟨π, hπ, h⟩
   choose πs hπs hJ using hk
   have hIle : ∀ π ∈ Couplings μ ν, I ≤ cost p π := fun π hπ => by
-    rw [hI]; exact iInf₂_le π hπ
+    rw [_hI]; exact iInf₂_le π hπ
   -- J(π_k) → I
   have hJlim : Tendsto (fun k => cost p (πs k)) atTop (𝓝 I) := by
     have hup : Tendsto (fun k : ℕ => I + ((k + 1 : ℕ) : ℝ≥0∞)⁻¹) atTop (𝓝 I) := by
@@ -147,7 +149,7 @@ theorem optimal_coupling_exists {X : Type*}
       (fun k => hIle _ (hπs k)) (fun k => (hJ k).le)
   -- 2. 収束する部分列を取る
   -- {μ} の列は定数列なので，Prokhorov の定理より {μ} は tight
-  have hsingle : ∀ η₀ : Measure X, IsProbabilityMeasure η₀ → IsTight ({η₀} : Set (Measure X)) := by
+  have hsingle : ∀ ρ ∈ Prob X, IsTight ({ρ} : Set (Measure X)) := by
     intro η₀ hη₀
     refine (prokhorov {η₀} (singleton_subset_iff.2 hη₀)).1 ?_
     intro η hη
@@ -156,23 +158,19 @@ theorem optimal_coupling_exists {X : Type*}
     simp only [id, hηc]
     exact tendsto_const_nhds
   -- 補題 lem:wp-plans-tight から Π(μ,ν) は tight
-  have htight := plans_tight {μ} {ν} (singleton_subset_iff.2 hμ.1) (singleton_subset_iff.2 hν.1)
+  have _htight := plans_tight {μ} {ν} (singleton_subset_iff.2 hμ.1) (singleton_subset_iff.2 hν.1)
     (hsingle μ hμ.1) (hsingle ν hν.1)
-  have hF : (⋃ μ' ∈ ({μ} : Set (Measure X)), ⋃ ν' ∈ ({ν} : Set (Measure X)),
-      Couplings μ' ν') ⊆ Prob (X × X) := by
-    intro π hπ
-    simp only [mem_iUnion, mem_singleton_iff, exists_prop, exists_eq_left] at hπ
-    exact hπ.1
-  have hmem : ∀ k, πs k ∈ ⋃ μ' ∈ ({μ} : Set (Measure X)), ⋃ ν' ∈ ({ν} : Set (Measure X)),
-      Couplings μ' ν' := fun k => by
-    simp only [mem_iUnion, mem_singleton_iff, exists_prop, exists_eq_left]
-    exact hπs k
+  have tight_plans : IsTight (Couplings μ ν) := by
+    have e : (⋃ μ' ∈ ({μ} : Set (Measure X)), ⋃ ν' ∈ ({ν} : Set (Measure X)),
+        Couplings μ' ν') = Couplings μ ν := by simp
+    rw [e] at _htight; exact _htight
   -- 𝒳×𝒳 は Polish 空間なので，再び Prokhorov の定理により π_{k_j} ⇀ π*
-  obtain ⟨φ, hφ, πstar, hπstar, hwc⟩ := (prokhorov _ hF).2 htight πs hmem
+  obtain ⟨φ, hφ, πstar, hπstar, hwc⟩ :=
+    (prokhorov (Couplings μ ν) (fun π hπ => hπ.1)).2 tight_plans πs hπs
   have : IsProbabilityMeasure πstar := hπstar
   -- 3. 極限でも送り元と送り先の分布は変わらない
   -- 有界連続関数は有限測度について可積分
-  have hint : ∀ (ρ : Measure X), IsFiniteMeasure ρ → ∀ f ∈ Cb X, Integrable f ρ :=
+  have _hint : ∀ (ρ : Measure X), IsFiniteMeasure ρ → ∀ f ∈ Cb X, Integrable f ρ :=
     fun ρ _ f hf => Integrable.of_bound hf.1.aestronglyMeasurable hf.2.choose
       (Eventually.of_forall fun x => by rw [Real.norm_eq_abs]; exact hf.2.choose_spec x)
   -- 第1周辺分布 μ*(A) := π*(A × 𝒳)
@@ -191,11 +189,11 @@ theorem optimal_coupling_exists {X : Type*}
         ⟨hf.1.comp continuous_fst, hf.2.choose, fun z => hf.2.choose_spec z.1⟩
       -- 周辺積分公式を π* と π_{k_j} に用いる
       have h1 : ∫ x, f x ∂(Measure.map Prod.fst πstar) = ∫ z, f z.1 ∂πstar :=
-        ((marginal_integral_fst πstar _ hμs).2 f hf.1.measurable (hint _ inferInstance f hf)).symm
+        ((marginal_integral_fst πstar _ hμs).2 f hf.1.measurable (_hint _ inferInstance f hf)).symm
       have h2 : ∀ j, ∫ z, f z.1 ∂(πs (φ j)) = ∫ x, f x ∂μ := fun j => by
         have := (hπs (φ j)).1
         exact (marginal_integral_fst (πs (φ j)) μ (hπs (φ j)).2.1).2 f hf.1.measurable
-          (hint _ inferInstance f hf)
+          (_hint _ inferInstance f hf)
       -- 弱収束から極限が一致する
       have hlim := hwc _ hCb2
       simp only [h2] at hlim
@@ -216,11 +214,11 @@ theorem optimal_coupling_exists {X : Type*}
       have hCb2 : (fun z : X × X => f z.2) ∈ Cb (X × X) :=
         ⟨hf.1.comp continuous_snd, hf.2.choose, fun z => hf.2.choose_spec z.2⟩
       have h1 : ∫ y, f y ∂(Measure.map Prod.snd πstar) = ∫ z, f z.2 ∂πstar :=
-        ((marginal_integral_snd πstar _ hνs).2 f hf.1.measurable (hint _ inferInstance f hf)).symm
+        ((marginal_integral_snd πstar _ hνs).2 f hf.1.measurable (_hint _ inferInstance f hf)).symm
       have h2 : ∀ j, ∫ z, f z.2 ∂(πs (φ j)) = ∫ y, f y ∂ν := fun j => by
         have := (hπs (φ j)).1
         exact (marginal_integral_snd (πs (φ j)) ν (hπs (φ j)).2.2).2 f hf.1.measurable
-          (hint _ inferInstance f hf)
+          (_hint _ inferInstance f hf)
       have hlim := hwc _ hCb2
       simp only [h2] at hlim
       rw [h1]
@@ -229,11 +227,10 @@ theorem optimal_coupling_exists {X : Type*}
     rw [hνs B hB, heq]
   have hcpl : πstar ∈ Couplings μ ν := ⟨hπstar, hfst, hsnd⟩
   -- 4. 極限のコストが下限に一致する：I ≤ J(π*) ≤ liminf J(π_{k_j}) = I
-  have hle : cost p πstar ≤ I :=
-    calc cost p πstar ≤ liminf (fun j => cost p (πs (φ j))) atTop :=
-          cost_lsc hp _ πstar (fun j => (hπs (φ j)).1) hwc
-      _ = I := (hJlim.comp hφ.tendsto_atTop).liminf_eq
+  have hle : cost p πstar ≤ liminf (fun j => cost p (πs (φ j))) atTop ∧
+      liminf (fun j => cost p (πs (φ j))) atTop = I :=
+    ⟨cost_lsc hp _ πstar (fun j => (hπs (φ j)).1) hwc, (hJlim.comp hφ.tendsto_atTop).liminf_eq⟩
   refine ⟨πstar, hcpl, ?_⟩
-  rw [hWI, le_antisymm hle (hIle πstar hcpl)]
+  rw [hWI, le_antisymm (hle.1.trans hle.2.le) (hIle πstar hcpl)]
 
 end Wasserstein

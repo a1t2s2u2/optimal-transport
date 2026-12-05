@@ -61,20 +61,18 @@ def stepTex (s : Step) : M String := do
     return s!"{c}{finish c}"
   let some v := s.val? | fail "データの束縛は let でなければ定義として書けない"
   lambdaTelescope v fun xs body => do
-    -- 最後の変数が直積 `z : X × Y` で座標 `z.1`，`z.2` だけを通して使われるなら `(x,y)` と書く
+    -- 最後の変数が直積で座標だけを通して使われるなら `(x,y)`，`(x,y,z)` と書く
     if let some z := xs.back? then
-      if let (``Prod, #[α, β]) := (← whnfR (← inferType z)).getAppFnArgs then
-        let r ← withLocalDeclD `x α fun x => withLocalDeclD `y β fun y => do
-          let bd := body.replace fun t =>
-            if t.isAppOfArity ``Prod.fst 3 && t.appArg! == z then some x
-            else if t.isAppOfArity ``Prod.snd 3 && t.appArg! == z then some y else none
-          if bd.containsFVar z.fvarId! then return none
-          let pr ← mkAppM ``Prod.mk #[x, y]
-          let head ← math (mkAppN s.x (xs.pop.push pr))
-          let dom ← xs.pop.mapM fun w => do return s!"{← math w}\\in {← space (← inferType w)}"
-          let dom := dom.push s!"(x,y)\\in {← space (← inferType z)}"
-          return some s!"\\[\n  {head}:={← math bd}\\qquad({",".intercalate dom.toList})\n\\]\nと定める．"
-        if let some r := r then return r
+      let zty ← inferType z
+      let st ← get
+      let body' ← mkLambdaFVars #[z] body
+      if let .lam _ _ bb _ := body' then
+        if let some (r, st') ← withCoords zty bb (fun v _ bd => (show M String from do
+            let head ← math (mkAppN s.x xs.pop)
+            let dom ← xs.pop.mapM fun w => do return s!"{← math w}\\in {← space (← inferType w)}"
+            let dom := dom.push s!"{v}\\in {← space zty}"
+            return s!"\\[\n  {head}{v}:={← math bd}\\qquad({",".intercalate dom.toList})\n\\]\nと定める．").run st) then
+          set st'; return r
     let head ← math (mkAppN s.x xs)
     let dom ← xs.mapM fun y => do
       return s!"{← math y}\\in {← space (← inferType y)}"

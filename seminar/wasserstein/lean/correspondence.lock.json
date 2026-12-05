@@ -174,7 +174,7 @@
   "lem:wp-cost-lsc": {
     "kind": "proof",
     "tex": "86cd283d7e24961f",
-    "texProof": "5ba14dab0a2e3824",
+    "texProof": "b5e2186bfd67272f",
     "lean": "4cac7d8f7138cc8d"
   },
   "lem:wp-finite": {
@@ -210,7 +210,7 @@
   "prop:wp-metric": {
     "kind": "proof",
     "tex": "51b949f158d72854",
-    "texProof": "c85912c3098b4f73",
+    "texProof": "ad943247f0f5413b",
     "lean": "b620063d7a589b2e"
   },
   "rem:meas-borel-product": {
@@ -363,7 +363,7 @@
   "thm:wp-optimal-coupling-existence": {
     "kind": "proof",
     "tex": "fada984c9777c020",
-    "texProof": "476740566abe16e9",
+    "texProof": "241740bbdb652d28",
     "lean": "3fb4cc8e48e0dcc6"
   }
 }

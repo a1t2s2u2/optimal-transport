@@ -41,6 +41,12 @@ partial def texName (n : Name) : String :=
     ("lam", "\\lambda"), ("x₀", "x_0"),
     ("𝒞", "\\mathcal{C}"), ("𝒟", "\\mathcal{D}"), ("ℱ", "\\mathcal{F}"), ("ℰ", "\\mathcal{E}"),
     ("sig", "\\sigma"), ("ip", "(\\cdot,\\cdot)")]
+  -- 末尾の添字の数字が 2 桁以上なら `T₁₃` → `T_{13}`
+  let subs := "₀₁₂₃₄₅₆₇₈₉".toList
+  let tail := base.toList.reverse.takeWhile (subs.contains ·) |>.reverse
+  if tail.length ≥ 2 then
+    let digits := String.ofList (tail.map fun c => Char.ofNat ('0'.toNat + subs.idxOf c))
+    s!"{dropR base tail.length}_\{{digits}}{primes}" else
   let base := match greek.lookup base with
     | some t => t
     | none => base.replace "₀" "_0" |>.replace "₁" "_1" |>.replace "₂" "_2"
@@ -272,6 +278,41 @@ def isConstOne (f : Expr) : Bool :=
   | .lam _ _ b _ => !b.hasLooseBVars && one b
   | f => one f
 
+/-- 直積の変数 `z : X × Y`（`X × Y × Z`）が座標 `z.1`，`z.2`（`z.1`，`z.2.1`，`z.2.2`）だけを通して
+使われるなら，座標の変数 `x,y`（`x,y,z`）に置き換えて `k` を呼ぶ。`k` には座標の変数の組 `(x,y)` の名前と本体を渡す。
+使えなければ `none`。 -/
+def withCoords {α} (ty body : Expr) (k : String → Array Expr → Expr → MetaM α) : MetaM (Option α) := do
+  let (``Prod, #[a, bc]) := (← whnfR ty).getAppFnArgs | return none
+  withLocalDeclD `w ty fun w => do
+    let body := body.instantiate1 w
+    match (← whnfR bc).getAppFnArgs with
+    | (``Prod, #[b, c]) =>
+      -- 三つ組 `(x,y,z)`
+      let r ← withLocalDeclD `x a fun x => withLocalDeclD `y b fun y => withLocalDeclD `z c fun z => do
+        let bd := body.replace fun t =>
+          if t.isAppOfArity ``Prod.fst 3 && t.appArg! == w then some x
+          else if t.isAppOfArity ``Prod.fst 3 && t.appArg!.isAppOfArity ``Prod.snd 3 && t.appArg!.appArg! == w then some y
+          else if t.isAppOfArity ``Prod.snd 3 && t.appArg!.isAppOfArity ``Prod.snd 3 && t.appArg!.appArg! == w then some z
+          else none
+        if bd.containsFVar w.fvarId! then return none
+        return some (← k "(x,y,z)" #[x, y, z] bd)
+      if r.isSome then return r
+    | _ => pure ()
+    withLocalDeclD `x a fun x => withLocalDeclD `y bc fun y => do
+      let bd := body.replace fun t =>
+        if t.isAppOfArity ``Prod.fst 3 && t.appArg! == w then some x
+        else if t.isAppOfArity ``Prod.snd 3 && t.appArg! == w then some y else none
+      -- 残りは関数の最後の引数としてだけ現れるなら組 `(x,y)` に置き換える（`c m z` → `c_m(x,y)`）
+      let pr ← mkAppM ``Prod.mk #[x, y]
+      let onlyLastArg := !(bd.replace fun t =>
+          if t.isApp && t.appArg! == w && t.getAppFn.isFVar && t.getAppNumArgs ≥ 2 then some (mkConst ``True)
+          else none).containsFVar w.fvarId!
+      let bd := if bd.containsFVar w.fvarId! && onlyLastArg then bd.replace fun t =>
+          if t.isApp && t.appArg! == w && t.getAppFn.isFVar && t.getAppNumArgs ≥ 2 then some (t.appFn!.app pr)
+          else none else bd
+      if bd.containsFVar w.fvarId! then return none
+      return some (← k "(x,y)" #[x, y] bd)
+
 mutual
 
 /-- 数式（数式モードの LaTeX）。 -/
@@ -319,7 +360,9 @@ partial def math (e : Expr) : M String := do
     let α ← match (← whnfR ty).getAppFnArgs with
       | (``Set, #[α]) => pure α
       | _ => fail "集合でない補集合"
-    return s!"{← space α}\\setminus {← math F}"
+    let sp ← space α
+    let sp := if (← whnfR α).isAppOf ``Prod then s!"({sp})" else sp
+    return s!"{sp}\\setminus {← math F}"
   | (`Wasserstein.supTex, #[A]) => return s!"\\sup {← math A}"
   | (`Wasserstein.infTex, #[A]) => return s!"\\inf {← math A}"
   | (`Wasserstein.limsupTex, #[a]) => return s!"\\limsup_\{k\\to\\infty}{← math a}_\{k}"
@@ -332,6 +375,9 @@ partial def math (e : Expr) : M String := do
   | (``Set.univ, #[α]) => space α
   | (``abs, #[_, _, _, a]) => return s!"\\abs\{{← math a}}"
   | (``Nat.cast, #[_, _, k]) => math k
+  | (``Inv.inv, #[_, _, a]) =>
+    let a := if a.isAppOfArity ``Nat.cast 3 then a.appArg! else a
+    return s!"1/{← atom a 2}"
   | (``Inter.inter, #[_, _, a, b]) => return s!"{← math a}\\cap {← math b}"
   | (``Max.max, #[α, _, a, b]) =>
     if (← whnfR α).isAppOf ``Set then return s!"{← setAtom a}\\cup {← setAtom b}"
@@ -497,14 +543,9 @@ partial def setAtom (e : Expr) : M String := do
 
 /-- `fun x => b` を `x ↦ b` にする。直積の変数が座標 `z.1`，`z.2` だけを通して使われるなら `(x,y) ↦ b`。 -/
 partial def lamTex (n : Name) (ty body : Expr) : M String := do
-  if let (``Prod, #[a, b]) := (← whnfR ty).getAppFnArgs then
-    let r ← withLocalDeclD `z ty fun z => withLocalDeclD `x a fun x => withLocalDeclD `y b fun y => do
-      let bd := (body.instantiate1 z).replace fun t =>
-        if t.isAppOfArity ``Prod.fst 3 && t.appArg! == z then some x
-        else if t.isAppOfArity ``Prod.snd 3 && t.appArg! == z then some y else none
-      if bd.containsFVar z.fvarId! then return none
-      return some s!"(x,y)\\mapsto {← math bd}"
-    if let some r := r then return r
+  let st ← get
+  if let some (r, st') ← withCoords ty body (fun v _ bd => do (do return s!"{v}\\mapsto {← math bd}").run st) then
+    set st'; return r
   withLocalDeclD n ty fun x => return s!"{texName n}\\mapsto {← math (body.instantiate1 x)}"
 
 /-- 括弧が必要なら付ける。`lvl` は置く位置の強さ（2：積・差の右辺，3：分母・スカラー倍，4：冪の底・測度名）で，
@@ -579,18 +620,14 @@ partial def lintegral (μ f : Expr) : M String := do
     let .forallE _ dom _ _ ← whnfR (← inferType f) | fail "被積分関数が関数でない"
     pure (Expr.lam `x dom (mkApp f (.bvar 0)) .default)
   let .lam n ty body _ := f | fail "被積分関数が λ 式でない"
-  -- 被積分関数が座標 `z.1`，`z.2` だけを通して `z` を使うなら，`(x,y)` と書く
-  if let (``Prod, #[a, b]) := (← whnfR ty).getAppFnArgs then
-    let r ← withLocalDeclD `z ty fun z => withLocalDeclD `x a fun x => withLocalDeclD `y b fun y => do
-      let bd := (body.instantiate1 z).replace fun t =>
-        if t.isAppOfArity ``Prod.fst 3 && t.appArg! == z then some x
-        else if t.isAppOfArity ``Prod.snd 3 && t.appArg! == z then some y else none
-      if bd.containsFVar z.fvarId! then return none
-      let domS ← match dom with
-        | some B => math B
-        | none => space ty
-      return some s!"\\int_\{{domS}}{← math bd}\\,\\d {← measureName ν}(x,y)"
-    if let some r := r then return r
+  -- 被積分関数が座標だけを通して変数を使うなら，`(x,y)`，`(x,y,z)` と書く
+  let domS ← match dom with
+    | some B => math B
+    | none => space ty
+  let st ← get
+  if let some (r, st') ← withCoords ty body (fun v _ bd => do
+      (do return s!"\\int_\{{domS}}{← atom bd 2}\\,\\d {← measureName ν}{v}").run st) then
+    set st'; return r
   withLocalDeclD n ty fun y => do
     let b ← atom (body.instantiate1 y) 2
     let domS ← match dom with
@@ -936,6 +973,10 @@ partial def prop (e : Expr) (top := false) : M String := do
   | (``Filter.Eventually, #[_, p, l]) =>
     let .lam n ty body _ := p | fail "a.e. の中身が λ 式でない"
     let μ ← aeMeasure l
+    let st ← get
+    if let some (r, st') ← withCoords ty body (fun v _ bd => do
+        (do return s!"${μ}$-a.e. ${v}\\in {← space ty}$ に対して {← prop bd}").run st) then
+      set st'; return r
     withLocalDeclD n ty fun x => do
       return s!"${μ}$-a.e. ${texName n}\\in {← space ty}$ に対して {← prop (body.instantiate1 x)}"
   | (``Iff, #[a, b]) =>

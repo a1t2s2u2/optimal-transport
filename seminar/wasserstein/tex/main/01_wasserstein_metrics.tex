@@ -228,7 +228,7 @@ $\int d^p\,\d\pi$ と略記する．また，弱収束の定義
   各 $m$ について，弱収束の定義（定義~\ref{def:meas-weak-convergence}）より
   % lean:begin Wasserstein.cost_lsc/hstep/hlim
   \[
-    \int_{\mathcal{X}\times \mathcal{X}}c_{m}(z)\,\d \pi_{k}(z)\to \int_{\mathcal{X}\times \mathcal{X}}c_{m}(z)\,\d \pi(z)\ (k\to\infty)
+    \int_{\mathcal{X}\times \mathcal{X}}c_{m}(x,y)\,\d \pi_{k}(x,y)\to \int_{\mathcal{X}\times \mathcal{X}}c_{m}(x,y)\,\d \pi(x,y)\ (k\to\infty)
   \]
   が成り立つ．
   % lean:end
@@ -236,14 +236,14 @@ $\int d^p\,\d\pi$ と略記する．また，弱収束の定義
   % lean:begin Wasserstein.cost_lsc/hstep
   任意の $m\in \N$ に対して，
   \[
-    \int_{\mathcal{X}\times \mathcal{X}}c_{m}(z)\,\d \pi(z)\leq \liminf_{k\to\infty}\int_{\mathcal{X}\times \mathcal{X}}d(x,y)^{p}\,\d \pi_{k}(x,y)
+    \int_{\mathcal{X}\times \mathcal{X}}c_{m}(x,y)\,\d \pi(x,y)\leq \liminf_{k\to\infty}\int_{\mathcal{X}\times \mathcal{X}}d(x,y)^{p}\,\d \pi_{k}(x,y)
   \]
   が成り立つ．
   % lean:end
   $m$ を増やすと $c_m$ は単調に増加して $d^p$ に近づくので，単調収束定理（定理~\ref{thm:meas-mct}）より
   % lean:begin Wasserstein.cost_lsc/hmct
   \[
-    \int_{\mathcal{X}\times \mathcal{X}}c_{m}(z)\,\d \pi(z)\to \int_{\mathcal{X}\times \mathcal{X}}d(x,y)^{p}\,\d \pi(x,y)\ (m\to\infty)
+    \int_{\mathcal{X}\times \mathcal{X}}c_{m}(x,y)\,\d \pi(x,y)\to \int_{\mathcal{X}\times \mathcal{X}}d(x,y)^{p}\,\d \pi(x,y)\ (m\to\infty)
   \]
   が成り立つ．
   % lean:end
@@ -299,61 +299,88 @@ $\int d^p\,\d\pi$ と略記する．また，弱収束の定義
 \end{theorem}
 
 \begin{proof}
-  輸送コストとその下限を
+  輸送コストの下限を
+  % lean:begin Wasserstein.optimal_coupling_exists/I
   \[
-    J(\pi):=\int_{\mathcal{X}\times\mathcal{X}}d(x,y)^p\,\d\pi(x,y),
-    \qquad
-    I:=\inf_{\pi\in\Couplings(\mu,\nu)}J(\pi)
+    I:=\inf_{\pi\in \Couplings(\mu,\nu)}\int_{\mathcal{X}\times \mathcal{X}}d(x,y)^{p}\,\d \pi(x,y)
   \]
-  とおく．補題~\ref{lem:wp-finite}の証明より，coupling は存在し，$I<\infty$ である．
-  $t\mapsto t^{1/p}$ は連続かつ単調増加なので，$I=\Wass_p(\mu,\nu)^p$ である．
+  と定める．
+  % lean:end
+  とおく．$1/p$ 乗は連続かつ単調増加なので
+  % lean:begin Wasserstein.optimal_coupling_exists/hWI
+  $\Wass_{p}(\mu,\nu)=I^{1/p}$．
+  % lean:end
+  であり，補題~\ref{lem:wp-finite}より
+  % lean:begin Wasserstein.optimal_coupling_exists/hItop
+  $I<\infty$．
+  % lean:end
 
   \textbf{1. コストを下限に近づける．}
-  下限の定義より，各 $k\in\N$ に対して
+  下限の定義より
+  % lean:begin Wasserstein.optimal_coupling_exists/hk
+  任意の $k\in \N$ に対して，ある $\pi\in \Couplings(\mu,\nu)$ が存在して，
   \[
-    \pi_k\in\Couplings(\mu,\nu),
-    \qquad
-    I\leq J(\pi_k)<I+\frac1k
+    \int_{\mathcal{X}\times \mathcal{X}}d(x,y)^{p}\,\d \pi(x,y)<I+1/(k+1)
   \]
-  となる $\pi_k$ を取る．これで $J(\pi_k)\to I$ となる．
+  が成り立つ．
+  % lean:end
+  このような coupling を各 $k$ について一つ選び，$\pi_k$ とする．下限の定義より
+  % lean:begin Wasserstein.optimal_coupling_exists/hIle
+  任意の $\pi\in \Couplings(\mu,\nu)$ に対して，
+  \[
+    I\leq \int_{\mathcal{X}\times \mathcal{X}}d(x,y)^{p}\,\d \pi(x,y)
+  \]
+  が成り立つ．
+  % lean:end
+  なので，はさみうちにより
+  % lean:begin Wasserstein.optimal_coupling_exists/hJlim
+  \[
+    \int_{\mathcal{X}\times \mathcal{X}}d(x,y)^{p}\,\d \pi_{k}(x,y)\to I\ (k\to\infty)
+  \]
+  が成り立つ．
+  % lean:end
 
   \textbf{2. 収束する部分列を取る．}
-  $\{\mu\}$ の列は定数列なので，Prokhorov の定理
-  （定理~\ref{thm:meas-prokhorov}）より $\{\mu\}$ は tight である．
-  $\{\nu\}$ も同様であり，補題~\ref{lem:wp-plans-tight}から
+  一点からなる集合の列は定数列なので，Prokhorov の定理（定理~\ref{thm:meas-prokhorov}）より
+  % lean:begin Wasserstein.optimal_coupling_exists/hsingle
+  任意の $\rho\in \Prob(\mathcal{X})$ に対して，$\{\rho\}$ は tight である．
+  % lean:end
+  これと補題~\ref{lem:wp-plans-tight}から
+  % lean:begin Wasserstein.optimal_coupling_exists/tight_plans
   $\Couplings(\mu,\nu)$ は tight である．
-  $\mathcal{X}\times\mathcal{X}$ は Polish 空間なので，再び Prokhorov の定理により，
-  ある部分列と $\pi^*\in\Prob(\mathcal{X}\times\mathcal{X})$ に対して
-  \[
-    \pi_{k_j}\weakto\pi^*
-  \]
-  となる．
+  % lean:end
+  直積空間も Polish 空間なので，再び Prokhorov の定理により，ある部分列 $\pi_{\varphi(j)}$ と $\pi^*\in\Prob(\mathcal{X}\times\mathcal{X})$ に対して
+  % lean:begin Wasserstein.optimal_coupling_exists/hwc
+  $\pi_{\varphi(j)}\weakto \pi^*$．
+  % lean:end
 
   \textbf{3. 極限でも送り元と送り先の分布は変わらない．}
-  $\pi^*$ の第1周辺分布を $\mu^*(A):=\pi^*(A\times\mathcal{X})$ とおく．
-  任意の有界連続関数 $\varphi\in C_b(\mathcal{X})$ に対し，
-  $(x,y)\mapsto\varphi(x)$ も有界連続である．
-  周辺積分公式（補題~\ref{lem:meas-marginal-integral}）を $\pi^*$ と $\pi_{k_j}$ に用い，弱収束から
-  \[
-    \begin{aligned}
-      \int_{\mathcal{X}}\varphi\,\d\mu^*
-      =\int_{\mathcal{X}\times\mathcal{X}}\varphi(x)\,\d\pi^*(x,y)
-      &=\lim_{j\to\infty}
-        \int_{\mathcal{X}\times\mathcal{X}}\varphi(x)\,\d\pi_{k_j}(x,y)\\
-      &=\int_\mathcal{X}\varphi(x)\,\d\mu(x).
-    \end{aligned}
-  \]
-  有界連続関数による測度の判定（定理~\ref{thm:meas-cb-determines}）より，
-  $\mu^*=\mu$ である．$y$ だけの関数で同様に調べれば，
-  第2周辺分布は $\nu$ である．したがって $\pi^*\in\Couplings(\mu,\nu)$ である．
+  任意の有界連続関数に対し，それを第1成分に施した関数も有界連続である．
+  周辺積分公式（補題~\ref{lem:meas-marginal-integral}）を $\pi^*$ と各 $\pi_{\varphi(j)}$ に用い，弱収束で極限をとれば，
+  $\pi^*$ の第1周辺分布と $\mu$ は有界連続関数の積分が一致する．
+  有界連続関数による測度の判定（定理~\ref{thm:meas-cb-determines}）より
+  % lean:begin Wasserstein.optimal_coupling_exists/hfst
+  任意の $A\in \Borel(\mathcal{X})$ に対して，$\pi^*(A\times \mathcal{X})=\mu(A)$．
+  % lean:end
+  第2成分だけの関数で同様に調べれば
+  % lean:begin Wasserstein.optimal_coupling_exists/hsnd
+  任意の $B\in \Borel(\mathcal{X})$ に対して，$\pi^*(\mathcal{X}\times B)=\nu(B)$．
+  % lean:end
+  したがって
+  % lean:begin Wasserstein.optimal_coupling_exists/hcpl
+  $\pi^*\in \Couplings(\mu,\nu)$．
+  % lean:end
 
   \textbf{4. 極限のコストが下限に一致する．}
-  $\pi^*$ も coupling なので $I\leq J(\pi^*)$ である．
-  一方，コストの下半連続性（補題~\ref{lem:wp-cost-lsc}）と $J(\pi_{k_j})\to I$ より
+  コストの下半連続性（補題~\ref{lem:wp-cost-lsc}）と部分列の収束より
+  % lean:begin Wasserstein.optimal_coupling_exists/hle
   \[
-    I\leq J(\pi^*)\leq\liminf_{j\to\infty}J(\pi_{k_j})=I.
+    \int_{\mathcal{X}\times \mathcal{X}}d(x,y)^{p}\,\d \pi^*(x,y)\leq \liminf_{j\to\infty}\int_{\mathcal{X}\times \mathcal{X}}d(x,y)^{p}\,\d \pi_{\varphi(j)}(x,y)=I
   \]
-  よって $J(\pi^*)=I=\Wass_p(\mu,\nu)^p$ となり，$\pi^*$ が最適 coupling である．
+  が成り立つ．
+  % lean:end
+  一方，$\pi^*$ も coupling なので，そのコストは $I$ 以上である．
+  よって $\pi^*$ のコストは $I$ に等しく，$\pi^*$ が最適 coupling である．
 \end{proof}
 
 \section{Wasserstein 距離の距離性}
@@ -524,143 +551,182 @@ $\int d^p\,\d\pi$ と略記する．また，弱収束の定義
 \end{proposition}
 
 \begin{proof}
-  $\mu,\nu\in\Pp{p}(\mathcal{X})$ を任意に取る．
-  距離の公理（定義~\ref{def:meas-metric-space}）を順に確かめる．
+  $\mu,\nu,\xi\in\Pp{p}(\mathcal{X})$ を任意に取り，距離の公理（定義~\ref{def:meas-metric-space}）を順に確かめる．
 
-  \textbf{1. 非負性．}
-  すべての $x,y\in\mathcal{X}$ で $d(x,y)\geq0$ なので，
-  任意の $\pi\in\Couplings(\mu,\nu)$ に対し
-  $\int_{\mathcal{X}\times\mathcal{X}}d(x,y)^p\,\d\pi(x,y)\geq0$ であり，
-  $\Wass_p(\mu,\nu)\geq0$ である．
-  なお，$\pi$ として直積測度 $\mu\otimes\nu$ を用いれば
-  $\Wass_p(\mu,\nu)<\infty$ も従う（補題~\ref{lem:wp-finite}）．
+  \textbf{1. 非負性と有限性．}
+  $\Wass_p(\mu,\nu)$ は非負の数の下限なので非負であり，有限性は補題~\ref{lem:wp-finite}による．
 
   \textbf{2. 一致の公理．}
-  $\Wass_p(\mu,\nu)=0\iff\mu=\nu$ を示す．
-  対角集合を $\Delta:=\{(x,x)\mid x\in\mathcal{X}\}$ とおく．
-
-  ($\Leftarrow$) $\mu=\nu$ とする．
-  命題~\ref{prop:wp-diagonal-coupling}より，$\pi(\Delta)=1$ をみたす
-  $\pi\in\Couplings(\mu,\mu)$ を取る．
-  $\pi$ は $\Delta$ の外に質量をもたず，$\Delta$ 上では $d(x,x)=0$ なので
+  まず $\mu$ と $\mu$ の距離を調べる．
+  命題~\ref{prop:wp-diagonal-coupling}の coupling $\pi\in\Couplings(\mu,\mu)$ は対角集合の外に質量をもたない．
+  % lean:begin Wasserstein.Wp_self_eq_zero/off_diag
+  $\pi((\mathcal{X}\times \mathcal{X})\setminus \{(x,x)\mid x\in \mathcal{X}\})=0$．
+  % lean:end
+  % lean:begin Wasserstein.Wp_self_eq_zero/ae_diag
+  $\pi$-a.e. $z\in \mathcal{X}\times \mathcal{X}$ に対して $z\in \{(x,x)\mid x\in \mathcal{X}\}$．
+  % lean:end
+  対角集合の上では距離が消えるので
+  % lean:begin Wasserstein.Wp_self_eq_zero/cost_zero
   \[
-    \Wass_p(\mu,\mu)^p
-    \leq\int_{\mathcal{X}\times\mathcal{X}}d(x,y)^p\,\d\pi(x,y)
-    =\int_{\Delta}d(x,y)^p\,\d\pi(x,y)=0.
+    \int_{\mathcal{X}\times \mathcal{X}}d(x,y)^{p}\,\d \pi(x,y)=0
   \]
-  1 の非負性とあわせて $\Wass_p(\mu,\mu)=0$ である．
-
-  ($\Rightarrow$) $\Wass_p(\mu,\nu)=0$ とする．
-  最適 coupling の存在（定理~\ref{thm:wp-optimal-coupling-existence}）より，
-  ある $\pi^*\in\Couplings(\mu,\nu)$ が存在して
+  が成り立つ．
+  % lean:end
+  したがって，下限の定義より
+  % lean:begin Wasserstein.Wp_self_eq_zero/bound
   \[
-    \int_{\mathcal{X}\times\mathcal{X}}d(x,y)^p\,\d\pi^*(x,y)=0
+    \Wass_{p}(\mu,\mu)\leq \biggl(\int_{\mathcal{X}\times \mathcal{X}}d(x,y)^{p}\,\d \pi(x,y)\biggr)^{1/p}=0
   \]
-  となる．被積分関数は非負なので，$d(x,y)=0$ が $\pi^*$-a.e. で成り立つ．
-  よって $x=y$ が $\pi^*$-a.e. で成り立ち，$\pi^*(\Delta)=1$ である．
-  任意の $A\in\Borel(\mathcal{X})$ に対し，
-  $A\times(\mathcal{X}\setminus A)$ と $(\mathcal{X}\setminus A)\times A$ は
-  $\Delta$ と交わらないので，周辺分布の条件と有限加法性より
+  が成り立つ．
+  % lean:end
+  逆に，$\Wass_p(\mu,\nu)$ が消えるとする．
+  定理~\ref{thm:wp-optimal-coupling-existence}の最適 coupling を $\pi\in\Couplings(\mu,\nu)$ とすると
+  % lean:begin Wasserstein.eq_of_Wp_eq_zero/cost_zero
   \[
-    \begin{aligned}
-      \mu(A)&=\pi^*(A\times\mathcal{X})
-      =\pi^*(A\times A)+\pi^*\bigl(A\times(\mathcal{X}\setminus A)\bigr)
-      =\pi^*(A\times A),\\
-      \nu(A)&=\pi^*(\mathcal{X}\times A)
-      =\pi^*(A\times A)+\pi^*\bigl((\mathcal{X}\setminus A)\times A\bigr)
-      =\pi^*(A\times A).
-    \end{aligned}
+    \int_{\mathcal{X}\times \mathcal{X}}d(x,y)^{p}\,\d \pi(x,y)=0
   \]
-  $A$ は任意なので $\mu=\nu$ である．
+  が成り立つ．
+  % lean:end
+  被積分関数は非負なので，距離が消える，すなわち
+  % lean:begin Wasserstein.eq_of_Wp_eq_zero/ae_eq
+  $\pi$-a.e. $(x,y)\in \mathcal{X}\times \mathcal{X}$ に対して $x=y$．
+  % lean:end
+  任意の Borel 集合 $A$ をとる．
+  $A$ と補集合の直積は対角集合と交わらないので，周辺分布の条件より
+  % lean:begin Wasserstein.eq_of_Wp_eq_zero/chain_μ
+  $\mu(A)=\pi(A\times \mathcal{X})=\pi(A\times A)$．
+  % lean:end
+  % lean:begin Wasserstein.eq_of_Wp_eq_zero/chain_ν
+  $\nu(A)=\pi(\mathcal{X}\times A)=\pi(A\times A)$．
+  % lean:end
+  $A$ は任意なので $\mu$ と $\nu$ は一致する．
 
   \textbf{3. 対称性．}
-  $S(x,y):=(y,x)$ とし，$\pi\in\Couplings(\mu,\nu)$ に対し
-  $\pi^\top:=\pi\circ S^{-1}$ と定める．
-  $\pi^\top(A\times B)=\pi(B\times A)$ より
+  成分を入れ替える写像を考える．
+  % lean:begin Wasserstein.Wp_symm_le/S
   \[
-    \pi^\top(A\times\mathcal{X})=\pi(\mathcal{X}\times A)=\nu(A),\qquad
-    \pi^\top(\mathcal{X}\times B)=\pi(B\times\mathcal{X})=\mu(B)
+    S(x,y):=(y,x)\qquad((x,y)\in \mathcal{X}\times \mathcal{X})
   \]
-  なので $\pi^\top\in\Couplings(\nu,\mu)$ である．
-  $(\pi^\top)^\top=\pi$ より，$\pi\mapsto\pi^\top$ は
-  $\Couplings(\mu,\nu)$ から $\Couplings(\nu,\mu)$ への全単射である．
-  変数変換公式（補題~\ref{lem:meas-change-of-variables}）と $d$ の対称性より
+  と定める．
+  % lean:end
+  任意の $\pi\in\Couplings(\mu,\nu)$ をとると，周辺分布が入れ替わるので
+  % lean:begin Wasserstein.Wp_symm_le/transpose_coupling
+  $\pi\circ S^{-1}\in \Couplings(\nu,\mu)$．
+  % lean:end
+  変数変換公式（補題~\ref{lem:meas-change-of-variables}）と距離の対称性より
+  % lean:begin Wasserstein.Wp_symm_le/transpose_cost
   \[
-    \int_{\mathcal{X}\times\mathcal{X}}d(x,y)^p\,\d\pi^\top(x,y)
-    =\int_{\mathcal{X}\times\mathcal{X}}d(y,x)^p\,\d\pi(x,y)
-    =\int_{\mathcal{X}\times\mathcal{X}}d(x,y)^p\,\d\pi(x,y)
+    \int_{\mathcal{X}\times \mathcal{X}}d(x,y)^{p}\,\d (\pi\circ S^{-1})(x,y)=\int_{\mathcal{X}\times \mathcal{X}}d(x,y)^{p}\,\d \pi(x,y)
   \]
-  であるから，
+  が成り立つ．
+  % lean:end
+  したがって，下限の定義より
+  % lean:begin Wasserstein.Wp_symm_le/bound
   \[
-    \begin{aligned}
-      \Wass_p(\mu,\nu)^p
-      &=\inf_{\pi\in\Couplings(\mu,\nu)}
-        \int_{\mathcal{X}\times\mathcal{X}}d(x,y)^p\,\d\pi^\top(x,y)\\
-      &=\inf_{\pi'\in\Couplings(\nu,\mu)}
-        \int_{\mathcal{X}\times\mathcal{X}}d(x,y)^p\,\d\pi'(x,y)
-      =\Wass_p(\nu,\mu)^p.
-    \end{aligned}
+    \Wass_{p}(\nu,\mu)\leq \biggl(\int_{\mathcal{X}\times \mathcal{X}}d(x,y)^{p}\,\d (\pi\circ S^{-1})(x,y)\biggr)^{1/p}=\biggl(\int_{\mathcal{X}\times \mathcal{X}}d(x,y)^{p}\,\d \pi(x,y)\biggr)^{1/p}
   \]
-  よって $\Wass_p(\mu,\nu)=\Wass_p(\nu,\mu)$ である．
+  が成り立つ．
+  % lean:end
+  $\pi$ は任意なので，下限をとって $\Wass_p(\nu,\mu)$ は $\Wass_p(\mu,\nu)$ 以下である．
+  $\mu$ と $\nu$ の役割を入れ替えれば逆向きの不等式も得られ，両者は等しい．
 
   \textbf{4. 三角不等式．}
-  $\xi\in\Pp{p}(\mathcal{X})$ を取り，
-  $\Wass_p(\mu,\xi)\leq\Wass_p(\mu,\nu)+\Wass_p(\nu,\xi)$ を示す．
-  最適 coupling の存在（定理~\ref{thm:wp-optimal-coupling-existence}）より，
-  最適 coupling $\pi\in\Couplings(\mu,\nu)$，$\sigma\in\Couplings(\nu,\xi)$ を取る．
-  接着補題（補題~\ref{lem:wp-gluing}）より，ある $\gamma\in\Prob(\mathcal{X}^3)$ が存在して
+  定理~\ref{thm:wp-optimal-coupling-existence}より，最適 coupling $\pi\in\Couplings(\mu,\nu)$，$\sigma\in\Couplings(\nu,\xi)$ をとる．
+  接着補題（補題~\ref{lem:wp-gluing}）の確率測度を $\gamma$ とする．
+  二つの成分を取り出す写像を
+  % lean:begin Wasserstein.Wp_triangle/T₁₃
   \[
-    \gamma(A\times B\times\mathcal{X})=\pi(A\times B),\qquad
-    \gamma(\mathcal{X}\times B\times C)=\sigma(B\times C)
-    \qquad(A,B,C\in\Borel(\mathcal{X}))
+    T_{13}(x,y,z):=(x,z)\qquad((x,y,z)\in \mathcal{X}\times \mathcal{X}\times \mathcal{X})
   \]
-  をみたす．ここで，$\gamma$ の第1成分と第3成分を取り出した確率測度 $\rho$ を
+  と定める．
+  % lean:end
+  % lean:begin Wasserstein.Wp_triangle/T₁₂
   \[
-    \rho(E):=\gamma\bigl(\{(x,y,z)\in\mathcal{X}^3\mid(x,z)\in E\}\bigr)
-    \qquad(E\in\Borel(\mathcal{X}\times\mathcal{X}))
+    T_{12}(x,y,z):=(x,y)\qquad((x,y,z)\in \mathcal{X}\times \mathcal{X}\times \mathcal{X})
   \]
-  と定める．このとき $\rho(A\times C)=\gamma(A\times\mathcal{X}\times C)$ であり，
+  と定める．
+  % lean:end
+  % lean:begin Wasserstein.Wp_triangle/T₂₃
   \[
-    \rho(A\times\mathcal{X})=\gamma(A\times\mathcal{X}\times\mathcal{X})
-    =\pi(A\times\mathcal{X})=\mu(A),\qquad
-    \rho(\mathcal{X}\times C)=\gamma(\mathcal{X}\times\mathcal{X}\times C)
-    =\sigma(\mathcal{X}\times C)=\xi(C)
+    T_{23}(x,y,z):=(y,z)\qquad((x,y,z)\in \mathcal{X}\times \mathcal{X}\times \mathcal{X})
   \]
-  より $\rho\in\Couplings(\mu,\xi)$ である．
+  と定める．
+  % lean:end
+  とし，$\gamma$ の第1成分と第3成分の分布を
+  % lean:begin Wasserstein.Wp_triangle/ρ
+  \[
+    \rho:=\gamma\circ T_{13}^{-1}
+  \]
+  と定める．
+  % lean:end
+  接着補題の等式から周辺分布を計算すると
+  % lean:begin Wasserstein.Wp_triangle/hρc
+  $\rho\in \Couplings(\mu,\xi)$．
+  % lean:end
+  また，接着補題の等式は，像測度が矩形集合の上で $\pi$，$\sigma$ と一致することを意味する．
+  矩形集合の全体は直積の Borel 集合族を生成する $\pi$-系なので（注意~\ref{rem:meas-borel-product}），
+  一致定理（定理~\ref{thm:meas-uniqueness}）より
+  % lean:begin Wasserstein.Wp_triangle/h12
+  $\gamma\circ T_{12}^{-1}=\pi$．
+  % lean:end
+  % lean:begin Wasserstein.Wp_triangle/h23
+  $\gamma\circ T_{23}^{-1}=\sigma$．
+  % lean:end
+  変数変換公式（補題~\ref{lem:meas-change-of-variables}）より
+  % lean:begin Wasserstein.Wp_triangle/hcπ
+  \[
+    \int_{\mathcal{X}\times \mathcal{X}}d(x,y)^{p}\,\d \pi(x,y)=\int_{\mathcal{X}\times \mathcal{X}\times \mathcal{X}}\abs{d(x,y)}^{p}\,\d \gamma(x,y,z)
+  \]
+  が成り立つ．
+  % lean:end
+  % lean:begin Wasserstein.Wp_triangle/hcσ
+  \[
+    \int_{\mathcal{X}\times \mathcal{X}}d(x,y)^{p}\,\d \sigma(x,y)=\int_{\mathcal{X}\times \mathcal{X}\times \mathcal{X}}\abs{d(y,z)}^{p}\,\d \gamma(x,y,z)
+  \]
+  が成り立つ．
+  % lean:end
+  % lean:begin Wasserstein.Wp_triangle/hcρ
+  \[
+    \int_{\mathcal{X}\times \mathcal{X}}d(x,y)^{p}\,\d \rho(x,y)=\int_{\mathcal{X}\times \mathcal{X}\times \mathcal{X}}d(x,z)^{p}\,\d \gamma(x,y,z)
+  \]
+  が成り立つ．
+  % lean:end
+  補題~\ref{lem:wp-finite}と最適性より
+  % lean:begin Wasserstein.Wp_triangle/hfinπ
+  \[
+    \int_{\mathcal{X}\times \mathcal{X}}d(x,y)^{p}\,\d \pi(x,y)<\infty
+  \]
+  が成り立つ．
+  % lean:end
+  % lean:begin Wasserstein.Wp_triangle/hfinσ
+  \[
+    \int_{\mathcal{X}\times \mathcal{X}}d(x,y)^{p}\,\d \sigma(x,y)<\infty
+  \]
+  が成り立つ．
+  % lean:end
+  なので，Minkowski の不等式（定理~\ref{thm:meas-minkowski}）の仮定がみたされ
+  % lean:begin Wasserstein.Wp_triangle/hmink
+  \[
+    \biggl(\int_{\mathcal{X}\times \mathcal{X}\times \mathcal{X}}\abs{d(x,y)+d(y,z)}^{p}\,\d \gamma(x,y,z)\biggr)^{1/p}\leq \biggl(\int_{\mathcal{X}\times \mathcal{X}\times \mathcal{X}}\abs{d(x,y)}^{p}\,\d \gamma(x,y,z)\biggr)^{1/p}+\biggl(\int_{\mathcal{X}\times \mathcal{X}\times \mathcal{X}}\abs{d(y,z)}^{p}\,\d \gamma(x,y,z)\biggr)^{1/p}
+  \]
+  が成り立つ．
+  % lean:end
+  距離の三角不等式より
+  % lean:begin Wasserstein.Wp_triangle/htri
+  \[
+    \int_{\mathcal{X}\times \mathcal{X}}d(x,y)^{p}\,\d \rho(x,y)\leq \int_{\mathcal{X}\times \mathcal{X}\times \mathcal{X}}\abs{d(x,y)+d(y,z)}^{p}\,\d \gamma(x,y,z)
+  \]
+  が成り立つ．
+  % lean:end
+  以上と下限の定義，最適性をあわせて
+  % lean:begin Wasserstein.Wp_triangle/estimate
+  \[
+    \Wass_{p}(\mu,\xi)\leq \biggl(\int_{\mathcal{X}\times \mathcal{X}}d(x,y)^{p}\,\d \rho(x,y)\biggr)^{1/p}\leq \biggl(\int_{\mathcal{X}\times \mathcal{X}\times \mathcal{X}}\abs{d(x,y)+d(y,z)}^{p}\,\d \gamma(x,y,z)\biggr)^{1/p}\leq \biggl(\int_{\mathcal{X}\times \mathcal{X}\times \mathcal{X}}\abs{d(x,y)}^{p}\,\d \gamma(x,y,z)\biggr)^{1/p}+\biggl(\int_{\mathcal{X}\times \mathcal{X}\times \mathcal{X}}\abs{d(y,z)}^{p}\,\d \gamma(x,y,z)\biggr)^{1/p}=\Wass_{p}(\mu,\nu)+\Wass_{p}(\nu,\xi)
+  \]
+  が成り立つ．
+  % lean:end
 
-  次に，$T_{12}(x,y,z):=(x,y)$，$T_{23}(x,y,z):=(y,z)$ とおき，
-  像測度 $\gamma\circ T_{12}^{-1},\gamma\circ T_{23}^{-1}\in\Prob(\mathcal{X}\times\mathcal{X})$ を考える．
-  接着補題の等式は，これらが矩形集合上でそれぞれ $\pi,\sigma$ と一致することを意味する．
-  矩形集合の全体は $\Borel(\mathcal{X}\times\mathcal{X})$ を生成する $\pi$-系なので
-  （注意~\ref{rem:meas-borel-product}），一致定理（定理~\ref{thm:meas-uniqueness}）より
-  $\gamma\circ T_{12}^{-1}=\pi$，$\gamma\circ T_{23}^{-1}=\sigma$ である．
-  よって変数変換公式（補題~\ref{lem:meas-change-of-variables}）と $\pi,\sigma$ の最適性から
-  \[
-    \int_{\mathcal{X}^3}d(x,y)^p\,\d\gamma=\int_{\mathcal{X}^2}d^p\,\d\pi=\Wass_p(\mu,\nu)^p<\infty,\qquad
-    \int_{\mathcal{X}^3}d(y,z)^p\,\d\gamma=\int_{\mathcal{X}^2}d^p\,\d\sigma=\Wass_p(\nu,\xi)^p<\infty
-  \]
-  であり（有限性は補題~\ref{lem:wp-finite}），特に Minkowski の不等式の仮定がみたされる．したがって
-  \[
-    \begin{aligned}
-      \Wass_p(\mu,\xi)
-      &\leq\left(\int_{\mathcal{X}^2}d(x,z)^p\,\d\rho(x,z)\right)^{1/p}\\
-      &=\left(\int_{\mathcal{X}^3}d(x,z)^p\,\d\gamma(x,y,z)\right)^{1/p}\\
-      &\leq\left(\int_{\mathcal{X}^3}\bigl(d(x,y)+d(y,z)\bigr)^p\,\d\gamma(x,y,z)\right)^{1/p}\\
-      &\leq
-      \left(\int_{\mathcal{X}^3}d(x,y)^p\,\d\gamma(x,y,z)\right)^{1/p}
-      +\left(\int_{\mathcal{X}^3}d(y,z)^p\,\d\gamma(x,y,z)\right)^{1/p}\\
-      &=\left(\int_{\mathcal{X}^2}d(x,y)^p\,\d\pi(x,y)\right)^{1/p}
-      +\left(\int_{\mathcal{X}^2}d(y,z)^p\,\d\sigma(y,z)\right)^{1/p}\\
-      &=\Wass_p(\mu,\nu)+\Wass_p(\nu,\xi).
-    \end{aligned}
-  \]
-  順に，下限の定義（$\rho\in\Couplings(\mu,\xi)$），
-  $\rho$ の定義と変数変換公式（補題~\ref{lem:meas-change-of-variables}），
-  $d$ の三角不等式，Minkowski の不等式（定理~\ref{thm:meas-minkowski}），
-  直前に示した $\gamma\circ T_{12}^{-1}=\pi$，$\gamma\circ T_{23}^{-1}=\sigma$ と変数変換公式，
-  $\pi,\sigma$ の最適性を用いた．
-
-  1--4 より，$(\Pp{p}(\mathcal{X}),\Wass_p)$ は距離空間である．
+  1--4 より，$\Wass_p$ は $\Pp{p}(\mathcal{X})$ 上の距離である．
 \end{proof}
 
 \begin{definition}{Wasserstein 空間（Villani Def 6.4）}{wp-wasserstein-space}

@@ -463,14 +463,14 @@
       {
         "name": "Wasserstein.wassersteinSpace",
         "file": "seminar/wasserstein/lean/Wasserstein/Ch2/Metric.lean",
-        "line": 313,
+        "line": 332,
         "source": "noncomputable def wassersteinSpace {p : ℝ} (hp : 1 ≤ p) (x₀ : X) : MetricSpace (Pp p x₀) where\n  dist μ ν := W p μ.1 ν.1\n  dist_self μ := ((W_isMetric hp x₀ μ.1 μ.2 μ.1 μ.2 μ.1 μ.2).2.1).2 rfl\n  dist_comm μ ν := (W_isMetric hp x₀ μ.1 μ.2 ν.1 ν.2 ν.1 ν.2).2.2.1\n  dist_triangle μ ν ξ := (W_isMetric hp x₀ μ.1 μ.2 ν.1 ν.2 ξ.1 ξ.2).2.2.2\n  eq_of_dist_eq_zero {μ ν} h := Subtype.ext (((W_isMetric hp x₀ μ.1 μ.2 ν.1 ν.2 ν.1 ν.2).2.1).1 h)",
         "type": "{X : Type u_1} →\n  [inst : MetricSpace X] →\n    [inst_1 : MeasurableSpace X] →\n      [inst_2 : BorelSpace X] →\n        [CompleteSpace X] → [TopologicalSpace.SeparableSpace X] → {p : ℝ} → 1 ≤ p → (x₀ : X) → MetricSpace ↑(Pp p x₀)"
       },
       {
         "name": "Wasserstein.wassersteinSpace_dist",
         "file": "seminar/wasserstein/lean/Wasserstein/Ch2/Metric.lean",
-        "line": 321,
+        "line": 340,
         "source": "theorem wassersteinSpace_dist {p : ℝ} (hp : 1 ≤ p) (x₀ : X) (μ ν : Pp p x₀) :\n    (wassersteinSpace hp x₀).dist μ ν = W p μ.1 ν.1",
         "type": "∀ {X : Type u_1} [inst : MetricSpace X] [inst_1 : MeasurableSpace X] [inst_2 : BorelSpace X] [inst_3 : CompleteSpace X]\n  [inst_4 : TopologicalSpace.SeparableSpace X] {p : ℝ} (hp : 1 ≤ p) (x₀ : X) (μ ν : ↑(Pp p x₀)), dist μ ν = W p ↑μ ↑ν"
       }
@@ -700,7 +700,7 @@
       {
         "name": "Wasserstein.W_isMetric",
         "file": "seminar/wasserstein/lean/Wasserstein/Ch2/Metric.lean",
-        "line": 281,
+        "line": 300,
         "source": "theorem W_isMetric {p : ℝ} (hp : 1 ≤ p) (x₀ : X) :\n    ∀ μ ∈ Pp p x₀, ∀ ν ∈ Pp p x₀, ∀ ξ ∈ Pp p x₀,\n      (0 ≤ W p μ ν ∧ Wp p μ ν < ∞) ∧\n      (W p μ ν = 0 ↔ μ = ν) ∧\n      W p μ ν = W p ν μ ∧\n      W p μ ξ ≤ W p μ ν + W p ν ξ",
         "type": "∀ {X : Type u_1} [inst : MetricSpace X] [inst_1 : MeasurableSpace X] [inst_2 : BorelSpace X] [CompleteSpace X]\n  [TopologicalSpace.SeparableSpace X] {p : ℝ},\n  1 ≤ p →\n    ∀ (x₀ : X),\n      ∀ μ ∈ Pp p x₀,\n        ∀ ν ∈ Pp p x₀,\n          ∀ ξ ∈ Pp p x₀,\n            (0 ≤ W p μ ν ∧ Wp p μ ν < ∞) ∧ (W p μ ν = 0 ↔ μ = ν) ∧ W p μ ν = W p ν μ ∧ W p μ ξ ≤ W p μ ν + W p ν ξ"
       }
