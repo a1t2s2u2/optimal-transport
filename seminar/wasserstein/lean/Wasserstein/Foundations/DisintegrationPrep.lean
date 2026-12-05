@@ -105,12 +105,12 @@ theorem ck_separable :
     exact ⟨ht.toFinset, by simpa using hc⟩
   choose t ht using hcov
   -- `ψ_{n,j}(x) := max{1/n - d(x, x_{n,j}), 0}`
-  set ψ : ℕ → K → K → ℝ := fun n c x => max (1 / (n + 1 : ℝ) - dist x c) 0 with hψdef
+  let ψ : ℕ → K → K → ℝ := fun n c x => max (1 / (n + 1 : ℝ) - dist x c) 0
   have hψc : ∀ n c, Continuous (ψ n c) := fun n c => by
-    simp only [hψdef]; fun_prop
+    simp only [ψ]; fun_prop
   have hψ0 : ∀ n c x, 0 ≤ ψ n c x := fun _ _ _ => le_max_right _ _
   have hψpos : ∀ n c x, 0 < ψ n c x ↔ dist x c < 1 / (n + 1 : ℝ) := by
-    intro n c x; simp only [hψdef, lt_max_iff, lt_irrefl, or_false, sub_pos]
+    intro n c x; simp only [ψ, lt_max_iff, lt_irrefl, or_false, sub_pos]
   -- 被覆の取り方から分母 `Σ_i ψ_{n,i}(x)` は正
   have hS : ∀ n x, 0 < ∑ c ∈ t n, ψ n c x := by
     intro n x
@@ -118,39 +118,49 @@ theorem ck_separable :
       have := ht n (mem_univ x); simpa using this
     exact Finset.sum_pos' (fun c _ => hψ0 n c x) ⟨c, hc, (hψpos n c x).2 hxc⟩
   -- `φ_{n,j} := ψ_{n,j} / Σ_i ψ_{n,i}`（添字は `(n, x_{n,j})`）
-  let φ : (Σ n : ℕ, t n) → C(K, ℝ) := fun i =>
-    ⟨fun x => ψ i.1 i.2 x / ∑ c ∈ t i.1, ψ i.1 c x,
-      (hψc _ _).div (continuous_finsetSum _ fun c _ => hψc _ _) (fun x => (hS _ x).ne')⟩
-  have hφapp : ∀ i x, φ i x = ψ i.1 i.2 x / ∑ c ∈ t i.1, ψ i.1 c x := fun _ _ => rfl
-  have hφ0 : ∀ i x, 0 ≤ φ i x := fun i x => by
+  obtain ⟨φ, hφapp⟩ : ∃ φ : ℕ → K → C(K, ℝ),
+      ∀ n c x, φ n c x = ψ n c x / ∑ c' ∈ t n, ψ n c' x :=
+    ⟨fun n c => ⟨fun x => ψ n c x / ∑ c' ∈ t n, ψ n c' x,
+      (hψc _ _).div (continuous_finsetSum _ fun c' _ => hψc _ _) (fun x => (hS _ x).ne')⟩,
+      fun _ _ _ => rfl⟩
+  have hφ0 : ∀ n c x, 0 ≤ φ n c x := fun n c x => by
     rw [hφapp]; exact div_nonneg (hψ0 _ _ _) (hS _ _).le
   -- `Σ_j φ_{n,j} = 1`
-  have hφsum : ∀ n x, ∑ c ∈ (t n).attach, φ ⟨n, c⟩ x = 1 := by
+  have hφsum : ∀ n x, ∑ c ∈ t n, φ n c x = 1 := by
     intro n x
     simp only [hφapp]
-    rw [← Finset.sum_div, Finset.sum_attach (t n) (fun c => ψ n c x), div_self (hS n x).ne']
+    rw [← Finset.sum_div, div_self (hS n x).ne']
   -- `φ_{n,j}(x) > 0` ならば `d(x, x_{n,j}) < 1/n`
-  have hφpos : ∀ i x, 0 < φ i x → dist x i.2 < 1 / (i.1 + 1 : ℝ) := by
-    intro i x h
+  have hφpos : ∀ n c x, 0 < φ n c x → dist x c < 1 / (n + 1 : ℝ) := by
+    intro n c x h
     rw [hφapp] at h
     exact (hψpos _ _ _).1 ((div_pos_iff_of_pos_right (hS _ _)).1 h)
   -- `𝒞`：`φ_{n,j}` の有理係数の有限線形結合の全体
-  let 𝒞 : Set C(K, ℝ) := (Submodule.span ℚ (range φ) : Set C(K, ℝ))
-  have hmem : ∀ i, φ i ∈ 𝒞 := fun i => Submodule.subset_span ⟨i, rfl⟩
+  obtain ⟨𝒞, h𝒞⟩ : ∃ 𝒞 : Set C(K, ℝ),
+      𝒞 = (Submodule.span ℚ (range fun i : (Σ n : ℕ, t n) => φ i.1 i.2) : Set C(K, ℝ)) :=
+    ⟨_, rfl⟩
+  have hmem : ∀ n, ∀ c ∈ t n, φ n c ∈ 𝒞 := by
+    subst h𝒞
+    intro n c hc
+    exact Submodule.subset_span ⟨⟨n, ⟨c, hc⟩⟩, rfl⟩
   -- `φ_{n,j}` は可算個なので `𝒞` も可算
-  have hcount : 𝒞.Countable :=
-    Set.countable_coe_iff.mp (inferInstance : Countable (Submodule.span ℚ (range φ)))
+  have hcount : 𝒞.Countable := by
+    subst h𝒞
+    exact Set.countable_coe_iff.mp
+      (inferInstance : Countable (Submodule.span ℚ (range fun i : (Σ n : ℕ, t n) => φ i.1 i.2)))
   -- 有理係数の線形結合について閉じている
   have hlin : ∀ f ∈ 𝒞, ∀ g ∈ 𝒞, ∀ a b : ℚ, (a : ℝ) • f + (b : ℝ) • g ∈ 𝒞 := by
+    subst h𝒞
     intro f hf g hg a b
     rw [Rat.cast_smul_eq_qsmul ℝ a f, Rat.cast_smul_eq_qsmul ℝ b g]
     exact Submodule.add_mem _ (Submodule.smul_mem _ a hf) (Submodule.smul_mem _ b hg)
   -- `1 = Σ_j φ_{0,j} ∈ 𝒞`
   have hone : (1 : C(K, ℝ)) ∈ 𝒞 := by
-    have : (1 : C(K, ℝ)) = ∑ c ∈ (t 0).attach, φ ⟨0, c⟩ := by
+    have : (1 : C(K, ℝ)) = ∑ c ∈ t 0, φ 0 c := by
       ext x; rw [ContinuousMap.sum_apply, hφsum 0 x]; rfl
     rw [this]
-    exact Submodule.sum_mem _ fun c _ => hmem _
+    subst h𝒞
+    exact Submodule.sum_mem _ fun c hc => hmem 0 c hc
   -- 稠密性
   have hdense : Dense 𝒞 := by
     rw [Metric.dense_iff]
@@ -164,37 +174,39 @@ theorem ck_separable :
     -- 有理数 `q_j` を `|q_j - f(x_{n,j})| < ε/2` となるように選ぶ
     choose q hq using fun c : K => exists_rat_btwn (show f c - ε / 2 < f c + ε / 2 by linarith)
     -- `g := Σ_j q_j φ_{n,j} ∈ 𝒞`
-    set g : C(K, ℝ) := ∑ c ∈ (t n).attach, ((q c : ℚ) : ℝ) • φ ⟨n, c⟩ with hgdef
-    have hg𝒞 : g ∈ 𝒞 := Submodule.sum_mem _ fun c _ => by
-      rw [Rat.cast_smul_eq_qsmul ℝ]; exact Submodule.smul_mem _ _ (hmem _)
-    have hgapp : ∀ x, g x = ∑ c ∈ (t n).attach, (q c : ℝ) * φ ⟨n, c⟩ x := fun x => by
+    set g : C(K, ℝ) := ∑ c ∈ t n, ((q c : ℚ) : ℝ) • φ n c with hgdef
+    have hg𝒞 : g ∈ 𝒞 := by
+      subst h𝒞
+      exact Submodule.sum_mem _ fun c hc => by
+        rw [Rat.cast_smul_eq_qsmul ℝ]; exact Submodule.smul_mem _ _ (hmem n c hc)
+    have hgapp : ∀ x, g x = ∑ c ∈ t n, (q c : ℝ) * φ n c x := fun x => by
       simp [hgdef, ContinuousMap.sum_apply]
     have hfg : dist f g ≤ ε := by
       rw [ContinuousMap.dist_le hε.le]
       intro x
       -- `f(x) - g(x) = Σ_j φ_{n,j}(x) (f(x) - q_j)`
-      have key : f x - g x = ∑ c ∈ (t n).attach, φ ⟨n, c⟩ x * (f x - q c) := by
+      have key : f x - g x = ∑ c ∈ t n, φ n c x * (f x - q c) := by
         rw [hgapp x]
         simp only [mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, hφsum, one_mul]
         congr 1
         exact Finset.sum_congr rfl fun _ _ => mul_comm _ _
       -- 正の重みをもつ項だけを見れば，各項は `φ_{n,j}(x) ε` 以下
-      have hterm : ∀ c ∈ (t n).attach, |φ ⟨n, c⟩ x * (f x - q c)| ≤ φ ⟨n, c⟩ x * ε := by
-        intro c _
-        rw [abs_mul, abs_of_nonneg (hφ0 _ _)]
-        rcases (hφ0 ⟨n, c⟩ x).eq_or_lt with h0 | hpos
+      have hterm : ∀ c ∈ t n, |φ n c x * (f x - q c)| ≤ φ n c x * ε := by
+        intro c hc
+        rw [abs_mul, abs_of_nonneg (hφ0 _ _ _)]
+        rcases (hφ0 n c x).eq_or_lt with h0 | hpos
         · rw [← h0]; simp
-        · refine mul_le_mul_of_nonneg_left ?_ (hφ0 _ _)
-          have hxc : dist x c < δ := (hφpos _ x hpos).trans hn
+        · refine mul_le_mul_of_nonneg_left ?_ (hφ0 _ _ _)
+          have hxc : dist x c < δ := (hφpos n c x hpos).trans hn
           have h1 := hfδ hxc
           rw [Real.dist_eq] at h1
           have h2 := hq c
           rw [abs_le]; constructor <;> [skip; skip] <;>
             cases abs_lt.1 h1 <;> linarith [h2.1, h2.2]
       rw [Real.dist_eq, key]
-      calc |∑ c ∈ (t n).attach, φ ⟨n, c⟩ x * (f x - q c)|
-          ≤ ∑ c ∈ (t n).attach, |φ ⟨n, c⟩ x * (f x - q c)| := Finset.abs_sum_le_sum_abs _ _
-        _ ≤ ∑ c ∈ (t n).attach, φ ⟨n, c⟩ x * ε := Finset.sum_le_sum hterm
+      calc |∑ c ∈ t n, φ n c x * (f x - q c)|
+          ≤ ∑ c ∈ t n, |φ n c x * (f x - q c)| := Finset.abs_sum_le_sum_abs _ _
+        _ ≤ ∑ c ∈ t n, φ n c x * ε := Finset.sum_le_sum hterm
         _ = ε := by rw [← Finset.sum_mul, hφsum, one_mul]
     refine ⟨g, ?_, hg𝒞⟩
     rw [Metric.mem_ball, dist_comm]
@@ -205,12 +217,15 @@ theorem ck_separable :
 theorem compact_regular [MeasurableSpace K] [BorelSpace K] (μ : Measure K) [IsFiniteMeasure μ]
     (A : Set K) (hA : MeasurableSet A) (ε : ℝ) (hε : 0 < ε) :
     ∃ F U : Set K, IsClosed F ∧ IsOpen U ∧ F ⊆ A ∧ A ⊆ U ∧ μ (U \ F) < ENNReal.ofReal ε := by
-  -- `𝓡`：任意の `ε > 0` に対して閉集合と開集合で近似できる集合の全体
-  let R : Set K → Prop := fun A => ∀ ε : ℝ, 0 < ε → ∃ F U : Set K,
-    IsClosed F ∧ IsOpen U ∧ F ⊆ A ∧ A ⊆ U ∧ μ (U \ F) < ENNReal.ofReal ε
+  -- `𝓡`：任意の `ε > 0` に対して閉集合と開集合で近似できる Borel 集合の全体
+  obtain ⟨ℛ, hℛ⟩ : ∃ ℛ : Set (Set K), ∀ A, A ∈ ℛ ↔ MeasurableSet A ∧ ∀ ε : ℝ, 0 < ε →
+      ∃ F U : Set K, IsClosed F ∧ IsOpen U ∧ F ⊆ A ∧ A ⊆ U ∧ μ (U \ F) < ENNReal.ofReal ε :=
+    ⟨{A | MeasurableSet A ∧ ∀ ε : ℝ, 0 < ε → ∃ F U : Set K,
+      IsClosed F ∧ IsOpen U ∧ F ⊆ A ∧ A ⊆ U ∧ μ (U \ F) < ENNReal.ofReal ε}, fun A => Iff.rfl⟩
   -- 閉集合は `𝓡` に属する
-  have hclosed : ∀ F, IsClosed F → R F := by
-    intro F hF ε hε
+  have hclosed : ∀ F, IsClosed F → F ∈ ℛ := by
+    intro F hF
+    refine (hℛ F).2 ⟨hF.measurableSet, fun ε hε => ?_⟩
     rcases F.eq_empty_or_nonempty with rfl | hne
     · -- 空集合
       exact ⟨∅, ∅, isClosed_empty, isOpen_empty, subset_rfl, subset_rfl, by simp [hε]⟩
@@ -242,18 +257,23 @@ theorem compact_regular [MeasurableSpace K] [BorelSpace K] (μ : Measure K) [IsF
     obtain ⟨n, hn⟩ := (hlim.eventually (gt_mem_nhds (ENNReal.ofReal_pos.2 hε))).exists
     exact ⟨F, U n, hF, hUo n, subset_rfl, hFU n, hn⟩
   -- 補集合について閉じている：`K \ U ⊆ K \ A ⊆ K \ F` で誤差は変わらない
-  have hcompl : ∀ A, R A → R Aᶜ := by
-    intro A hA ε hε
+  have hcompl : ∀ A ∈ ℛ, Aᶜ ∈ ℛ := by
+    intro A hA
+    obtain ⟨hAm, hA⟩ := (hℛ A).1 hA
+    refine (hℛ _).2 ⟨hAm.compl, fun ε hε => ?_⟩
     obtain ⟨F, U, hF, hU, hFA, hAU, hμ⟩ := hA ε hε
     refine ⟨Uᶜ, Fᶜ, hU.isClosed_compl, hF.isOpen_compl, compl_subset_compl.2 hAU,
       compl_subset_compl.2 hFA, ?_⟩
     rwa [show Fᶜ \ Uᶜ = U \ F by rw [Set.sdiff_compl, Set.sdiff_eq, inter_comm]]
   -- 可算合併について閉じている
-  have hunion : ∀ A : ℕ → Set K, (∀ j, MeasurableSet (A j)) → (∀ j, R (A j)) → R (⋃ j, A j) := by
-    intro A hAm hA ε hε
+  have hunion : ∀ A : ℕ → Set K, (∀ j, A j ∈ ℛ) → ⋃ j, A j ∈ ℛ := by
+    intro A hA
+    have hA' := fun j => (hℛ (A j)).1 (hA j)
+    have hAm : ∀ j, MeasurableSet (A j) := fun j => (hA' j).1
+    refine (hℛ _).2 ⟨MeasurableSet.iUnion hAm, fun ε hε => ?_⟩
     -- `μ(U_j \ F_j) < ε 2^{-j-3}`（添字を `j ≥ 0` から始める）
     have hδ : ∀ j : ℕ, 0 < ε / 8 * (1 / 2) ^ j := fun j => by positivity
-    choose F U hF hU hFA hAU hμ using fun j => hA j _ (hδ j)
+    choose F U hF hU hFA hAU hμ using fun j => (hA' j).2 _ (hδ j)
     have hsum : ∑' j, ENNReal.ofReal (ε / 8 * (1 / 2) ^ j) = ENNReal.ofReal (ε / 4) := by
       rw [← ENNReal.ofReal_tsum_of_nonneg (fun j => (hδ j).le)
         (summable_geometric_two.mul_left _), tsum_mul_left, tsum_geometric_two]
@@ -316,20 +336,17 @@ theorem compact_regular [MeasurableSpace K] [BorelSpace K] (μ : Measure K) [IsF
             ← ENNReal.ofReal_add (by positivity) (by positivity)]
           ring_nf
   -- `𝓡` は閉集合（したがって開集合）を含む σ-代数なので，すべての Borel 集合を含む
-  have hborel : ∀ s, MeasurableSet[MeasurableSpace.generateFrom {s : Set K | IsOpen s}] s → R s := by
-    intro s hs
-    refine MeasurableSpace.generateFrom_induction _ (fun s _ => R s) ?_ ?_ ?_ ?_ s hs
+  have hborel : ∀ B, MeasurableSet B → B ∈ ℛ := by
+    intro B hB
+    have hB' : MeasurableSet[MeasurableSpace.generateFrom {s : Set K | IsOpen s}] B := by
+      rw [BorelSpace.measurable_eq (α := K)] at hB; exact hB
+    refine MeasurableSpace.generateFrom_induction _ (fun s _ => s ∈ ℛ) ?_ ?_ ?_ ?_ B hB'
     · intro U hU _
       simpa using hcompl _ (hclosed _ (isClosed_compl_iff.2 hU))
     · exact hclosed ∅ isClosed_empty
     · intro t _ ht; exact hcompl t ht
-    · intro f hf hR
-      refine hunion f (fun n => ?_) hR
-      have := hf n
-      rw [BorelSpace.measurable_eq (α := K)]; exact this
-  have hA' : MeasurableSet[MeasurableSpace.generateFrom {s : Set K | IsOpen s}] A := by
-    have := hA; rw [BorelSpace.measurable_eq (α := K)] at this; exact this
-  exact hborel A hA' ε hε
+    · intro f _ hR; exact hunion f hR
+  exact ((hℛ A).1 (hborel A hA)).2 ε hε
 
 end Compact
 
@@ -344,19 +361,22 @@ theorem countable_generator [TopologicalSpace.SeparableSpace X] :
   -- `D ⊂ 𝒳`：可算稠密集合
   obtain ⟨D, hDc, hDd⟩ := TopologicalSpace.exists_countable_dense X
   -- `𝓤 := {B_q(z) | z ∈ D, q ∈ ℚ, q > 0}` は可算
-  let 𝒰 : Set (Set X) :=
-    (fun p : X × ℚ => Metric.ball p.1 (p.2 : ℝ)) '' (D ×ˢ {q : ℚ | 0 < q})
-  have h𝒰c : 𝒰.Countable := (hDc.prod (Set.to_countable _)).image _
+  let 𝒰 : Set (Set X) := {B | ∃ z q, z ∈ D ∧ (0 : ℚ) < q ∧ B = Metric.ball z (q : ℝ)}
+  have h𝒰c : 𝒰.Countable := by
+    refine ((hDc.prod (Set.to_countable {q : ℚ | 0 < q})).image
+      (fun p : X × ℚ => Metric.ball p.1 (p.2 : ℝ))).mono ?_
+    rintro B ⟨z, q, hz, hq, rfl⟩
+    exact ⟨(z, q), ⟨hz, hq⟩, rfl⟩
   -- `E`：`𝓤` の元の有限個の共通部分の全体
-  let E : Set (Set X) := (fun t => ⋂₀ t) '' {t | t.Finite ∧ t ⊆ 𝒰}
-  have hE𝒰 : ∀ B ∈ 𝒰, B ∈ E := fun B hB => ⟨{B}, ⟨finite_singleton B, by simpa using hB⟩, sInter_singleton B⟩
-  refine ⟨E, (Set.countable_ofPred_finite_subset h𝒰c).image _, ?_, ?_⟩
-  · -- `E` は π-系
-    refine ⟨⟨univ, ∅, ⟨finite_empty, empty_subset _⟩, sInter_empty⟩, ?_⟩
-    rintro _ ⟨t, ⟨ht, ht𝒰⟩, rfl⟩ _ ⟨t', ⟨ht', ht'𝒰⟩, rfl⟩
-    exact ⟨t ∪ t', ⟨ht.union ht', union_subset ht𝒰 ht'𝒰⟩, sInter_union t t'⟩
-  apply le_antisymm
-  · -- 開集合は `𝓤` の元の可算合併
+  let E : Set (Set X) := {S | ∃ t : Set (Set X), t.Finite ∧ t ⊆ 𝒰 ∧ S = ⋂₀ t}
+  have hE𝒰 : ∀ B ∈ 𝒰, B ∈ E := fun B hB =>
+    ⟨{B}, finite_singleton B, by simpa using hB, (sInter_singleton B).symm⟩
+  have hEc : E.Countable := by
+    refine ((Set.countable_ofPred_finite_subset h𝒰c).image (fun t => ⋂₀ t)).mono ?_
+    rintro S ⟨t, ht, ht𝒰, rfl⟩
+    exact ⟨t, ⟨ht, ht𝒰⟩, rfl⟩
+  -- 開集合は `𝓤` の元の可算合併なので，`Borel(𝒳) ⊂ σ(E)`
+  have borel_le : (inferInstance : MeasurableSpace X) ≤ MeasurableSpace.generateFrom E := by
     rw [BorelSpace.measurable_eq (α := X)]
     refine MeasurableSpace.generateFrom_le fun U hU => ?_
     have hUeq : U = ⋃₀ {B ∈ 𝒰 | B ⊆ U} := by
@@ -366,7 +386,7 @@ theorem countable_generator [TopologicalSpace.SeparableSpace X] :
       obtain ⟨z, hzD, hxz⟩ := hDd.exists_dist_lt x (by positivity : 0 < r / 3)
       obtain ⟨q, hq1, hq2⟩ := exists_rat_btwn (show r / 3 < 2 * r / 3 by linarith)
       have hq0 : (0 : ℝ) < q := by linarith
-      refine ⟨Metric.ball z q, ⟨⟨(z, q), ⟨hzD, by exact_mod_cast hq0⟩, rfl⟩, ?_⟩, ?_⟩
+      refine ⟨Metric.ball z q, ⟨⟨z, q, hzD, by exact_mod_cast hq0, rfl⟩, ?_⟩, ?_⟩
       · intro y hy
         apply hrU
         rw [Metric.mem_ball] at hy ⊢
@@ -375,12 +395,19 @@ theorem countable_generator [TopologicalSpace.SeparableSpace X] :
     rw [hUeq]
     exact MeasurableSet.sUnion (h𝒰c.mono fun B hB => hB.1)
       fun B hB => MeasurableSpace.measurableSet_generateFrom (hE𝒰 B hB.1)
-  · -- `E` の元は開球の有限個の共通部分なので Borel 集合
+  -- `E` の元は開球の有限個の共通部分なので Borel 集合
+  have le_borel : MeasurableSpace.generateFrom E ≤ (inferInstance : MeasurableSpace X) := by
     refine MeasurableSpace.generateFrom_le ?_
-    rintro _ ⟨t, ⟨ht, ht𝒰⟩, rfl⟩
+    rintro _ ⟨t, ht, ht𝒰, rfl⟩
     refine MeasurableSet.sInter ht.countable fun B hB => ?_
-    obtain ⟨p, -, rfl⟩ := ht𝒰 hB
+    obtain ⟨z, q, -, -, rfl⟩ := ht𝒰 hB
     exact Metric.isOpen_ball.measurableSet
+  -- `E` は π-系
+  have hEpi : IsPiSystemTex E := by
+    refine ⟨⟨univ, ∅, finite_empty, empty_subset _, sInter_empty.symm⟩, ?_⟩
+    rintro _ ⟨t, ht, ht𝒰, rfl⟩ _ ⟨t', ht', ht'𝒰, rfl⟩
+    exact ⟨t ∪ t', ht.union ht', union_subset ht𝒰 ht'𝒰, (sInter_union t t').symm⟩
+  exact ⟨E, hEc, hEpi, le_antisymm borel_le le_borel⟩
 
 /-- **[tex: rem:meas-subspace-borel]** 閉部分空間 `K` の Borel 集合は，`𝒳` の Borel 集合で `K` に含まれるものと一致する。
 （`K` 上の Borel σ-代数は部分距離空間としての Borel σ-代数で，Mathlib では部分型の可測空間構造である。） -/
@@ -432,31 +459,31 @@ theorem kernel_composition {X Y Z : Type*}
         γ (A ×ˢ B ×ˢ C) = ∫⁻ y in B, lam y A * sig y C ∂ν := by
   classical
   -- 矩形集合の族
-  let Rect : Set (Set (X × Y × Z)) := {S | ∃ A B C, MeasurableSet A ∧ MeasurableSet B ∧
+  let 𝒮 : Set (Set (X × Y × Z)) := {S | ∃ A B C, MeasurableSet A ∧ MeasurableSet B ∧
     MeasurableSet C ∧ S = A ×ˢ B ×ˢ C}
-  have hRpi : IsPiSystemTex Rect := by
+  have hRpi : IsPiSystemTex 𝒮 := by
     refine ⟨⟨univ ×ˢ univ ×ˢ univ, univ, univ, univ, .univ, .univ, .univ, rfl⟩, ?_⟩
     rintro _ ⟨A, B, C, hA, hB, hC, rfl⟩ _ ⟨A', B', C', hA', hB', hC', rfl⟩
     exact ⟨A ∩ A', B ∩ B', C ∩ C', hA.inter hA', hB.inter hB', hC.inter hC',
       by rw [prod_inter_prod, prod_inter_prod]⟩
   -- 注意 rem:meas-borel-product：矩形集合は `𝒳 × 𝒴 × 𝒵` の σ-代数を生成する
   have hgen : (inferInstance : MeasurableSpace (X × Y × Z)) =
-      MeasurableSpace.generateFrom Rect := rect3_generate
+      MeasurableSpace.generateFrom 𝒮 := rect3_generate
   -- 各 `λ_y, δ_y, σ_y` は確率測度（したがって有限測度）
-  have hfin : ∀ y, SigmaFinite (lam y) ∧ SigmaFinite (Measure.dirac y) ∧ SigmaFinite (sig y) :=
+  have _hfin : ∀ y, SigmaFinite (lam y) ∧ SigmaFinite (Measure.dirac y) ∧ SigmaFinite (sig y) :=
     fun y => ⟨@IsFiniteMeasure.toSigmaFinite _ _ _ (by haveI := hlam y; infer_instance),
       @IsFiniteMeasure.toSigmaFinite _ _ _ inferInstance,
       @IsFiniteMeasure.toSigmaFinite _ _ _ (by haveI := hsig y; infer_instance)⟩
   -- `η_y := λ_y ⊗ δ_y ⊗ σ_y`
   let η : Y → Measure (X × Y × Z) := fun y => (lam y).prod ((Measure.dirac y).prod (sig y))
   have hηprob : ∀ y, IsProbabilityMeasure (η y) := fun y => by
-    haveI := hlam y; haveI := hsig y; haveI := (hfin y).1; haveI := (hfin y).2.1; haveI := (hfin y).2.2; dsimp only [η]; infer_instance
+    haveI := hlam y; haveI := hsig y; haveI := (_hfin y).1; haveI := (_hfin y).2.1; haveI := (_hfin y).2.2; dsimp only [η]; infer_instance
   have hηuniv : ∀ y, η y univ = 1 := fun y => (hηprob y).measure_univ
   -- 矩形上で `η_y(A × B × C) = λ_y(A) 1_B(y) σ_y(C)`
   have hηrect : ∀ y A B C, MeasurableSet A → MeasurableSet B → MeasurableSet C →
       η y (A ×ˢ B ×ˢ C) = lam y A * (B.indicator 1 y * sig y C) := by
     intro y A B C hA hB hC
-    haveI := hlam y; haveI := hsig y; haveI := (hfin y).1; haveI := (hfin y).2.1; haveI := (hfin y).2.2
+    haveI := hlam y; haveI := hsig y; haveI := (_hfin y).1; haveI := (_hfin y).2.1; haveI := (_hfin y).2.2
     dsimp only [η]
     rw [Measure.prod_prod, Measure.prod_prod, (dirac_spec y).2 B hB]
   -- `y ↦ η_y(D)` が可測となる `D` の全体は λ-系
@@ -477,7 +504,7 @@ theorem kernel_composition {X Y Z : Type*}
       simp only [this, ENNReal.tsum_eq_iSup_nat]
       exact Measurable.iSup fun N => Finset.measurable_sum _ fun n _ => (hA n).2
   -- 矩形 `D = A × B × C` では `η_y(D) = λ_y(A) 1_B(y) σ_y(C)` は `y` の可測関数
-  have hRD : Rect ⊆ 𝒟 := by
+  have hRD : 𝒮 ⊆ 𝒟 := by
     rintro _ ⟨A, B, C, hA, hB, hC, rfl⟩
     refine ⟨hA.prod (hB.prod hC), ?_⟩
     have : (fun y => η y (A ×ˢ B ×ˢ C)) = fun y => lam y A * (B.indicator 1 y * sig y C) :=
@@ -487,17 +514,16 @@ theorem kernel_composition {X Y Z : Type*}
   -- Dynkin の定理（定理 thm:meas-pi-lambda）：すべての可測集合 `D` で可測
   have hmeas : ∀ D, MeasurableSet D → Measurable fun y => η y D := by
     intro D hD
-    have hD' : MeasurableSet[MeasurableSpace.generateFrom Rect] D := by rw [← hgen]; exact hD
-    exact (pi_lambda Rect 𝒟 hRpi h𝒟 hRD D hD').2
+    have hD' : MeasurableSet[MeasurableSpace.generateFrom 𝒮] D := by rw [← hgen]; exact hD
+    exact (pi_lambda 𝒮 𝒟 hRpi h𝒟 hRD D hD').2
   -- `γ(D) := ∫ η_y(D) dν(y)`。単調収束定理（項別積分）から可算加法性が従う
-  let γ : Measure (X × Y × Z) := Measure.ofMeasurable (fun D _ => ∫⁻ y, η y D ∂ν)
-    (by simp) (by
+  obtain ⟨γ, hγ⟩ : ∃ γ : Measure (X × Y × Z), ∀ D, MeasurableSet D → γ D = ∫⁻ y, η y D ∂ν :=
+    ⟨Measure.ofMeasurable (fun D _ => ∫⁻ y, η y D ∂ν) (by simp) (by
       intro f hf hdisj
       have : ∀ y, η y (⋃ i, f i) = ∑' i, η y (f i) := fun y => measure_iUnion hdisj hf
       simp only [this]
-      exact lintegral_tsum fun n => (hmeas _ (hf n)).aemeasurable)
-  have hγ : ∀ D, MeasurableSet D → γ D = ∫⁻ y, η y D ∂ν := fun D hD =>
-    Measure.ofMeasurable_apply D hD
+      exact lintegral_tsum fun n => (hmeas _ (hf n)).aemeasurable),
+    fun D hD => Measure.ofMeasurable_apply D hD⟩
   -- 全質量は `1`
   have hγprob : IsProbabilityMeasure γ := ⟨by rw [hγ _ .univ]; simp [hηuniv]⟩
   -- 矩形上の値 `γ(A × B × C) = ∫_B λ_y(A) σ_y(C) dν(y)`
@@ -511,7 +537,7 @@ theorem kernel_composition {X Y Z : Type*}
   refine ⟨γ, ⟨hγprob, hγrect⟩, ?_⟩
   -- 一意性：矩形上の値と有限測度の一致定理（定理 thm:meas-uniqueness）
   rintro γ' ⟨hγ'prob, hγ'rect⟩
-  exact measure_eq_of_piSystem Rect hgen hRpi γ' γ (by simp [measure_univ])
+  exact measure_eq_of_piSystem 𝒮 hgen hRpi γ' γ (by simp [measure_univ])
     (by rintro _ ⟨A, B, C, hA, hB, hC, rfl⟩; rw [hγ'rect A B C hA hB hC, hγrect A B C hA hB hC])
 
 end Wasserstein

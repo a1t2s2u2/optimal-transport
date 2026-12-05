@@ -88,30 +88,39 @@ theorem closed_approx {F : Set X} (hFne : F.Nonempty) (hF : IsClosed F) :
     (∀ x, Tendsto (fun k : ℕ => max (1 - k * distToSet x F) 0) atTop
       (𝓝 (indicatorOne F x))) := by
   obtain ⟨_, hcont, hzero⟩ := distToSet_spec hFne
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · -- tex: 連続性は補題 lem:meas-distance-to-set の 1 から従う
-    intro k
-    exact (continuous_const.sub (continuous_const.mul hcont)).max continuous_const
-  · intro k x
+  -- tex: 連続性は補題 lem:meas-distance-to-set の 2 から従う
+  have continuity : ∀ k : ℕ, Continuous (fun x => max (1 - k * distToSet x F) 0) := fun k =>
+    (continuous_const.sub (continuous_const.mul hcont)).max continuous_const
+  have bounds : ∀ k : ℕ, ∀ x, 0 ≤ max (1 - k * distToSet x F) 0 ∧ max (1 - k * distToSet x F) 0 ≤ 1 := by
+    intro k x
     have := distToSet_nonneg (x := x) hFne
     refine ⟨le_max_right _ _, max_le ?_ zero_le_one⟩
     have : 0 ≤ (k : ℝ) * distToSet x F := mul_nonneg k.cast_nonneg this
     linarith
-  · -- tex: k について単調減少であることは定義から明らか
+  -- tex: k について単調減少であることは定義から明らか
+  have decreasing : ∀ x, Antitone (fun k : ℕ => max (1 - k * distToSet x F) 0) := by
     intro x k l hkl
     have hd := distToSet_nonneg (x := x) hFne
     have : (k : ℝ) * distToSet x F ≤ l * distToSet x F :=
       mul_le_mul_of_nonneg_right (by exact_mod_cast hkl) hd
     exact max_le_max (by linarith) le_rfl
-  · intro x
+  -- tex: x ∈ F なら φ_k(x) = 1
+  have on_F : ∀ x ∈ F, ∀ k : ℕ, max (1 - k * distToSet x F) 0 = 1 := by
+    intro x hx k
+    have h0 : distToSet x F = 0 := (hzero hF x).2 hx
+    simp [h0]
+  -- tex: x ∉ F なら 3 より d(x,F) > 0
+  have off_F : ∀ x, x ∉ F → 0 < distToSet x F := fun x hx =>
+    lt_of_le_of_ne (distToSet_nonneg hFne) (fun h => hx ((hzero hF x).1 h.symm))
+  have limit : ∀ x, Tendsto (fun k : ℕ => max (1 - k * distToSet x F) 0) atTop
+      (𝓝 (indicatorOne F x)) := by
+    intro x
     by_cases hx : x ∈ F
-    · -- tex: x ∈ F なら φ_k(x) = 1
-      have h0 : distToSet x F = 0 := (hzero hF x).2 hx
-      simp only [h0, mul_zero, sub_zero, indicatorOne, Set.indicator_of_mem hx]
-      simp
-    · -- tex: x ∉ F なら 2 より d(x,F) > 0 なので，k が十分大きければ φ_k(x) = 0
-      have hpos : 0 < distToSet x F :=
-        lt_of_le_of_ne (distToSet_nonneg hFne) (fun h => hx ((hzero hF x).1 h.symm))
+    · rw [indicatorOne, Set.indicator_of_mem hx]
+      simp only [on_F x hx]
+      exact tendsto_const_nhds
+    · -- k が十分大きければ φ_k(x) = 0
+      have hpos := off_F x hx
       rw [indicatorOne, Set.indicator_of_notMem hx]
       obtain ⟨N, hN⟩ := exists_nat_ge (1 / distToSet x F)
       refine tendsto_const_nhds.congr' ?_
@@ -121,5 +130,6 @@ theorem closed_approx {F : Set X} (hFne : F.Nonempty) (hF : IsClosed F) :
         rw [div_le_iff₀ hpos] at h1
         linarith
       exact (max_eq_right (by linarith)).symm
+  exact ⟨continuity, bounds, decreasing, limit⟩
 
 end Wasserstein

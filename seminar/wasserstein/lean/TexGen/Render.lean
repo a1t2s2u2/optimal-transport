@@ -40,6 +40,7 @@ partial def texName (n : Name) : String :=
     ("ρ", "\\rho"), ("γ", "\\gamma"), ("ε", "\\varepsilon"), ("δ", "\\delta"), ("φ", "\\varphi"), ("ω", "\\omega"), ("ψ", "\\psi"),
     ("lam", "\\lambda"), ("x₀", "x_0"),
     ("𝒞", "\\mathcal{C}"), ("𝒟", "\\mathcal{D}"), ("ℱ", "\\mathcal{F}"), ("ℰ", "\\mathcal{E}"),
+    ("ℛ", "\\mathcal{R}"), ("𝒮", "\\mathcal{S}"), ("𝒰", "\\mathcal{U}"),
     ("sig", "\\sigma"), ("ip", "(\\cdot,\\cdot)")]
   -- 末尾の添字の数字が 2 桁以上なら `T₁₃` → `T_{13}`
   let subs := "₀₁₂₃₄₅₆₇₈₉".toList
@@ -183,6 +184,13 @@ def sigmaOf (α inst : Expr) : M String := do
     match inst.appArg! with
     | .fvar id => return s!"\\sigma({texName (← id.getDecl).userName})"
     | _ => fail "生成する集合族が変数でない"
+  -- 仮定 `m = generateFrom 𝒞` があれば `σ(𝒞)`
+  if inst.isFVar then
+    for d in ← getLCtx do
+      if let (``Eq, #[_, l, r]) := d.type.getAppFnArgs then
+        if l == inst && r.isAppOf ``MeasurableSpace.generateFrom then
+          if let .fvar id := r.appArg! then
+            return s!"\\sigma({texName (← id.getDecl).userName})"
   sigma α
 
 /-- `t` が明らかに非負か（`ENNReal.ofReal t` を `t` と書いてよいか）。 -/
@@ -223,6 +231,16 @@ def nonnegFn? (t : Expr) : Option Expr :=
 `∀ y, 0 ≤ s y` の形で（再帰的に）非負と分かるなら真（`L(φ_{n,x})` の非負性など）。 -/
 partial def nonnegByHyps (t : Expr) (depth : Nat := 2) : MetaM Bool := do
   if depth == 0 then return false
+  -- `c - r` は仮定 `∀ xs, r ≤ c` があれば非負
+  if let (``HSub.hSub, #[_, _, _, _, c, r]) := t.getAppFnArgs then
+    for d in ← getLCtx do
+      if d.isImplementationDetail then continue
+      let ty ← instantiateMVars d.type
+      let ok ← withNewMCtxDepth do
+        let (_, _, concl) ← forallMetaTelescopeReducing ty
+        let (``LE.le, #[_, _, r', c']) := concl.getAppFnArgs | return false
+        return (← isDefEq r' r) && (← isDefEq c' c)
+      if ok then return true
   for d in ← getLCtx do
     if d.isImplementationDetail then continue
     let ty ← instantiateMVars d.type
@@ -369,7 +387,8 @@ partial def math (e : Expr) : M String := do
     if e.getAppNumArgs == 2 then
       let t ← whnfR (← fid.getType)
       -- 値が関数型でない（`C(K,ℝ)` など束ねた関数）なら二重添字 `ψ_{n,x}`
-      if (← isSeqType t) && (← whnfR (← inferType e)).isAppOf ``ContinuousMap then
+      if (← isSeqType t) && ((← whnfR (← inferType e)).isAppOf ``ContinuousMap ||
+          (← whnfR (← inferType e)).isAppOf ``Set || (← whnfR (← inferType e)).isForall) then
         let args := e.getAppArgs
         return s!"{texName (← fid.getDecl).userName}_\{{← math args[0]!},{← math args[1]!}}"
       -- 測度の列の族 `lamn n y` は `λ^{(n)}_y`
@@ -387,6 +406,10 @@ partial def math (e : Expr) : M String := do
     if e.getAppNumArgs == 2 then
       let args := e.getAppArgs
       return s!"{texName (← fid.getDecl).userName}_\{{← math args[0]!}}({← math args[1]!})"
+    -- 三変数 `ψ n c x` は `ψ_{n,c}(x)`
+    if e.getAppNumArgs == 3 then
+      let args := e.getAppArgs
+      return s!"{texName (← fid.getDecl).userName}_\{{← math args[0]!},{← math args[1]!}}({← math args[2]!})"
     fail s!"変数の多変数適用 {← ppExpr e}"
   match e.getAppFnArgs with
   | (``OfNat.ofNat, #[_, n, _]) => math n
@@ -417,9 +440,28 @@ partial def math (e : Expr) : M String := do
     withLocalDeclD n ty fun i => do
       let (``Finset.range, #[m]) := S.getAppFnArgs |
         return s!"\\sum_\{{texName n}\\in {← math S}}{← atom (body.instantiate1 i) 2}"
-      return s!"\\sum_\{{texName n}=0}^\{{← math m}-1}{← math (body.instantiate1 i)}"
+      return s!"\\sum_\{{texName n}=0}^\{{← math m}-1}{← atom (body.instantiate1 i) 2}"
+  | (``MeasureTheory.eLpNorm, args) =>
+    let n := args.size
+    return s!"\\norm\{{← math args[n-3]!}}_\{L^\{{← math args[n-2]!}}({← math args[n-1]!})}"
+  | (``MeasureTheory.MemLp, args) =>
+    let n := args.size
+    return s!"{← math args[n-3]!}\\in L^\{{← math args[n-2]!}}({← math args[n-1]!})"
+  | (``InfSet.sInf, #[_, _, S]) =>
+    -- `sInf (f '' C)` は `\\inf_{u ∈ C} f(u)`
+    let (``Set.image, #[α, _, f, C]) := S.getAppFnArgs | return s!"\\inf {← math S}"
+    withLocalDeclD `u α fun u => do
+      return s!"\\inf_\{{← math u}\\in {← math C}}{← math (f.beta #[u]).headBeta}"
+  | (``Set.sInter, #[α, S]) =>
+    withLocalDeclD `B α fun B => do return s!"\\bigcap_\{{← math B}\\in {← math S}}{← math B}"
+  | (``Set.sUnion, #[α, S]) =>
+    withLocalDeclD `B α fun B => do return s!"\\bigcup_\{{← math B}\\in {← math S}}{← math B}"
   | (``Set.univ, #[α]) => space α
   | (``Metric.ball, #[_, _, x, r]) => return s!"B_\{{← math r}}({← math x})"
+  | (``Metric.closedBall, #[α, _, x, r]) =>
+    return s!"\\\{y\\in {← space α}\\mid d(y,{← math x})\\leq {← math r}\\}"
+  | (``Finset.range, #[m]) => return s!"\\\{0,\\dots,{← math m}-1\\}"
+  | (``Set.iInter, #[_, _, f]) => bigOp "\\bigcap" e f
   | (``Disjoint, #[_, _, _, a, b]) => return s!"{← math a}\\cap {← math b}=\\emptyset"
   | (``Ne, #[_, a, b]) => return s!"{← math a}\\neq {← math b}"
   | (``Set.range, #[_, ι, f]) =>
@@ -460,7 +502,9 @@ partial def math (e : Expr) : M String := do
     if let .lam _ _ c _ := f then
       if !c.hasLooseBVars && !isConstOne f then
         return s!"{← atom c 2}\\,\\mathbf\{1}_\{{← math A}}({← math x})"
-    unless isConstOne f do fail s!"値が 1 でない指示関数 {← ppExpr e}"
+    -- 一般の関数 `f(x) 𝟏_A(x)`
+    unless isConstOne f do
+      return s!"{← atom (f.beta #[x]).headBeta 2}\\,\\mathbf\{1}_\{{← math A}}({← math x})"
     return s!"\\mathbf\{1}_\{{← math A}}({← math x})"
   | (`Wasserstein.indicatorOne, args) =>
     -- 引数が集合だけなら関数 `𝟏_A`，点まで与えれば値 `𝟏_A(x)`
@@ -508,7 +552,11 @@ partial def math (e : Expr) : M String := do
     -- 右結合の直積 `A × (B × C)` は `A × B × C` と書く
     let r ← if b.isAppOf ``SProd.sprod then math b else setAtom b
     return s!"{← setAtom a}\\times {r}"
-  | (``HPow.hPow, #[_, _, _, _, a, b]) => return s!"{← atom a}^\{{← math b}}"
+  | (``HPow.hPow, #[_, _, _, _, a, b]) =>
+    -- `2⁻¹ ^ N` は `2^{-N}`
+    if let (``Inv.inv, #[_, _, c]) := a.getAppFnArgs then
+      return s!"{← atom c}^\{-{← atom b 2}}"
+    return s!"{← atom a}^\{{← math b}}"
   | (``HDiv.hDiv, #[_, _, _, _, a, b]) => return s!"{← atom a 2}/{← atom b 3}"
   | (``HMul.hMul, #[_, _, _, _, a, b]) => return s!"{← atom a 2}\\,{← atom b 2}"
   | (``HAdd.hAdd, #[_, _, _, _, a, b]) => return s!"{← math a}+{← math b}"
@@ -519,6 +567,7 @@ partial def math (e : Expr) : M String := do
   | (``LE.le, #[α, _, a, b]) =>
     -- 集合の `≤`（`⊆` を簡約したもの）は包含
     if (← whnfR α).isAppOf ``Set then return s!"{← math a}\\subset {← math b}"
+    if (← whnfR α).isAppOf ``MeasurableSpace then return s!"{← sigmaTex a}\\subset {← sigmaTex b}"
     return s!"{← math a}\\leq {← math b}"
   | (``LT.lt, #[_, _, a, b]) =>
     if isZeroLit a then return s!"{← math b}>0"
@@ -631,6 +680,7 @@ partial def atom (e : Expr) (lvl : Nat := 4) : M String := do
     | some ``HAdd.hAdd | some ``HSub.hSub => 1
     | some ``HMul.hMul | some ``HDiv.hDiv | some ``HSMul.hSMul | some ``Neg.neg => 2
     | some ``HPow.hPow => 3
+    | some ``tsum | some ``Finset.sum => 2
     | some ``MeasureTheory.Measure.map | some ``MeasureTheory.Measure.prod | some ``Function.comp => 0
     | _ => 5
   if hasInt s && (lvl ≥ 3 || prec < lvl) then return s!"\\biggl({s}\\biggr)"
@@ -722,25 +772,43 @@ partial def bigOp (op : String) (whole f : Expr) : M String := do
         let f' := body.getAppArgs.back!
         go f' subs
       else
-        return s!"{op}_\{{",".intercalate subs.toList}}{← math body}"
+        let b ← if op == "\\sum" then atom body 2 else math body
+        return s!"{op}_\{{",".intercalate subs.toList}}{b}"
   go f #[]
 
 /-- 内包表記 `{z | ∃ x, z = e x}` を `\{e(x) \mid x ∈ 𝒳\}` に，`{z | P z}` を `\{z ∈ T \mid P\}` にする。 -/
 partial def setBuilder (ty p : Expr) : M String := do
   let .lam n _ body _ := p | fail "内包表記の中身が λ 式でない"
+  -- 条件：述語は文字で書く
+  let condTex (c : Expr) : M String := do
+    match c.getAppFnArgs with
+    | (``IsClosed, #[_, _, F]) => return s!"{← math F}\\text\{ は閉集合}"
+    | (``Set.Finite, #[_, t]) => return s!"{← math t}\\text\{ は有限集合}"
+    | (``Measurable, args) => return s!"{← math args.back!}\\text\{ は可測}"
+    | _ => math c
   withLocalDeclD n ty fun z => do
     let body := body.instantiate1 z
     -- `{S | ∃ A B, P A ∧ Q B ∧ S = A ×ˢ B}` は `\{A × B \mid A ∈ …, B ∈ …\}`
-    if let (``Exists, #[_, .lam _ _ (.app (.app (.const ``Exists _) _) _) _]) := body.getAppFnArgs then
-      let rec peel (e : Expr) (k : Expr → M String) : M String :=
+    let multi := match body.getAppFnArgs with
+      | (``Exists, #[_, .lam _ _ (.app (.app (.const ``Exists _) _) _) _]) => true
+      | (``Exists, #[_, .lam _ _ b _]) => b.isAppOf ``And
+      | _ => false
+    if multi then
+      let rec peel (e : Expr) (xs : Array Expr) (k : Array Expr → Expr → M String) : M String :=
         match e.getAppFnArgs with
-        | (``Exists, #[α, .lam m _ q _]) => withLocalDeclD m α fun x => peel (q.instantiate1 x) k
-        | _ => k e
-      return ← peel body fun inner => do
+        | (``Exists, #[α, .lam m _ q _]) => withLocalDeclD m α fun x => peel (q.instantiate1 x) (xs.push x) k
+        | _ => k xs e
+      return ← peel body #[] fun xs inner => do
         let cs := conjuncts inner
         let (``Eq, #[_, l, r]) := cs.back!.getAppFnArgs | fail "内包表記の最後が等式でない"
         unless l == z do fail "内包表記の等式の左辺が元でない"
-        let conds ← (cs.extract 0 (cs.size - 1)).mapM math
+        -- 数の型の束縛変数は `q ∈ ℚ` と書く
+        let mut nums : Array String := #[]
+        for x in xs do
+          let t ← whnfR (← inferType x)
+          if t.isConstOf ``Rat || t.isConstOf ``Nat || t.isConstOf ``Int || t.isConstOf ``Real then
+            nums := nums.push s!"{← math x}\\in {← space t}"
+        let conds := nums ++ (← (cs.extract 0 (cs.size - 1)).mapM condTex)
         return s!"\\\{{← math r}\\mid {",\\,".intercalate conds.toList}\\}"
     if let (``Exists, #[α, .lam m _ q _]) := body.getAppFnArgs then
       let ok ← withLocalDeclD m α fun x => do
@@ -749,7 +817,23 @@ partial def setBuilder (ty p : Expr) : M String := do
           if l == z then return some s!"\\\{{← math r}\\mid {texName m}\\in {← space α}\\}"
         return none
       if let some s := ok then return s
-    return s!"\\\{{texName n}\\in {← space ty}\\mid {← math body}\\}"
+    -- 部分集合の族 `{A | …}` の元は `A ⊂ Ω` と書く
+    let elem ← try pure s!"{texName n}\\in {← space ty}" catch _ => do
+      let (``Set, #[α]) := (← whnfR ty).getAppFnArgs | fail "内包表記の元の型"
+      pure s!"{texName n}\\subset {← space α}"
+    let mut cs := conjuncts body
+    let mut elem := elem
+    -- 先頭の `MeasurableSet A` は元の述べ方に吸収する（`{A ∈ σ(𝒞) | …}`）
+    if let (``MeasurableSet, #[α, inst, A]) := cs[0]!.getAppFnArgs then
+      if A == z && cs.size > 1 then
+        elem := s!"{texName n}\\in {← sigmaOf α inst}"
+        cs := cs.extract 1 cs.size
+    if let (``Membership.mem, #[_, _, _, S, A]) := cs[0]!.getAppFnArgs then
+      if A == z && cs.size > 1 && !S.containsFVar z.fvarId! then
+        elem := s!"{texName n}\\in {← math S}"
+        cs := cs.extract 1 cs.size
+    let conds ← cs.mapM condTex
+    return s!"\\\{{elem}\\mid {",\\,".intercalate conds.toList}\\}"
 
 end
 
@@ -1066,6 +1150,15 @@ partial def prop (e : Expr) (top := false) : M String := do
   | (``StrictMono, #[_, _, _, _, f]) => return s!"${← math f}$ は狭義単調増加"
   | (``IsCompact, #[_, _, K]) => return s!"${← math K}$ は compact"
   | (``IsClosed, #[_, _, F]) => return s!"${← math F}$ は閉集合"
+  | (``CauchySeq, args) =>
+    let u := args.back!
+    withLocalDeclD `n (mkConst ``Nat) fun n => do
+      return s!"$({← math (mkApp u n)})_\{n\\in\\N}$ は Cauchy 列"
+  | (``Summable, args) =>
+    let some f := args.find? (·.isLambda) | fail "級数の項が λ 式でない"
+    let .lam n ty body _ := f | fail "級数の項が λ 式でない"
+    withLocalDeclD n ty fun k => do
+      return s!"級数 $\\sum_\{{texName n}\\in \\N}{← atom (body.instantiate1 k) 2}$ は収束する"
   | (``MonotoneOn, args) => return s!"${← math args[args.size - 2]!}$ は ${← math args.back!}$ 上で単調増加"
   | (``ContinuousOn, args) => return s!"${← math args[args.size - 2]!}$ は ${← math args.back!}$ 上で連続"
   | (``ConvexOn, args) => return s!"${← math args.back!}$ は ${← math args[args.size - 2]!}$ 上で凸"
@@ -1626,7 +1719,7 @@ def hypText (h : Hyp) : String :=
 /-- 文末。述語（「は tight」「は Borel 可測」）で終わるなら「である」を補う。 -/
 def finish (c : String) : String :=
   if c.endsWith "\\end{enumerate}" then ""
-  else if c.endsWith "成り立つ" || c.back == '$' then "．"
+  else if c.endsWith "成り立つ" || c.endsWith "する" || c.back == '$' then "．"
   else if endsAscii c then " である．"
   else "である．"
 

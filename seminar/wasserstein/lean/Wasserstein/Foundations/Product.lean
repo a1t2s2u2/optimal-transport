@@ -183,11 +183,13 @@ theorem borel_product [TopologicalSpace.SeparableSpace X] [TopologicalSpace.Sepa
     rw [← univ_prod, ← prod_univ] at *
     simpa [prod_inter_prod] using hfst.inter hsnd
   have heq : (inferInstance : MeasurableSpace (X × Y)) = borel (X × Y) := le_antisymm h2 h1
-  refine ⟨by rw [hgen, heq], heq, ?_⟩
   -- 矩形集合の族は `(A × B) ∩ (A' × B') = (A ∩ A') × (B ∩ B')` より π-系
-  refine ⟨⟨univ ×ˢ univ, univ, univ, MeasurableSet.univ, MeasurableSet.univ, rfl⟩, ?_⟩
-  rintro _ ⟨A, B, hA, hB, rfl⟩ _ ⟨A', B', hA', hB', rfl⟩
-  exact ⟨A ∩ A', B ∩ B', hA.inter hA', hB.inter hB', prod_inter_prod⟩
+  have rect_pi : IsPiSystemTex
+      {S : Set (X × Y) | ∃ A B, MeasurableSet A ∧ MeasurableSet B ∧ S = A ×ˢ B} := by
+    refine ⟨⟨univ ×ˢ univ, univ, univ, MeasurableSet.univ, MeasurableSet.univ, rfl⟩, ?_⟩
+    rintro _ ⟨A, B, hA, hB, rfl⟩ _ ⟨A', B', hA', hB', rfl⟩
+    exact ⟨A ∩ A', B ∩ B', hA.inter hA', hB.inter hB', prod_inter_prod⟩
+  exact ⟨by rw [hgen, heq], heq, rect_pi⟩
 
 /-- **[tex: lem:meas-marginal-integral]** 周辺積分公式（第1周辺分布）。 -/
 theorem marginal_integral_fst (π : Measure (X × Y)) [IsProbabilityMeasure π]

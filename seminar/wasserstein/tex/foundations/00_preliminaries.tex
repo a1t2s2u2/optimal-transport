@@ -305,10 +305,27 @@ compact 距離空間の可分性は，各 $n\geq1$ で半径 $1/n$ の有限個�
 
 \begin{proof}
   連続性は補題~\ref{lem:meas-distance-to-set}の2から従う．
-  $x\in F$ なら $\varphi_k(x)=1$ である．
-  $x\notin F$ なら補題~\ref{lem:meas-distance-to-set}の3より $d(x,F)>0$ なので，
-  $k$ が十分大きければ $\varphi_k(x)=0$ となる．
-  $k$ について単調減少であることは定義から明らかである．
+  % lean:begin Wasserstein.closed_approx/continuity
+  任意の $k\in \N$ に対して，$x\mapsto \max\{1-k\,d(x,F),0\}$ は連続である．
+  % lean:end
+  % lean:begin Wasserstein.closed_approx/bounds
+  任意の $k\in \N$，$x\in \mathcal{X}$ に対して，$0\leq \max\{1-k\,d(x,F),0\}\leq 1$．
+  % lean:end
+  定義から
+  % lean:begin Wasserstein.closed_approx/decreasing
+  任意の $x\in \mathcal{X}$ に対して，$(\max\{1-k\,d(x,F),0\})_{k\in\N}$ は単調減少である．
+  % lean:end
+  % lean:begin Wasserstein.closed_approx/on_F
+  任意の $x\in F$，$k\in \N$ に対して，$\max\{1-k\,d(x,F),0\}=1$．
+  % lean:end
+  補題~\ref{lem:meas-distance-to-set}の3より
+  % lean:begin Wasserstein.closed_approx/off_F
+  任意の $x\notin F$ に対して，$d(x,F)>0$．
+  % lean:end
+  したがって $F$ の外の点では $k$ が十分大きければ値は $0$ となるので
+  % lean:begin Wasserstein.closed_approx/limit
+  任意の $x\in \mathcal{X}$ に対して，$\max\{1-k\,d(x,F),0\}\to \mathbf{1}_{F}(x)\ (k\to\infty)$．
+  % lean:end
 \end{proof}
 
 \section{測度と可測関数}
@@ -431,10 +448,22 @@ $\mathcal{X}$ 上の Borel 確率測度全体を $\Prob(\mathcal{X})$ と書く�
 \end{theorem}
 
 \begin{proof}
-  $\mathcal{D}:=\{A\in\sigma(\mathcal{C})\mid\mu(A)=\nu(A)\}$ とおく．
-  全測度の一致から $\Omega\in\mathcal{D}$ であり，有限性より補集合についても一致する．
-  可算加法性より，互いに素な可算合併についても一致するので，$\mathcal{D}$ は $\lambda$-系である．
-  $\mathcal{C}\subset\mathcal{D}$ と Dynkin の定理（定理~\ref{thm:meas-pi-lambda}）から結論を得る．
+  % lean:begin Wasserstein.measure_eq_of_piSystem/D
+  \[
+    D:=\{A\in \sigma(\mathcal{C})\mid \mu(A)=\nu(A)\}
+  \]
+  と定める．
+  % lean:end
+  全測度の一致から全体集合は $D$ に属し，有限性より補集合についても一致する．
+  可算加法性より，互いに素な可算合併についても一致するので
+  % lean:begin Wasserstein.measure_eq_of_piSystem/hD
+  $D$ は $\lambda$-系である．
+  % lean:end
+  また
+  % lean:begin Wasserstein.measure_eq_of_piSystem/hCD
+  $\mathcal{C}\subset D$．
+  % lean:end
+  Dynkin の定理（定理~\ref{thm:meas-pi-lambda}）から結論を得る．
 \end{proof}
 
 \section{指示関数と a.e.}
@@ -523,40 +552,55 @@ $\mathcal{X}$ 上の Borel 確率測度全体を $\Prob(\mathcal{X})$ と書く�
 \end{theorem}
 
 \begin{proof}
-  $f$ は可測関数列の各点極限だから可測である
-  （注意~\ref{rem:meas-measurable-ops}）．
+  可測関数列の各点極限は可測なので（注意~\ref{rem:meas-measurable-ops}）
+  % lean:begin Wasserstein.bounded_convergence/hF
+  $F$ は可測である．
+  % lean:end
+  極限をとって
+  % lean:begin Wasserstein.bounded_convergence/hFM
+  任意の $x\in \Omega$ に対して，$\abs{F(x)}\leq M$．
+  % lean:end
+  % lean:begin Wasserstein.bounded_convergence/h2M
+  任意の $k\in \N$，$x\in \Omega$ に対して，$\abs{f_{k}(x)-F(x)}\leq 2\,M$．
+  % lean:end
+  % lean:begin Wasserstein.bounded_convergence/g
   \[
-    g_n(x) := \sup_{k \geq n} \abs{f_k(x) - f(x)}
+    g_{n}(x):=\sup_{j\in \N}\abs{f_{n+j}(x)-F(x)}\qquad(n\in \N,x\in \Omega)
   \]
-  とおく．$g_n$ は可算個の可測関数の sup だから可測
-  （注意~\ref{rem:meas-measurable-ops}）で非負であり，
-  $\abs{f_n - f} \leq g_n$ をみたす．
-  また $g_n$ は単調減少（$g_1 \geq g_2 \geq \cdots$）であり，
-  $f_n \to f$ の各点収束から $g_n(x) \to 0$（すべての $x$）である．
-  さらに $\abs{f_k} \leq M$ と $\abs{f} \leq M$ より $g_n \leq 2M$ である．
-
-  $h_n := 2M - g_n$ とおくと，$h_n$ は非負可測かつ単調増加で
-  $h_n \uparrow 2M$ である．
-  単調収束定理（定理~\ref{thm:meas-mct}）より
+  と定める．
+  % lean:end
+  $g_n$ は可算個の可測関数の上限なので（注意~\ref{rem:meas-measurable-ops}）
+  % lean:begin Wasserstein.bounded_convergence/hgm
+  任意の $n\in \N$ に対して，$g_{n}$ は可測である．
+  % lean:end
+  % lean:begin Wasserstein.bounded_convergence/hfg
+  任意の $n\in \N$，$x\in \Omega$ に対して，$\abs{f_{n}(x)-F(x)}\leq g_{n}(x)$．
+  % lean:end
+  % lean:begin Wasserstein.bounded_convergence/hganti
+  任意の $x\in \Omega$ に対して，$(g_{n}(x))_{n\in\N}$ は単調減少である．
+  % lean:end
+  % lean:begin Wasserstein.bounded_convergence/hg2M
+  任意の $n\in \N$，$x\in \Omega$ に対して，$g_{n}(x)\leq 2\,M$．
+  % lean:end
+  各点収束から
+  % lean:begin Wasserstein.bounded_convergence/hg0
+  任意の $x\in \Omega$ に対して，$g_{n}(x)\to 0\ (n\to\infty)$．
+  % lean:end
+  定数 $2\,M$ から $g_n$ を引いた関数は非負可測かつ単調増加なので，単調収束定理（定理~\ref{thm:meas-mct}）より
+  % lean:begin Wasserstein.bounded_convergence/hh
   \[
-    \int_{\mathcal{X}} h_n \, \d\mu
-    \;\uparrow\;
-    \int_{\mathcal{X}} 2M \, \d\mu
-    = 2M \, \mu(\mathcal{X}).
+    \int_{\Omega}(2\,M-g_{n}(x))\,\d \mu(x)\to \int_{\Omega}2\,M\,\d \mu(x)\ (n\to\infty)
   \]
-  $\mu(\mathcal{X}) < \infty$ だから
+  が成り立つ．
+  % lean:end
+  $\mu$ は有限測度なので
+  % lean:begin Wasserstein.bounded_convergence/hgt
   \[
-    \int_{\mathcal{X}} g_n \, \d\mu
-    = 2M \, \mu(\mathcal{X}) - \int_{\mathcal{X}} h_n \, \d\mu
-    \;\to\; 0.
+    \int_{\Omega}g_{n}(x)\,\d \mu(x)\to 0\ (n\to\infty)
   \]
-  $\abs{f_n - f} \leq g_n$ より
-  \[
-    \left\lvert\int_{\mathcal{X}} f_n \, \d\mu - \int_{\mathcal{X}} f \, \d\mu\right\rvert
-    \leq \int_{\mathcal{X}} \abs{f_n - f} \, \d\mu
-    \leq \int_{\mathcal{X}} g_n \, \d\mu
-    \to 0.  \qedhere
-  \]
+  が成り立つ．
+  % lean:end
+  積分と絶対値の評価より結論を得る．
 \end{proof}
 
 \section{確率測度の弱収束と tightness}
@@ -605,29 +649,37 @@ $\mathcal{X}$ 上の Borel 確率測度全体を $\Prob(\mathcal{X})$ と書く�
 \end{theorem}
 
 \begin{proof}
-  閉集合 $F\subset \mathcal{X}$ を任意に取る．$F=\emptyset$ のときは自明なので，
-  $F\neq\emptyset$ とする．各 $n\in\N$ に対し
+  閉集合 $F$ を任意に取る．
+  $F$ が空集合のときは自明なので，空でないとする．
+  補題~\ref{lem:meas-closed-approx}の関数を用いて
+  % lean:begin Wasserstein.eq_of_integral_Cb/hclosed/f
   \[
-    f_n(x):=\max\{1-n\,d(x,F),0\},
-    \qquad
-    d(x,F):=\inf_{y\in F}d(x,y)
+    f_{n}(x):=\max\{1-n\,d(x,F),0\}\qquad(n\in \N,x\in \mathcal{X})
   \]
-  とおく．距離の三角不等式より
-  $\abs{d(x,F)-d(y,F)}\leq d(x,y)$ だから，$f_n$ は連続であり，
-  $0\leq f_n\leq1$ である．したがって $f_n\in C_b(\mathcal{X})$ である．
-
-  $F$ が閉集合なので，$d(x,F)=0$ は $x\in F$ と同値である．
-  よって $f_n(x)\to\mathbf{1}_F(x)$ がすべての $x\in \mathcal{X}$ で成り立つ．
-  有界収束定理（定理~\ref{thm:meas-bounded-convergence}）と仮定より
+  と定める．
+  % lean:end
+  % lean:begin Wasserstein.eq_of_integral_Cb/hclosed/hCb
+  任意の $n\in \N$ に対して，$f_{n}\in C_b(\mathcal{X})$．
+  % lean:end
+  有界収束定理（定理~\ref{thm:meas-bounded-convergence}）より
+  % lean:begin Wasserstein.eq_of_integral_Cb/hclosed/hη
   \[
-    \eta(F)=\lim_{n\to\infty}\int f_n\,\d\eta
-    =\lim_{n\to\infty}\int f_n\,\d\rho
-    =\rho(F).
+    \int_{\mathcal{X}}f_{n}(x)\,\d \eta(x)\to \int_{\mathcal{X}}\mathbf{1}_{F}(x)\,\d \eta(x)\ (n\to\infty)
   \]
-  したがって $\eta,\rho$ はすべての閉集合上で一致する．
-  閉集合全体は $\Borel(\mathcal{X})$ を生成する $\pi$-系であり，
-  $\eta(\mathcal{X})=\rho(\mathcal{X})=1$ だから，一致定理
-  （定理~\ref{thm:meas-uniqueness}）より $\eta=\rho$ である．
+  が成り立つ．
+  % lean:end
+  $\rho$ についても同様であり，仮定より両者の積分は一致するので
+  % lean:begin Wasserstein.eq_of_integral_Cb/hclosed
+  任意の集合 $F\subset \mathcal{X}$ に対して，$F$ が閉集合ならば，$\eta(F)=\rho(F)$．
+  % lean:end
+  閉集合の全体については
+  % lean:begin Wasserstein.eq_of_integral_Cb/closed_pi
+  $\{F\subset \mathcal{X}\mid F\text{ は閉集合}\}$ は $\pi$-系である．
+  % lean:end
+  % lean:begin Wasserstein.eq_of_integral_Cb/closed_gen
+  $\Borel(\mathcal{X})=\sigma(\{F\subset \mathcal{X}\mid F\text{ は閉集合}\})$．
+  % lean:end
+  $\eta$，$\rho$ はともに確率測度なので，一致定理（定理~\ref{thm:meas-uniqueness}）より結論を得る．
 \end{proof}
 
 \begin{definition}{tight な確率測度族（Villani p.~43）}{meas-tight}
@@ -662,26 +714,61 @@ $\mathcal{X}$ 上の Borel 確率測度全体を $\Prob(\mathcal{X})$ と書く�
 \end{lemma}
 
 \begin{proof}
-  $\varepsilon>0$ と，可算稠密集合 $\{x_1,x_2,\ldots\}\subset\mathcal{X}$ を取る．
-  各 $n\geq1$ について $\mathcal{X}=\bigcup_{j\geq1}B_{1/n}(x_j)$ なので，
-  単調収束定理を有限合併の指示関数に用いると，ある $m_n$ で
+  正の数 $\varepsilon$ と，稠密な点列 $(x_j)$ を取る．
+  % lean:begin Wasserstein.single_tight/r
   \[
-    \mu\left(\bigcup_{j=1}^{m_n}B_{1/n}(x_j)\right)>1-\varepsilon2^{-n}
+    r_{n}:=1/(n+1)\qquad(n\in \N)
   \]
-  となる．閉集合
+  と定める．
+  % lean:end
+  % lean:begin Wasserstein.single_tight/δ
   \[
-    F_n:=\bigcup_{j=1}^{m_n}\{x\in\mathcal{X}\mid d(x,x_j)\leq1/n\},
-    \qquad K:=\bigcap_{n\geq1}F_n
+    \delta_{n}:=\varepsilon/2/2^{n}\qquad(n\in \N)
   \]
-  を取れば，可算劣加法性より $\mu(\mathcal{X}\setminus K)\leq\sum_n\varepsilon2^{-n}=\varepsilon$ である．
-
-  $K$ が compact であることを確かめる．$K$ 内の任意の点列から，
-  $F_1$ を構成する一つの閉球に含まれる部分列を選び，
-  さらに $F_2$ を構成する一つの閉球に含まれる部分列を選ぶ，という操作を続ける．
-  第 $n$ 段階の部分列は半径 $1/n$ の一つの閉球に含まれる．
-  各段階から元の添字が増加するように一項ずつ取ると，得られる点列の第 $n$ 項以降の
-  二点の距離は $2/n$ 以下なので Cauchy 列である．
-  $\mathcal{X}$ の完備性より収束し，$K$ は閉なので極限も $K$ に属する．
+  と定める．
+  % lean:end
+  % lean:begin Wasserstein.single_tight/B
+  \[
+    B_{n,m}:=\bigcup_{j\in \{0,\dots,m-1\}}B_{r_{n}}(x_{j})\qquad(n\in \N,m\in \N)
+  \]
+  と定める．
+  % lean:end
+  各 $n$ について開球の全体は空間を覆うので，単調収束定理を有限合併の指示関数に用いると
+  % lean:begin Wasserstein.single_tight/hBlim
+  任意の $n\in \N$ に対して，$\mu(B_{n,m})\to 1\ (m\to\infty)$．
+  % lean:end
+  したがって
+  % lean:begin Wasserstein.single_tight/hm
+  任意の $n\in \N$ に対して，ある $m\in \N$ が存在して，$1-\delta_{n}<\mu(B_{n,m})$．
+  % lean:end
+  このような $m$ を各 $n$ について一つ選び，閉球の有限合併を考える．
+  % lean:begin Wasserstein.single_tight/F
+  \[
+    F_{n}:=\bigcup_{j\in \{0,\dots,m(n)-1\}}\{y\in \mathcal{X}\mid d(y,x_{j})\leq r_{n}\}\qquad(n\in \N)
+  \]
+  と定める．
+  % lean:end
+  % lean:begin Wasserstein.single_tight/hFclosed
+  任意の $n\in \N$ に対して，$F_{n}$ は閉集合である．
+  % lean:end
+  % lean:begin Wasserstein.single_tight/K
+  \[
+    K:=\bigcap_{n\in \N}F_{n}
+  \]
+  と定める．
+  % lean:end
+  % lean:begin Wasserstein.single_tight/hFn
+  任意の $n\in \N$ に対して，$\mu(\mathcal{X}\setminus F_{n})\leq \delta_{n}$．
+  % lean:end
+  可算劣加法性と等比級数の和より
+  % lean:begin Wasserstein.single_tight/hKmass
+  $\mu(\mathcal{X}\setminus K)\leq \varepsilon$．
+  % lean:end
+  % lean:begin Wasserstein.single_tight/hKclosed
+  $K$ は閉集合である．
+  % lean:end
+  $K$ 内の任意の点列から，各 $F_n$ を構成する一つの閉球に含まれる部分列を順に選び，対角線論法で Cauchy 列を取り出せる．
+  $\mathcal{X}$ の完備性よりこれは収束し，$K$ は閉集合なので極限も $K$ に属する．
   したがって compact 性の点列による特徴付け（注意~\ref{rem:meas-compact-facts}）より $K$ は compact である．
 \end{proof}
 
@@ -803,56 +890,165 @@ $\norm{u+v}^2\leq(\norm{u}+\norm{v})^2$ であり，$\norm{\cdot}$ はノルム�
 \end{lemma}
 
 \begin{proof}
-  完備性を示せばよい．$(g_n)$ を $L^2(\pi)$ の Cauchy 列とする．
-  部分列 $(g_{n_k})$ を $\norm{g_{n_{k+1}}-g_{n_k}}_{L^2(\pi)}\leq2^{-k}$ となるように取り，
-  各項の可測な代表元を選ぶ．
+  完備性を示せばよい．
+  Cauchy 列 $(u_n)$ を取り，Cauchy 性から部分列を次のように取る．
+  % lean:begin Wasserstein.l2_complete/hsub
+  任意の $k\in \N$ に対して，$\norm{u_{\varphi(k+1)}-u_{\varphi(k)}}_{L^{2}(\pi)}\leq (1/2)^{k+1}$．
+  % lean:end
+  この部分列を $(G_k)$ と書き，各項の可測な代表元を選ぶ．
+  % lean:begin Wasserstein.l2_fast_tendsto/hfm
+  任意の $k\in \N$ に対して，$f_{k}$ は可測である．
+  % lean:end
+  % lean:begin Wasserstein.l2_fast_tendsto/hfe
+  任意の $k\in \N$ に対して，$G_{k}=f_{k}$ が $\pi$-a.e. に成り立つ．
+  % lean:end
+  % lean:begin Wasserstein.l2_fast_tendsto/hD
+  任意の $k\in \N$ に対して，$\norm{f_{k+1}-f_{k}}_{L^{2}(\pi)}\leq 2^{-(k+1)}$．
+  % lean:end
+  % lean:begin Wasserstein.l2_fast_tendsto/T
   \[
-    S_m:=\sum_{k=1}^m\abs{g_{n_{k+1}}-g_{n_k}},\qquad S:=\lim_m S_m
+    T_{N}(x):=\sum_{j\in \N}\abs{f_{N+j+1}(x)-f_{N+j}(x)}\qquad(N\in \N,x\in X)
   \]
-  とおくと，Minkowski の不等式より $\norm{S_m}_{L^2(\pi)}\leq\sum_{k=1}^m2^{-k}\leq1$ である．
-  $S_m^2\uparrow S^2$ に単調収束定理を用いて $\int_XS^2\,\d\pi\leq1$ を得るので，$S<\infty$ が $\pi$-a.e. に成り立つ．
-  したがって級数
+  と定める．
+  % lean:end
+  級数の末尾の部分和を考える．
+  % lean:begin Wasserstein.l2_tail_bound/S
   \[
-    g:=g_{n_1}+\sum_{k=1}^{\infty}(g_{n_{k+1}}-g_{n_k})
+    S_{m}(x):=\sum_{j=0}^{m-1}\abs{f_{N+j+1}(x)-f_{N+j}(x)}\qquad(m\in \N,x\in X)
   \]
-  は $\{S<\infty\}$ 上で絶対収束する．$\{S=\infty\}$ 上では $g=0$ と定めれば可測であり，
-  $\abs{g}\leq\abs{g_{n_1}}+S$ が $\pi$-a.e. に成り立つので $g\in L^2(\pi)$ である．
-  同じ Minkowski の不等式と単調収束定理を級数の末尾に用いると
+  と定める．
+  % lean:end
+  Minkowski の不等式より
+  % lean:begin Wasserstein.l2_tail_bound/hSbound
+  任意の $m\in \N$ に対して，$\norm{S_{m}}_{L^{2}(\pi)}\leq 2^{-N}$．
+  % lean:end
+  % lean:begin Wasserstein.l2_tail_bound/hlim
+  任意の $x\in X$ に対して，$S_{m}(x)\to \sum_{j\in \N}\abs{f_{N+j+1}(x)-f_{N+j}(x)}\ (m\to\infty)$．
+  % lean:end
+  単調収束定理より
+  % lean:begin Wasserstein.l2_tail_bound/hmct
   \[
-    \norm{g-g_{n_k}}_{L^2(\pi)}
-    \leq\left\|\sum_{j=k}^{\infty}\abs{g_{n_{j+1}}-g_{n_j}}\right\|_{L^2(\pi)}
-    \leq\sum_{j=k}^{\infty}2^{-j}=2^{1-k}\longrightarrow0.
+    \int_{X}S_{m}(x)^{2}\,\d \pi(x)\to \int_{X}(\sum_{j\in \N}\abs{f_{N+j+1}(x)-f_{N+j}(x)})^{2}\,\d \pi(x)\ (m\to\infty)
   \]
-  $(g_n)$ は Cauchy 列なので，三角不等式から全列も $g$ に収束する．
+  が成り立つ．
+  % lean:end
+  したがって
+  % lean:begin Wasserstein.l2_fast_tendsto/hTb
+  任意の $N\in \N$ に対して，$\norm{T_{N}}_{L^{2}(\pi)}\leq 2^{-N}$．
+  % lean:end
+  特に $T_0$ の二乗の積分は有限なので
+  % lean:begin Wasserstein.l2_fast_tendsto/hSfin
+  $\pi$-a.e. $x\in X$ に対して $T_{0}(x)<\infty$．
+  % lean:end
+  % lean:begin Wasserstein.l2_fast_tendsto/hsum
+  任意の $x\in X$ に対して，$T_{0}(x)<\infty$ ならば，級数 $\sum_{k\in \N}(f_{k+1}(x)-f_{k}(x))$ は収束する．
+  % lean:end
+  % lean:begin Wasserstein.l2_fast_tendsto/g
+  \[
+    g(x):=\begin{cases}f_{0}(x)+\sum_{k\in \N}(f_{k+1}(x)-f_{k}(x)),&T_{0}(x)<\infty,\\0,&\text{それ以外}\end{cases}\qquad(x\in X)
+  \]
+  と定める．
+  % lean:end
+  % lean:begin Wasserstein.l2_fast_tendsto/hlim
+  任意の $x\in X$ に対して，$T_{0}(x)<\infty$ ならば，$f_{n}(x)\to g(x)\ (n\to\infty)$．
+  % lean:end
+  % lean:begin Wasserstein.l2_fast_tendsto/hgm
+  $g$ は可測である．
+  % lean:end
+  % lean:begin Wasserstein.l2_fast_tendsto/hpt
+  任意の $N\in \N$ に対して，$\pi$-a.e. $x\in X$ に対して $\abs{g(x)-f_{N}(x)}\leq T_{N}(x)$．
+  % lean:end
+  % lean:begin Wasserstein.l2_fast_tendsto/hgN
+  任意の $N\in \N$ に対して，$\norm{g-f_{N}}_{L^{2}(\pi)}\leq 2^{-N}$．
+  % lean:end
+  % lean:begin Wasserstein.l2_fast_tendsto/hgL
+  $g\in L^{2}(\pi)$．
+  % lean:end
+  % lean:begin Wasserstein.l2_complete/hg
+  $u_{\varphi(k)}\to g\ (k\to\infty)$．
+  % lean:end
+  $(u_n)$ は Cauchy 列なので，三角不等式から全列も $g$ に収束する．
 \end{proof}
 
 \subsection{Riesz--Fréchet の表現定理の証明}
 
 \begin{proof}[定理~\ref{thm:rn-hilbert-riesz}の証明]
-  $L=0$ のときは $h=0$ とすればよい．以下 $L\neq0$ とする．
-  $C:=\{u\in\mathcal{H}\mid L(u)=1\}$ は空でなく，$L$ の連続性から閉集合である．
-  $d:=\inf_{u\in C}\norm{u}$ とおき，$u_n\in C$ を $\norm{u_n}\to d$ となるように取る．
-  $(u_n+u_m)/2\in C$ と中線定理から
+  まず存在を示す．
+  $L$ が恒等的に $0$ のときは $h$ を $0$ とすればよい．以下そうでないとする．
+  % lean:begin Wasserstein.hilbert_riesz/hex/hLc
+  $L$ は連続である．
+  % lean:end
+  % lean:begin Wasserstein.hilbert_riesz/hex/C
   \[
-    \norm{u_n-u_m}^2
-    =2\norm{u_n}^2+2\norm{u_m}^2-\norm{u_n+u_m}^2
-    \leq2\norm{u_n}^2+2\norm{u_m}^2-4d^2\longrightarrow0.
+    C:=\{u\in \mathcal{H}\mid L(u)=1\}
   \]
-  よって $(u_n)$ は Cauchy 列であり，完備性と $C$ の閉性より，ある $z\in C$ に収束する．
-  ノルムの連続性から $\norm{z}=d$ である．
-
-  $L(v)=0$ なら任意の $t\in\R$ について $z+tv\in C$ なので，最小性から
+  と定める．
+  % lean:end
+  $C$ は空でなく，$L$ の連続性から
+  % lean:begin Wasserstein.hilbert_riesz/hex/hCclosed
+  $C$ は閉集合である．
+  % lean:end
+  % lean:begin Wasserstein.hilbert_riesz/hex/d
   \[
-    0\leq\norm{z+tv}^2-\norm{z}^2
-    =2t(z,v)+t^2\norm{v}^2.
+    d:=\inf_{u\in C}\norm{u}
   \]
-  これがすべての $t$ で成り立つためには $(z,v)=0$ でなければならない．
-  任意の $u\in\mathcal{H}$ に対して $v:=u-L(u)z$ は $L(v)=0$ をみたすから
-  \[
-    (z,u)=L(u)\norm{z}^2.
-  \]
-  $L(z)=1$ より $z\neq0$ なので，$h:=z/\norm{z}^2$ とすれば所望の表示を得る．
-  二つの表示元 $h,h'$ があれば，$u=h-h'$ を代入して $\norm{h-h'}^2=0$ を得るため，一意でもある．
+  と定める．
+  % lean:end
+  % lean:begin Wasserstein.hilbert_riesz/hex/hd_le
+  任意の $u\in C$ に対して，$d\leq \norm{u}$．
+  % lean:end
+  下限の定義から，次をみたす点列 $(u_n)$ を取る．
+  % lean:begin Wasserstein.hilbert_riesz/hex/huC
+  任意の $n\in \N$ に対して，$u_{n}\in C$．
+  % lean:end
+  % lean:begin Wasserstein.hilbert_riesz/hex/hun
+  任意の $n\in \N$ に対して，$\norm{u_{n}}<d+1/(n+1)$．
+  % lean:end
+  $u_n$ と $u_m$ の中点も $C$ に属することと中線定理から
+  % lean:begin Wasserstein.hilbert_riesz/hex/hpar
+  任意の $n,m\in \N$ に対して，$\norm{u_{n}-u_{m}}^{2}\leq 2\,\norm{u_{n}}^{2}+2\,\norm{u_{m}}^{2}-4\,d^{2}$．
+  % lean:end
+  右辺は $n$，$m$ が大きくなると $0$ に近づくので
+  % lean:begin Wasserstein.hilbert_riesz/hex/hcauchy
+  $(u_{n})_{n\in\N}$ は Cauchy 列である．
+  % lean:end
+  完備性より，ある $z$ に収束する．
+  % lean:begin Wasserstein.hilbert_riesz/hex/hz
+  $u_{k}\to z\ (k\to\infty)$．
+  % lean:end
+  $C$ は閉集合なので
+  % lean:begin Wasserstein.hilbert_riesz/hex/hzC
+  $z\in C$．
+  % lean:end
+  ノルムの連続性から
+  % lean:begin Wasserstein.hilbert_riesz/hex/hzd
+  $\norm{z}=d$．
+  % lean:end
+  $L$ の値が $0$ となる点の実数倍を $z$ に加えた点も $C$ に属するので，$\norm{z}$ の最小性から得られる二次式の非負性により
+  % lean:begin Wasserstein.hilbert_riesz/hex/horth
+  任意の $v\in \mathcal{H}$ に対して，$L(v)=0$ ならば，$(z,v)=0$．
+  % lean:end
+  任意の $g$ から $L(g)$ 倍の $z$ を引いたものに適用して
+  % lean:begin Wasserstein.hilbert_riesz/hex/hzu
+  任意の $g\in \mathcal{H}$ に対して，$(z,g)=L(g)\,\norm{z}^{2}$．
+  % lean:end
+  $L(z)$ は $1$ なので
+  % lean:begin Wasserstein.hilbert_riesz/hex/hz0
+  $z\neq 0$．
+  % lean:end
+  したがって $z$ を $\norm{z}^2$ で割ったものを $h$ とすれば
+  % lean:begin Wasserstein.hilbert_riesz/hex
+  ある $h\in \mathcal{H}$ が存在して，任意の $g\in \mathcal{H}$ に対して，$L(g)=(h,g)$．
+  % lean:end
+  次に一意性を示す．
+  二つの表示元の差を代入すると，差のノルムが $0$ となるので
+  % lean:begin Wasserstein.hilbert_riesz/huniq
+  任意の $h,h'\in \mathcal{H}$ に対して，$h$ と $h'$ がともに次をみたすとする．
+  \begin{enumerate}
+    \item 任意の $g\in \mathcal{H}$ に対して，$L(g)=(h,g)$
+  \end{enumerate}
+  このとき，$h=h'$．
+  % lean:end
 \end{proof}
 
 \section{像測度}
@@ -1006,15 +1202,28 @@ $\mathcal{X},\mathcal{Y}$ が Polish 空間なら $\mathcal{X}\times \mathcal{Y}
 \end{remark}
 
 \begin{proof}
-  1 と 2：補題~\ref{lem:meas-countable-generator}の証明で用いる可算な開球の族を各因子に取ると，
-  その直積からなる可算族の元の合併で，直積空間の任意の開集合を表せる．
-  したがって $\Borel(\mathcal{X}\times\mathcal{Y})\subset\Borel(\mathcal{X})\otimes\Borel(\mathcal{Y})$ である．
-  逆に，$(x,y)\mapsto x$，$(x,y)\mapsto y$ は連続なので，
-  $A\times\mathcal{Y}$ と $\mathcal{X}\times B$ は Borel 集合であり，
-  その共通部分 $A\times B$ も Borel 集合である．これで逆の包含も従う．
-  直積 σ-代数は矩形集合の全体が生成する σ-代数に等しい．
-
-  3：$(A\times B)\cap(A'\times B')=(A\cap A')\times(B\cap B')$ による．
+  1 と 2：直積 σ-代数は矩形集合の全体が生成する σ-代数に等しい．
+  % lean:begin Wasserstein.borel_product/hgen
+  $\sigma(\{A\times B\mid A\in \Borel(\mathcal{X}),\,B\in \Borel(\mathcal{Y})\})=\Borel(\mathcal{X})\otimes \Borel(\mathcal{Y})$．
+  % lean:end
+  補題~\ref{lem:meas-countable-generator}の証明で用いる可算な開球の族を各因子に取ると，その直積からなる可算族の元の合併で，直積空間の任意の開集合を表せる．
+  したがって
+  % lean:begin Wasserstein.borel_product/h1
+  $\Borel(\mathcal{X}\times \mathcal{Y})\subset \Borel(\mathcal{X})\otimes \Borel(\mathcal{Y})$．
+  % lean:end
+  逆に，座標への射影は連続なので，各因子の Borel 集合と他方の全体との直積は Borel 集合であり，その共通部分である矩形集合も Borel 集合である．
+  したがって
+  % lean:begin Wasserstein.borel_product/h2
+  $\Borel(\mathcal{X})\otimes \Borel(\mathcal{Y})\subset \Borel(\mathcal{X}\times \mathcal{Y})$．
+  % lean:end
+  以上より
+  % lean:begin Wasserstein.borel_product/heq
+  $\Borel(\mathcal{X})\otimes \Borel(\mathcal{Y})=\Borel(\mathcal{X}\times \mathcal{Y})$．
+  % lean:end
+  3：矩形集合の共通部分はまた矩形集合なので
+  % lean:begin Wasserstein.borel_product/rect_pi
+  $\{A\times B\mid A\in \Borel(\mathcal{X}),\,B\in \Borel(\mathcal{Y})\}$ は $\pi$-系である．
+  % lean:end
 \end{proof}
 
 有限個の直積 $\mathcal{X}_1\times\cdots\times\mathcal{X}_k$ についても同様に，
@@ -1143,15 +1352,50 @@ $C(K)$ の可分性や可算な Borel 生成族の構成は，本文では主張
 \end{remark}
 
 \begin{proof}
-  2 から 1 は直ちに従う．逆に $\nu\ll\mu$ なら，
-  Radon--Nikodym の定理（定理~\ref{thm:meas-radon-nikodym}）で $\nu(A)=\int_Af\,\d\mu$ と表せる．
-  $f\mathbf{1}_{\{f\leq n\}}\uparrow f$ と単調収束定理より，
-  $\int_{\{f>n\}}f\,\d\mu\to0$ である．これが $\varepsilon/2$ 未満となる $n\geq1$ を取り，
-  $\delta:=\varepsilon/(2n)$ とすれば，$\mu(A)<\delta$ のとき
+  2 から 1 は直ちに従う．
+  逆を示す．
+  Radon--Nikodym の定理（定理~\ref{thm:meas-radon-nikodym}）で $\nu$ の密度 $f$ を取る．
+  % lean:begin Wasserstein.absCont_iff_eps_delta/forward/g
   \[
-    \nu(A)\leq\int_{\{f>n\}}f\,\d\mu+n\mu(A)<\varepsilon
+    g_{n}(y):=f(y)\,\mathbf{1}_{\{x\in X\mid f(x)\leq n\}}(y)\qquad(n\in \N,y\in X)
   \]
-  を得る．
+  と定める．
+  % lean:end
+  単調収束定理より
+  % lean:begin Wasserstein.absCont_iff_eps_delta/forward/hmct
+  \[
+    \int_{X}g_{n}(x)\,\d \mu(x)\to \int_{X}f(x)\,\d \mu(x)\ (n\to\infty)
+  \]
+  が成り立つ．
+  % lean:end
+  % lean:begin Wasserstein.absCont_iff_eps_delta/forward/r
+  \[
+    r_{n}(y):=f(y)\,\mathbf{1}_{X\setminus \{x\in X\mid f(x)\leq n\}}(y)\qquad(n\in \N,y\in X)
+  \]
+  と定める．
+  % lean:end
+  $\nu$ は有限測度なので，積分の差をとって
+  % lean:begin Wasserstein.absCont_iff_eps_delta/forward/hr0
+  \[
+    \int_{X}r_{n}(x)\,\d \mu(x)\to 0\ (n\to\infty)
+  \]
+  が成り立つ．
+  % lean:end
+  これが $\varepsilon/2$ 未満となる正の整数 $n$ を取り，$\delta$ を $\varepsilon/2$ を $n$ で割った値とする．
+  可測集合 $A$ の $\mu$ による測度が $\delta$ 未満のとき，
+  % lean:begin Wasserstein.absCont_iff_eps_delta/forward/h1
+  \[
+    \nu(A)\leq \int_{X}r_{n}(x)\,\d \mu(x)+n\,\mu(A)
+  \]
+  が成り立つ．
+  % lean:end
+  % lean:begin Wasserstein.absCont_iff_eps_delta/forward/h2
+  $n\,\mu(A)\leq \varepsilon/2$．
+  % lean:end
+  したがって
+  % lean:begin Wasserstein.absCont_iff_eps_delta/forward
+  $\nu\ll \mu$ ならば，任意の $\varepsilon>0$ に対して，ある $\delta>0$ が存在して，任意の $A\in \Sigma$ に対して，$\mu(A)<\delta$ ならば，$\nu(A)<\varepsilon$．
+  % lean:end
 \end{proof}
 
 \begin{remark}{記法：compact 空間上の連続関数}{meas-compact-continuous}
@@ -1194,30 +1438,74 @@ $C(K)$ の列 $(f_n)$ と $f\in C(K)$ について，$\norm{f_n-f}_\infty\to0$ �
 \end{theorem}
 
 \begin{proof}
-  各 $n\geq1$ について，compact 性により
-  $K=\bigcup_{j=1}^{m_n}B_{1/n}(x_{n,j})$ となる有限個の点 $x_{n,j}\in K$ を選ぶ．
-  これらの点の近くで正になる連続関数を，和が $1$ になるように正規化して
+  compact 性により
+  % lean:begin Wasserstein.ck_separable/hcov
+  任意の $n\in \N$ に対して，ある有限集合 $t\subset K$ が存在して，$K\subset \bigcup_{x\in t}B_{1/(n+1)}(x)$．
+  % lean:end
+  このような有限集合を各 $n$ について一つ選んで $t_n$ とする．
+  % lean:begin Wasserstein.ck_separable/ψ
   \[
-    \psi_{n,j}(x):=\max\{1/n-d(x,x_{n,j}),0\},\qquad
-    \varphi_{n,j}(x):=\frac{\psi_{n,j}(x)}{\sum_{i=1}^{m_n}\psi_{n,i}(x)}
+    \psi_{n,c}(x):=\max\{1/(n+1)-d(x,c),0\}\qquad(n\in \N,c\in K,x\in K)
   \]
-  とおく．被覆の取り方から分母はすべての $x\in K$ で正であり，
-  $\varphi_{n,j}$ は連続で，$\varphi_{n,j}\geq0$，$\sum_j\varphi_{n,j}=1$ をみたす．
-  また $\varphi_{n,j}(x)>0$ ならば $d(x,x_{n,j})<1/n$ である．
-
-  $\mathcal{C}$ を，すべての $\varphi_{n,j}$ の有理係数の有限線形結合の全体とする．
-  関数 $\varphi_{n,j}$ は可算個なので $\mathcal{C}$ も可算であり，$1\in\mathcal{C}$ である．
-  稠密性を示すため，$f\in C(K)$ と $\varepsilon>0$ を取る．
-  $f$ の一様連続性（注意~\ref{rem:meas-compact-facts}）から，$n$ を十分大きく取れば
-  $d(x,z)<1/n$ のとき $\abs{f(x)-f(z)}<\varepsilon/2$ となる．
-  有理数 $q_j$ を $\abs{q_j-f(x_{n,j})}<\varepsilon/2$ となるように選び，
-  $g:=\sum_jq_j\varphi_{n,j}\in\mathcal{C}$ とおく．正の重みをもつ項だけを見れば，すべての $x$ で
+  と定める．
+  % lean:end
+  % lean:begin Wasserstein.ck_separable/hψc
+  任意の $n\in \N$，$c\in K$ に対して，$\psi_{n,c}$ は連続である．
+  % lean:end
+  % lean:begin Wasserstein.ck_separable/hψ0
+  $\psi\geq 0$．
+  % lean:end
+  % lean:begin Wasserstein.ck_separable/hψpos
+  任意の $n\in \N$，$c,x\in K$ に対して，$\psi_{n,c}(x)>0\iff d(x,c)<1/(n+1)$．
+  % lean:end
+  被覆の取り方から
+  % lean:begin Wasserstein.ck_separable/hS
+  任意の $n\in \N$，$x\in K$ に対して，$\sum_{c\in t_{n}}\psi_{n,c}(x)>0$．
+  % lean:end
+  そこで $\psi_{n,c}$ を和で割って正規化した連続関数 $\varphi_{n,c}$ を取る．
+  % lean:begin Wasserstein.ck_separable/hφapp
+  任意の $n\in \N$，$c,x\in K$ に対して，$\varphi_{n,c}(x)=\psi_{n,c}(x)/(\sum_{c'\in t_{n}}\psi_{n,c'}(x))$．
+  % lean:end
+  % lean:begin Wasserstein.ck_separable/hφ0
+  任意の $n\in \N$，$c,x\in K$ に対して，$0\leq \varphi_{n,c}(x)$．
+  % lean:end
+  % lean:begin Wasserstein.ck_separable/hφsum
+  任意の $n\in \N$，$x\in K$ に対して，$\sum_{c\in t_{n}}\varphi_{n,c}(x)=1$．
+  % lean:end
+  % lean:begin Wasserstein.ck_separable/hφpos
+  任意の $n\in \N$，$c,x\in K$ に対して，$\varphi_{n,c}(x)>0$ ならば，$d(x,c)<1/(n+1)$．
+  % lean:end
+  $\mathcal{C}$ を，$\varphi_{n,c}$ の有理係数の有限線形結合の全体とする．
+  % lean:begin Wasserstein.ck_separable/hmem
+  任意の $n\in \N$，$c\in t_{n}$ に対して，$\varphi_{n,c}\in \mathcal{C}$．
+  % lean:end
+  関数 $\varphi_{n,c}$ は可算個なので
+  % lean:begin Wasserstein.ck_separable/hcount
+  $\mathcal{C}$ は可算である．
+  % lean:end
+  % lean:begin Wasserstein.ck_separable/hlin
+  任意の $f,g\in \mathcal{C}$，$a,b\in \mathbb{Q}$ に対して，$a\,f+b\,g\in \mathcal{C}$．
+  % lean:end
+  $1$ は $\varphi_{0,c}$ の和なので
+  % lean:begin Wasserstein.ck_separable/hone
+  $1\in \mathcal{C}$．
+  % lean:end
+  稠密性を示す．
+  $f$ の一様連続性（注意~\ref{rem:meas-compact-facts}）から十分大きな $n$ を取り，有理数 $q(c)$ を $f(c)$ に十分近く選ぶ．
+  % lean:begin Wasserstein.ck_separable/hdense/g
   \[
-    \abs{f(x)-g(x)}
-    \leq\sum_{j=1}^{m_n}\varphi_{n,j}(x)\,\abs{f(x)-q_j}
-    \leq\varepsilon
+    g:=\sum_{c\in t_{n}}q(c)\,\varphi_{n,c}
   \]
-  となる．したがって $\norm{f-g}_\infty\leq\varepsilon$ であり，$\mathcal{C}$ は稠密である．
+  と定める．
+  % lean:end
+  正の重みをもつ項だけを見れば，各点での $f$ と $g$ の差は重み付きの平均で評価できるので
+  % lean:begin Wasserstein.ck_separable/hdense/hfg
+  $d(f,g)\leq \varepsilon$．
+  % lean:end
+  したがって
+  % lean:begin Wasserstein.ck_separable/hdense
+  $\mathcal{C}$ は稠密である．
+  % lean:end
 \end{proof}
 
 \begin{lemma}{Borel 集合を生成する可算 $\pi$-系}{meas-countable-generator}
@@ -1232,14 +1520,44 @@ $C(K)$ の列 $(f_n)$ と $f\in C(K)$ について，$\norm{f_n-f}_\infty\to0$ �
 \end{lemma}
 
 \begin{proof}
-  $D\subset\mathcal{X}$ を可算稠密集合とし，
-  $\mathcal{U}:=\{B_q(z)\mid z\in D,\ q\in\mathbb{Q},\ q>0\}$ とおく．$\mathcal{U}$ は可算である．
-  開集合 $U$ と $x\in U$ を取り，$B_r(x)\subset U$ とする．
-  $z\in D$ を $d(x,z)<r/3$ となるように，
-  有理数 $q$ を $r/3<q<2r/3$ となるように選ぶと，
-  三角不等式より $x\in B_q(z)\subset B_r(x)\subset U$ である．
-  よって $U$ は $\mathcal{U}$ の元の可算合併であり，$\sigma(\mathcal{U})=\Borel(\mathcal{X})$ となる．
-  $\mathcal{U}$ の元の有限個の共通部分の全体は可算な $\pi$-系であり，同じ $\sigma$-代数を生成する．
+  $D$ を可算稠密集合とする．
+  % lean:begin Wasserstein.countable_generator/𝒰
+  \[
+    \mathcal{U}:=\{B_{q}(z)\mid q\in \mathbb{Q},\,z\in D,\,q>0\}
+  \]
+  と定める．
+  % lean:end
+  % lean:begin Wasserstein.countable_generator/h𝒰c
+  $\mathcal{U}$ は可算である．
+  % lean:end
+  % lean:begin Wasserstein.countable_generator/E
+  \[
+    E:=\{\bigcap_{B\in t}B\mid t\text{ は有限集合},\,t\subset \mathcal{U}\}
+  \]
+  と定める．
+  % lean:end
+  % lean:begin Wasserstein.countable_generator/hE𝒰
+  任意の $B\in \mathcal{U}$ に対して，$B\in E$．
+  % lean:end
+  % lean:begin Wasserstein.countable_generator/hEc
+  $E$ は可算である．
+  % lean:end
+  開集合 $U$ の各点に対して，その点を中心とし $U$ に含まれる開球を取ると，三角不等式により，その点を含み $U$ に含まれる $\mathcal{U}$ の元が取れる．
+  % lean:begin Wasserstein.countable_generator/borel_le/hUeq
+  $U=\bigcup_{B\in \{B\in \mathcal{U}\mid B\subset U\}}B$．
+  % lean:end
+  したがって
+  % lean:begin Wasserstein.countable_generator/borel_le
+  $\Borel(\mathcal{X})\subset \sigma(E)$．
+  % lean:end
+  $E$ の元は開球の有限個の共通部分なので
+  % lean:begin Wasserstein.countable_generator/le_borel
+  $\sigma(E)\subset \Borel(\mathcal{X})$．
+  % lean:end
+  有限集合の合併は有限集合なので
+  % lean:begin Wasserstein.countable_generator/hEpi
+  $E$ は $\pi$-系である．
+  % lean:end
 \end{proof}
 
 \begin{remark}{閉部分空間の Borel 集合}{meas-subspace-borel}
@@ -1293,32 +1611,31 @@ $C(K)$ の列 $(f_n)$ と $f\in C(K)$ について，$\norm{f_n-f}_\infty\to0$ �
 \end{lemma}
 
 \begin{proof}
-  各 $\varepsilon>0$ に対して上の近似ができる Borel 集合の全体を $\mathcal{R}$ とする．
-  まず，空でない閉集合 $F$ に対し $U_n:=\{x\in K\mid d(x,F)<1/n\}$ とおくと，$U_n\downarrow F$ である．
-  $\mu(K)<\infty$ と単調収束定理を補集合の指示関数に適用して，$\mu(U_n\setminus F)\to0$ を得る．
-  空集合も明らかに $\mathcal{R}$ に属するので，すべての閉集合が $\mathcal{R}$ に属する．
-  また，$F\subset A\subset U$ の補集合を取ると
-  $K\setminus U\subset K\setminus A\subset K\setminus F$ となり，近似の誤差は変わらない．
-  したがって $\mathcal{R}$ は補集合について閉じている．
-
-  $A_j\in\mathcal{R}$，$A:=\bigcup_{j\geq1}A_j$ とする．
-  $\varepsilon>0$ を固定し，閉集合 $F_j\subset A_j$ と開集合 $U_j\supset A_j$ を
-  $\mu(U_j\setminus F_j)<\varepsilon2^{-j-2}$ となるように取る．
-  $A^{(m)}:=\bigcup_{j=1}^mA_j\uparrow A$ なので，有限性と単調収束定理から
-  $\mu(A\setminus A^{(m)})<\varepsilon/2$ となる $m$ を選べる．
-  $F:=\bigcup_{j=1}^mF_j$，$U:=\bigcup_{j\geq1}U_j$ とおけば，$F\subset A\subset U$ であり，
-  \[
-    \begin{aligned}
-      \mu(U\setminus F)
-      &\leq\mu(U\setminus A)+\mu(A\setminus A^{(m)})
-        +\sum_{j=1}^m\mu(A_j\setminus F_j)\\
-      &\leq\sum_{j\geq1}\mu(U_j\setminus F_j)+\mu(A\setminus A^{(m)})
-        +\sum_{j=1}^m\mu(U_j\setminus F_j)\\
-      &<\varepsilon/4+\varepsilon/2+\varepsilon/4=\varepsilon.
-    \end{aligned}
-  \]
-  よって $\mathcal{R}$ は可算合併についても閉じている．
-  $\mathcal{R}$ は閉集合を含む $\sigma$-代数なので，$\mathcal{R}=\Borel(K)$ である．
+  各正の数に対して上の近似ができる Borel 集合の全体を $\mathcal{R}$ とする．
+  % lean:begin Wasserstein.compact_regular/hℛ
+  任意の集合 $A\subset K$ に対して，次は同値である．
+  \begin{enumerate}
+    \item[(a)] $A\in \mathcal{R}$
+    \item[(b)] $A\in \Borel(K)$，かつ任意の $\varepsilon>0$ に対して，ある閉集合 $F\subset K$ と開集合 $U\subset K$ が存在して，$F\subset A\subset U$，かつ $\mu(U\setminus F)<\varepsilon$
+  \end{enumerate}
+  % lean:end
+  空でない閉集合 $F$ に対しては，$F$ からの距離が小さい点の全体を開集合として取ると，これらは $F$ に単調に減少して収束するので，$\mu$ の有限性と単調収束定理から差の測度は $0$ に収束する．
+  空集合も明らかに条件をみたすので
+  % lean:begin Wasserstein.compact_regular/hclosed
+  任意の集合 $F\subset K$ に対して，$F$ が閉集合ならば，$F\in \mathcal{R}$．
+  % lean:end
+  近似の補集合を取ると誤差は変わらないので
+  % lean:begin Wasserstein.compact_regular/hcompl
+  任意の $A\in \mathcal{R}$ に対して，$K\setminus A\in \mathcal{R}$．
+  % lean:end
+  各 $A_j$ の近似の誤差を $\varepsilon$ の等比数列で抑え，有限個の合併で残りの測度が十分小さくなる段階まで取れば，閉集合の有限合併と開集合の合併で近似できるので
+  % lean:begin Wasserstein.compact_regular/hunion
+  任意の $\mathcal{R}$ の元の列 $(A_j)_{j\in\N}$ に対して，$\bigcup_{j\in \N}A_{j}\in \mathcal{R}$．
+  % lean:end
+  $\mathcal{R}$ は閉集合を含み，補集合と可算合併について閉じているので
+  % lean:begin Wasserstein.compact_regular/hborel
+  任意の $B\in \Borel(K)$ に対して，$B\in \mathcal{R}$．
+  % lean:end
 \end{proof}
 
 \begin{theorem}{確率測度の族を平均した確率測度}{meas-kernel-composition}
@@ -1337,18 +1654,70 @@ $C(K)$ の列 $(f_n)$ と $f\in C(K)$ について，$\norm{f_n-f}_\infty\to0$ �
 \end{theorem}
 
 \begin{proof}
-  各 $y$ に対して，直積確率測度
-  $\eta_y:=\lambda_y\otimes\delta_y\otimes\sigma_y$ を考える
-  （$\delta_y(B):=\mathbf{1}_B(y)$）．矩形 $D=A\times B\times C$ について
-  $\eta_y(D)=\lambda_y(A)\mathbf{1}_B(y)\sigma_y(C)$ は $y$ の Borel 可測関数である．
-  $y\mapsto\eta_y(D)$ が可測となる $D$ の全体は $\lambda$-系なので，
-  Dynkin の定理（定理~\ref{thm:meas-pi-lambda}）と
-  注意~\ref{rem:meas-borel-product}から，すべての Borel 集合 $D$ で可測となる．
-  そこで
+  % lean:begin Wasserstein.kernel_composition/𝒮
   \[
-    \gamma(D):=\int_{\mathcal{Y}}\eta_y(D)\,\d\nu(y)
+    \mathcal{S}:=\{A\times B\times C\mid A\in \Borel(\mathcal{X}),\,B\in \Borel(\mathcal{Y}),\,C\in \Borel(\mathcal{Z})\}
   \]
-  と定める．単調収束定理から可算加法性が従い，全質量は $1$ なので，
-  $\gamma$ は求める確率測度である．
+  と定める．
+  % lean:end
+  % lean:begin Wasserstein.kernel_composition/hRpi
+  $\mathcal{S}$ は $\pi$-系である．
+  % lean:end
+  注意~\ref{rem:meas-borel-product}と同様に
+  % lean:begin Wasserstein.kernel_composition/hgen
+  $\Borel(\mathcal{X})\otimes \Borel(\mathcal{Y})\otimes \Borel(\mathcal{Z})=\sigma(\mathcal{S})$．
+  % lean:end
+  各 $y$ に対して直積確率測度を考える（$\delta_y$ は Dirac 測度）．
+  % lean:begin Wasserstein.kernel_composition/η
+  \[
+    \eta_{y}:=\lambda_{y}\otimes \delta_{y}\otimes \sigma_{y}\qquad(y\in \mathcal{Y})
+  \]
+  と定める．
+  % lean:end
+  % lean:begin Wasserstein.kernel_composition/hηprob
+  任意の $y\in \mathcal{Y}$ に対して，$\eta_{y}$ は確率測度である．
+  % lean:end
+  % lean:begin Wasserstein.kernel_composition/hηuniv
+  任意の $y\in \mathcal{Y}$ に対して，$\eta_{y}(\mathcal{X}\times \mathcal{Y}\times \mathcal{Z})=1$．
+  % lean:end
+  % lean:begin Wasserstein.kernel_composition/hηrect
+  任意の $y\in \mathcal{Y}$，$A\in \Borel(\mathcal{X})$，$B\in \Borel(\mathcal{Y})$，$C\in \Borel(\mathcal{Z})$ に対して，$\eta_{y}(A\times B\times C)=\lambda_{y}(A)\,\mathbf{1}_{B}(y)\,\sigma_{y}(C)$．
+  % lean:end
+  % lean:begin Wasserstein.kernel_composition/𝒟
+  \[
+    \mathcal{D}:=\{S\in \Borel(\mathcal{X}\times \mathcal{Y}\times \mathcal{Z})\mid y\mapsto \eta_{y}(S)\text{ は可測}\}
+  \]
+  と定める．
+  % lean:end
+  % lean:begin Wasserstein.kernel_composition/h𝒟
+  $\mathcal{D}$ は $\lambda$-系である．
+  % lean:end
+  矩形上の値は $y$ の Borel 可測関数なので
+  % lean:begin Wasserstein.kernel_composition/hRD
+  $\mathcal{S}\subset \mathcal{D}$．
+  % lean:end
+  Dynkin の定理（定理~\ref{thm:meas-pi-lambda}）より
+  % lean:begin Wasserstein.kernel_composition/hmeas
+  任意の $D\in \Borel(\mathcal{X}\times \mathcal{Y}\times \mathcal{Z})$ に対して，$y\mapsto \eta_{y}(D)$ は Borel 可測である．
+  % lean:end
+  単調収束定理から可算加法性が従うので，次をみたす測度 $\gamma$ がとれる．
+  % lean:begin Wasserstein.kernel_composition/hγ
+  任意の $D\in \Borel(\mathcal{X}\times \mathcal{Y}\times \mathcal{Z})$ に対して，
+  \[
+    \gamma(D)=\int_{\mathcal{Y}}\eta_{y}(D)\,\d \nu(y)
+  \]
+  が成り立つ．
+  % lean:end
+  全質量は $1$ なので
+  % lean:begin Wasserstein.kernel_composition/hγprob
+  $\gamma$ は確率測度である．
+  % lean:end
+  % lean:begin Wasserstein.kernel_composition/hγrect
+  任意の $A\in \Borel(\mathcal{X})$，$B\in \Borel(\mathcal{Y})$，$C\in \Borel(\mathcal{Z})$ に対して，
+  \[
+    \gamma(A\times B\times C)=\int_{B}\lambda_{y}(A)\,\sigma_{y}(C)\,\d \nu(y)
+  \]
+  が成り立つ．
+  % lean:end
   一意性は，矩形上の値と有限測度の一致定理（定理~\ref{thm:meas-uniqueness}）による．
 \end{proof}

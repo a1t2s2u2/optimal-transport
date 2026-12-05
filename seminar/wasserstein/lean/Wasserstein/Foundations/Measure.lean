@@ -35,7 +35,7 @@ theorem measure_eq_of_piSystem {m : MeasurableSpace Ω} (𝒞 : Set (Set Ω))
     (μ ν : Measure Ω) [IsFiniteMeasure μ] [IsFiniteMeasure ν]
     (huniv : μ univ = ν univ) (hCeq : ∀ A ∈ 𝒞, μ A = ν A) : μ = ν := by
   -- tex: D := {A ∈ σ(𝒞) | μ(A) = ν(A)} とおく
-  set D : Set (Set Ω) := {A | MeasurableSet[m] A ∧ μ A = ν A} with hD_def
+  let D : Set (Set Ω) := {A | MeasurableSet[m] A ∧ μ A = ν A}
   have hD : IsLambdaSystem D := by
     -- tex: 全測度の一致から Ω ∈ D
     refine ⟨⟨MeasurableSet.univ, huniv⟩, ?_, ?_⟩
@@ -103,18 +103,18 @@ theorem bounded_convergence (μ : Measure Ω) [IsFiniteMeasure μ] (f : ℕ → 
     have h2 := abs_le.1 (hFM x)
     exact abs_le.2 ⟨by linarith, by linarith⟩
   -- tex: g_n(x) := sup_{k ≥ n} |f_k(x) - f(x)|（k = n + j と書く）
-  set g : ℕ → Ω → ℝ := fun n x => ⨆ j : ℕ, |f (n + j) x - F x| with hg_def
-  have hbdd : ∀ n x, BddAbove (range fun j : ℕ => |f (n + j) x - F x|) := fun n x =>
+  let g : ℕ → Ω → ℝ := fun n x => ⨆ j : ℕ, |f (n + j) x - F x|
+  have _hbdd : ∀ n x, BddAbove (range fun j : ℕ => |f (n + j) x - F x|) := fun n x =>
     ⟨2 * M, by rintro _ ⟨j, rfl⟩; exact h2M _ x⟩
   -- tex: g_n は可算個の可測関数の sup だから可測
   have hgm : ∀ n, Measurable (g n) := fun n =>
     Measurable.iSup fun j => continuous_abs.measurable.comp ((hf (n + j)).sub hF)
   -- tex: |f_n - f| ≤ g_n
   have hfg : ∀ n x, |f n x - F x| ≤ g n x := fun n x =>
-    le_ciSup_of_le (hbdd n x) 0 (by simp)
+    le_ciSup_of_le (_hbdd n x) 0 (by simp)
   -- tex: g_n は単調減少
   have hganti : ∀ x, Antitone (fun n => g n x) := fun x n m hnm =>
-    ciSup_le fun j => le_ciSup_of_le (hbdd n x) (m - n + j)
+    ciSup_le fun j => le_ciSup_of_le (_hbdd n x) (m - n + j)
       (by rw [show n + (m - n + j) = m + j by omega])
   -- tex: g_n ≤ 2M
   have hg2M : ∀ n x, g n x ≤ 2 * M := fun n x => ciSup_le fun j => h2M _ x
@@ -133,19 +133,21 @@ theorem bounded_convergence (μ : Measure Ω) [IsFiniteMeasure μ] (f : ℕ → 
     rw [Real.dist_eq, sub_zero, abs_of_nonneg hnn]
     linarith
   -- tex: h_n := 2M - g_n は非負可測かつ単調増加で h_n ↑ 2M。単調収束定理（thm:meas-mct）を適用
-  have hmct := mct μ (fun n x => ENNReal.ofReal (2 * M - g n x)) (fun _ => ENNReal.ofReal (2 * M))
+  have _hmct : Tendsto (fun n => ∫⁻ x, ENNReal.ofReal (2 * M - g n x) ∂μ) atTop
+      (𝓝 (∫⁻ _, ENNReal.ofReal (2 * M) ∂μ)) :=
+    mct μ (fun n x => ENNReal.ofReal (2 * M - g n x)) (fun _ => ENNReal.ofReal (2 * M))
     (fun n => ENNReal.measurable_ofReal.comp (measurable_const.sub (hgm n)))
     (fun x n m hnm => ENNReal.ofReal_le_ofReal (sub_le_sub_left (hganti x hnm) _))
     (fun x => by
       have := ENNReal.tendsto_ofReal ((tendsto_const_nhds (x := 2 * M)).sub (hg0 x))
       rwa [sub_zero] at this)
   -- 実数値の積分に直す（μ(𝒳) < ∞ より ∫ 2M dμ は有限）
-  have hint : ∀ n, Integrable (f n) μ := fun n =>
+  have _hint : ∀ n, Integrable (f n) μ := fun n =>
     Integrable.of_bound (hf n).aestronglyMeasurable M
       (ae_of_all _ fun x => by rw [Real.norm_eq_abs]; exact hM n x)
-  have hFint : Integrable F μ := Integrable.of_bound hF.aestronglyMeasurable M
+  have _hFint : Integrable F μ := Integrable.of_bound hF.aestronglyMeasurable M
       (ae_of_all _ fun x => by rw [Real.norm_eq_abs]; exact hFM x)
-  have hgint : ∀ n, Integrable (g n) μ := fun n =>
+  have _hgint : ∀ n, Integrable (g n) μ := fun n =>
     Integrable.of_bound (hgm n).aestronglyMeasurable (2 * M) (ae_of_all _ fun x => by
       rw [Real.norm_eq_abs, abs_of_nonneg ((abs_nonneg _).trans (hfg n x))]; exact hg2M n x)
   have hh : Tendsto (fun n => ∫ x, (2 * M - g n x) ∂μ) atTop (𝓝 (∫ _, 2 * M ∂μ)) := by
@@ -160,23 +162,23 @@ theorem bounded_convergence (μ : Measure Ω) [IsFiniteMeasure μ] (f : ℕ → 
         integral_eq_lintegral_of_nonneg_ae (ae_of_all _ fun _ => (by linarith : (0 : ℝ) ≤ 2 * M))
           aestronglyMeasurable_const
       simp_rw [e1, e2]
-      exact (ENNReal.tendsto_toReal hfin).comp hmct
+      exact (ENNReal.tendsto_toReal hfin).comp _hmct
     · -- M < 0 なら Ω は空で，すべての積分は 0
       have hemp : IsEmpty Ω := ⟨fun x => hM0 ((abs_nonneg _).trans (hM 0 x))⟩
       simp [integral_of_isEmpty]
   -- tex: ∫ g_n = 2M μ(𝒳) - ∫ h_n → 0
   have hgt : Tendsto (fun n => ∫ x, g n x ∂μ) atTop (𝓝 0) := by
     have e : ∀ n, ∫ x, g n x ∂μ = ∫ _, 2 * M ∂μ - ∫ x, (2 * M - g n x) ∂μ := fun n => by
-      rw [integral_sub (integrable_const _) (hgint n)]; ring
+      rw [integral_sub (integrable_const _) (_hgint n)]; ring
     simp_rw [e]
     have := (tendsto_const_nhds (x := ∫ _, 2 * M ∂μ)).sub hh
     rwa [sub_self] at this
   -- tex: |∫ f_n - ∫ f| ≤ ∫ |f_n - f| ≤ ∫ g_n → 0
   rw [tendsto_iff_dist_tendsto_zero]
   refine squeeze_zero (fun n => dist_nonneg) (fun n => ?_) hgt
-  rw [Real.dist_eq, ← integral_sub (hint n) hFint]
+  rw [Real.dist_eq, ← integral_sub (_hint n) _hFint]
   exact (abs_integral_le_integral_abs).trans
-    (integral_mono (hint n |>.sub hFint).abs (hgint n) (fun x => hfg n x))
+    (integral_mono (_hint n |>.sub _hFint).abs (_hgint n) (fun x => hfg n x))
 
 end
 

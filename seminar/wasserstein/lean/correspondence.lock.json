@@ -120,19 +120,19 @@
   "lem:meas-closed-approx": {
     "kind": "proof",
     "tex": "a58b9e882d064a85",
-    "texProof": "41bfead18cae486e",
+    "texProof": "ca5d030a9614f3a3",
     "lean": "2a9c6a17b2f02f7a"
   },
   "lem:meas-compact-regular": {
     "kind": "proof",
     "tex": "4bdba430669727e0",
-    "texProof": "1166fb63fa603f86",
+    "texProof": "5f622cefb0bc3137",
     "lean": "2476b94230f0f189"
   },
   "lem:meas-countable-generator": {
     "kind": "proof",
     "tex": "676eb043d59e607a",
-    "texProof": "54d29e77d72eff6c",
+    "texProof": "ace866004ac6c66b",
     "lean": "6947d59d56db57c7"
   },
   "lem:meas-distance-to-set": {
@@ -150,7 +150,7 @@
   "lem:meas-single-tight": {
     "kind": "proof",
     "tex": "c321933b52d0a258",
-    "texProof": "61c9ac7591cd2f23",
+    "texProof": "3840f6563279c05c",
     "lean": "c3fee4e343bd4155"
   },
   "lem:rn-integral-formula": {
@@ -162,7 +162,7 @@
   "lem:rn-l2-complete": {
     "kind": "proof",
     "tex": "43a58a7c2a74c27d",
-    "texProof": "7ab38286394ba87f",
+    "texProof": "590e292fb3a53193",
     "lean": "9379cc6d21c3e99b"
   },
   "lem:rn-pointwise-bound": {
@@ -216,7 +216,7 @@
   "rem:meas-borel-product": {
     "kind": "proof",
     "tex": "9466b946c68ee3b2",
-    "texProof": "863d78a43f56bda2",
+    "texProof": "0fc76e6fa1d50f91",
     "lean": "4add393a22670dfe"
   },
   "rem:meas-compact-continuous": {
@@ -259,7 +259,7 @@
   "rem:rn-null-characterization": {
     "kind": "proof",
     "tex": "3eb1f6cecf095b87",
-    "texProof": "0c4ec33f2d2ca0a8",
+    "texProof": "2483bf3c75f02a33",
     "lean": "284fbde3dc2e3bf9"
   },
   "rem:wp-family-symbol": {
@@ -279,19 +279,19 @@
   "thm:meas-bounded-convergence": {
     "kind": "proof",
     "tex": "2b16e78385a28c11",
-    "texProof": "7f4e17598d2c79c2",
+    "texProof": "6cfc93f9cbb12e13",
     "lean": "020e88b1ae3ba307"
   },
   "thm:meas-cb-determines": {
     "kind": "proof",
     "tex": "edeef4ac0ce49370",
-    "texProof": "c2ebaccf269a7af8",
+    "texProof": "1237a6fe8c727e2e",
     "lean": "1def05bf5daf02b9"
   },
   "thm:meas-ck-separable": {
     "kind": "proof",
     "tex": "22b9b65d5a377356",
-    "texProof": "dde3d79698046b4c",
+    "texProof": "8efd20300eda52c9",
     "lean": "39f6f3cbb8a0f33e"
   },
   "thm:meas-disintegration": {
@@ -308,7 +308,7 @@
   "thm:meas-kernel-composition": {
     "kind": "proof",
     "tex": "5308a14ee4fbe88f",
-    "texProof": "017babbd14d4ce5b",
+    "texProof": "fe875e6767906d51",
     "lean": "ee3d670ec70ae8c8"
   },
   "thm:meas-mct": {
@@ -345,19 +345,19 @@
   "thm:meas-riesz-representation": {
     "kind": "proof",
     "tex": "0744cfb2779b42bc",
-    "texProof": "8cb86bdec64d2dda",
+    "texProof": "6f909ce9876bdedf",
     "lean": "0296f16724e1fea7"
   },
   "thm:meas-uniqueness": {
     "kind": "proof",
     "tex": "55d8d4fdd4443902",
-    "texProof": "040561cc0d24174e",
+    "texProof": "951df2f30bf4272a",
     "lean": "4f70c311f426256b"
   },
   "thm:rn-hilbert-riesz": {
     "kind": "proof",
     "tex": "0db7a28a17c464ff",
-    "texProof": "71863164dee83006",
+    "texProof": "1b9e78b81bd45063",
     "lean": "532524b8beeae061"
   },
   "thm:wp-optimal-coupling-existence": {

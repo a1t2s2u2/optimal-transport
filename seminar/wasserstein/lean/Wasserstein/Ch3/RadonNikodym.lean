@@ -323,68 +323,78 @@ theorem absCont_iff_eps_delta (μ ν : Measure X)
     AbsCont ν μ ↔
       ∀ ε : ℝ, 0 < ε → ∃ δ : ℝ, 0 < δ ∧ ∀ A, MeasurableSet A →
         μ A < ENNReal.ofReal δ → ν A < ENNReal.ofReal ε := by
-  constructor
-  · intro hνμ ε hε
+  -- ε-δ の条件から零集合の条件は直ちに従う
+  have _backward : (∀ ε : ℝ, 0 < ε → ∃ δ : ℝ, 0 < δ ∧ ∀ A, MeasurableSet A →
+      μ A < ENNReal.ofReal δ → ν A < ENNReal.ofReal ε) → AbsCont ν μ := by
+    intro H A hA hμA
+    by_contra hne
+    have hpos : 0 < (ν A).toReal := ENNReal.toReal_pos hne (measure_ne_top ν A)
+    obtain ⟨δ, hδ, hδA⟩ := H _ hpos
+    have := hδA A hA (by rw [hμA]; exact ENNReal.ofReal_pos.2 hδ)
+    rw [ENNReal.ofReal_toReal (measure_ne_top ν A)] at this
+    exact lt_irrefl _ this
+  have forward : AbsCont ν μ → ∀ ε : ℝ, 0 < ε → ∃ δ : ℝ, 0 < δ ∧ ∀ A, MeasurableSet A →
+      μ A < ENNReal.ofReal δ → ν A < ENNReal.ofReal ε := by
+    intro hνμ ε hε
     -- Radon–Nikodym の定理で ν(A) = ∫_A f dμ と表す
     obtain ⟨f, hfm, hf0, -, hfν, -⟩ := radon_nikodym μ ν hνμ
-    have hFm : Measurable fun x => ENNReal.ofReal (f x) := ENNReal.measurable_ofReal.comp hfm
-    have htot : ∫⁻ x, ENNReal.ofReal (f x) ∂μ = ν univ := by
+    have _hFm : Measurable fun x => ENNReal.ofReal (f x) := ENNReal.measurable_ofReal.comp hfm
+    have _htot : ∫⁻ x, ENNReal.ofReal (f x) ∂μ = ν univ := by
       rw [hfν univ MeasurableSet.univ, Measure.restrict_univ]
-    have htot_ne : ∫⁻ x, ENNReal.ofReal (f x) ∂μ ≠ ∞ := htot ▸ measure_ne_top ν univ
+    have _htot_ne : ∫⁻ x, ENNReal.ofReal (f x) ∂μ ≠ ∞ := _htot ▸ measure_ne_top ν univ
     -- 切断 f 𝟙_{f ≤ n} ↑ f と単調収束定理より ∫ f 𝟙_{f ≤ n} dμ → ∫ f dμ
-    set g : ℕ → X → ℝ≥0∞ := fun n => {x | f x ≤ n}.indicator fun x => ENNReal.ofReal (f x)
-      with hgdef
-    have hgm : ∀ n, Measurable (g n) := fun n =>
-      hFm.indicator (measurableSet_le hfm measurable_const)
-    have hgmono : ∀ x, Monotone fun n => g n x := by
+    let g : ℕ → X → ℝ≥0∞ := fun n y => {x | f x ≤ n}.indicator (fun x => ENNReal.ofReal (f x)) y
+    have _hgm : ∀ n, Measurable (g n) := fun n =>
+      _hFm.indicator (measurableSet_le hfm measurable_const)
+    have _hgmono : ∀ x, Monotone fun n => g n x := by
       intro x n m hnm
-      simp only [hgdef]
+      simp only [g]
       by_cases hn : f x ≤ n
       · have hm : f x ≤ m := hn.trans (by exact_mod_cast hnm)
         simp [indicator_of_mem, hn, hm]
       · simp [indicator_of_notMem, hn]
-    have hglim : ∀ x, Tendsto (fun n => g n x) atTop (𝓝 (ENNReal.ofReal (f x))) := by
+    have _hglim : ∀ x, Tendsto (fun n => g n x) atTop (𝓝 (ENNReal.ofReal (f x))) := by
       intro x
       obtain ⟨N, hN⟩ := exists_nat_ge (f x)
       refine tendsto_atTop_of_eventually_const (i₀ := N) fun n hn => ?_
       have : f x ≤ n := hN.trans (by exact_mod_cast hn)
-      simp [hgdef, indicator_of_mem, this]
-    have hmct := mct μ g _ hgm hgmono hglim
+      simp [g, indicator_of_mem, this]
+    have hmct : Tendsto (fun n => ∫⁻ x, g n x ∂μ) atTop (𝓝 (∫⁻ x, ENNReal.ofReal (f x) ∂μ)) :=
+      mct μ g _ _hgm _hgmono _hglim
     -- ∫_{f > n} f dμ = ∫ f dμ - ∫ f 𝟙_{f ≤ n} dμ → 0
-    set r : ℕ → X → ℝ≥0∞ := fun n => {x | f x ≤ n}ᶜ.indicator fun x => ENNReal.ofReal (f x)
-      with hrdef
-    have hgr : ∀ n, ∫⁻ x, r n x ∂μ = ∫⁻ x, ENNReal.ofReal (f x) ∂μ - ∫⁻ x, g n x ∂μ := by
+    let r : ℕ → X → ℝ≥0∞ := fun n y => {x | f x ≤ n}ᶜ.indicator (fun x => ENNReal.ofReal (f x)) y
+    have _hgr : ∀ n, ∫⁻ x, r n x ∂μ = ∫⁻ x, ENNReal.ofReal (f x) ∂μ - ∫⁻ x, g n x ∂μ := by
       intro n
-      have hsplit : ∀ x, g n x + r n x = ENNReal.ofReal (f x) := fun x => by
-        simp only [hgdef, hrdef]
+      have _hsplit : ∀ x, g n x + r n x = ENNReal.ofReal (f x) := fun x => by
+        simp only [g, r]
         exact indicator_self_add_compl_apply _ _ x
-      have hne : ∫⁻ x, g n x ∂μ ≠ ∞ :=
-        ne_top_of_le_ne_top htot_ne (lintegral_mono fun x => (hsplit x) ▸ le_self_add)
-      rw [← lintegral_congr hsplit, lintegral_add_left (hgm n), ENNReal.add_sub_cancel_left hne]
+      have _hne : ∫⁻ x, g n x ∂μ ≠ ∞ :=
+        ne_top_of_le_ne_top _htot_ne (lintegral_mono fun x => (_hsplit x) ▸ le_self_add)
+      rw [← lintegral_congr _hsplit, lintegral_add_left (_hgm n), ENNReal.add_sub_cancel_left _hne]
     have hr0 : Tendsto (fun n => ∫⁻ x, r n x ∂μ) atTop (𝓝 0) := by
-      simp_rw [hgr]
+      simp_rw [_hgr]
       have := ENNReal.Tendsto.sub (tendsto_const_nhds (x := ∫⁻ x, ENNReal.ofReal (f x) ∂μ))
-        hmct (Or.inl htot_ne)
+        hmct (Or.inl _htot_ne)
       rwa [tsub_self] at this
     -- これが ε/2 未満となる n ≥ 1 を取る
-    have hε2 : (0 : ℝ≥0∞) < ENNReal.ofReal (ε / 2) := ENNReal.ofReal_pos.2 (by linarith)
+    have _hε2 : (0 : ℝ≥0∞) < ENNReal.ofReal (ε / 2) := ENNReal.ofReal_pos.2 (by linarith)
     obtain ⟨n, hn, hn1⟩ :=
-      ((hr0.eventually (gt_mem_nhds hε2)).and (eventually_ge_atTop 1)).exists
-    have hnpos : (0 : ℝ) < n := by exact_mod_cast hn1
+      ((hr0.eventually (gt_mem_nhds _hε2)).and (eventually_ge_atTop 1)).exists
+    have _hnpos : (0 : ℝ) < n := by exact_mod_cast hn1
     -- δ := ε / (2n)
     refine ⟨ε / (2 * n), by positivity, fun A hA hμA => ?_⟩
     -- ν(A) ≤ ∫_{f > n} f dμ + n μ(A) < ε
-    have hpt : ∀ x, ENNReal.ofReal (f x) ≤ r n x + n := by
+    have _hpt : ∀ x, ENNReal.ofReal (f x) ≤ r n x + n := by
       intro x
       by_cases hx : f x ≤ n
       · have : ENNReal.ofReal (f x) ≤ n := by
           rw [← ENNReal.ofReal_natCast]; exact ENNReal.ofReal_le_ofReal hx
         exact this.trans le_add_self
-      · simp only [hrdef, indicator_of_mem (show x ∈ {x | f x ≤ n}ᶜ from hx)]
+      · simp only [r, indicator_of_mem (show x ∈ {x | f x ≤ n}ᶜ from hx)]
         exact le_self_add
     have h1 : ν A ≤ ∫⁻ x, r n x ∂μ + n * μ A := by
       rw [hfν A hA]
-      calc ∫⁻ x in A, ENNReal.ofReal (f x) ∂μ ≤ ∫⁻ x in A, (r n x + n) ∂μ := lintegral_mono hpt
+      calc ∫⁻ x in A, ENNReal.ofReal (f x) ∂μ ≤ ∫⁻ x in A, (r n x + n) ∂μ := lintegral_mono _hpt
         _ = ∫⁻ x in A, r n x ∂μ + n * μ A := by
           rw [lintegral_add_right _ measurable_const, setLIntegral_const, mul_comm]
         _ ≤ ∫⁻ x, r n x ∂μ + n * μ A := by
@@ -400,13 +410,6 @@ theorem absCont_iff_eps_delta (μ ν : Measure X)
           ENNReal.add_lt_add_of_lt_of_le (ne_top_of_le_ne_top ENNReal.ofReal_ne_top h2) hn h2
       _ = ENNReal.ofReal ε := by
           rw [← ENNReal.ofReal_add (by linarith) (by linarith)]; congr 1; ring
-  · -- ε-δ の条件から零集合の条件は直ちに従う
-    intro H A hA hμA
-    by_contra hne
-    have hpos : 0 < (ν A).toReal := ENNReal.toReal_pos hne (measure_ne_top ν A)
-    obtain ⟨δ, hδ, hδA⟩ := H _ hpos
-    have := hδA A hA (by rw [hμA]; exact ENNReal.ofReal_pos.2 hδ)
-    rw [ENNReal.ofReal_toReal (measure_ne_top ν A)] at this
-    exact lt_irrefl _ this
+  exact ⟨forward, _backward⟩
 
 end Wasserstein

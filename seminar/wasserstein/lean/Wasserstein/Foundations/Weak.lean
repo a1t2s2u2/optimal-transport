@@ -22,28 +22,31 @@ theorem eq_of_integral_Cb (η ρ : Measure X) [IsProbabilityMeasure η] [IsProba
     · simp
     -- tex: f_n(x) := max{1 - n d(x,F), 0}（補題 lem:meas-closed-approx）
     obtain ⟨hcont, hbd, -, hlim⟩ := closed_approx hFne hF
-    set fn : ℕ → X → ℝ := fun n x => max (1 - n * distToSet x F) 0 with hfn
-    have hbound : ∀ n x, |fn n x| ≤ 1 := fun n x => by
+    let f : ℕ → X → ℝ := fun n x => max (1 - n * distToSet x F) 0
+    have hbound : ∀ n x, |f n x| ≤ 1 := fun n x => by
       rw [abs_of_nonneg (hbd n x).1]; exact (hbd n x).2
     -- tex: f_n は連続で 0 ≤ f_n ≤ 1 だから f_n ∈ C_b(𝒳)
-    have hCb : ∀ n, fn n ∈ Cb X := fun n => ⟨hcont n, 1, hbound n⟩
-    have hmeas : ∀ n, Measurable (fn n) := fun n => (hcont n).measurable
+    have hCb : ∀ n, f n ∈ Cb X := fun n => ⟨hcont n, 1, hbound n⟩
+    have hmeas : ∀ n, Measurable (f n) := fun n => (hcont n).measurable
     -- tex: 有界収束定理（thm:meas-bounded-convergence）と f_n → 1_F
-    have hη := (bounded_convergence η fn (indicatorOne F) hmeas hlim 1 hbound).2
-    have hρ := (bounded_convergence ρ fn (indicatorOne F) hmeas hlim 1 hbound).2
+    have hη := (bounded_convergence η f (indicatorOne F) hmeas hlim 1 hbound).2
+    have hρ := (bounded_convergence ρ f (indicatorOne F) hmeas hlim 1 hbound).2
     rw [integral_indicatorOne η hF.measurableSet] at hη
     rw [integral_indicatorOne ρ hF.measurableSet] at hρ
     -- tex: 仮定より ∫ f_n dη = ∫ f_n dρ
-    have hη' : Tendsto (fun n => ∫ x, fn n x ∂ρ) atTop (𝓝 (η F).toReal) :=
+    have hη' : Tendsto (fun n => ∫ x, f n x ∂ρ) atTop (𝓝 (η F).toReal) :=
       hη.congr fun n => h _ (hCb n)
     have : (η F).toReal = (ρ F).toReal := tendsto_nhds_unique hη' hρ
     exact (ENNReal.toReal_eq_toReal_iff' (measure_ne_top _ _) (measure_ne_top _ _)).1 this
   -- tex: 閉集合全体は Borel(𝒳) を生成する π-系であり，η(𝒳) = ρ(𝒳) = 1。
   -- 一致定理（thm:meas-uniqueness）より η = ρ
-  refine measure_eq_of_piSystem {F : Set X | IsClosed F} ?_
-    ⟨⟨∅, isClosed_empty⟩, fun A hA B hB => IsClosed.inter hA hB⟩ η ρ (by simp)
+  have closed_pi : IsPiSystemTex {F : Set X | IsClosed F} :=
+    ⟨⟨∅, isClosed_empty⟩, fun A hA B hB => IsClosed.inter hA hB⟩
+  have closed_gen : (inferInstance : MeasurableSpace X) =
+      MeasurableSpace.generateFrom {F : Set X | IsClosed F} := by
+    rw [‹BorelSpace X›.measurable_eq, borel_eq_generateFrom_isClosed]
+  exact measure_eq_of_piSystem {F : Set X | IsClosed F} closed_gen closed_pi η ρ (by simp)
     (fun A hA => hclosed A hA)
-  rw [‹BorelSpace X›.measurable_eq, borel_eq_generateFrom_isClosed]
 
 variable [CompleteSpace X] [TopologicalSpace.SeparableSpace X]
 
@@ -142,80 +145,80 @@ theorem single_tight (μ : Measure X) [IsProbabilityMeasure μ] : IsTight {μ} :
   obtain ⟨xs, hxs⟩ := TopologicalSpace.exists_dense_seq X
   -- 以下 tex の n ≥ 1 を n + 1 (n ≥ 0) と書く。半径 r_n := 1/(n+1)，許容誤差
   -- δ_n := ε 2^{-(n+1)} = ε/2/2^n とする
-  set r : ℕ → ℝ := fun n => 1 / ((n : ℝ) + 1) with hr
-  have hrpos : ∀ n, 0 < r n := fun n => Nat.one_div_pos_of_nat
-  set δ : ℕ → ℝ := fun n => ε / 2 / 2 ^ n with hδ
-  have hδpos : ∀ n, 0 < δ n := fun n => by positivity
+  let r : ℕ → ℝ := fun n => 1 / ((n : ℝ) + 1)
+  have _hrpos : ∀ n, 0 < r n := fun n => Nat.one_div_pos_of_nat
+  let δ : ℕ → ℝ := fun n => ε / 2 / 2 ^ n
+  have _hδpos : ∀ n, 0 < δ n := fun n => by positivity
   -- 有限個の開球の合併 B n m := ⋃_{j<m} B_{r_n}(x_j)
-  set B : ℕ → ℕ → Set X := fun n m => ⋃ j ∈ Finset.range m, Metric.ball (xs j) (r n) with hB
-  have hBmeas : ∀ n m, MeasurableSet (B n m) := fun n m =>
+  let B : ℕ → ℕ → Set X := fun n m => ⋃ j ∈ Finset.range m, Metric.ball (xs j) (r n)
+  have _hBmeas : ∀ n m, MeasurableSet (B n m) := fun n m =>
     Finset.measurableSet_biUnion _ fun j _ => measurableSet_ball
   -- tex: 𝒳 = ⋃_j B_{1/n}(x_j) なので，単調収束定理を有限合併の指示関数に用いると μ(B n m) → 1
   have hBlim : ∀ n, Tendsto (fun m => μ (B n m)) atTop (𝓝 1) := by
     intro n
-    have hmct := mct μ (fun m => (B n m).indicator 1) (fun _ => 1)
-      (fun m => measurable_one.indicator (hBmeas n m))
+    have _hmct := mct μ (fun m => (B n m).indicator 1) (fun _ => 1)
+      (fun m => measurable_one.indicator (_hBmeas n m))
       (fun x m m' hmm' => Set.indicator_le_indicator_of_subset
         (fun y hy => by
-          simp only [hB, Set.mem_iUnion, Finset.mem_range] at hy ⊢
+          simp only [B, Set.mem_iUnion, Finset.mem_range] at hy ⊢
           obtain ⟨j, hj, hy⟩ := hy
           exact ⟨j, by omega, hy⟩)
         (fun _ => by simp) x)
       (fun x => by
-        obtain ⟨j, hj⟩ := (Metric.denseRange_iff.1 hxs) x (r n) (hrpos n)
+        obtain ⟨j, hj⟩ := (Metric.denseRange_iff.1 hxs) x (r n) (_hrpos n)
         refine tendsto_const_nhds.congr' ?_
         filter_upwards [eventually_gt_atTop j] with m hm
         have : x ∈ B n m := by
-          simp only [hB, Set.mem_iUnion, Finset.mem_range]
+          simp only [B, Set.mem_iUnion, Finset.mem_range]
           exact ⟨j, hm, by rw [Metric.mem_ball]; exact hj⟩
         simp [Set.indicator_of_mem this])
-    simp only [lintegral_indicator_one (hBmeas n _), lintegral_one, measure_univ] at hmct
-    exact hmct
+    simp only [lintegral_indicator_one (_hBmeas n _), lintegral_one, measure_univ] at _hmct
+    exact _hmct
   -- tex: ある m_n で μ(⋃_{j ≤ m_n} B_{1/n}(x_j)) > 1 - ε 2^{-n}
   have hm : ∀ n, ∃ m, 1 - ENNReal.ofReal (δ n) < μ (B n m) := fun n =>
     ((hBlim n).eventually_const_lt (ENNReal.sub_lt_self ENNReal.one_ne_top one_ne_zero
-      (ENNReal.ofReal_pos.2 (hδpos n)).ne')).exists
+      (ENNReal.ofReal_pos.2 (_hδpos n)).ne')).exists
   choose m hm using hm
   -- tex: 閉集合 F_n := ⋃_{j ≤ m_n} {x | d(x,x_j) ≤ 1/n}，K := ⋂_n F_n
-  set Fc : ℕ → Set X := fun n =>
-    ⋃ j ∈ Finset.range (m n), Metric.closedBall (xs j) (r n) with hFc
-  have hFclosed : ∀ n, IsClosed (Fc n) := fun n =>
+  let F : ℕ → Set X := fun n =>
+    ⋃ j ∈ Finset.range (m n), Metric.closedBall (xs j) (r n)
+  have hFclosed : ∀ n, IsClosed (F n) := fun n =>
     isClosed_biUnion_finset fun j _ => Metric.isClosed_closedBall
-  set K : Set X := ⋂ n, Fc n with hK
+  let K : Set X := ⋂ n, F n
   -- 各 n で μ(𝒳 ∖ F_n) ≤ ε 2^{-(n+1)}
-  have hFn : ∀ n, μ (univ \ Fc n) ≤ ENNReal.ofReal (δ n) := by
+  have hFn : ∀ n, μ (univ \ F n) ≤ ENNReal.ofReal (δ n) := by
     intro n
-    have hsub : B n (m n) ⊆ Fc n :=
+    have hsub : B n (m n) ⊆ F n :=
       Set.biUnion_mono subset_rfl fun j _ => Metric.ball_subset_closedBall
-    calc μ (univ \ Fc n) ≤ μ (univ \ B n (m n)) := measure_mono (sdiff_subset_sdiff_right hsub)
+    calc μ (univ \ F n) ≤ μ (univ \ B n (m n)) := measure_mono (sdiff_subset_sdiff_right hsub)
       _ = 1 - μ (B n (m n)) := by
-          rw [measure_sdiff (subset_univ _) (hBmeas n _).nullMeasurableSet (measure_ne_top _ _),
+          rw [measure_sdiff (subset_univ _) (_hBmeas n _).nullMeasurableSet (measure_ne_top _ _),
             measure_univ]
       _ ≤ ENNReal.ofReal (δ n) :=
           (ENNReal.sub_lt_of_sub_lt prob_le_one (Or.inl ENNReal.one_ne_top) (hm n)).le
   -- tex: 可算劣加法性より μ(𝒳 ∖ K) ≤ Σ_n ε 2^{-n} = ε
   have hKmass : μ (univ \ K) ≤ ENNReal.ofReal ε := by
-    calc μ (univ \ K) = μ (⋃ n, univ \ Fc n) := by rw [hK, Set.sdiff_iInter]
-      _ ≤ ∑' n, μ (univ \ Fc n) := measure_iUnion_le _
+    calc μ (univ \ K) = μ (⋃ n, univ \ F n) := by rw [Set.sdiff_iInter]
+      _ ≤ ∑' n, μ (univ \ F n) := measure_iUnion_le _
       _ ≤ ∑' n, ENNReal.ofReal (δ n) := tsum_le_tsum hFn
       _ = ENNReal.ofReal ε := by
-          rw [← ENNReal.ofReal_tsum_of_nonneg (fun n => (hδpos n).le) (summable_geometric_two' ε),
+          rw [← ENNReal.ofReal_tsum_of_nonneg (fun n => (_hδpos n).le) (summable_geometric_two' ε),
             tsum_geometric_two' ε]
   refine ⟨K, ?_, fun η hη => by rw [Set.mem_singleton_iff.1 hη]; exact hKmass⟩
   -- tex: K が compact であることを確かめる。tex の対角線論法（Cauchy 部分列を取り完備性で収束させる）を，
   -- 「K は全有界（各 F_n が半径 1/n の有限個の閉球で覆われる）かつ閉」と「𝒳 の完備性」で書き換える
   have hKclosed : IsClosed K := isClosed_iInter hFclosed
-  have hKtb : TotallyBounded K := by
+  have _hKtb : TotallyBounded K := by
     rw [Metric.totallyBounded_iff]
     intro e he
     obtain ⟨n, hn⟩ := exists_nat_one_div_lt he
     refine ⟨xs '' (Finset.range (m n) : Set ℕ), (Finset.finite_toSet _).image _, ?_⟩
     intro y hy
-    have hyF : y ∈ Fc n := Set.mem_iInter.1 hy n
-    simp only [hFc, Set.mem_iUnion, Finset.mem_range, Metric.mem_closedBall] at hyF
+    have hyF : y ∈ F n := Set.mem_iInter.1 hy n
+    simp only [F, Set.mem_iUnion, Finset.mem_range, Metric.mem_closedBall] at hyF
     obtain ⟨j, hj, hyj⟩ := hyF
     simp only [Set.mem_iUnion, Set.mem_image, Finset.coe_range, Set.mem_Iio, Metric.mem_ball]
     exact ⟨xs j, ⟨j, hj, rfl⟩, lt_of_le_of_lt hyj hn⟩
-  exact hKtb.isCompact_of_isClosed hKclosed
+  exact _hKtb.isCompact_of_isClosed hKclosed
 
 end Wasserstein
