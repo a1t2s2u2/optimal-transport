@@ -4,7 +4,7 @@
 // すべて <seminarDir>/site.config.mjs に置き、ここで一元的に解決する。
 
 import path from "node:path";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
 // 章に必須のキー。
@@ -96,6 +96,19 @@ export async function loadConfig(seminarDir) {
     seenIds.add(ch.id);
   });
 
+  // Lean 形式化の主張（tools/lean-audit が書き出す JSON）。任意。
+  let lean = null;
+  if (raw.lean) {
+    const statementsPath = path.join(dir, raw.lean.statements);
+    if (!existsSync(statementsPath)) {
+      fail(`lean.statements ${statementsPath} がない（tools/lean-audit/audit.mjs が書き出す）`);
+    }
+    lean = {
+      statements: JSON.parse(readFileSync(statementsPath, "utf8")),
+      sourceUrl: raw.lean.sourceUrl ?? null,
+    };
+  }
+
   const texDir = path.join(dir, "tex");
   const siteDir = path.join(dir, "site");
 
@@ -132,6 +145,9 @@ export async function loadConfig(seminarDir) {
 
     // --- デモ図 ---
     demos: raw.demos ?? {},
+
+    // --- Lean 形式化の表示（任意）---
+    lean,
 
     // --- 記法の検査（tools/notation）---
     notation: { forbidden: [], ...raw.notation },

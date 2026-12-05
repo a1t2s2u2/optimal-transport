@@ -382,6 +382,11 @@ class Converter {
           output.push("");
           output.push(bodyText);
         }
+        if (this.config.lean && label) {
+          // Lean 形式化の主張（markdown.mjs が statements.json から描画する）
+          output.push("");
+          output.push(`:::lean ${envToPrefix[envName]}:${label}`);
+        }
         if (proofNodes !== null && proofNodes !== undefined) {
           output.push("");
           output.push(":::details-embedded 証明");

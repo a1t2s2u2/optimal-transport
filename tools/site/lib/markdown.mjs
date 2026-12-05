@@ -40,6 +40,14 @@ function containerSpecs() {
 
 const CONTAINERS = containerSpecs();
 
+// blueprint.mjs の kind ごとの表示
+const LEAN_STATUS = {
+  proof: "Lean で検証済み（tex と同じ構成の証明）",
+  known: "Lean で検証済み（既知の定理を Mathlib から導出）",
+  def: "Lean で定義",
+  none: "Lean の形式化の対象外",
+};
+
 // 見出しから参照キーを取り出す正規表現。
 // 「Lem 2.2.3: タイトル」（番号付き）と「Lem: タイトル」の両形式を許す。
 const HEADING_PREFIXES = Object.values(ID_PREFIX)
@@ -105,6 +113,32 @@ export class MarkdownRenderer {
     return result.replace(/\x00MATH(\d+)\x00/g, (_, i) =>
       escapeHtml(mathSpans[parseInt(i, 10)])
     );
+  }
+
+  // Lean 形式化の主張を折りたたみで表示する。中身は検証済みの Lean のソースから自動生成したもの。
+  renderLean(label) {
+    const lean = this.config.lean;
+    const entry = lean?.statements[label];
+    if (!entry) throw new Error(`Lean の対応がない: ${label}（make wasserstein-lean で statements.json を更新）`);
+    const status = LEAN_STATUS[entry.kind];
+    if (entry.kind === "none") {
+      return `<p class="lean-note"><span class="lean-badge lean-badge--none">${status}</span>${escapeHtml(entry.reason ?? "")}</p>`;
+    }
+    const decls = entry.decls.map((d) => {
+      const url = lean.sourceUrl ? `${lean.sourceUrl}${d.file}#L${d.line}` : null;
+      const name = url
+        ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener">${escapeHtml(d.name)}</a>`
+        : escapeHtml(d.name);
+      return `<div class="lean-decl"><div class="lean-decl__name">${name}</div>` +
+        `<pre class="lean-code"><code>${escapeHtml(d.source)}</code></pre>` +
+        (d.type ? `<details class="lean-type"><summary>省略なしの型（section の変数を含む）</summary>` +
+          `<pre class="lean-code"><code>${escapeHtml(d.type)}</code></pre></details>` : "") +
+        `</div>`;
+    }).join("\n");
+    const note = entry.note ? `<p class="lean-box__note">${escapeHtml(entry.note)}</p>` : "";
+    return `<details class="lean-box lean-box--${entry.kind}"><summary>` +
+      `<span class="lean-badge lean-badge--${entry.kind}">${status}</span>` +
+      `<span class="lean-box__hint">Lean の主張を表示</span></summary>${decls}${note}</details>`;
   }
 
   render(markdown, chapterId) {
@@ -174,6 +208,11 @@ export class MarkdownRenderer {
         const demo = this.config.demos[name];
         if (!demo) throw new Error(`未定義のデモ図 "${name}"（site.config.mjs の demos を確認）`);
         html.push(typeof demo === "function" ? demo() : demo);
+        return;
+      }
+
+      if (spec.startsWith("lean ")) {
+        html.push(this.renderLean(spec.slice("lean ".length).trim()));
         return;
       }
 

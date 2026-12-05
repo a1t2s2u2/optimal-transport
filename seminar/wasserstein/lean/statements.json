@@ -1,0 +1,762 @@
+{
+  "cor:rn-density-integral": {
+    "kind": "proof",
+    "decls": [
+      {
+        "name": "Wasserstein.density_integral",
+        "file": "seminar/wasserstein/lean/Wasserstein/Ch3/RadonNikodym.lean",
+        "line": 290,
+        "source": "theorem density_integral (μ ν : Measure X) (f : X → ℝ) (hf : Measurable f)\n    (hfν : ∀ A, MeasurableSet A → ν A = ∫⁻ x in A, ENNReal.ofReal (f x) ∂μ) :\n    ∀ g : X → ℝ≥0∞, Measurable g → ∫⁻ x, g x ∂ν = ∫⁻ x, g x * ENNReal.ofReal (f x) ∂μ",
+        "type": "∀ {X : Type u_1} [inst : MeasurableSpace X] (μ ν : Measure X) (f : X → ℝ),\n  Measurable f →\n    (∀ (A : Set X), MeasurableSet A → ν A = ∫⁻ (x : X) in A, ENNReal.ofReal (f x) ∂μ) →\n      ∀ (g : X → ℝ≥0∞), Measurable g → ∫⁻ (x : X), g x ∂ν = ∫⁻ (x : X), g x * ENNReal.ofReal (f x) ∂μ"
+      }
+    ]
+  },
+  "def:meas-absolute-continuity": {
+    "kind": "def",
+    "decls": [
+      {
+        "name": "Wasserstein.AbsCont",
+        "file": "seminar/wasserstein/lean/Wasserstein/Defs.lean",
+        "line": 40,
+        "source": "def AbsCont [MeasurableSpace Ω] (ν μ : Measure Ω) : Prop :=\n  ∀ A, MeasurableSet A → μ A = 0 → ν A = 0",
+        "type": "{Ω : Type u_1} → [inst : MeasurableSpace Ω] → Measure Ω → Measure Ω → Prop"
+      }
+    ]
+  },
+  "def:meas-ae": {
+    "kind": "none",
+    "reason": "Mathlib の ∀ᵐ（ae）をそのまま使う",
+    "decls": []
+  },
+  "def:meas-cb": {
+    "kind": "def",
+    "decls": [
+      {
+        "name": "Wasserstein.Cb",
+        "file": "seminar/wasserstein/lean/Wasserstein/Defs.lean",
+        "line": 53,
+        "source": "def Cb (X : Type*) [MetricSpace X] : Set (X → ℝ) :=\n  {f | Continuous f ∧ ∃ M : ℝ, ∀ x, |f x| ≤ M}",
+        "type": "(X : Type u_2) → [MetricSpace X] → Set (X → ℝ)"
+      }
+    ]
+  },
+  "def:meas-continuous-compact": {
+    "kind": "none",
+    "reason": "Mathlib の Continuous と IsCompact をそのまま使う",
+    "decls": []
+  },
+  "def:meas-indicator": {
+    "kind": "def",
+    "decls": [
+      {
+        "name": "Wasserstein.indicatorOne",
+        "file": "seminar/wasserstein/lean/Wasserstein/Defs.lean",
+        "line": 27,
+        "source": "noncomputable def indicatorOne (A : Set Ω) : Ω → ℝ := A.indicator (fun _ => 1)",
+        "type": "{Ω : Type u_1} → Set Ω → Ω → ℝ"
+      },
+      {
+        "name": "Wasserstein.integral_indicatorOne",
+        "file": "seminar/wasserstein/lean/Wasserstein/Foundations/Measure.lean",
+        "line": 67,
+        "source": "theorem integral_indicatorOne (μ : Measure Ω) [IsProbabilityMeasure μ] {A : Set Ω}\n    (hA : MeasurableSet A) : ∫ x, indicatorOne A x ∂μ = (μ A).toReal",
+        "type": "∀ {Ω : Type u_1} [inst : MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ] {A : Set Ω},\n  MeasurableSet A → ∫ (x : Ω), indicatorOne A x ∂μ = (μ A).toReal"
+      }
+    ]
+  },
+  "def:meas-limsup": {
+    "kind": "none",
+    "reason": "Mathlib の limsup / liminf をそのまま使う",
+    "decls": []
+  },
+  "def:meas-metric-space": {
+    "kind": "none",
+    "reason": "Mathlib の MetricSpace（3条件を含む）をそのまま使う",
+    "decls": []
+  },
+  "def:meas-open-ball": {
+    "kind": "none",
+    "reason": "Mathlib の Metric.ball と IsOpen をそのまま使う",
+    "decls": []
+  },
+  "def:meas-pointwise-convergence": {
+    "kind": "none",
+    "reason": "各点の Tendsto として直接書く",
+    "decls": []
+  },
+  "def:meas-polish": {
+    "kind": "none",
+    "reason": "Mathlib の Dense / SeparableSpace / CauchySeq / CompleteSpace をそのまま使う",
+    "decls": []
+  },
+  "def:meas-pushforward": {
+    "kind": "def",
+    "decls": [
+      {
+        "name": "Wasserstein.pushforward_spec",
+        "file": "seminar/wasserstein/lean/Wasserstein/Foundations/Product.lean",
+        "line": 74,
+        "source": "theorem pushforward_spec {T : Ω → Ω'} (hT : Measurable T) (μ : Measure Ω) :\n    (∀ B, MeasurableSet B → Measure.map T μ B = μ (T ⁻¹' B)) ∧\n    (IsProbabilityMeasure μ → IsProbabilityMeasure (Measure.map T μ))",
+        "type": "∀ {Ω : Type u_1} {Ω' : Type u_2} [inst : MeasurableSpace Ω] [inst_1 : MeasurableSpace Ω'] {T : Ω → Ω'},\n  Measurable T →\n    ∀ (μ : Measure Ω),\n      (∀ (B : Set Ω'), MeasurableSet B → (Measure.map T μ) B = μ (T ⁻¹' B)) ∧\n        (IsProbabilityMeasure μ → IsProbabilityMeasure (Measure.map T μ))"
+      }
+    ]
+  },
+  "def:meas-sup-inf": {
+    "kind": "none",
+    "reason": "Mathlib の ⨅ / ⨆ を使う。tex の約束（inf ∅ = +∞ など）は [0,∞] 上の ⨅（Wp）で一致し，実数の ⨅（distToSet）は空でない集合にだけ使う",
+    "decls": []
+  },
+  "def:meas-tight": {
+    "kind": "def",
+    "decls": [
+      {
+        "name": "Wasserstein.IsTight",
+        "file": "seminar/wasserstein/lean/Wasserstein/Defs.lean",
+        "line": 67,
+        "source": "def IsTight (F : Set (Measure X)) : Prop :=\n  ∀ ε : ℝ, 0 < ε → ∃ K : Set X, IsCompact K ∧ ∀ η ∈ F, η (univ \\ K) ≤ ENNReal.ofReal ε",
+        "type": "{X : Type u_1} → [MetricSpace X] → [inst : MeasurableSpace X] → Set (Measure X) → Prop"
+      }
+    ]
+  },
+  "def:meas-weak-convergence": {
+    "kind": "def",
+    "note": "列の弱収束のみ形式化する。弱位相は本文の証明で使わない",
+    "decls": [
+      {
+        "name": "Wasserstein.WeakConv",
+        "file": "seminar/wasserstein/lean/Wasserstein/Defs.lean",
+        "line": 63,
+        "source": "def WeakConv (η : ℕ → Measure X) (η' : Measure X) : Prop :=\n  ∀ f ∈ Cb X, Tendsto (fun n => ∫ x, f x ∂(η n)) atTop (𝓝 (∫ x, f x ∂η'))",
+        "type": "{X : Type u_1} → [MetricSpace X] → [inst : MeasurableSpace X] → (ℕ → Measure X) → Measure X → Prop"
+      }
+    ]
+  },
+  "def:rn-hilbert-space": {
+    "kind": "def",
+    "note": "内積と実 Hilbert 空間は Mathlib の InnerProductSpace ℝ H と CompleteSpace H で表す（公理は tex と同じ）",
+    "decls": [
+      {
+        "name": "Wasserstein.IsBoundedFunctional",
+        "file": "seminar/wasserstein/lean/Wasserstein/Foundations/Hilbert.lean",
+        "line": 19,
+        "source": "def IsBoundedFunctional {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]\n    (L : H →ₗ[ℝ] ℝ) : Prop :=\n  ∃ C : ℝ, 0 ≤ C ∧ ∀ u, |L u| ≤ C * ‖u‖",
+        "type": "{H : Type u_1} → [inst : NormedAddCommGroup H] → [inst_1 : InnerProductSpace ℝ H] → (H →ₗ[ℝ] ℝ) → Prop"
+      }
+    ]
+  },
+  "def:wp-coupling": {
+    "kind": "def",
+    "decls": [
+      {
+        "name": "Wasserstein.Couplings",
+        "file": "seminar/wasserstein/lean/Wasserstein/Defs.lean",
+        "line": 85,
+        "source": "def Couplings (μ : Measure X) (ν : Measure Y) : Set (Measure (X × Y)) :=\n  {π | IsProbabilityMeasure π ∧\n    (∀ A : Set X, MeasurableSet A → π (A ×ˢ univ) = μ A) ∧\n    (∀ B : Set Y, MeasurableSet B → π (univ ×ˢ B) = ν B)}",
+        "type": "{X : Type u_1} →\n  {Y : Type u_2} →\n    [inst : MeasurableSpace X] → [inst_1 : MeasurableSpace Y] → Measure X → Measure Y → Set (Measure (X × Y))"
+      }
+    ]
+  },
+  "def:wp-p-space": {
+    "kind": "def",
+    "decls": [
+      {
+        "name": "Wasserstein.Pp",
+        "file": "seminar/wasserstein/lean/Wasserstein/Defs.lean",
+        "line": 81,
+        "source": "def Pp (p : ℝ) (x₀ : X) : Set (Measure X) :=\n  {μ | IsProbabilityMeasure μ ∧ moment p x₀ μ < ∞}",
+        "type": "{X : Type u_1} → [MetricSpace X] → [inst : MeasurableSpace X] → ℝ → X → Set (Measure X)"
+      },
+      {
+        "name": "Wasserstein.moment",
+        "file": "seminar/wasserstein/lean/Wasserstein/Defs.lean",
+        "line": 77,
+        "source": "noncomputable def moment (p : ℝ) (x₀ : X) (μ : Measure X) : ℝ≥0∞ :=\n  ∫⁻ x, ENNReal.ofReal (dist x x₀ ^ p) ∂μ",
+        "type": "{X : Type u_1} → [MetricSpace X] → [inst : MeasurableSpace X] → ℝ → X → Measure X → ℝ≥0∞"
+      }
+    ]
+  },
+  "def:wp-wasserstein": {
+    "kind": "def",
+    "decls": [
+      {
+        "name": "Wasserstein.Wp",
+        "file": "seminar/wasserstein/lean/Wasserstein/Defs.lean",
+        "line": 95,
+        "source": "noncomputable def Wp (p : ℝ) (μ ν : Measure X) : ℝ≥0∞ :=\n  ⨅ π ∈ Couplings μ ν, cost p π ^ (1 / p)",
+        "type": "{X : Type u_1} → [MetricSpace X] → [inst : MeasurableSpace X] → ℝ → Measure X → Measure X → ℝ≥0∞"
+      },
+      {
+        "name": "Wasserstein.W",
+        "file": "seminar/wasserstein/lean/Wasserstein/Defs.lean",
+        "line": 100,
+        "source": "noncomputable def W (p : ℝ) (μ ν : Measure X) : ℝ := (Wp p μ ν).toReal",
+        "type": "{X : Type u_1} → [MetricSpace X] → [inst : MeasurableSpace X] → ℝ → Measure X → Measure X → ℝ"
+      },
+      {
+        "name": "Wasserstein.cost",
+        "file": "seminar/wasserstein/lean/Wasserstein/Defs.lean",
+        "line": 91,
+        "source": "noncomputable def cost (p : ℝ) (π : Measure (X × X)) : ℝ≥0∞ :=\n  ∫⁻ z, ENNReal.ofReal (dist z.1 z.2 ^ p) ∂π",
+        "type": "{X : Type u_1} → [MetricSpace X] → [inst : MeasurableSpace X] → ℝ → Measure (X × X) → ℝ≥0∞"
+      }
+    ]
+  },
+  "def:wp-wasserstein-space": {
+    "kind": "def",
+    "decls": [
+      {
+        "name": "Wasserstein.wassersteinSpace",
+        "file": "seminar/wasserstein/lean/Wasserstein/Ch2/Metric.lean",
+        "line": 299,
+        "source": "noncomputable def wassersteinSpace {p : ℝ} (hp : 1 ≤ p) (x₀ : X) : MetricSpace (Pp p x₀) where\n  dist μ ν := W p μ.1 ν.1\n  dist_self μ := ((W_isMetric hp x₀ μ.1 μ.2 μ.1 μ.2 μ.1 μ.2).2.1).2 rfl\n  dist_comm μ ν := (W_isMetric hp x₀ μ.1 μ.2 ν.1 ν.2 ν.1 ν.2).2.2.1\n  dist_triangle μ ν ξ := (W_isMetric hp x₀ μ.1 μ.2 ν.1 ν.2 ξ.1 ξ.2).2.2.2\n  eq_of_dist_eq_zero {μ ν} h := Subtype.ext (((W_isMetric hp x₀ μ.1 μ.2 ν.1 ν.2 ν.1 ν.2).2.1).1 h)",
+        "type": "{X : Type u_1} →\n  [inst : MetricSpace X] →\n    [inst_1 : MeasurableSpace X] →\n      [BorelSpace X] →\n        [CompleteSpace X] → [TopologicalSpace.SeparableSpace X] → {p : ℝ} → 1 ≤ p → (x₀ : X) → MetricSpace ↑(Pp p x₀)"
+      },
+      {
+        "name": "Wasserstein.wassersteinSpace_dist",
+        "file": "seminar/wasserstein/lean/Wasserstein/Ch2/Metric.lean",
+        "line": 307,
+        "source": "theorem wassersteinSpace_dist {p : ℝ} (hp : 1 ≤ p) (x₀ : X) (μ ν : Pp p x₀) :\n    (wassersteinSpace hp x₀).dist μ ν = W p μ.1 ν.1",
+        "type": "∀ {X : Type u_1} [inst : MetricSpace X] [inst_1 : MeasurableSpace X] [inst_2 : BorelSpace X] [inst_3 : CompleteSpace X]\n  [inst_4 : TopologicalSpace.SeparableSpace X] {p : ℝ} (hp : 1 ≤ p) (x₀ : X) (μ ν : ↑(Pp p x₀)), dist μ ν = W p ↑μ ↑ν"
+      }
+    ]
+  },
+  "lem:dis-compact": {
+    "kind": "proof",
+    "decls": [
+      {
+        "name": "Wasserstein.disintegration_compact",
+        "file": "seminar/wasserstein/lean/Wasserstein/Ch3/Disintegration.lean",
+        "line": 625,
+        "source": "theorem disintegration_compact {K Y : Type*} [MetricSpace K] [CompactSpace K] [Nonempty K]\n    [MeasurableSpace K] [BorelSpace K] [MetricSpace Y] [MeasurableSpace Y] [BorelSpace Y]\n    (π : Measure (K × Y)) [IsFiniteMeasure π] :\n    ∃ lam : Y → Measure K, (∀ y, IsProbabilityMeasure (lam y)) ∧\n      (∀ A, MeasurableSet A → Measurable (fun y => lam y A)) ∧\n      ∀ A B, MeasurableSet A → MeasurableSet B →\n        π (A ×ˢ B) = ∫⁻ y in B, lam y A ∂(Measure.map Prod.snd π)",
+        "type": "∀ {K : Type u_1} {Y : Type u_2} [inst : MetricSpace K] [CompactSpace K] [Nonempty K] [inst_3 : MeasurableSpace K]\n  [BorelSpace K] [inst : MetricSpace Y] [inst_4 : MeasurableSpace Y] [BorelSpace Y] (π : Measure (K × Y))\n  [IsFiniteMeasure π],\n  ∃ lam,\n    (∀ (y : Y), IsProbabilityMeasure (lam y)) ∧\n      (∀ (A : Set K), MeasurableSet A → Measurable fun y => (lam y) A) ∧\n        ∀ (A : Set K) (B : Set Y),\n          MeasurableSet A → MeasurableSet B → π (A ×ˢ B) = ∫⁻ (y : Y) in B, (lam y) A ∂Measure.map Prod.snd π"
+      }
+    ]
+  },
+  "lem:meas-change-of-variables": {
+    "kind": "proof",
+    "decls": [
+      {
+        "name": "Wasserstein.change_of_variables",
+        "file": "seminar/wasserstein/lean/Wasserstein/Foundations/Product.lean",
+        "line": 82,
+        "source": "theorem change_of_variables {T : Ω → Ω'} (hT : Measurable T) (μ : Measure Ω) :\n    (∀ f : Ω' → ℝ≥0∞, Measurable f →\n      ∫⁻ y, f y ∂(Measure.map T μ) = ∫⁻ x, f (T x) ∂μ) ∧\n    (∀ f : Ω' → ℝ, Measurable f →\n      (Integrable f (Measure.map T μ) ↔ Integrable (f ∘ T) μ) ∧\n      ∫ y, f y ∂(Measure.map T μ) = ∫ x, f (T x) ∂μ)",
+        "type": "∀ {Ω : Type u_1} {Ω' : Type u_2} [inst : MeasurableSpace Ω] [inst_1 : MeasurableSpace Ω'] {T : Ω → Ω'},\n  Measurable T →\n    ∀ (μ : Measure Ω),\n      (∀ (f : Ω' → ℝ≥0∞), Measurable f → ∫⁻ (y : Ω'), f y ∂Measure.map T μ = ∫⁻ (x : Ω), f (T x) ∂μ) ∧\n        ∀ (f : Ω' → ℝ),\n          Measurable f →\n            (Integrable f (Measure.map T μ) ↔ Integrable (f ∘ T) μ) ∧\n              ∫ (y : Ω'), f y ∂Measure.map T μ = ∫ (x : Ω), f (T x) ∂μ"
+      }
+    ]
+  },
+  "lem:meas-closed-approx": {
+    "kind": "proof",
+    "decls": [
+      {
+        "name": "Wasserstein.closed_approx",
+        "file": "seminar/wasserstein/lean/Wasserstein/Foundations/Metric.lean",
+        "line": 74,
+        "source": "theorem closed_approx {F : Set X} (hFne : F.Nonempty) (hF : IsClosed F) :\n    (∀ k : ℕ, Continuous (fun x => max (1 - k * distToSet x F) 0)) ∧\n    (∀ k : ℕ, ∀ x, 0 ≤ max (1 - k * distToSet x F) 0 ∧ max (1 - k * distToSet x F) 0 ≤ 1) ∧\n    (∀ x, Antitone (fun k : ℕ => max (1 - k * distToSet x F) 0)) ∧\n    (∀ x, Tendsto (fun k : ℕ => max (1 - k * distToSet x F) 0) atTop\n      (𝓝 (indicatorOne F x)))",
+        "type": "∀ {X : Type u_1} [inst : MetricSpace X] {F : Set X},\n  F.Nonempty →\n    IsClosed F →\n      (∀ (k : ℕ), Continuous fun x => max (1 - ↑k * distToSet x F) 0) ∧\n        (∀ (k : ℕ) (x : X), 0 ≤ max (1 - ↑k * distToSet x F) 0 ∧ max (1 - ↑k * distToSet x F) 0 ≤ 1) ∧\n          (∀ (x : X), Antitone fun k => max (1 - ↑k * distToSet x F) 0) ∧\n            ∀ (x : X), Tendsto (fun k => max (1 - ↑k * distToSet x F) 0) atTop (𝓝 (indicatorOne F x))"
+      }
+    ]
+  },
+  "lem:meas-compact-regular": {
+    "kind": "proof",
+    "decls": [
+      {
+        "name": "Wasserstein.compact_regular",
+        "file": "seminar/wasserstein/lean/Wasserstein/Foundations/DisintegrationPrep.lean",
+        "line": 204,
+        "source": "theorem compact_regular [MeasurableSpace K] [BorelSpace K] (μ : Measure K) [IsFiniteMeasure μ]\n    (A : Set K) (hA : MeasurableSet A) (ε : ℝ) (hε : 0 < ε) :\n    ∃ F U : Set K, IsClosed F ∧ IsOpen U ∧ F ⊆ A ∧ A ⊆ U ∧ μ (U \\ F) < ENNReal.ofReal ε",
+        "type": "∀ {K : Type u_1} [inst : MetricSpace K] [CompactSpace K] [Nonempty K] [inst_3 : MeasurableSpace K] [BorelSpace K]\n  (μ : Measure K) [IsFiniteMeasure μ] (A : Set K),\n  MeasurableSet A → ∀ (ε : ℝ), 0 < ε → ∃ F U, IsClosed F ∧ IsOpen U ∧ F ⊆ A ∧ A ⊆ U ∧ μ (U \\ F) < ENNReal.ofReal ε"
+      }
+    ]
+  },
+  "lem:meas-countable-generator": {
+    "kind": "proof",
+    "decls": [
+      {
+        "name": "Wasserstein.countable_generator",
+        "file": "seminar/wasserstein/lean/Wasserstein/Foundations/DisintegrationPrep.lean",
+        "line": 340,
+        "source": "theorem countable_generator [TopologicalSpace.SeparableSpace X] :\n    ∃ E : Set (Set X), E.Countable ∧ IsPiSystemTex E ∧\n      (inferInstance : MeasurableSpace X) = MeasurableSpace.generateFrom E",
+        "type": "∀ {X : Type u_1} [inst : MetricSpace X] [inst_1 : MeasurableSpace X] [BorelSpace X] [TopologicalSpace.SeparableSpace X],\n  ∃ E, E.Countable ∧ IsPiSystemTex E ∧ inferInstance = MeasurableSpace.generateFrom E"
+      }
+    ]
+  },
+  "lem:meas-distance-to-set": {
+    "kind": "proof",
+    "decls": [
+      {
+        "name": "Wasserstein.distToSet",
+        "file": "seminar/wasserstein/lean/Wasserstein/Defs.lean",
+        "line": 50,
+        "source": "noncomputable def distToSet (x : X) (A : Set X) : ℝ := ⨅ a : A, dist x a",
+        "type": "{X : Type u_1} → [MetricSpace X] → X → Set X → ℝ"
+      },
+      {
+        "name": "Wasserstein.distToSet_spec",
+        "file": "seminar/wasserstein/lean/Wasserstein/Foundations/Metric.lean",
+        "line": 27,
+        "source": "theorem distToSet_spec {A : Set X} (hA : A.Nonempty) :\n    (∀ x y : X, |distToSet x A - distToSet y A| ≤ dist x y) ∧\n    Continuous (fun x => distToSet x A) ∧\n    (IsClosed A → ∀ x, distToSet x A = 0 ↔ x ∈ A)",
+        "type": "∀ {X : Type u_1} [inst : MetricSpace X] {A : Set X},\n  A.Nonempty →\n    (∀ (x y : X), |distToSet x A - distToSet y A| ≤ dist x y) ∧\n      (Continuous fun x => distToSet x A) ∧ (IsClosed A → ∀ (x : X), distToSet x A = 0 ↔ x ∈ A)"
+      }
+    ]
+  },
+  "lem:meas-marginal-integral": {
+    "kind": "proof",
+    "decls": [
+      {
+        "name": "Wasserstein.marginal_integral_fst",
+        "file": "seminar/wasserstein/lean/Wasserstein/Foundations/Product.lean",
+        "line": 177,
+        "source": "theorem marginal_integral_fst (π : Measure (X × Y)) [IsProbabilityMeasure π]\n    (μ : Measure X) [IsProbabilityMeasure μ]\n    (hμ : ∀ A, MeasurableSet A → π (A ×ˢ univ) = μ A) :\n    (∀ f : X → ℝ≥0∞, Measurable f → ∫⁻ z, f z.1 ∂π = ∫⁻ x, f x ∂μ) ∧\n    (∀ f : X → ℝ, Measurable f → Integrable f μ → ∫ z, f z.1 ∂π = ∫ x, f x ∂μ)",
+        "type": "∀ {X : Type u_1} {Y : Type u_2} [inst : MetricSpace X] [inst_1 : MeasurableSpace X] [BorelSpace X]\n  [inst : MetricSpace Y] [inst_2 : MeasurableSpace Y] [BorelSpace Y] (π : Measure (X × Y)) [IsProbabilityMeasure π]\n  (μ : Measure X) [IsProbabilityMeasure μ],\n  (∀ (A : Set X), MeasurableSet A → π (A ×ˢ univ) = μ A) →\n    (∀ (f : X → ℝ≥0∞), Measurable f → ∫⁻ (z : X × Y), f z.1 ∂π = ∫⁻ (x : X), f x ∂μ) ∧\n      ∀ (f : X → ℝ), Measurable f → Integrable f μ → ∫ (z : X × Y), f z.1 ∂π = ∫ (x : X), f x ∂μ"
+      },
+      {
+        "name": "Wasserstein.marginal_integral_snd",
+        "file": "seminar/wasserstein/lean/Wasserstein/Foundations/Product.lean",
+        "line": 192,
+        "source": "theorem marginal_integral_snd (π : Measure (X × Y)) [IsProbabilityMeasure π]\n    (ν : Measure Y) [IsProbabilityMeasure ν]\n    (hν : ∀ B, MeasurableSet B → π (univ ×ˢ B) = ν B) :\n    (∀ f : Y → ℝ≥0∞, Measurable f → ∫⁻ z, f z.2 ∂π = ∫⁻ y, f y ∂ν) ∧\n    (∀ f : Y → ℝ, Measurable f → Integrable f ν → ∫ z, f z.2 ∂π = ∫ y, f y ∂ν)",
+        "type": "∀ {X : Type u_1} {Y : Type u_2} [inst : MetricSpace X] [inst_1 : MeasurableSpace X] [BorelSpace X]\n  [inst : MetricSpace Y] [inst_2 : MeasurableSpace Y] [BorelSpace Y] (π : Measure (X × Y)) [IsProbabilityMeasure π]\n  (ν : Measure Y) [IsProbabilityMeasure ν],\n  (∀ (B : Set Y), MeasurableSet B → π (univ ×ˢ B) = ν B) →\n    (∀ (f : Y → ℝ≥0∞), Measurable f → ∫⁻ (z : X × Y), f z.2 ∂π = ∫⁻ (y : Y), f y ∂ν) ∧\n      ∀ (f : Y → ℝ), Measurable f → Integrable f ν → ∫ (z : X × Y), f z.2 ∂π = ∫ (y : Y), f y ∂ν"
+      }
+    ]
+  },
+  "lem:meas-single-tight": {
+    "kind": "proof",
+    "decls": [
+      {
+        "name": "Wasserstein.single_tight",
+        "file": "seminar/wasserstein/lean/Wasserstein/Foundations/Weak.lean",
+        "line": 136,
+        "source": "theorem single_tight (μ : Measure X) [IsProbabilityMeasure μ] : IsTight {μ}",
+        "type": "∀ {X : Type u_1} [inst : MetricSpace X] [inst_1 : MeasurableSpace X] [BorelSpace X] [CompleteSpace X]\n  [TopologicalSpace.SeparableSpace X] (μ : Measure X) [IsProbabilityMeasure μ], IsTight {μ}"
+      }
+    ]
+  },
+  "lem:rn-integral-formula": {
+    "kind": "proof",
+    "decls": [
+      {
+        "name": "Wasserstein.integral_formula",
+        "file": "seminar/wasserstein/lean/Wasserstein/Ch3/RadonNikodym.lean",
+        "line": 16,
+        "source": "theorem integral_formula (μ π : Measure X) (w : X → ℝ≥0∞) (hw : Measurable w)\n    (h : ∀ A, MeasurableSet A → μ A = ∫⁻ x in A, w x ∂π) :\n    ∀ u : X → ℝ≥0∞, Measurable u → ∫⁻ x, u x ∂μ = ∫⁻ x, u x * w x ∂π",
+        "type": "∀ {X : Type u_1} [inst : MeasurableSpace X] (μ π : Measure X) (w : X → ℝ≥0∞),\n  Measurable w →\n    (∀ (A : Set X), MeasurableSet A → μ A = ∫⁻ (x : X) in A, w x ∂π) →\n      ∀ (u : X → ℝ≥0∞), Measurable u → ∫⁻ (x : X), u x ∂μ = ∫⁻ (x : X), u x * w x ∂π"
+      }
+    ]
+  },
+  "lem:rn-l2-complete": {
+    "kind": "proof",
+    "decls": [
+      {
+        "name": "Wasserstein.l2_complete",
+        "file": "seminar/wasserstein/lean/Wasserstein/Foundations/Hilbert.lean",
+        "line": 181,
+        "source": "theorem l2_complete {X : Type*} [MeasurableSpace X] (π : Measure X) [IsFiniteMeasure π] :\n    CompleteSpace (Lp ℝ 2 π)",
+        "type": "∀ {X : Type u_1} [inst : MeasurableSpace X] (π : Measure X) [IsFiniteMeasure π], CompleteSpace ↥(Lp ℝ 2 π)"
+      }
+    ]
+  },
+  "lem:rn-pointwise-bound": {
+    "kind": "proof",
+    "decls": [
+      {
+        "name": "Wasserstein.pointwise_bound",
+        "file": "seminar/wasserstein/lean/Wasserstein/Ch3/RadonNikodym.lean",
+        "line": 40,
+        "source": "theorem pointwise_bound (μ : Measure X) [IsFiniteMeasure μ] (u : X → ℝ) (hu : Measurable u)\n    (hui : Integrable u μ) (c : ℝ)\n    (h : ∀ A, MeasurableSet A → ∫ x in A, u x ∂μ ≤ c * (μ A).toReal) :\n    ∀ᵐ x ∂μ, u x ≤ c",
+        "type": "∀ {X : Type u_1} [inst : MeasurableSpace X] (μ : Measure X) [IsFiniteMeasure μ] (u : X → ℝ),\n  Measurable u →\n    Integrable u μ →\n      ∀ (c : ℝ), (∀ (A : Set X), MeasurableSet A → ∫ (x : X) in A, u x ∂μ ≤ c * (μ A).toReal) → ∀ᵐ (x : X) ∂μ, u x ≤ c"
+      }
+    ]
+  },
+  "lem:wp-cost-lsc": {
+    "kind": "proof",
+    "decls": [
+      {
+        "name": "Wasserstein.cost_lsc",
+        "file": "seminar/wasserstein/lean/Wasserstein/Ch2/Existence.lean",
+        "line": 19,
+        "source": "theorem cost_lsc {p : ℝ} (hp : 1 ≤ p) (π : ℕ → Measure (X × X)) (π' : Measure (X × X))\n    (hπ : ∀ k, IsProbabilityMeasure (π k)) [IsProbabilityMeasure π']\n    (hconv : WeakConv π π') :\n    cost p π' ≤ liminf (fun k => cost p (π k)) atTop",
+        "type": "∀ {X : Type u_1} [inst : MetricSpace X] [inst_1 : MeasurableSpace X] [BorelSpace X] [TopologicalSpace.SeparableSpace X]\n  {p : ℝ},\n  1 ≤ p →\n    ∀ (π : ℕ → Measure (X × X)) (π' : Measure (X × X)),\n      (∀ (k : ℕ), IsProbabilityMeasure (π k)) →\n        ∀ [IsProbabilityMeasure π'], WeakConv π π' → cost p π' ≤ liminf (fun k => cost p (π k)) atTop"
+      }
+    ]
+  },
+  "lem:wp-finite": {
+    "kind": "proof",
+    "decls": [
+      {
+        "name": "Wasserstein.Wp_lt_top",
+        "file": "seminar/wasserstein/lean/Wasserstein/Ch2/Definition.lean",
+        "line": 87,
+        "source": "theorem Wp_lt_top [TopologicalSpace.SeparableSpace X] {p : ℝ} (hp : 1 ≤ p) (x₀ : X)\n    {μ ν : Measure X} (hμ : μ ∈ Pp p x₀) (hν : ν ∈ Pp p x₀) :\n    Wp p μ ν < ∞",
+        "type": "∀ {X : Type u_1} [inst : MetricSpace X] [inst_1 : MeasurableSpace X] [BorelSpace X] [TopologicalSpace.SeparableSpace X]\n  {p : ℝ}, 1 ≤ p → ∀ (x₀ : X) {μ ν : Measure X}, μ ∈ Pp p x₀ → ν ∈ Pp p x₀ → Wp p μ ν < ∞"
+      }
+    ]
+  },
+  "lem:wp-gluing": {
+    "kind": "proof",
+    "decls": [
+      {
+        "name": "Wasserstein.gluing",
+        "file": "seminar/wasserstein/lean/Wasserstein/Ch2/Metric.lean",
+        "line": 16,
+        "source": "theorem gluing {X Y Z : Type*}\n    [MetricSpace X] [MeasurableSpace X] [BorelSpace X] [CompleteSpace X] [TopologicalSpace.SeparableSpace X]\n    [MetricSpace Y] [MeasurableSpace Y] [BorelSpace Y] [CompleteSpace Y] [TopologicalSpace.SeparableSpace Y]\n    [MetricSpace Z] [MeasurableSpace Z] [BorelSpace Z] [CompleteSpace Z] [TopologicalSpace.SeparableSpace Z]\n    (μ : Measure X) (ν : Measure Y) (ξ : Measure Z)\n    [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] [IsProbabilityMeasure ξ]\n    (π : Measure (X × Y)) (σ : Measure (Y × Z)) (hπ : π ∈ Couplings μ ν) (hσ : σ ∈ Couplings ν ξ) :\n    ∃ γ : Measure (X × Y × Z), IsProbabilityMeasure γ ∧\n      ∀ A B C, MeasurableSet A → MeasurableSet B → MeasurableSet C →\n        γ (A ×ˢ B ×ˢ (univ : Set Z)) = π (A ×ˢ B) ∧\n        γ ((univ : Set X) ×ˢ B ×ˢ C) = σ (B ×ˢ C)",
+        "type": "∀ {X : Type u_1} {Y : Type u_2} {Z : Type u_3} [inst : MetricSpace X] [inst_1 : MeasurableSpace X] [BorelSpace X]\n  [CompleteSpace X] [TopologicalSpace.SeparableSpace X] [inst : MetricSpace Y] [inst_4 : MeasurableSpace Y]\n  [BorelSpace Y] [CompleteSpace Y] [TopologicalSpace.SeparableSpace Y] [inst : MetricSpace Z]\n  [inst_7 : MeasurableSpace Z] [BorelSpace Z] [CompleteSpace Z] [TopologicalSpace.SeparableSpace Z] (μ : Measure X)\n  (ν : Measure Y) (ξ : Measure Z) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] [IsProbabilityMeasure ξ]\n  (π : Measure (X × Y)) (σ : Measure (Y × Z)),\n  π ∈ Couplings μ ν →\n    σ ∈ Couplings ν ξ →\n      ∃ γ,\n        IsProbabilityMeasure γ ∧\n          ∀ (A : Set X) (B : Set Y) (C : Set Z),\n            MeasurableSet A →\n              MeasurableSet B → MeasurableSet C → γ (A ×ˢ B ×ˢ univ) = π (A ×ˢ B) ∧ γ (univ ×ˢ B ×ˢ C) = σ (B ×ˢ C)"
+      }
+    ]
+  },
+  "lem:wp-p-indep": {
+    "kind": "proof",
+    "decls": [
+      {
+        "name": "Wasserstein.moment_finite_iff",
+        "file": "seminar/wasserstein/lean/Wasserstein/Ch2/Definition.lean",
+        "line": 57,
+        "source": "theorem moment_finite_iff {p : ℝ} (hp : 1 ≤ p) (x₀ x₀' : X) (μ : Measure X)\n    [IsProbabilityMeasure μ] :\n    moment p x₀ μ < ∞ ↔ moment p x₀' μ < ∞",
+        "type": "∀ {X : Type u_1} [inst : MetricSpace X] [inst_1 : MeasurableSpace X] [BorelSpace X] {p : ℝ},\n  1 ≤ p → ∀ (x₀ x₀' : X) (μ : Measure X) [IsProbabilityMeasure μ], moment p x₀ μ < ∞ ↔ moment p x₀' μ < ∞"
+      }
+    ]
+  },
+  "lem:wp-plans-tight": {
+    "kind": "proof",
+    "decls": [
+      {
+        "name": "Wasserstein.plans_tight",
+        "file": "seminar/wasserstein/lean/Wasserstein/Ch2/Existence.lean",
+        "line": 76,
+        "source": "theorem plans_tight {X Y : Type*}\n    [MetricSpace X] [MeasurableSpace X] [BorelSpace X] [CompleteSpace X] [TopologicalSpace.SeparableSpace X]\n    [MetricSpace Y] [MeasurableSpace Y] [BorelSpace Y] [CompleteSpace Y] [TopologicalSpace.SeparableSpace Y]\n    (A : Set (Measure X)) (B : Set (Measure Y)) (hA : A ⊆ Prob X) (hB : B ⊆ Prob Y)\n    (hAt : IsTight A) (hBt : IsTight B) :\n    IsTight (⋃ μ ∈ A, ⋃ ν ∈ B, Couplings μ ν)",
+        "type": "∀ {X : Type u_1} {Y : Type u_2} [inst : MetricSpace X] [inst_1 : MeasurableSpace X] [BorelSpace X] [CompleteSpace X]\n  [TopologicalSpace.SeparableSpace X] [inst_5 : MetricSpace Y] [inst_6 : MeasurableSpace Y] [BorelSpace Y]\n  [CompleteSpace Y] [TopologicalSpace.SeparableSpace Y] (A : Set (Measure X)) (B : Set (Measure Y)),\n  A ⊆ Prob X → B ⊆ Prob Y → IsTight A → IsTight B → IsTight (⋃ μ ∈ A, ⋃ ν ∈ B, Couplings μ ν)"
+      }
+    ]
+  },
+  "prop:wp-diagonal-coupling": {
+    "kind": "proof",
+    "decls": [
+      {
+        "name": "Wasserstein.diagonal_coupling",
+        "file": "seminar/wasserstein/lean/Wasserstein/Ch2/Metric.lean",
+        "line": 80,
+        "source": "theorem diagonal_coupling (μ : Measure X) [IsProbabilityMeasure μ] :\n    ∃ π ∈ Couplings μ μ, π {z : X × X | ∃ x, z = (x, x)} = 1",
+        "type": "∀ {X : Type u_1} [inst : MetricSpace X] [inst_1 : MeasurableSpace X] [BorelSpace X] [CompleteSpace X]\n  [TopologicalSpace.SeparableSpace X] (μ : Measure X) [IsProbabilityMeasure μ],\n  ∃ π ∈ Couplings μ μ, π {z | ∃ x, z = (x, x)} = 1"
+      }
+    ]
+  },
+  "prop:wp-metric": {
+    "kind": "proof",
+    "decls": [
+      {
+        "name": "Wasserstein.W_isMetric",
+        "file": "seminar/wasserstein/lean/Wasserstein/Ch2/Metric.lean",
+        "line": 267,
+        "source": "theorem W_isMetric {p : ℝ} (hp : 1 ≤ p) (x₀ : X) :\n    ∀ μ ∈ Pp p x₀, ∀ ν ∈ Pp p x₀, ∀ ξ ∈ Pp p x₀,\n      (0 ≤ W p μ ν ∧ Wp p μ ν < ∞) ∧\n      (W p μ ν = 0 ↔ μ = ν) ∧\n      W p μ ν = W p ν μ ∧\n      W p μ ξ ≤ W p μ ν + W p ν ξ",
+        "type": "∀ {X : Type u_1} [inst : MetricSpace X] [inst_1 : MeasurableSpace X] [BorelSpace X] [CompleteSpace X]\n  [TopologicalSpace.SeparableSpace X] {p : ℝ},\n  1 ≤ p →\n    ∀ (x₀ : X),\n      ∀ μ ∈ Pp p x₀,\n        ∀ ν ∈ Pp p x₀,\n          ∀ ξ ∈ Pp p x₀,\n            (0 ≤ W p μ ν ∧ Wp p μ ν < ∞) ∧ (W p μ ν = 0 ↔ μ = ν) ∧ W p μ ν = W p ν μ ∧ W p μ ξ ≤ W p μ ν + W p ν ξ"
+      }
+    ]
+  },
+  "rem:meas-borel-product": {
+    "kind": "proof",
+    "note": "k 因子の場合は2因子の繰り返しとして使う",
+    "decls": [
+      {
+        "name": "Wasserstein.borel_product",
+        "file": "seminar/wasserstein/lean/Wasserstein/Foundations/Product.lean",
+        "line": 100,
+        "source": "theorem borel_product [TopologicalSpace.SeparableSpace X] [TopologicalSpace.SeparableSpace Y] :\n    borel (X × Y) = MeasurableSpace.generateFrom\n      {S | ∃ A B, MeasurableSet A ∧ MeasurableSet B ∧ S = A ×ˢ B} ∧\n    (inferInstance : MeasurableSpace (X × Y)) = borel (X × Y) ∧\n    IsPiSystemTex {S : Set (X × Y) | ∃ A B, MeasurableSet A ∧ MeasurableSet B ∧ S = A ×ˢ B}",
+        "type": "∀ {X : Type u_1} {Y : Type u_2} [inst : MetricSpace X] [inst_1 : MeasurableSpace X] [BorelSpace X]\n  [inst_3 : MetricSpace Y] [inst_4 : MeasurableSpace Y] [BorelSpace Y] [TopologicalSpace.SeparableSpace X]\n  [TopologicalSpace.SeparableSpace Y],\n  borel (X × Y) = MeasurableSpace.generateFrom {S | ∃ A B, MeasurableSet A ∧ MeasurableSet B ∧ S = A ×ˢ B} ∧\n    inferInstance = borel (X × Y) ∧ IsPiSystemTex {S | ∃ A B, MeasurableSet A ∧ MeasurableSet B ∧ S = A ×ˢ B}"
+      }
+    ]
+  },
+  "rem:meas-compact-continuous": {
+    "kind": "known",
+    "decls": [
+      {
+        "name": "Wasserstein.compact_continuous_spec",
+        "file": "seminar/wasserstein/lean/Wasserstein/Foundations/DisintegrationPrep.lean",
+        "line": 82,
+        "source": "theorem compact_continuous_spec (f : C(K, ℝ)) :\n    ‖f‖ = ⨆ x, |f x| ∧ BddAbove (range fun x => |f x|) ∧\n    Continuous (fun x => max (f x) 0) ∧ Continuous (fun x => max (-f x) 0) ∧\n    (∀ x, 0 ≤ max (f x) 0 ∧ 0 ≤ max (-f x) 0 ∧ f x = max (f x) 0 - max (-f x) 0)",
+        "type": "∀ {K : Type u_1} [inst : MetricSpace K] [inst_1 : CompactSpace K] [Nonempty K] (f : C(K, ℝ)),\n  ‖f‖ = ⨆ x, |f x| ∧\n    BddAbove (range fun x => |f x|) ∧\n      (Continuous fun x => max (f x) 0) ∧\n        (Continuous fun x => max (-f x) 0) ∧\n          ∀ (x : K), 0 ≤ max (f x) 0 ∧ 0 ≤ max (-f x) 0 ∧ f x = max (f x) 0 - max (-f x) 0"
+      }
+    ]
+  },
+  "rem:meas-compact-facts": {
+    "kind": "none",
+    "reason": "距離空間の標準的事実。Mathlib の補題として使う",
+    "decls": []
+  },
+  "rem:meas-dirac": {
+    "kind": "proof",
+    "decls": [
+      {
+        "name": "Wasserstein.dirac_spec",
+        "file": "seminar/wasserstein/lean/Wasserstein/Foundations/Measure.lean",
+        "line": 61,
+        "source": "theorem dirac_spec (x : Ω) :\n    IsProbabilityMeasure (Measure.dirac x) ∧\n    ∀ A, MeasurableSet A → Measure.dirac x A = A.indicator 1 x",
+        "type": "∀ {Ω : Type u_1} [inst : MeasurableSpace Ω] (x : Ω),\n  IsProbabilityMeasure (Measure.dirac x) ∧ ∀ (A : Set Ω), MeasurableSet A → (Measure.dirac x) A = A.indicator 1 x"
+      }
+    ]
+  },
+  "rem:meas-measurable-ops": {
+    "kind": "none",
+    "reason": "測度論の標準的事実。Mathlib の補題として使う",
+    "decls": []
+  },
+  "rem:meas-real-facts": {
+    "kind": "none",
+    "reason": "微積分の標準的事実。Mathlib の補題として使う",
+    "decls": []
+  },
+  "rem:meas-subspace-borel": {
+    "kind": "proof",
+    "decls": [
+      {
+        "name": "Wasserstein.subspace_borel",
+        "file": "seminar/wasserstein/lean/Wasserstein/Foundations/DisintegrationPrep.lean",
+        "line": 385,
+        "source": "theorem subspace_borel {K : Set X} (hK : IsClosed K) :\n    (∀ S : Set K, MeasurableSet S ↔ MeasurableSet (Subtype.val '' S : Set X)) ∧\n    (∀ A : Set X, A ⊆ K → (MeasurableSet A ↔ MeasurableSet (Subtype.val ⁻¹' A : Set K)))",
+        "type": "∀ {X : Type u_1} [inst : MetricSpace X] [inst_1 : MeasurableSpace X] [BorelSpace X] {K : Set X},\n  IsClosed K →\n    (∀ (S : Set ↑K), MeasurableSet S ↔ MeasurableSet (Subtype.val '' S)) ∧\n      ∀ A ⊆ K, MeasurableSet A ↔ MeasurableSet (Subtype.val ⁻¹' A)"
+      },
+      {
+        "name": "Wasserstein.subspace_extend",
+        "file": "seminar/wasserstein/lean/Wasserstein/Foundations/DisintegrationPrep.lean",
+        "line": 406,
+        "source": "theorem subspace_extend {K : Set X} (hK : IsClosed K) (ρ : Measure K) :\n    ∀ A : Set X, MeasurableSet A →\n      Measure.map Subtype.val ρ A = ρ (Subtype.val ⁻¹' (A ∩ K))",
+        "type": "∀ {X : Type u_1} [inst : MetricSpace X] [inst_1 : MeasurableSpace X] [BorelSpace X] {K : Set X},\n  IsClosed K →\n    ∀ (ρ : Measure ↑K) (A : Set X), MeasurableSet A → (Measure.map Subtype.val ρ) A = ρ (Subtype.val ⁻¹' (A ∩ K))"
+      }
+    ]
+  },
+  "rem:rn-l2-notation": {
+    "kind": "none",
+    "reason": "Mathlib の Lp ℝ 2 π を L²(π) として使う（内積 ∫gh dπ は Mathlib の L2.innerProductSpace）",
+    "decls": []
+  },
+  "rem:rn-null-characterization": {
+    "kind": "proof",
+    "decls": [
+      {
+        "name": "Wasserstein.absCont_iff_eps_delta",
+        "file": "seminar/wasserstein/lean/Wasserstein/Ch3/RadonNikodym.lean",
+        "line": 297,
+        "source": "theorem absCont_iff_eps_delta (μ ν : Measure X)\n    [IsFiniteMeasure μ] [IsFiniteMeasure ν] :\n    AbsCont ν μ ↔\n      ∀ ε : ℝ, 0 < ε → ∃ δ : ℝ, 0 < δ ∧ ∀ A, MeasurableSet A →\n        μ A < ENNReal.ofReal δ → ν A < ENNReal.ofReal ε",
+        "type": "∀ {X : Type u_1} [inst : MeasurableSpace X] (μ ν : Measure X) [IsFiniteMeasure μ] [IsFiniteMeasure ν],\n  AbsCont ν μ ↔\n    ∀ (ε : ℝ), 0 < ε → ∃ δ, 0 < δ ∧ ∀ (A : Set X), MeasurableSet A → μ A < ENNReal.ofReal δ → ν A < ENNReal.ofReal ε"
+      }
+    ]
+  },
+  "rem:wp-family-symbol": {
+    "kind": "none",
+    "reason": "記号の注意のみ",
+    "decls": []
+  },
+  "rem:wp-metric-references": {
+    "kind": "none",
+    "reason": "文献との対応の注意のみ",
+    "decls": []
+  },
+  "rem:wp-welldef": {
+    "kind": "proof",
+    "decls": [
+      {
+        "name": "Wasserstein.dist_spec",
+        "file": "seminar/wasserstein/lean/Wasserstein/Ch2/Definition.lean",
+        "line": 71,
+        "source": "theorem dist_spec [TopologicalSpace.SeparableSpace X] :\n    (∀ x y x' y' : X, |dist x y - dist x' y'| ≤ dist x x' + dist y y') ∧\n    Continuous (fun z : X × X => dist z.1 z.2) ∧\n    Measurable (fun z : X × X => dist z.1 z.2)",
+        "type": "∀ {X : Type u_1} [inst : MetricSpace X] [inst_1 : MeasurableSpace X] [BorelSpace X] [TopologicalSpace.SeparableSpace X],\n  (∀ (x y x' y' : X), |dist x y - dist x' y'| ≤ dist x x' + dist y y') ∧\n    (Continuous fun z => dist z.1 z.2) ∧ Measurable fun z => dist z.1 z.2"
+      }
+    ]
+  },
+  "thm:meas-bounded-convergence": {
+    "kind": "proof",
+    "decls": [
+      {
+        "name": "Wasserstein.bounded_convergence",
+        "file": "seminar/wasserstein/lean/Wasserstein/Foundations/Measure.lean",
+        "line": 82,
+        "source": "theorem bounded_convergence (μ : Measure Ω) [IsFiniteMeasure μ] (f : ℕ → Ω → ℝ) (F : Ω → ℝ)\n    (hf : ∀ n, Measurable (f n)) (hlim : ∀ x, Tendsto (fun n => f n x) atTop (𝓝 (F x)))\n    (M : ℝ) (hM : ∀ n x, |f n x| ≤ M) :\n    Measurable F ∧ Tendsto (fun n => ∫ x, f n x ∂μ) atTop (𝓝 (∫ x, F x ∂μ))",
+        "type": "∀ {Ω : Type u_1} [inst : MeasurableSpace Ω] (μ : Measure Ω) [IsFiniteMeasure μ] (f : ℕ → Ω → ℝ) (F : Ω → ℝ),\n  (∀ (n : ℕ), Measurable (f n)) →\n    (∀ (x : Ω), Tendsto (fun n => f n x) atTop (𝓝 (F x))) →\n      ∀ (M : ℝ),\n        (∀ (n : ℕ) (x : Ω), |f n x| ≤ M) →\n          Measurable F ∧ Tendsto (fun n => ∫ (x : Ω), f n x ∂μ) atTop (𝓝 (∫ (x : Ω), F x ∂μ))"
+      }
+    ]
+  },
+  "thm:meas-cb-determines": {
+    "kind": "proof",
+    "decls": [
+      {
+        "name": "Wasserstein.eq_of_integral_Cb",
+        "file": "seminar/wasserstein/lean/Wasserstein/Foundations/Weak.lean",
+        "line": 14,
+        "source": "theorem eq_of_integral_Cb (η ρ : Measure X) [IsProbabilityMeasure η] [IsProbabilityMeasure ρ]\n    (h : ∀ f ∈ Cb X, ∫ x, f x ∂η = ∫ x, f x ∂ρ) : η = ρ",
+        "type": "∀ {X : Type u_1} [inst : MetricSpace X] [inst_1 : MeasurableSpace X] [BorelSpace X] (η ρ : Measure X)\n  [IsProbabilityMeasure η] [IsProbabilityMeasure ρ], (∀ f ∈ Cb X, ∫ (x : X), f x ∂η = ∫ (x : X), f x ∂ρ) → η = ρ"
+      }
+    ]
+  },
+  "thm:meas-ck-separable": {
+    "kind": "proof",
+    "decls": [
+      {
+        "name": "Wasserstein.ck_separable",
+        "file": "seminar/wasserstein/lean/Wasserstein/Foundations/DisintegrationPrep.lean",
+        "line": 92,
+        "source": "theorem ck_separable :\n    TopologicalSpace.SeparableSpace C(K, ℝ) ∧\n    ∃ 𝒞 : Set C(K, ℝ), 𝒞.Countable ∧ Dense 𝒞 ∧ (1 : C(K, ℝ)) ∈ 𝒞 ∧\n      ∀ f ∈ 𝒞, ∀ g ∈ 𝒞, ∀ a b : ℚ, (a : ℝ) • f + (b : ℝ) • g ∈ 𝒞",
+        "type": "∀ {K : Type u_1} [inst : MetricSpace K] [CompactSpace K] [Nonempty K],\n  TopologicalSpace.SeparableSpace C(K, ℝ) ∧\n    ∃ 𝒞, 𝒞.Countable ∧ Dense 𝒞 ∧ 1 ∈ 𝒞 ∧ ∀ f ∈ 𝒞, ∀ g ∈ 𝒞, ∀ (a b : ℚ), ↑a • f + ↑b • g ∈ 𝒞"
+      }
+    ]
+  },
+  "thm:meas-disintegration": {
+    "kind": "proof",
+    "decls": [
+      {
+        "name": "Wasserstein.disintegration",
+        "file": "seminar/wasserstein/lean/Wasserstein/Ch3/Disintegration.lean",
+        "line": 760,
+        "source": "theorem disintegration {X Y : Type*}\n    [MetricSpace X] [MeasurableSpace X] [BorelSpace X] [CompleteSpace X] [TopologicalSpace.SeparableSpace X]\n    [MetricSpace Y] [MeasurableSpace Y] [BorelSpace Y] [CompleteSpace Y] [TopologicalSpace.SeparableSpace Y]\n    (π : Measure (X × Y)) [IsProbabilityMeasure π] :\n    (∃ lam : Y → Measure X, (∀ y, IsProbabilityMeasure (lam y)) ∧\n      (∀ A, MeasurableSet A → Measurable (fun y => lam y A)) ∧\n      ∀ A B, MeasurableSet A → MeasurableSet B →\n        π (A ×ˢ B) = ∫⁻ y in B, lam y A ∂(Measure.map Prod.snd π)) ∧\n    ∀ lam lam' : Y → Measure X,\n      (∀ y, IsProbabilityMeasure (lam y)) →\n      (∀ A, MeasurableSet A → Measurable (fun y => lam y A)) →\n      (∀ A B, MeasurableSet A → MeasurableSet B →\n        π (A ×ˢ B) = ∫⁻ y in B, lam y A ∂(Measure.map Prod.snd π)) →\n      (∀ y, IsProbabilityMeasure (lam' y)) →\n      (∀ A, MeasurableSet A → Measurable (fun y => lam' y A)) →\n      (∀ A B, MeasurableSet A → MeasurableSet B →\n        π (A ×ˢ B) = ∫⁻ y in B, lam' y A ∂(Measure.map Prod.snd π)) →\n      ∃ N : Set Y, MeasurableSet N ∧ Measure.map Prod.snd π N = 0 ∧ ∀ y ∉ N, lam y = lam' y",
+        "type": "∀ {X : Type u_1} {Y : Type u_2} [inst : MetricSpace X] [inst_1 : MeasurableSpace X] [BorelSpace X] [CompleteSpace X]\n  [TopologicalSpace.SeparableSpace X] [inst : MetricSpace Y] [inst_4 : MeasurableSpace Y] [BorelSpace Y]\n  [CompleteSpace Y] [TopologicalSpace.SeparableSpace Y] (π : Measure (X × Y)) [IsProbabilityMeasure π],\n  (∃ lam,\n      (∀ (y : Y), IsProbabilityMeasure (lam y)) ∧\n        (∀ (A : Set X), MeasurableSet A → Measurable fun y => (lam y) A) ∧\n          ∀ (A : Set X) (B : Set Y),\n            MeasurableSet A → MeasurableSet B → π (A ×ˢ B) = ∫⁻ (y : Y) in B, (lam y) A ∂Measure.map Prod.snd π) ∧\n    ∀ (lam lam' : Y → Measure X),\n      (∀ (y : Y), IsProbabilityMeasure (lam y)) →\n        (∀ (A : Set X), MeasurableSet A → Measurable fun y => (lam y) A) →\n          (∀ (A : Set X) (B : Set Y),\n              MeasurableSet A → MeasurableSet B → π (A ×ˢ B) = ∫⁻ (y : Y) in B, (lam y) A ∂Measure.map Prod.snd π) →\n            (∀ (y : Y), IsProbabilityMeasure (lam' y)) →\n              (∀ (A : Set X), MeasurableSet A → Measurable fun y => (lam' y) A) →\n                (∀ (A : Set X) (B : Set Y),\n                    MeasurableSet A →\n                      MeasurableSet B → π (A ×ˢ B) = ∫⁻ (y : Y) in B, (lam' y) A ∂Measure.map Prod.snd π) →\n                  ∃ N, MeasurableSet N ∧ (Measure.map Prod.snd π) N = 0 ∧ ∀ y ∉ N, lam y = lam' y"
+      }
+    ]
+  },
+  "thm:meas-holder": {
+    "kind": "known",
+    "decls": [
+      {
+        "name": "Wasserstein.holder",
+        "file": "seminar/wasserstein/lean/Wasserstein/Foundations/Inequalities.lean",
+        "line": 16,
+        "source": "theorem holder (μ : Measure Ω) {f g : Ω → ℝ} (hf : Measurable f) (hg : Measurable g)\n    {r r' : ℝ} (hr : 1 < r) (hr' : 1 < r') (hrr' : 1 / r + 1 / r' = 1)\n    (hfi : ∫⁻ x, ENNReal.ofReal (|f x| ^ r) ∂μ < ∞)\n    (hgi : ∫⁻ x, ENNReal.ofReal (|g x| ^ r') ∂μ < ∞) :\n    ∫⁻ x, ENNReal.ofReal |f x * g x| ∂μ ≤\n      (∫⁻ x, ENNReal.ofReal (|f x| ^ r) ∂μ) ^ (1 / r) *\n      (∫⁻ x, ENNReal.ofReal (|g x| ^ r') ∂μ) ^ (1 / r')",
+        "type": "∀ {Ω : Type u_1} [inst : MeasurableSpace Ω] (μ : Measure Ω) {f g : Ω → ℝ},\n  Measurable f →\n    Measurable g →\n      ∀ {r r' : ℝ},\n        1 < r →\n          1 < r' →\n            1 / r + 1 / r' = 1 →\n              ∫⁻ (x : Ω), ENNReal.ofReal (|f x| ^ r) ∂μ < ∞ →\n                ∫⁻ (x : Ω), ENNReal.ofReal (|g x| ^ r') ∂μ < ∞ →\n                  ∫⁻ (x : Ω), ENNReal.ofReal |f x * g x| ∂μ ≤\n                    (∫⁻ (x : Ω), ENNReal.ofReal (|f x| ^ r) ∂μ) ^ (1 / r) *\n                      (∫⁻ (x : Ω), ENNReal.ofReal (|g x| ^ r') ∂μ) ^ (1 / r')"
+      }
+    ]
+  },
+  "thm:meas-kernel-composition": {
+    "kind": "proof",
+    "decls": [
+      {
+        "name": "Wasserstein.kernel_composition",
+        "file": "seminar/wasserstein/lean/Wasserstein/Foundations/DisintegrationPrep.lean",
+        "line": 417,
+        "source": "theorem kernel_composition {X Y Z : Type*}\n    [MetricSpace X] [MeasurableSpace X] [BorelSpace X] [CompleteSpace X] [TopologicalSpace.SeparableSpace X]\n    [MetricSpace Y] [MeasurableSpace Y] [BorelSpace Y] [CompleteSpace Y] [TopologicalSpace.SeparableSpace Y]\n    [MetricSpace Z] [MeasurableSpace Z] [BorelSpace Z] [CompleteSpace Z] [TopologicalSpace.SeparableSpace Z]\n    (ν : Measure Y) [IsProbabilityMeasure ν]\n    (lam : Y → Measure X) (sig : Y → Measure Z)\n    (hlam : ∀ y, IsProbabilityMeasure (lam y)) (hsig : ∀ y, IsProbabilityMeasure (sig y))\n    (hlamm : ∀ A, MeasurableSet A → Measurable (fun y => lam y A))\n    (hsigm : ∀ C, MeasurableSet C → Measurable (fun y => sig y C)) :\n    ∃! γ : Measure (X × Y × Z), IsProbabilityMeasure γ ∧\n      ∀ A B C, MeasurableSet A → MeasurableSet B → MeasurableSet C →\n        γ (A ×ˢ B ×ˢ C) = ∫⁻ y in B, lam y A * sig y C ∂ν",
+        "type": "∀ {X : Type u_1} {Y : Type u_2} {Z : Type u_3} [inst : MetricSpace X] [inst_1 : MeasurableSpace X] [BorelSpace X]\n  [CompleteSpace X] [TopologicalSpace.SeparableSpace X] [inst : MetricSpace Y] [inst_4 : MeasurableSpace Y]\n  [BorelSpace Y] [CompleteSpace Y] [TopologicalSpace.SeparableSpace Y] [inst : MetricSpace Z]\n  [inst_7 : MeasurableSpace Z] [BorelSpace Z] [CompleteSpace Z] [TopologicalSpace.SeparableSpace Z] (ν : Measure Y)\n  [IsProbabilityMeasure ν] (lam : Y → Measure X) (sig : Y → Measure Z),\n  (∀ (y : Y), IsProbabilityMeasure (lam y)) →\n    (∀ (y : Y), IsProbabilityMeasure (sig y)) →\n      (∀ (A : Set X), MeasurableSet A → Measurable fun y => (lam y) A) →\n        (∀ (C : Set Z), MeasurableSet C → Measurable fun y => (sig y) C) →\n          ∃! γ,\n            IsProbabilityMeasure γ ∧\n              ∀ (A : Set X) (B : Set Y) (C : Set Z),\n                MeasurableSet A →\n                  MeasurableSet B → MeasurableSet C → γ (A ×ˢ B ×ˢ C) = ∫⁻ (y : Y) in B, (lam y) A * (sig y) C ∂ν"
+      }
+    ]
+  },
+  "thm:meas-mct": {
+    "kind": "known",
+    "decls": [
+      {
+        "name": "Wasserstein.mct",
+        "file": "seminar/wasserstein/lean/Wasserstein/Foundations/Measure.lean",
+        "line": 74,
+        "source": "theorem mct (μ : Measure Ω) (f : ℕ → Ω → ℝ≥0∞) (F : Ω → ℝ≥0∞) (hf : ∀ n, Measurable (f n))\n    (hmono : ∀ x, Monotone (fun n => f n x))\n    (hlim : ∀ x, Tendsto (fun n => f n x) atTop (𝓝 (F x))) :\n    Tendsto (fun n => ∫⁻ x, f n x ∂μ) atTop (𝓝 (∫⁻ x, F x ∂μ))",
+        "type": "∀ {Ω : Type u_1} [inst : MeasurableSpace Ω] (μ : Measure Ω) (f : ℕ → Ω → ℝ≥0∞) (F : Ω → ℝ≥0∞),\n  (∀ (n : ℕ), Measurable (f n)) →\n    (∀ (x : Ω), Monotone fun n => f n x) →\n      (∀ (x : Ω), Tendsto (fun n => f n x) atTop (𝓝 (F x))) →\n        Tendsto (fun n => ∫⁻ (x : Ω), f n x ∂μ) atTop (𝓝 (∫⁻ (x : Ω), F x ∂μ))"
+      }
+    ]
+  },
+  "thm:meas-minkowski": {
+    "kind": "known",
+    "decls": [
+      {
+        "name": "Wasserstein.minkowski",
+        "file": "seminar/wasserstein/lean/Wasserstein/Foundations/Inequalities.lean",
+        "line": 42,
+        "source": "theorem minkowski (μ : Measure Ω) {f g : Ω → ℝ} (hf : Measurable f) (hg : Measurable g)\n    {p : ℝ} (hp : 1 ≤ p)\n    (hfi : ∫⁻ x, ENNReal.ofReal (|f x| ^ p) ∂μ < ∞)\n    (hgi : ∫⁻ x, ENNReal.ofReal (|g x| ^ p) ∂μ < ∞) :\n    (∫⁻ x, ENNReal.ofReal (|f x + g x| ^ p) ∂μ) ^ (1 / p) ≤\n      (∫⁻ x, ENNReal.ofReal (|f x| ^ p) ∂μ) ^ (1 / p) +\n      (∫⁻ x, ENNReal.ofReal (|g x| ^ p) ∂μ) ^ (1 / p)",
+        "type": "∀ {Ω : Type u_1} [inst : MeasurableSpace Ω] (μ : Measure Ω) {f g : Ω → ℝ},\n  Measurable f →\n    Measurable g →\n      ∀ {p : ℝ},\n        1 ≤ p →\n          ∫⁻ (x : Ω), ENNReal.ofReal (|f x| ^ p) ∂μ < ∞ →\n            ∫⁻ (x : Ω), ENNReal.ofReal (|g x| ^ p) ∂μ < ∞ →\n              (∫⁻ (x : Ω), ENNReal.ofReal (|f x + g x| ^ p) ∂μ) ^ (1 / p) ≤\n                (∫⁻ (x : Ω), ENNReal.ofReal (|f x| ^ p) ∂μ) ^ (1 / p) +\n                  (∫⁻ (x : Ω), ENNReal.ofReal (|g x| ^ p) ∂μ) ^ (1 / p)"
+      }
+    ]
+  },
+  "thm:meas-pi-lambda": {
+    "kind": "known",
+    "decls": [
+      {
+        "name": "Wasserstein.pi_lambda",
+        "file": "seminar/wasserstein/lean/Wasserstein/Foundations/Measure.lean",
+        "line": 16,
+        "source": "theorem pi_lambda (C D : Set (Set Ω)) (hC : IsPiSystemTex C) (hD : IsLambdaSystem D)\n    (hCD : C ⊆ D) :\n    ∀ A, MeasurableSet[MeasurableSpace.generateFrom C] A → A ∈ D",
+        "type": "∀ {Ω : Type u_1} (C D : Set (Set Ω)),\n  IsPiSystemTex C → IsLambdaSystem D → C ⊆ D → ∀ (A : Set Ω), MeasurableSet A → A ∈ D"
+      }
+    ]
+  },
+  "thm:meas-product": {
+    "kind": "known",
+    "decls": [
+      {
+        "name": "Wasserstein.product_tonelli",
+        "file": "seminar/wasserstein/lean/Wasserstein/Foundations/Product.lean",
+        "line": 207,
+        "source": "theorem product_tonelli [TopologicalSpace.SeparableSpace X] [TopologicalSpace.SeparableSpace Y]\n    (μ : Measure X) [IsProbabilityMeasure μ] (ν : Measure Y) [IsProbabilityMeasure ν] :\n    (∃! ρ : Measure (X × Y), IsProbabilityMeasure ρ ∧\n      ∀ A B, MeasurableSet A → MeasurableSet B → ρ (A ×ˢ B) = μ A * ν B) ∧\n    IsProbabilityMeasure (μ.prod ν) ∧\n    (∀ A B, MeasurableSet A → MeasurableSet B → μ.prod ν (A ×ˢ B) = μ A * ν B) ∧\n    (∀ f : X × Y → ℝ≥0∞, Measurable f →\n      Measurable (fun x => ∫⁻ y, f (x, y) ∂ν) ∧ Measurable (fun y => ∫⁻ x, f (x, y) ∂μ) ∧\n      ∫⁻ z, f z ∂(μ.prod ν) = ∫⁻ x, ∫⁻ y, f (x, y) ∂ν ∂μ ∧\n      ∫⁻ z, f z ∂(μ.prod ν) = ∫⁻ y, ∫⁻ x, f (x, y) ∂μ ∂ν)",
+        "type": "∀ {X : Type u_1} {Y : Type u_2} [inst : MetricSpace X] [inst_1 : MeasurableSpace X] [BorelSpace X]\n  [inst_3 : MetricSpace Y] [inst_4 : MeasurableSpace Y] [BorelSpace Y] [TopologicalSpace.SeparableSpace X]\n  [TopologicalSpace.SeparableSpace Y] (μ : Measure X) [IsProbabilityMeasure μ] (ν : Measure Y) [IsProbabilityMeasure ν],\n  (∃! ρ,\n      IsProbabilityMeasure ρ ∧ ∀ (A : Set X) (B : Set Y), MeasurableSet A → MeasurableSet B → ρ (A ×ˢ B) = μ A * ν B) ∧\n    IsProbabilityMeasure (μ.prod ν) ∧\n      (∀ (A : Set X) (B : Set Y), MeasurableSet A → MeasurableSet B → (μ.prod ν) (A ×ˢ B) = μ A * ν B) ∧\n        ∀ (f : X × Y → ℝ≥0∞),\n          Measurable f →\n            (Measurable fun x => ∫⁻ (y : Y), f (x, y) ∂ν) ∧\n              (Measurable fun y => ∫⁻ (x : X), f (x, y) ∂μ) ∧\n                ∫⁻ (z : X × Y), f z ∂μ.prod ν = ∫⁻ (x : X), ∫⁻ (y : Y), f (x, y) ∂ν ∂μ ∧\n                  ∫⁻ (z : X × Y), f z ∂μ.prod ν = ∫⁻ (y : Y), ∫⁻ (x : X), f (x, y) ∂μ ∂ν"
+      }
+    ]
+  },
+  "thm:meas-prokhorov": {
+    "kind": "known",
+    "decls": [
+      {
+        "name": "Wasserstein.prokhorov",
+        "file": "seminar/wasserstein/lean/Wasserstein/Foundations/Weak.lean",
+        "line": 89,
+        "source": "theorem prokhorov (F : Set (Measure X)) (hF : F ⊆ Prob X) :\n    (∀ η : ℕ → Measure X, (∀ k, η k ∈ F) →\n      ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∃ η' ∈ Prob X, WeakConv (fun j => η (φ j)) η') ↔\n    IsTight F",
+        "type": "∀ {X : Type u_1} [inst : MetricSpace X] [inst_1 : MeasurableSpace X] [BorelSpace X] [CompleteSpace X]\n  [TopologicalSpace.SeparableSpace X],\n  ∀ F ⊆ Prob X,\n    (∀ (η : ℕ → Measure X), (∀ (k : ℕ), η k ∈ F) → ∃ φ, StrictMono φ ∧ ∃ η' ∈ Prob X, WeakConv (fun j => η (φ j)) η') ↔\n      IsTight F"
+      }
+    ]
+  },
+  "thm:meas-radon-nikodym": {
+    "kind": "proof",
+    "decls": [
+      {
+        "name": "Wasserstein.radon_nikodym",
+        "file": "seminar/wasserstein/lean/Wasserstein/Ch3/RadonNikodym.lean",
+        "line": 95,
+        "source": "theorem radon_nikodym (μ ν : Measure X) [IsFiniteMeasure μ] [IsFiniteMeasure ν]\n    (hνμ : AbsCont ν μ) :\n    ∃ f : X → ℝ, Measurable f ∧ (∀ x, 0 ≤ f x) ∧ Integrable f μ ∧\n      (∀ A, MeasurableSet A → ν A = ∫⁻ x in A, ENNReal.ofReal (f x) ∂μ) ∧\n      ∀ g : X → ℝ, Measurable g → (∀ x, 0 ≤ g x) → Integrable g μ →\n        (∀ A, MeasurableSet A → ν A = ∫⁻ x in A, ENNReal.ofReal (g x) ∂μ) → f =ᵐ[μ] g",
+        "type": "∀ {X : Type u_1} [inst : MeasurableSpace X] (μ ν : Measure X) [IsFiniteMeasure μ] [IsFiniteMeasure ν],\n  AbsCont ν μ →\n    ∃ f,\n      Measurable f ∧\n        (∀ (x : X), 0 ≤ f x) ∧\n          Integrable f μ ∧\n            (∀ (A : Set X), MeasurableSet A → ν A = ∫⁻ (x : X) in A, ENNReal.ofReal (f x) ∂μ) ∧\n              ∀ (g : X → ℝ),\n                Measurable g →\n                  (∀ (x : X), 0 ≤ g x) →\n                    Integrable g μ →\n                      (∀ (A : Set X), MeasurableSet A → ν A = ∫⁻ (x : X) in A, ENNReal.ofReal (g x) ∂μ) → f =ᵐ[μ] g"
+      },
+      {
+        "name": "Wasserstein.ae_eq_of_setIntegral_eq",
+        "file": "seminar/wasserstein/lean/Wasserstein/Ch3/RadonNikodym.lean",
+        "line": 71,
+        "source": "theorem ae_eq_of_setIntegral_eq (μ : Measure X) [IsFiniteMeasure μ] (u v : X → ℝ)\n    (hu : Measurable u) (hv : Measurable v) (hui : Integrable u μ) (hvi : Integrable v μ)\n    (h : ∀ A, MeasurableSet A → ∫ x in A, u x ∂μ = ∫ x in A, v x ∂μ) :\n    u =ᵐ[μ] v",
+        "type": "∀ {X : Type u_1} [inst : MeasurableSpace X] (μ : Measure X) [IsFiniteMeasure μ] (u v : X → ℝ),\n  Measurable u →\n    Measurable v →\n      Integrable u μ →\n        Integrable v μ → (∀ (A : Set X), MeasurableSet A → ∫ (x : X) in A, u x ∂μ = ∫ (x : X) in A, v x ∂μ) → u =ᵐ[μ] v"
+      }
+    ]
+  },
+  "thm:meas-riesz-representation": {
+    "kind": "proof",
+    "decls": [
+      {
+        "name": "Wasserstein.riesz_markov_kakutani",
+        "file": "seminar/wasserstein/lean/Wasserstein/Ch3/RMK.lean",
+        "line": 12,
+        "source": "theorem riesz_markov_kakutani {K : Type*} [MetricSpace K] [CompactSpace K] [Nonempty K]\n    [MeasurableSpace K] [BorelSpace K]\n    (L : C(K, ℝ) →ₗ[ℝ] ℝ) (hpos : ∀ f : C(K, ℝ), (∀ x, 0 ≤ f x) → 0 ≤ L f) (h1 : L 1 = 1) :\n    ∃! μ : Measure K, IsProbabilityMeasure μ ∧ ∀ f : C(K, ℝ), L f = ∫ x, f x ∂μ",
+        "type": "∀ {K : Type u_1} [inst : MetricSpace K] [CompactSpace K] [Nonempty K] [inst_3 : MeasurableSpace K] [BorelSpace K]\n  (L : C(K, ℝ) →ₗ[ℝ] ℝ),\n  (∀ (f : C(K, ℝ)), (∀ (x : K), 0 ≤ f x) → 0 ≤ L f) →\n    L 1 = 1 → ∃! μ, IsProbabilityMeasure μ ∧ ∀ (f : C(K, ℝ)), L f = ∫ (x : K), f x ∂μ"
+      }
+    ]
+  },
+  "thm:meas-uniqueness": {
+    "kind": "proof",
+    "decls": [
+      {
+        "name": "Wasserstein.measure_eq_of_piSystem",
+        "file": "seminar/wasserstein/lean/Wasserstein/Foundations/Measure.lean",
+        "line": 32,
+        "source": "theorem measure_eq_of_piSystem {m : MeasurableSpace Ω} (C : Set (Set Ω))\n    (hm : m = MeasurableSpace.generateFrom C) (hC : IsPiSystemTex C)\n    (μ ν : Measure Ω) [IsFiniteMeasure μ] [IsFiniteMeasure ν]\n    (huniv : μ univ = ν univ) (hCeq : ∀ A ∈ C, μ A = ν A) : μ = ν",
+        "type": "∀ {Ω : Type u_1} {m : MeasurableSpace Ω} (C : Set (Set Ω)),\n  m = MeasurableSpace.generateFrom C →\n    IsPiSystemTex C →\n      ∀ (μ ν : Measure Ω) [IsFiniteMeasure μ] [IsFiniteMeasure ν], μ univ = ν univ → (∀ A ∈ C, μ A = ν A) → μ = ν"
+      }
+    ]
+  },
+  "thm:rn-hilbert-riesz": {
+    "kind": "proof",
+    "decls": [
+      {
+        "name": "Wasserstein.hilbert_riesz",
+        "file": "seminar/wasserstein/lean/Wasserstein/Foundations/Hilbert.lean",
+        "line": 199,
+        "source": "theorem hilbert_riesz {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]\n    [CompleteSpace H] (L : H →ₗ[ℝ] ℝ) (hL : IsBoundedFunctional L) :\n    ∃! h : H, ∀ g : H, L g = ⟪h, g⟫_ℝ",
+        "type": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℝ H] [CompleteSpace H] (L : H →ₗ[ℝ] ℝ),\n  IsBoundedFunctional L → ∃! h, ∀ (g : H), L g = inner ℝ h g"
+      }
+    ]
+  },
+  "thm:wp-optimal-coupling-existence": {
+    "kind": "proof",
+    "decls": [
+      {
+        "name": "Wasserstein.optimal_coupling_exists",
+        "file": "seminar/wasserstein/lean/Wasserstein/Ch2/Existence.lean",
+        "line": 106,
+        "source": "theorem optimal_coupling_exists {X : Type*}\n    [MetricSpace X] [MeasurableSpace X] [BorelSpace X] [CompleteSpace X] [TopologicalSpace.SeparableSpace X]\n    {p : ℝ} (hp : 1 ≤ p) (x₀ : X) {μ ν : Measure X} (hμ : μ ∈ Pp p x₀) (hν : ν ∈ Pp p x₀) :\n    ∃ π ∈ Couplings μ ν, Wp p μ ν = cost p π ^ (1 / p)",
+        "type": "∀ {X : Type u_1} [inst : MetricSpace X] [inst_1 : MeasurableSpace X] [BorelSpace X] [CompleteSpace X]\n  [TopologicalSpace.SeparableSpace X] {p : ℝ},\n  1 ≤ p → ∀ (x₀ : X) {μ ν : Measure X}, μ ∈ Pp p x₀ → ν ∈ Pp p x₀ → ∃ π ∈ Couplings μ ν, Wp p μ ν = cost p π ^ (1 / p)"
+      }
+    ]
+  }
+}
