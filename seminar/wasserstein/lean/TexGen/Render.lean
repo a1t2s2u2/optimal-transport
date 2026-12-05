@@ -37,7 +37,7 @@ partial def texName (n : Name) : String :=
   let primes := (s.drop base.length).toString
   let greek : List (String × String) := [
     ("μ", "\\mu"), ("ν", "\\nu"), ("π", "\\pi"), ("σ", "\\sigma"), ("ξ", "\\xi"), ("η", "\\eta"),
-    ("ρ", "\\rho"), ("γ", "\\gamma"), ("ε", "\\varepsilon"), ("δ", "\\delta"), ("φ", "\\varphi"), ("ω", "\\omega"),
+    ("ρ", "\\rho"), ("γ", "\\gamma"), ("ε", "\\varepsilon"), ("δ", "\\delta"), ("φ", "\\varphi"), ("ω", "\\omega"), ("ψ", "\\psi"),
     ("lam", "\\lambda"), ("x₀", "x_0"),
     ("𝒞", "\\mathcal{C}"), ("𝒟", "\\mathcal{D}"), ("ℱ", "\\mathcal{F}"), ("ℰ", "\\mathcal{E}"),
     ("sig", "\\sigma"), ("ip", "(\\cdot,\\cdot)")]
@@ -219,6 +219,33 @@ def nonnegFn? (t : Expr) : Option Expr :=
     | _ => none
   | _ => none
 
+/-- 文脈の仮定 `∀ xs, (前提) → 0 ≤ r` の `r` を `t` に単一化できて，前提がどれも
+`∀ y, 0 ≤ s y` の形で（再帰的に）非負と分かるなら真（`L(φ_{n,x})` の非負性など）。 -/
+partial def nonnegByHyps (t : Expr) (depth : Nat := 2) : MetaM Bool := do
+  if depth == 0 then return false
+  for d in ← getLCtx do
+    if d.isImplementationDetail then continue
+    let ty ← instantiateMVars d.type
+    unless ty.isForall do continue
+    let ok ← withNewMCtxDepth do
+      let (ms, _, concl) ← forallMetaTelescopeReducing ty
+      let r ← match concl.getAppFnArgs with
+        | (``LE.le, #[_, _, z, r]) | (``LT.lt, #[_, _, z, r]) => if isZeroLit z then pure (some r) else pure none
+        | _ => pure none
+      let some r := r | return false
+      unless ← isDefEq r t do return false
+      for m in ms do
+        let mt ← instantiateMVars (← inferType m)
+        if (← instantiateMVars m).isMVar && (← isProp mt) then
+          let good ← forallTelescopeReducing mt fun _ c => do
+            match c.getAppFnArgs with
+            | (``LE.le, #[_, _, z, s]) => if isZeroLit z then nonnegByHyps s (depth - 1) else pure false
+            | _ => pure false
+          unless good do return false
+      return true
+    if ok then return true
+  return false
+
 /-- `t` が非負と分かるか：明らかに非負な形か，文脈に仮定 `0 ≤ t` または `∀ x, 0 ≤ f x`（`t = f a`）がある。 -/
 partial def nonneg (t : Expr) : M Bool := do
   if obviouslyNonneg t then return true
@@ -243,7 +270,7 @@ partial def nonneg (t : Expr) : M Bool := do
       if let .forallE _ _ b _ := ty then
         if let (``LE.le, #[_, _, .app f' (.bvar 0), c']) := b.getAppFnArgs then
           if f' == f && c' == c then return true
-  return false
+  nonnegByHyps t
 
 /-- `f` が有限測度か（`(μ A).toReal` を `μ(A)` と書いてよいか）。 -/
 def finiteMeasure (μ : Expr) : MetaM Bool := do
@@ -340,6 +367,10 @@ partial def math (e : Expr) : M String := do
     -- 関数列の値 `f n x` は `f_n(x)`
     if e.getAppNumArgs == 2 then
       let t ← whnfR (← fid.getType)
+      -- 値が関数型でない（`C(K,ℝ)` など束ねた関数）なら二重添字 `ψ_{n,x}`
+      if (← isSeqType t) && (← whnfR (← inferType e)).isAppOf ``ContinuousMap then
+        let args := e.getAppArgs
+        return s!"{texName (← fid.getDecl).userName}_\{{← math args[0]!},{← math args[1]!}}"
       if ← isSeqType t then
         let args := e.getAppArgs
         -- 点が組 `(x,y)` なら括弧を重ねない
@@ -374,10 +405,20 @@ partial def math (e : Expr) : M String := do
   | (`Wasserstein.liminfTex, #[a]) => return s!"\\liminf_\{k\\to\\infty}{← math a}_\{k}"
   | (`Wasserstein.ballTex, #[_, _, x, r]) => return s!"B_\{{← math r}}({← math x})"
   | (``Finset.sum, #[_, _, _, S, .lam n ty body _]) =>
-    let (``Finset.range, #[m]) := S.getAppFnArgs | fail "range 以外の有限和"
     withLocalDeclD n ty fun i => do
+      let (``Finset.range, #[m]) := S.getAppFnArgs |
+        return s!"\\sum_\{{texName n}\\in {← math S}}{← atom (body.instantiate1 i) 2}"
       return s!"\\sum_\{{texName n}=0}^\{{← math m}-1}{← math (body.instantiate1 i)}"
   | (``Set.univ, #[α]) => space α
+  | (``Metric.ball, #[_, _, x, r]) => return s!"B_\{{← math r}}({← math x})"
+  | (``Ne, #[_, a, b]) => return s!"{← math a}\\neq {← math b}"
+  | (``Set.range, #[_, ι, f]) =>
+    if let .lam n _ body _ := f then
+      return ← withLocalDeclD n ι fun x => do
+        return s!"\\\{{← math (body.instantiate1 x)}\\mid {texName n}\\in {← space ι}\\}"
+    unless ← isSeqType (← inferType f) do fail "列でない値域"
+    withLocalDeclD `n (mkConst ``Nat) fun n => do
+      return s!"\\\{{← math (mkApp f n)}\\mid n\\in \\N\\}"
   | (``abs, #[_, _, _, a]) => return s!"\\abs\{{← math a}}"
   | (``Nat.cast, #[_, _, k]) => math k
   | (``MeasureTheory.Measure.real, #[_, _, μ, A]) => return s!"{← math μ}({← math A})"
@@ -432,9 +473,6 @@ partial def math (e : Expr) : M String := do
     if let some L := E.find? (·.isAppOf ``MeasureTheory.Lp) then
       return s!"\\norm\{{← math f}}_\{{← subspaceName L}}"
     return s!"\\norm\{{← math f}}"
-  | (``Set.range, #[_, ι, .lam n _ body _]) =>
-    withLocalDeclD n ι fun x => do
-      return s!"\\\{{← math (body.instantiate1 x)}\\mid {texName n}\\in {← space ι}\\}"
   | (``MeasurableSet, #[α, inst, A]) => return s!"{← math A}\\in {← sigmaOf α inst}"
   | (``MeasureTheory.Lp, _) => subspaceName e
   -- 集合の `min`（`A ∩ B` を簡約したもの）は共通部分
@@ -560,6 +598,9 @@ partial def setAtom (e : Expr) : M String := do
 
 /-- `fun x => b` を `x ↦ b` にする。直積の変数が座標 `z.1`，`z.2` だけを通して使われるなら `(x,y) ↦ b`。 -/
 partial def lamTex (n : Name) (ty body : Expr) : M String := do
+  -- `fun x => f x` は `f`
+  let eta := (Expr.lam n ty body .default).eta
+  if eta.isFVar || eta.isAppOf ``DFunLike.coe then return ← math eta
   let st ← get
   if let some (r, st') ← withCoords ty body (fun v _ bd => do (do return s!"{v}\\mapsto {← math bd}").run st) then
     set st'; return r

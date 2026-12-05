@@ -27,8 +27,8 @@ theorem riesz_markov_kakutani {K : Type*} [MetricSpace K] [CompactSpace K] [None
     exact abs_le.2 ⟨hl, hu⟩
   -- 1. 近似する確率測度を作る
   -- r_n := 1/(4(n+1))（n = 0 を避けるため n+1 とする）
-  set r : ℕ → ℝ := fun n => 1 / (4 * ((n : ℝ) + 1)) with hr_def
-  have hr : ∀ n, 0 < r n := fun n => by simp only [hr_def]; positivity
+  let r : ℕ → ℝ := fun n => 1 / (4 * ((n : ℝ) + 1))
+  have hr : ∀ n, 0 < r n := fun n => by simp only [r]; positivity
   -- compact 性により，有限個の点 x_{n,i} の開球 B_{r_n}(x_{n,i}) で K を覆う
   have hcover : ∀ n, ∃ t : Finset K, (univ : Set K) ⊆ ⋃ x ∈ t, Metric.ball x (r n) := fun n =>
     isCompact_univ.elim_finite_subcover (fun x : K => Metric.ball x (r n))
@@ -70,17 +70,17 @@ theorem riesz_markov_kakutani {K : Type*} [MetricSpace K] [CompactSpace K] [None
     apply h
     rw [hφ, hψ, max_eq_right (by linarith [not_lt.1 hge]), zero_div]
   -- μ_n := Σ_i L(φ_{n,i}) δ_{x_{n,i}}
-  obtain ⟨μn, hμn⟩ : ∃ μn : ℕ → Measure K,
-      ∀ n, μn n = ∑ x ∈ t n, ENNReal.ofReal (L (φ n x)) • Measure.dirac x := ⟨_, fun _ => rfl⟩
+  obtain ⟨μs, hμn⟩ : ∃ μs : ℕ → Measure K,
+      ∀ n, μs n = ∑ x ∈ t n, ENNReal.ofReal (L (φ n x)) • Measure.dirac x := ⟨_, fun _ => rfl⟩
   -- 各係数は非負で，その和は L(Σ_i φ_{n,i}) = L(1) = 1 なので μ_n ∈ 𝒫(K)
-  have hprob : ∀ n, IsProbabilityMeasure (μn n) := fun n => ⟨by
+  have hprob : ∀ n, IsProbabilityMeasure (μs n) := fun n => ⟨by
     rw [hμn]
     simp only [FunLike.coe_sum, Finset.sum_apply, smul_apply, measure_univ,
       smul_eq_mul, mul_one]
     rw [← ENNReal.ofReal_sum_of_nonneg (fun x _ => hpos _ (hφ0 n x)), ← map_sum, hsum1 n, h1,
       ENNReal.ofReal_one]⟩
   -- ∫ f dμ_n = Σ_i L(φ_{n,i}) f(x_{n,i})
-  have hint : ∀ n (f : C(K, ℝ)), ∫ y, f y ∂(μn n) = ∑ x ∈ t n, L (φ n x) * f x := by
+  have hint : ∀ n (f : C(K, ℝ)), ∫ y, f y ∂(μs n) = ∑ x ∈ t n, L (φ n x) * f x := by
     intro n f
     rw [hμn, integral_finsetSum_measure (fun x _ =>
       (integrable_dirac eNorm_lt_top).smul_measure ENNReal.ofReal_ne_top)]
@@ -88,7 +88,7 @@ theorem riesz_markov_kakutani {K : Type*} [MetricSpace K] [CompactSpace K] [None
     rw [integral_smul_measure, integral_dirac, ENNReal.toReal_ofReal (hpos _ (hφ0 n x)),
       smul_eq_mul]
   -- 2. 積分が L(f) に近づくことを示す
-  have hconv : ∀ f : C(K, ℝ), Tendsto (fun n => ∫ y, f y ∂(μn n)) atTop (𝓝 (L f)) := by
+  have hconv : ∀ f : C(K, ℝ), Tendsto (fun n => ∫ y, f y ∂(μs n)) atTop (𝓝 (L f)) := by
     intro f
     rw [Metric.tendsto_atTop]
     intro ε hε
@@ -102,7 +102,7 @@ theorem riesz_markov_kakutani {K : Type*} [MetricSpace K] [CompactSpace K] [None
       have hn' : (N : ℝ) ≤ n := Nat.cast_le.2 hn
       have h4 : 1 / δ < 4 * ((n : ℝ) + 1) := by linarith
       rw [div_lt_iff₀ hδ] at h4
-      simp only [hr_def]
+      simp only [r]
       rw [div_lt_iff₀ (by positivity)]
       linarith
     -- φ_{n,i}(y) > 0 となる項だけを見れば |f(y) - Σ_i f(x_{n,i}) φ_{n,i}(y)| ≤ ε/2
@@ -123,7 +123,7 @@ theorem riesz_markov_kakutani {K : Type*} [MetricSpace K] [CompactSpace K] [None
               exact mul_le_mul_of_nonneg_right hd.le (hφ0 n x y)
         _ = ε / 2 := by rw [← Finset.mul_sum, hφsum n y, mul_one]
     -- 線形性と冒頭の評価より |L(f) - ∫ f dμ_n| ≤ ε/2
-    have hL : L f - ∫ y, f y ∂(μn n) = L (f - ∑ x ∈ t n, f x • φ n x) := by
+    have hL : L f - ∫ y, f y ∂(μs n) = L (f - ∑ x ∈ t n, f x • φ n x) := by
       rw [hint, map_sub, map_sum]
       congr 1
       refine Finset.sum_congr rfl fun x _ => ?_
@@ -135,13 +135,13 @@ theorem riesz_markov_kakutani {K : Type*} [MetricSpace K] [CompactSpace K] [None
     linarith
   -- 3. Prokhorov の定理で極限を取る
   -- K 自身が compact で μ_n(K) = 1 なので {μ_n} は tight
-  have hF : range μn ⊆ Prob K := by
+  have _hF : range μs ⊆ Prob K := by
     rintro _ ⟨n, rfl⟩
     exact hprob n
-  have htight : IsTight (range μn) := fun ε _ =>
+  have htight : IsTight (range μs) := fun ε _ =>
     ⟨univ, isCompact_univ, fun η _ => by simp⟩
   -- compact 距離空間 K は Polish 空間なので Prokhorov の定理が使える
-  obtain ⟨sub, hsub, μ, hμ, hwc⟩ := (prokhorov (range μn) hF).2 htight μn
+  obtain ⟨k, hk, μ, hμ, hwc⟩ := (prokhorov (range μs) _hF).2 htight μs
     (fun n => mem_range_self n)
   have : IsProbabilityMeasure μ := hμ
   -- C(K) = C_b(K)
@@ -149,11 +149,13 @@ theorem riesz_markov_kakutani {K : Type*} [MetricSpace K] [CompactSpace K] [None
     ⟨f.continuous, ‖f‖, fun x => by simpa [Real.norm_eq_abs] using f.norm_coe_le_norm x⟩
   -- 部分列は f に依存せず，L(f) = lim_j ∫ f dμ_{n_j} = ∫ f dμ
   have hrep : ∀ f : C(K, ℝ), L f = ∫ x, f x ∂μ := fun f =>
-    tendsto_nhds_unique ((hconv f).comp hsub.tendsto_atTop) (hwc _ (hCb f))
+    tendsto_nhds_unique ((hconv f).comp hk.tendsto_atTop) (hwc _ (hCb f))
   refine ⟨μ, ⟨hμ, hrep⟩, ?_⟩
   -- 4. 一意性：すべての f ∈ C_b(K) の積分が一致するので μ' = μ
   rintro μ' ⟨hμ', hrep'⟩
   have := hμ'
-  exact eq_of_integral_Cb μ' μ fun g hg => (hrep' ⟨g, hg.1⟩).symm.trans (hrep ⟨g, hg.1⟩)
+  have same : ∀ g ∈ Cb K, ∫ x, g x ∂μ' = ∫ x, g x ∂μ :=
+    fun g hg => (hrep' ⟨g, hg.1⟩).symm.trans (hrep ⟨g, hg.1⟩)
+  exact eq_of_integral_Cb μ' μ same
 
 end Wasserstein

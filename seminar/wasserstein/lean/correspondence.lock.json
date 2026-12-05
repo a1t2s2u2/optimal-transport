@@ -345,7 +345,7 @@
   "thm:meas-riesz-representation": {
     "kind": "proof",
     "tex": "0744cfb2779b42bc",
-    "texProof": "ec7cb7e0a8b943f9",
+    "texProof": "8cb86bdec64d2dda",
     "lean": "0296f16724e1fea7"
   },
   "thm:meas-uniqueness": {

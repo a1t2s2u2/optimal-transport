@@ -457,55 +457,136 @@ $C(K)$ と一様ノルムの記法は注意~\ref{rem:meas-compact-continuous}に
 となる．この評価から $L$ の一様収束に関する連続性も従うため，連続性を別に仮定する必要はない．
 
 \begin{proof}[定理~\ref{thm:meas-riesz-representation}の証明]
+  まず，正値性と，定数関数 $1$ での値が $1$ であることから，次の二つの評価が従う．
+  % lean:begin Wasserstein.riesz_markov_kakutani/hmono
+  任意の $f,g\in C(K)$ に対して，任意の $x\in K$ に対して，$f(x)\leq g(x)$ ならば，$L(f)\leq L(g)$．
+  % lean:end
+  % lean:begin Wasserstein.riesz_markov_kakutani/hbound
+  任意の $f\in C(K)$，$\varepsilon\in \R$ に対して，任意の $x\in K$ に対して，$\abs{f(x)}\leq \varepsilon$ ならば，$\abs{L(f)}\leq \varepsilon$．
+  % lean:end
+
   \textbf{1. 近似する確率測度を作る．}
-  $n\in\N$ に対し $r_n:=1/(4n)$ とおく．compact 性により，有限個の点 $x_{n,1},\dots,x_{n,m_n}\in K$ で
+  % lean:begin Wasserstein.riesz_markov_kakutani/r
   \[
-    K=\bigcup_{i=1}^{m_n}B_{r_n}(x_{n,i})
+    r_{n}:=1/(4\,(n+1))\qquad(n\in \N)
   \]
-  となるものを選べる．次のように連続関数を作り，和が $1$ になるように正規化する：
+  と定める．
+  % lean:end
+  % lean:begin Wasserstein.riesz_markov_kakutani/hr
+  任意の $n\in \N$ に対して，$r_{n}>0$．
+  % lean:end
+  compact 性により
+  % lean:begin Wasserstein.riesz_markov_kakutani/hcover
+  任意の $n\in \N$ に対して，ある有限集合 $t\subset K$ が存在して，$K\subset \bigcup_{x\in t}B_{r_{n}}(x)$．
+  % lean:end
+  このような有限集合を各 $n$ について一つ選び，$t_n$ とする．
+  % lean:begin Wasserstein.riesz_markov_kakutani/ht
+  任意の $n\in \N$ に対して，$K\subset \bigcup_{x\in t_{n}}B_{r_{n}}(x)$．
+  % lean:end
+  次のように連続関数を作り，和が $1$ になるように正規化する．
+  % lean:begin Wasserstein.riesz_markov_kakutani/hψ
+  任意の $n\in \N$，$x,y\in K$ に対して，$\psi_{n,x}(y)=\max\{r_{n}-d(y,x),0\}$．
+  % lean:end
+  % lean:begin Wasserstein.riesz_markov_kakutani/hψ0
+  任意の $n\in \N$，$x,y\in K$ に対して，$0\leq \psi_{n,x}(y)$．
+  % lean:end
+  開球による被覆から分母は各点で正である．
+  % lean:begin Wasserstein.riesz_markov_kakutani/hS
+  任意の $n\in \N$，$y\in K$ に対して，$\sum_{x\in t_{n}}\psi_{n,x}(y)>0$．
+  % lean:end
+  % lean:begin Wasserstein.riesz_markov_kakutani/hφ
+  任意の $n\in \N$，$x,y\in K$ に対して，$\varphi_{n,x}(y)=\psi_{n,x}(y)/\sum_{i\in t_{n}}\psi_{n,i}(y)$．
+  % lean:end
+  % lean:begin Wasserstein.riesz_markov_kakutani/hφ0
+  任意の $n\in \N$，$x,y\in K$ に対して，$0\leq \varphi_{n,x}(y)$．
+  % lean:end
+  % lean:begin Wasserstein.riesz_markov_kakutani/hφsum
+  任意の $n\in \N$，$y\in K$ に対して，$\sum_{x\in t_{n}}\varphi_{n,x}(y)=1$．
+  % lean:end
+  % lean:begin Wasserstein.riesz_markov_kakutani/hsum1
+  任意の $n\in \N$ に対して，$\sum_{x\in t_{n}}\varphi_{n,x}=1$．
+  % lean:end
+  また，値が正となる点は中心に近い．
+  % lean:begin Wasserstein.riesz_markov_kakutani/hφpos
+  任意の $n\in \N$，$x,y\in K$ に対して，$\varphi_{n,x}(y)\neq 0$ ならば，$d(y,x)<r_{n}$．
+  % lean:end
+  Dirac 測度（注意~\ref{rem:meas-dirac}）を用いて，測度 $\mu_n$ を次のようにとる．
+  % lean:begin Wasserstein.riesz_markov_kakutani/hμn
+  任意の $n\in \N$ に対して，$\mu_{n}=\sum_{x\in t_{n}}L(\varphi_{n,x})\,\delta_{x}$．
+  % lean:end
+  各係数は非負で，その和は $L(1)$ すなわち $1$ なので
+  % lean:begin Wasserstein.riesz_markov_kakutani/hprob
+  任意の $n\in \N$ に対して，$\mu_{n}$ は確率測度である．
+  % lean:end
+  Dirac 測度に関する積分は点での値なので
+  % lean:begin Wasserstein.riesz_markov_kakutani/hint
+  任意の $n\in \N$，$f\in C(K)$ に対して，
   \[
-    \psi_{n,i}(x):=\max\{r_n-d(x,x_{n,i}),0\},\qquad
-    \varphi_{n,i}(x):=\frac{\psi_{n,i}(x)}{\sum_{j=1}^{m_n}\psi_{n,j}(x)}.
+    \int_{K}f(y)\,\d \mu_{n}(y)=\sum_{x\in t_{n}}L(\varphi_{n,x})\,f(x)
   \]
-  開球による被覆から分母は各点で正であり，$\varphi_{n,i}\in C(K)$，$\varphi_{n,i}\geq0$，
-  $\sum_i\varphi_{n,i}=1$ である．また，$\varphi_{n,i}(x)>0$ ならば $d(x,x_{n,i})<r_n$ である．
-  Dirac 測度（注意~\ref{rem:meas-dirac}）を用いて
-  \[
-    \mu_n:=\sum_{i=1}^{m_n}L(\varphi_{n,i})\,\delta_{x_{n,i}}
-  \]
-  とおく．各係数は非負で，その和は $L(\sum_i\varphi_{n,i})=L(1)=1$ なので，$\mu_n\in\Prob(K)$ である．
+  が成り立つ．
+  % lean:end
 
   \textbf{2. 積分が $L(f)$ に近づくことを示す．}
-  $f\in C(K)$ を固定し，
+  $f\in C(K)$ と正の数 $\varepsilon$ を固定する．$f$ は一様連続なので，正の数 $\delta$ を，距離が $\delta$ 未満の2点での $f$ の値の差が $\varepsilon/2$ 未満となるようにとる．
+  $n$ が十分大きければ
+  % lean:begin Wasserstein.riesz_markov_kakutani/hconv/hrn
+  $r_{n}<\delta$．
+  % lean:end
+  また，$\varphi_{n,x}(y)$ が正となる項だけを見れば
+  % lean:begin Wasserstein.riesz_markov_kakutani/hconv/hg
+  任意の $y\in K$ に対して，$\abs{f(y)-\sum_{x\in t_{n}}f(x)\,\varphi_{n,x}(y)}\leq \varepsilon/2$．
+  % lean:end
+  線形性より
+  % lean:begin Wasserstein.riesz_markov_kakutani/hconv/hL
   \[
-    M_n:=\sup\{\abs{f(x)-f(z)}\mid x,z\in K,\ d(x,z)\leq r_n\}
+    L(f)-\int_{K}f(y)\,\d \mu_{n}(y)=L(f-\sum_{x\in t_{n}}f(x)\,\varphi_{n,x})
   \]
-  とおく．$f$ は一様連続なので $M_n\to0$ である．
-  $\varphi_{n,i}(x)>0$ となる項だけを見れば，すべての $x\in K$ で
+  が成り立つ．
+  % lean:end
+  冒頭の評価から右辺の絶対値は $\varepsilon/2$ 以下である．$\varepsilon$ は任意なので
+  % lean:begin Wasserstein.riesz_markov_kakutani/hconv
+  任意の $f\in C(K)$ に対して，
   \[
-    \left|f(x)-\sum_{i=1}^{m_n}f(x_{n,i})\varphi_{n,i}(x)\right|
-    \leq\sum_{i=1}^{m_n}M_n\varphi_{n,i}(x)=M_n.
+    \int_{K}f(y)\,\d \mu_{n}(y)\to L(f)\ (n\to\infty)
   \]
-  線形性と冒頭の評価より
-  \[
-    \left|L(f)-\int_Kf\,\d\mu_n\right|
-    =\left|L\left(f-\sum_{i=1}^{m_n}f(x_{n,i})\varphi_{n,i}\right)\right|
-    \leq M_n\longrightarrow0.
-  \]
+  が成り立つ．
+  % lean:end
 
   \textbf{3. Prokhorov の定理で極限を取る．}
   compact 距離空間 $K$ は Polish 空間である（注意~\ref{rem:meas-compact-facts}）．
-  さらに，$K$ 自身が compact で $\mu_n(K)=1$ なので，族 $\{\mu_n\mid n\in\N\}$ は tight である．
-  Prokhorov の定理（定理~\ref{thm:meas-prokhorov}）より，ある部分列 $(\mu_{n_j})$ と
-  $\mu\in\Prob(K)$ が存在して $\mu_{n_j}\weakto\mu$ となる．この部分列は $f$ に依存せずに選ぶ．
-  任意の $f\in C(K)=C_b(K)$ に対して，前段の収束と弱収束の定義から
+  さらに，$K$ 自身が compact で各 $\mu_n$ は確率測度なので
+  % lean:begin Wasserstein.riesz_markov_kakutani/htight
+  $\{\mu_{n}\mid n\in \N\}$ は tight である．
+  % lean:end
+  Prokhorov の定理（定理~\ref{thm:meas-prokhorov}）より，ある部分列と $\mu\in\Prob(K)$ が存在して
+  % lean:begin Wasserstein.riesz_markov_kakutani/hwc
+  $\mu_{k(j)}\weakto \mu$．
+  % lean:end
+  この部分列は $f$ に依存せずに選ぶ．
+  compact 空間上の連続関数は有界なので
+  % lean:begin Wasserstein.riesz_markov_kakutani/hCb
+  任意の $f\in C(K)$ に対して，$f\in C_b(K)$．
+  % lean:end
+  前段の収束と弱収束の定義から
+  % lean:begin Wasserstein.riesz_markov_kakutani/hrep
+  任意の $f\in C(K)$ に対して，
   \[
-    L(f)=\lim_j\int_Kf\,\d\mu_{n_j}=\int_Kf\,\d\mu.
+    L(f)=\int_{K}f(x)\,\d \mu(x)
   \]
+  が成り立つ．
+  % lean:end
 
   \textbf{4. 一意性．}
-  $\mu'\in\Prob(K)$ も同じ表示をみたすなら，すべての $f\in C(K)=C_b(K)$ の積分が一致する．
-  定理~\ref{thm:meas-cb-determines}より $\mu=\mu'$ である．
+  $\mu'\in\Prob(K)$ も同じ表示をみたすなら
+  % lean:begin Wasserstein.riesz_markov_kakutani/same
+  任意の $g\in C_b(K)$ に対して，
+  \[
+    \int_{K}g(x)\,\d \mu'(x)=\int_{K}g(x)\,\d \mu(x)
+  \]
+  が成り立つ．
+  % lean:end
+  定理~\ref{thm:meas-cb-determines}より，$\mu'$ と $\mu$ は一致する．
 \end{proof}
 
 北別府 Theorem 5.2.5 は表現する測度の正則性も主張する．
