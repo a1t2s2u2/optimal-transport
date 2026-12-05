@@ -141,15 +141,22 @@ Villani \emph{Optimal Transport} (2009) 第1章を参照．
 \end{remark}
 
 \begin{lemma}{集合への距離}{meas-distance-to-set}
-  距離空間 $(\mathcal{X},d)$ の空でない部分集合 $A$ に対し
+  % lean:begin Wasserstein.distToSet
+  $\mathcal{X}$ を距離空間，$x\in \mathcal{X}$，集合 $A\subset \mathcal{X}$ とする．
   \[
-    d(x,A):=\inf_{a\in A}d(x,a)\qquad(x\in\mathcal{X})
+    d(x,A):=\inf_{a\in A}d(x,a)
   \]
-  とおく．このとき次が成り立つ．
+  と定める．
+  % lean:end
+
+  % lean:begin Wasserstein.distToSet_spec
+  $\mathcal{X}$ を距離空間，$A$ を $\mathcal{X}$ の空でない部分集合とする．このとき，
   \begin{enumerate}
-    \item $\abs{d(x,A)-d(y,A)}\leq d(x,y)$ であり，特に $x\mapsto d(x,A)$ は連続である．
-    \item $A$ が閉集合ならば，$d(x,A)=0\iff x\in A$ である．
+    \item 任意の $x,y\in \mathcal{X}$ に対して，$\abs{d(x,A)-d(y,A)}\leq d(x,y)$
+    \item $x\mapsto d(x,A)$ は連続
+    \item $A$ が閉集合ならば，任意の $x\in \mathcal{X}$ に対して，$d(x,A)=0\iff x\in A$
   \end{enumerate}
+  % lean:end
 \end{lemma}
 
 \begin{proof}
@@ -163,18 +170,22 @@ Villani \emph{Optimal Transport} (2009) 第1章を参照．
 \end{proof}
 
 \begin{lemma}{閉集合の指示関数の連続関数による近似}{meas-closed-approx}
-  距離空間 $\mathcal{X}$ の空でない閉集合 $F$ と $k\in\N$ に対し
-  \[
-    \varphi_k(x):=\max\{1-k\,d(x,F),0\}
-  \]
-  とおく．このとき $\varphi_k$ は連続で $0\leq\varphi_k\leq1$ をみたし，
-  $k\to\infty$ のとき各点で $\varphi_k\downarrow\mathbf{1}_F$ となる．
+  % lean:begin Wasserstein.closed_approx
+  $\mathcal{X}$ を距離空間，$F$ を $\mathcal{X}$ の空でない閉集合とする．このとき，
+  \begin{enumerate}
+    \item 任意の $k\in \N$ に対して，$x\mapsto \max\{1-k\,d(x,F),0\}$ は連続
+    \item 任意の $k\in \N$，$x\in \mathcal{X}$ に対して，$0\leq \max\{1-k\,d(x,F),0\}\leq 1$
+    \item 任意の $x\in \mathcal{X}$ に対して，$(\max\{1-k\,d(x,F),0\})_{k\in\N}$ は単調減少
+    \item 任意の $x\in \mathcal{X}$ に対して，$\max\{1-k\,d(x,F),0\}\to \mathbf{1}_{F}(x)\ (k\to\infty)$
+  \end{enumerate}
+  % lean:end
+  以下，$\varphi_k(x):=\max\{1-k\,d(x,F),0\}$ と書く．
 \end{lemma}
 
 \begin{proof}
-  連続性は補題~\ref{lem:meas-distance-to-set}の1から従う．
+  連続性は補題~\ref{lem:meas-distance-to-set}の2から従う．
   $x\in F$ なら $\varphi_k(x)=1$ である．
-  $x\notin F$ なら補題~\ref{lem:meas-distance-to-set}の2より $d(x,F)>0$ なので，
+  $x\notin F$ なら補題~\ref{lem:meas-distance-to-set}の3より $d(x,F)>0$ なので，
   $k$ が十分大きければ $\varphi_k(x)=0$ となる．
   $k$ について単調減少であることは定義から明らかである．
 \end{proof}
@@ -200,12 +211,20 @@ $\mu(\Omega)<\infty$ の測度を\textbf{有限測度}という
 $\mathcal{X}$ 上の Borel 確率測度全体を $\Prob(\mathcal{X})$ と書く．
 
 \begin{remark}{記法：Dirac 測度}{meas-dirac}
-  距離空間 $\mathcal{X}$ と $x\in\mathcal{X}$ に対し，
-  $\delta_x(A):=\mathbf{1}_A(x)$（$A\in\Borel(\mathcal{X})$）で定まる測度を
-  $x$ における\textbf{Dirac 測度}という．
-  互いに素な可測集合族では $x$ を含む集合が高々一つなので可算加法性をみたし，
-  $\delta_x(\mathcal{X})=1$ より $\delta_x\in\Prob(\mathcal{X})$ である．
+  % lean:begin Wasserstein.dirac_spec
+  $(\Omega,\mathcal{A})$ を可測空間，$x\in \Omega$ とする．このとき，
+  \begin{enumerate}
+    \item $\delta_{x}$ は確率測度
+    \item 任意の $A\in \mathcal{A}$ に対して，$\delta_{x}(A)=\mathbf{1}_{A}(x)$
+  \end{enumerate}
+  % lean:end
+  2 の右辺で定まる測度 $\delta_x$ を $x$ における\textbf{Dirac 測度}という．
 \end{remark}
+
+\begin{proof}
+  互いに素な可測集合族では $x$ を含む集合が高々一つなので，$A\mapsto\mathbf{1}_A(x)$ は可算加法性をみたす．
+  $\mathbf{1}_\Omega(x)=1$ より，これは確率測度である．
+\end{proof}
 
 \begin{remark}{可測関数の基本操作（前提とする事実）}{meas-measurable-ops}
   次はいずれも測度論の標準的な事実であり，本資料では証明なしに用いる．
@@ -232,14 +251,14 @@ $\mathcal{X}$ 上の Borel 確率測度全体を $\Prob(\mathcal{X})$ と書く�
   \begin{enumerate}
     \item[(a)] $\Omega\in \mathcal{D}$
     \item[(b)] 任意の $A\in \mathcal{D}$ に対して，$\Omega\setminus A\in \mathcal{D}$
-    \item[(c)] 任意の $\mathcal{D}$ の元の列 $(A_n)_{n\in\N}$ に対して，$(A_n)_{n\in\N}$ は互いに素ならば，$\bigcup_{n}A_{n}\in \mathcal{D}$
+    \item[(c)] 任意の $\mathcal{D}$ の元の列 $(A_n)_{n\in\N}$ に対して，$(A_n)_{n\in\N}$ が互いに素ならば，$\bigcup_{n\in \N}A_{n}\in \mathcal{D}$
   \end{enumerate}
   % lean:end
 \end{definition}
 
 \begin{theorem}{Dynkin の $\pi$-$\lambda$ 定理}{meas-pi-lambda}
   % lean:begin Wasserstein.pi_lambda
-  $\Omega$ を集合，$\mathcal{C},\mathcal{D}$ を $\Omega$ の部分集合族，$\mathcal{C}$ は $\pi$-系，$\mathcal{D}$ は $\lambda$-系，$\mathcal{C}\subset \mathcal{D}$，$A\in \sigma(\mathcal{C})$ とする．このとき，$A\in \mathcal{D}$．
+  $\Omega$ を集合，$\mathcal{C}$ を $\Omega$ 上の $\pi$-系，$\mathcal{D}$ を $\Omega$ 上の $\lambda$-系，$\mathcal{C}\subset \mathcal{D}$，$A\in \sigma(\mathcal{C})$ とする．このとき，$A\in \mathcal{D}$．
   % lean:end
   すなわち，$\pi$-系 $\mathcal{C}$ が $\lambda$-系 $\mathcal{D}$ に含まれるならば，
   $\mathcal{C}$ が生成する $\sigma$-代数 $\sigma(\mathcal{C})$ も $\mathcal{D}$ に含まれる．
@@ -249,11 +268,14 @@ $\mathcal{X}$ 上の Borel 確率測度全体を $\Prob(\mathcal{X})$ と書く�
 \end{theorem}
 
 \begin{theorem}{有限測度の一致定理}{meas-uniqueness}
-  $\mathcal{C}$ を $\Omega$ 上の $\pi$-系とし，
-  $\mu,\nu$ を $(\Omega,\sigma(\mathcal{C}))$ 上の有限測度とする．
-  $\mu(\Omega)=\nu(\Omega)$ かつ，すべての $A\in\mathcal{C}$ で
-  $\mu(A)=\nu(A)$ ならば，$\sigma(\mathcal{C})$ 上で $\mu=\nu$ である．
-
+  % lean:begin Wasserstein.measure_eq_of_piSystem
+  $\Omega$ を集合，$\mathcal{C}$ を $\Omega$ 上の $\pi$-系，$\mu,\nu$ を $(\Omega,\sigma(\mathcal{C}))$ 上の有限測度とし，次をみたすとする．
+  \begin{enumerate}
+    \item[(a)] $\mu(\Omega)=\nu(\Omega)$
+    \item[(b)] 任意の $A\in \mathcal{C}$ に対して，$\mu(A)=\nu(A)$
+  \end{enumerate}
+  このとき，$\mu=\nu$．
+  % lean:end
 \end{theorem}
 
 \begin{proof}
@@ -266,16 +288,25 @@ $\mathcal{X}$ 上の Borel 確率測度全体を $\Prob(\mathcal{X})$ と書く�
 \section{指示関数と a.e.}
 
 \begin{definition}{指示関数}{meas-indicator}
-  集合 $A\subset \mathcal{X}$ の\textbf{指示関数} $\mathbf{1}_A\colon \mathcal{X}\to\{0,1\}$ を
+  % lean:begin Wasserstein.indicatorOne
+  $\Omega$ を集合，集合 $A\subset \Omega$ とする．
   \[
-    \mathbf{1}_A(x):=
-    \begin{cases}
+    \mathbf{1}_{A}(x):=\begin{cases}
       1 & (x\in A),\\
       0 & (x\notin A)
-    \end{cases}
+    \end{cases}\qquad(x\in \Omega)
   \]
-  と定める．$\mu$ が確率測度で $A$ が可測のとき
-  $\int_{\mathcal{X}}\mathbf{1}_A\,\d\mu=\mu(A)$ が成り立つ．
+  と定める．
+  % lean:end
+
+  % lean:begin Wasserstein.integral_indicatorOne
+  $(\Omega,\mathcal{A})$ を可測空間，$\mu\in \Prob(\Omega)$，$A\in \mathcal{A}$ とする．このとき，
+  \[
+    \int_{\Omega}\mathbf{1}_{A}(x)\,\d \mu(x)=\mu(A)
+  \]
+  が成り立つ．
+  % lean:end
+  $\mathbf{1}_A$ を $A$ の\textbf{指示関数}という．
 \end{definition}
 
 \begin{definition}{ほとんど至るところ（a.e.）}{meas-ae}
@@ -321,13 +352,22 @@ $\mathcal{X}$ 上の Borel 確率測度全体を $\Prob(\mathcal{X})$ と書く�
 \end{theorem}
 
 \begin{theorem}{有界収束定理}{meas-bounded-convergence}
-  $(\mathcal{X},\Borel(\mathcal{X}),\mu)$ を有限測度空間とする．
-  可測関数列 $f_n\colon \mathcal{X}\to\R$ が $f$ に各点収束し，
-  ある定数 $M<\infty$ で $\abs{f_n(x)}\leq M$（$\forall n,\,\forall x$）が
-  成り立つならば，$f$ も可測で，
+  % lean:begin Wasserstein.bounded_convergence
+  $(\Omega,\mathcal{A})$ を可測空間，$\mu$ を $\Omega$ 上の有限測度，$(f_n)_{n\in\N}$ を $\Omega$ から $\R$ への可測関数の列，$F\colon \Omega\to \R$ を関数，$M\in \R$ とし，次をみたすとする．
+  \begin{enumerate}
+    \item[(a)] 任意の $x\in \Omega$ に対して，$f_{n}(x)\to F(x)\ (n\to\infty)$
+    \item[(b)] 任意の $n\in \N$，$x\in \Omega$ に対して，$\abs{f_{n}(x)}\leq M$
+  \end{enumerate}
+  このとき，
+  \begin{enumerate}
+    \item $F$ は可測
+    \item 
   \[
-    \lim_{n\to\infty}\int_{\mathcal{X}} f_n\,\d\mu=\int_{\mathcal{X}} f\,\d\mu.
+    \int_{\Omega}f_{n}(x)\,\d \mu(x)\to \int_{\Omega}F(x)\,\d \mu(x)\ (n\to\infty)
   \]
+  が成り立つ
+  \end{enumerate}
+  % lean:end
 \end{theorem}
 
 \begin{proof}
@@ -403,12 +443,13 @@ $\mathcal{X}$ 上の Borel 確率測度全体を $\Prob(\mathcal{X})$ と書く�
 \textbf{弱位相}という．この位相における確率測度の列の収束が，上で定めた弱収束である．
 
 \begin{theorem}{有界連続関数による確率測度の判定}{meas-cb-determines}
-  $\mathcal{X}$ を距離空間，$\eta,\rho\in\Prob(\mathcal{X})$ とする．
-  すべての $f\in C_b(\mathcal{X})$ に対して
+  % lean:begin Wasserstein.eq_of_integral_Cb
+  $\mathcal{X}$ を距離空間，$\eta,\rho\in \Prob(\mathcal{X})$ とし，任意の $f\in C_b(\mathcal{X})$ に対して，
   \[
-    \int_{\mathcal{X}} f\,\d\eta=\int_{\mathcal{X}} f\,\d\rho
+    \int_{\mathcal{X}}f(x)\,\d \eta(x)=\int_{\mathcal{X}}f(x)\,\d \rho(x)
   \]
-  が成り立つならば，$\eta=\rho$ である．
+  が成り立つとする．このとき，$\eta=\rho$．
+  % lean:end
 \end{theorem}
 
 \begin{proof}
@@ -463,8 +504,9 @@ $\mathcal{X}$ 上の Borel 確率測度全体を $\Prob(\mathcal{X})$ と書く�
 本編では Prokhorov の定理から得る性質について，可分性と完備性からの直接証明も記しておく．
 
 \begin{lemma}{Polish 空間上の一つの確率測度の tightness}{meas-single-tight}
-  Polish 空間 $\mathcal{X}$ 上の任意の $\mu\in\Prob(\mathcal{X})$ に対し，
-  $\{\mu\}$ は tight である．
+  % lean:begin Wasserstein.single_tight
+  $\mathcal{X}$ を Polish 空間，$\mu\in \Prob(\mathcal{X})$ とする．このとき，$\{\mu\}$ は tight である．
+  % lean:end
 \end{lemma}
 
 \begin{proof}
@@ -578,7 +620,10 @@ $\norm{u+v}^2\leq(\norm{u}+\norm{v})^2$ であり，$\norm{\cdot}$ はノルム�
 \end{remark}
 
 \begin{lemma}{$L^2$ の完備性（Riesz--Fischer）}{rn-l2-complete}
-  任意の有限測度空間 $(X,\Sigma,\pi)$ に対し，$L^2(\pi)$ は上の内積によって実 Hilbert 空間となる．
+  % lean:begin Wasserstein.l2_complete
+  $(X,\Sigma)$ を可測空間，$\pi$ を $X$ 上の有限測度とする．このとき，$L^{2}(\pi)$ は完備である．
+  % lean:end
+  すなわち，$L^2(\pi)$ は注意~\ref{rem:rn-l2-notation}の内積によって実 Hilbert 空間となる．
 \end{lemma}
 
 \begin{proof}
@@ -636,37 +681,49 @@ $\norm{u+v}^2\leq(\norm{u}+\norm{v})^2$ であり，$\norm{\cdot}$ はノルム�
 
 \section{像測度}
 
+写像 $T\colon\Omega\to\Omega'$ と $B\subset\Omega'$ に対し，
+$T^{-1}(B):=\{\omega\in\Omega\mid T(\omega)\in B\}$ を $B$ の\textbf{逆像}という．
+$T$ の可逆性は仮定しない．
+
 \begin{definition}{像測度}{meas-pushforward}
-  可測空間 $(\Omega,\mathcal{A})$，$(\Omega',\mathcal{A}')$ と
-  可測写像 $T\colon\Omega\to\Omega'$，
-  $(\Omega,\mathcal{A})$ 上の測度 $\mu$ に対し，
-  \[
-    (\mu\circ T^{-1})(B):=\mu(T^{-1}(B))
-    \qquad(B\in\mathcal{A}')
-  \]
-  と定める．$\mu\circ T^{-1}$ を $T$ による $\mu$ の\textbf{像測度}という．
-  ここで $T^{-1}(B):=\{\omega\in\Omega\mid T(\omega)\in B\}$ は
-  集合 $B$ の\textbf{逆像}であり，$T$ の可逆性は仮定しない．
-  逆像は互いに素な可算合併を互いに素な可算合併に写すから，
-  $\mu\circ T^{-1}$ の $\sigma$-加法性は $\mu$ のそれから従い，
-  $\mu\circ T^{-1}$ は $(\Omega',\mathcal{A}')$ 上の測度である．
-  $\mu$ が確率測度なら
-  $(\mu\circ T^{-1})(\Omega')=\mu(\Omega)=1$ より
-  $\mu\circ T^{-1}$ も確率測度である．
+  % lean:begin Wasserstein.pushforward_spec
+  $(\Omega,\mathcal{A}),(\Omega',\mathcal{A}')$ を可測空間，$T\colon \Omega\to \Omega'$ を可測関数，$\mu$ を $\Omega$ 上の測度とする．このとき，
+  \begin{enumerate}
+    \item 任意の $B\in \mathcal{A}'$ に対して，$(\mu\circ T^{-1})(B)=\mu(T^{-1}(B))$
+    \item $\mu$ が確率測度ならば，$\mu\circ T^{-1}$ は確率測度
+  \end{enumerate}
+  % lean:end
+  $\mu\circ T^{-1}$ を $T$ による $\mu$ の\textbf{像測度}という．
   なお文献では像測度を $T_\#\mu$ や $T_*\mu$ とも書き， % notation: ignore
   押し出し測度ともよぶ（Villani 2009，桑江ほか 2015 は $T_\#\mu$）． % notation: ignore
 \end{definition}
 
+逆像は互いに素な可算合併を互いに素な可算合併に写すから，
+$B\mapsto\mu(T^{-1}(B))$ の $\sigma$-加法性は $\mu$ のそれから従い，
+$\mu\circ T^{-1}$ は $(\Omega',\mathcal{A}')$ 上の測度である．
+$\mu$ が確率測度なら $(\mu\circ T^{-1})(\Omega')=\mu(\Omega)=1$ である．
+
 \begin{lemma}{変数変換公式}{meas-change-of-variables}
-  $T\colon\Omega\to\Omega'$ を可測写像，$\mu$ を $\Omega$ 上の測度とする．
-  非負可測関数 $f\colon\Omega'\to[0,+\infty]$ に対し
+  % lean:begin Wasserstein.change_of_variables
+  $(\Omega,\mathcal{A}),(\Omega',\mathcal{A}')$ を可測空間，$T\colon \Omega\to \Omega'$ を可測関数，$\mu$ を $\Omega$ 上の測度とする．このとき，
+  \begin{enumerate}
+    \item 任意の可測関数 $f\colon \Omega'\to [0,\infty]$ に対して，
   \[
-    \int_{\Omega'}f\,\d(\mu\circ T^{-1})
-    =
-    \int_\Omega f\circ T\,\d\mu
+    \int_{\Omega'}f(y)\,\d (\mu\circ T^{-1})(y)=\int_{\Omega}f(T(x))\,\d \mu(x)
   \]
-  が成り立つ．また可測な $f\colon\Omega'\to\R$ については，
-  一方の積分が絶対収束すれば他方もそうであり，同じ等式が成り立つ．
+  が成り立つ
+    \item 任意の可測関数 $f\colon \Omega'\to \R$ に対して，次は同値である．
+  \begin{enumerate}
+    \item[(a)] $f$ は $\mu\circ T^{-1}$-可積分
+    \item[(b)] $f\circ T$ は $\mu$-可積分
+  \end{enumerate}
+    \item 任意の可測関数 $f\colon \Omega'\to \R$ に対して，$f\circ T$ が $\mu$-可積分ならば，
+  \[
+    \int_{\Omega'}f(y)\,\d (\mu\circ T^{-1})(y)=\int_{\Omega}f(T(x))\,\d \mu(x)
+  \]
+  が成り立つ
+  \end{enumerate}
+  % lean:end
 \end{lemma}
 
 \begin{proof}
@@ -707,44 +764,75 @@ $\mathcal{X},\mathcal{Y}$ が Polish 空間なら $\mathcal{X}\times \mathcal{Y}
 （2因子の場合の繰り返し）．
 
 \begin{remark}{直積空間の Borel $\sigma$-代数}{meas-borel-product}
-  $\mathcal{X},\mathcal{Y}$ が可分距離空間のとき，
-  $\Borel(\mathcal{X}\times \mathcal{Y})$ は矩形集合
-  $\{A\times B\mid A\in\Borel(\mathcal{X}),\,B\in\Borel(\mathcal{Y})\}$
-  の生成する $\sigma$-代数
-  $\Borel(\mathcal{X})\otimes\Borel(\mathcal{Y})$ と一致する．
-  実際，補題~\ref{lem:meas-countable-generator}の証明で用いる可算な開球の族を各因子に取ると，
+  % lean:begin Wasserstein.borel_product
+  $\mathcal{X},\mathcal{Y}$ を可分距離空間とする．このとき，
+  \begin{enumerate}
+    \item $\Borel(\mathcal{X}\times \mathcal{Y})=\sigma(\{A\times B\mid A\in \Borel(\mathcal{X}),\,B\in \Borel(\mathcal{Y})\})$
+    \item $\Borel(\mathcal{X})\otimes \Borel(\mathcal{Y})=\Borel(\mathcal{X}\times \mathcal{Y})$
+    \item $\{A\times B\mid A\in \Borel(\mathcal{X}),\,B\in \Borel(\mathcal{Y})\}$ は $\pi$-系
+  \end{enumerate}
+  % lean:end
+  ここで $\Borel(\mathcal{X})\otimes\Borel(\mathcal{Y})$ は，二つの座標への射影を可測にする最小の
+  σ-代数（直積 σ-代数）である．
+\end{remark}
+
+\begin{proof}
+  1 と 2：補題~\ref{lem:meas-countable-generator}の証明で用いる可算な開球の族を各因子に取ると，
   その直積からなる可算族の元の合併で，直積空間の任意の開集合を表せる．
   したがって $\Borel(\mathcal{X}\times\mathcal{Y})\subset\Borel(\mathcal{X})\otimes\Borel(\mathcal{Y})$ である．
   逆に，$(x,y)\mapsto x$，$(x,y)\mapsto y$ は連続なので，
   $A\times\mathcal{Y}$ と $\mathcal{X}\times B$ は Borel 集合であり，
   その共通部分 $A\times B$ も Borel 集合である．これで逆の包含も従う．
+  直積 σ-代数は矩形集合の全体が生成する σ-代数に等しい．
 
-  なお矩形集合の族は
-  $(A\times B)\cap(A'\times B')=(A\cap A')\times(B\cap B')$
-  より $\pi$-系である．
-  有限個の直積 $\mathcal{X}_1\times\cdots\times\mathcal{X}_k$ についても同様に，
-  矩形集合 $A_1\times\cdots\times A_k$ の全体は $\pi$-系をなし，
-  $\Borel(\mathcal{X}_1\times\cdots\times\mathcal{X}_k)$ を生成する
-  （2因子の場合を繰り返せばよい）．
-\end{remark}
+  3：$(A\times B)\cap(A'\times B')=(A\cap A')\times(B\cap B')$ による．
+\end{proof}
+
+有限個の直積 $\mathcal{X}_1\times\cdots\times\mathcal{X}_k$ についても同様に，
+矩形集合 $A_1\times\cdots\times A_k$ の全体は $\pi$-系をなし，
+$\Borel(\mathcal{X}_1\times\cdots\times\mathcal{X}_k)$ を生成する
+（2因子の場合を繰り返せばよい）．
 
 \begin{lemma}{周辺積分公式}{meas-marginal-integral}
-  $\mathcal{X},\mathcal{Y}$ を距離空間とし，
-  $\pi\in\Prob(\mathcal{X}\times\mathcal{Y})$ の第1周辺分布を
-  $\mu\in\Prob(\mathcal{X})$ とする．すなわち，
+  % lean:begin Wasserstein.marginal_integral_fst
+  $\mathcal{X},\mathcal{Y}$ を距離空間，$\pi\in \Prob(\mathcal{X}\times \mathcal{Y})$，$\mu\in \Prob(\mathcal{X})$ とし，
   \[
-    \pi(A\times\mathcal{Y})=\mu(A)
-    \qquad(\forall A\in\Borel(\mathcal{X}))
+    \pi(A\times \mathcal{Y})=\mu(A)\qquad(A\in \Borel(\mathcal{X}))
   \]
-  とする．このとき，任意の非負可測関数
-  $f\colon\mathcal{X}\to[0,+\infty]$，または任意の $\mu$-可積分関数
-  $f\colon\mathcal{X}\to\R$ に対して，
+  が成り立つとする．このとき，
+  \begin{enumerate}
+    \item 任意の可測関数 $f\colon \mathcal{X}\to [0,\infty]$ に対して，
   \[
-    \int_{\mathcal{X}\times \mathcal{Y}}f(x)\,\d\pi(x,y)
-    =
-    \int_{\mathcal{X}}f(x)\,\d\mu(x)
+    \int_{\mathcal{X}\times \mathcal{Y}}f(x)\,\d \pi(x,y)=\int_{\mathcal{X}}f(x)\,\d \mu(x)
   \]
-  が成り立つ．第2周辺分布についても同様である．
+  が成り立つ
+    \item 任意の可測関数 $f\colon \mathcal{X}\to \R$ に対して，$f$ が $\mu$-可積分ならば，
+  \[
+    \int_{\mathcal{X}\times \mathcal{Y}}f(x)\,\d \pi(x,y)=\int_{\mathcal{X}}f(x)\,\d \mu(x)
+  \]
+  が成り立つ
+  \end{enumerate}
+  % lean:end
+
+  % lean:begin Wasserstein.marginal_integral_snd
+  $\mathcal{X},\mathcal{Y}$ を距離空間，$\pi\in \Prob(\mathcal{X}\times \mathcal{Y})$，$\nu\in \Prob(\mathcal{Y})$ とし，
+  \[
+    \pi(\mathcal{X}\times B)=\nu(B)\qquad(B\in \Borel(\mathcal{Y}))
+  \]
+  が成り立つとする．このとき，
+  \begin{enumerate}
+    \item 任意の可測関数 $f\colon \mathcal{Y}\to [0,\infty]$ に対して，
+  \[
+    \int_{\mathcal{X}\times \mathcal{Y}}f(y)\,\d \pi(x,y)=\int_{\mathcal{Y}}f(y)\,\d \nu(y)
+  \]
+  が成り立つ
+    \item 任意の可測関数 $f\colon \mathcal{Y}\to \R$ に対して，$f$ が $\nu$-可積分ならば，
+  \[
+    \int_{\mathcal{X}\times \mathcal{Y}}f(y)\,\d \pi(x,y)=\int_{\mathcal{Y}}f(y)\,\d \nu(y)
+  \]
+  が成り立つ
+  \end{enumerate}
+  % lean:end
 \end{lemma}
 
 \begin{proof}
@@ -808,13 +896,18 @@ $\mathcal{X},\mathcal{Y}$ が Polish 空間なら $\mathcal{X}\times \mathcal{Y}
 $C(K)$ の可分性や可算な Borel 生成族の構成は，本文では主張を用い，証明の詳細はここで確認する．
 
 \begin{remark}{絶対連続性の二つの定義}{rn-null-characterization}
-  可測空間 $(X,\Sigma)$ 上の有限測度 $\mu,\nu$ について，定義~\ref{def:meas-absolute-continuity}の零集合による条件は，
-  北別府 p.~57 の次の条件と同値である：
-  任意の $\varepsilon>0$ に対しある $\delta>0$ が存在して，すべての $A\in\Sigma$ で
-  \[
-    \mu(A)<\delta\quad\Longrightarrow\quad\nu(A)<\varepsilon.
-  \]
-  実際，この条件から零集合の条件は直ちに従う．逆に $\nu\ll\mu$ なら，
+  % lean:begin Wasserstein.absCont_iff_eps_delta
+  $(X,\Sigma)$ を可測空間，$\mu,\nu$ を $X$ 上の有限測度とする．このとき，次は同値である．
+  \begin{enumerate}
+    \item $\nu\ll \mu$
+    \item 任意の $\varepsilon>0$ に対して，ある $\delta>0$ が存在して，任意の $A\in \Sigma$ に対して，$\mu(A)<\delta$ ならば，$\nu(A)<\varepsilon$
+  \end{enumerate}
+  % lean:end
+  1 は定義~\ref{def:meas-absolute-continuity}の零集合による条件，2 は北別府 p.~57 の条件である．
+\end{remark}
+
+\begin{proof}
+  2 から 1 は直ちに従う．逆に $\nu\ll\mu$ なら，
   Radon--Nikodym の定理（定理~\ref{thm:meas-radon-nikodym}）で $\nu(A)=\int_Af\,\d\mu$ と表せる．
   $f\mathbf{1}_{\{f\leq n\}}\uparrow f$ と単調収束定理より，
   $\int_{\{f>n\}}f\,\d\mu\to0$ である．これが $\varepsilon/2$ 未満となる $n\geq1$ を取り，
@@ -823,26 +916,45 @@ $C(K)$ の可分性や可算な Borel 生成族の構成は，本文では主張
     \nu(A)\leq\int_{\{f>n\}}f\,\d\mu+n\mu(A)<\varepsilon
   \]
   を得る．
-\end{remark}
+\end{proof}
 
 \begin{remark}{記法：compact 空間上の連続関数}{meas-compact-continuous}
-  空でない compact 距離空間 $K$ 上の実数値連続関数全体を $C(K)$ と書き，
-  \[
-    \norm{f}_\infty:=\sup_{x\in K}\abs{f(x)}
-  \]
-  とおく．注意~\ref{rem:meas-compact-facts}よりこの値は有限である．
-  $\norm{f_n-f}_\infty\to0$ を\textbf{一様収束}という．
-  $f\in C(K)$ に対し $f^+:=\max\{f,0\}$，$f^-:=\max\{-f,0\}$ とおけば，
-  $f^\pm\in C(K)$，$f^\pm\geq0$，$f=f^+-f^-$ である．
+  % lean:begin Wasserstein.compact_continuous_spec
+  $K$ を空でない compact 距離空間，$f\in C(K)$ とする．このとき，
+  \begin{enumerate}
+    \item $\norm{f}_\infty=\sup_{x\in K}\abs{f(x)}$
+    \item $\{\abs{f(x)}\mid x\in K\}$ は上に有界
+    \item $x\mapsto \max\{f(x),0\}$ は連続
+    \item $x\mapsto \max\{-f(x),0\}$ は連続
+    \item 任意の $x\in K$ に対して，次が成り立つ．
+  \begin{enumerate}
+    \item[(a)] $0\leq \max\{f(x),0\}$
+    \item[(b)] $0\leq \max\{-f(x),0\}$
+    \item[(c)] $f(x)=\max\{f(x),0\}-\max\{-f(x),0\}$
+  \end{enumerate}
+  \end{enumerate}
+  % lean:end
+  以下，$f^+(x):=\max\{f(x),0\}$，$f^-(x):=\max\{-f(x),0\}$ と書く．
 \end{remark}
 
-\begin{theorem}{$C(K)$ の可分性}{meas-ck-separable}
-  空でない compact 距離空間 $K$ に対し，$C(K)$ は距離
-  $(f,g)\mapsto\norm{f-g}_\infty$ について可分である．
-  したがって，定数関数 $1$ を含む可算な稠密 $\mathbb{Q}$-ベクトル部分空間
-  $\mathcal{C}\subset C(K)$ が存在する
-  （$\mathbb{Q}$ は有理数全体．可算稠密集合と $1$ の有理係数の有限線形結合の全体を取ればよい）．
+$C(K)$ の列 $(f_n)$ と $f\in C(K)$ について，$\norm{f_n-f}_\infty\to0$ を\textbf{一様収束}という．
 
+\begin{theorem}{$C(K)$ の可分性}{meas-ck-separable}
+  % lean:begin Wasserstein.ck_separable
+  $K$ を空でない compact 距離空間とする．このとき，
+  \begin{enumerate}
+    \item $C(K)$ は可分
+    \item 次をみたす集合 $\mathcal{C}\subset C(K)$ が存在する．
+  \begin{enumerate}
+    \item[(a)] $\mathcal{C}$ は可算
+    \item[(b)] $\mathcal{C}$ は稠密
+    \item[(c)] $1\in \mathcal{C}$
+    \item[(d)] 任意の $f,g\in \mathcal{C}$，$a,b\in \mathbb{Q}$ に対して，$a\,f+b\,g\in \mathcal{C}$
+  \end{enumerate}
+  \end{enumerate}
+  % lean:end
+  ここで $\mathbb{Q}$ は有理数全体である．2 の $\mathcal{C}$ は，定数関数 $1$ を含む
+  可算な稠密 $\mathbb{Q}$-ベクトル部分空間である．
 \end{theorem}
 
 \begin{proof}
@@ -873,7 +985,14 @@ $C(K)$ の可分性や可算な Borel 生成族の構成は，本文では主張
 \end{proof}
 
 \begin{lemma}{Borel 集合を生成する可算 $\pi$-系}{meas-countable-generator}
-  可分距離空間 $\mathcal{X}$ には，$\Borel(\mathcal{X})$ を生成する可算な $\pi$-系が存在する．
+  % lean:begin Wasserstein.countable_generator
+  $\mathcal{X}$ を可分距離空間とする．このとき，次をみたす $\mathcal{X}$ の部分集合族 $\mathcal{E}$ が存在する．
+  \begin{enumerate}
+    \item[(a)] $\mathcal{E}$ は可算
+    \item[(b)] $\mathcal{E}$ は $\pi$-系
+    \item[(c)] $\Borel(\mathcal{X})=\sigma(\mathcal{E})$
+  \end{enumerate}
+  % lean:end
 \end{lemma}
 
 \begin{proof}
@@ -888,27 +1007,36 @@ $C(K)$ の可分性や可算な Borel 生成族の構成は，本文では主張
 \end{proof}
 
 \begin{remark}{閉部分空間の Borel 集合}{meas-subspace-borel}
-  距離空間 $\mathcal{X}$ の閉集合 $K$ に $d$ の制限を入れた距離空間を考えると，
-  \[
-    \Borel(K)=\{A\in\Borel(\mathcal{X})\mid A\subset K\}
-  \]
-  が成り立つ．実際，右辺は $K$ 上の $\sigma$-代数であり，
-  $K$ の開集合は $K\cap U$（$U$ は $\mathcal{X}$ の開集合）の形なので，すべて右辺に属する．
-  よって左辺は右辺に含まれる．逆に，包含写像 $i\colon K\to\mathcal{X}$ は連続なので Borel 可測であり，
-  $A\in\Borel(\mathcal{X})$，$A\subset K$ ならば $A=i^{-1}(A)\in\Borel(K)$ である．
+  % lean:begin Wasserstein.subspace_borel
+  $\mathcal{X}$ を距離空間，$K$ を $\mathcal{X}$ の閉集合，$i\colon K\to \mathcal{X}$ を包含写像とする．このとき，
+  \begin{enumerate}
+    \item 任意の集合 $S\subset K$ に対して，$S\in \Borel(K)\iff i(S)\in \Borel(\mathcal{X})$
+    \item 任意の $A\subset K$ に対して，$A\in \Borel(\mathcal{X})\iff i^{-1}(A)\in \Borel(K)$
+  \end{enumerate}
+  % lean:end
 
-  したがって $K$ 上の Borel 測度 $\rho$ は，
-  $A\in\Borel(\mathcal{X})$ に $\rho(A\cap K)$ を対応させることで
-  $\mathcal{X}$ 上の Borel 測度に延長できる．
+  % lean:begin Wasserstein.subspace_extend
+  $\mathcal{X}$ を距離空間，$K$ を $\mathcal{X}$ の閉集合，$\rho$ を $K$ 上の測度，$A\in \Borel(\mathcal{X})$，$i\colon K\to \mathcal{X}$ を包含写像とする．このとき，$(\rho\circ i^{-1})(A)=\rho(i^{-1}(A\cap K))$．
+  % lean:end
+  すなわち，$\Borel(K)$ は $\Borel(\mathcal{X})$ の元のうち $K$ に含まれるものの全体であり，
+  $K$ 上の Borel 測度 $\rho$ は $\rho\circ i^{-1}$ によって $\mathcal{X}$ 上の Borel 測度に延長できる．
 \end{remark}
 
+\begin{proof}
+  1：$\{A\in\Borel(\mathcal{X})\mid A\subset K\}$ は $K$ 上の $\sigma$-代数であり，
+  $K$ の開集合は $K\cap U$（$U$ は $\mathcal{X}$ の開集合）の形なので，すべてこれに属する．
+  よって $\Borel(K)$ はこれに含まれる．逆に，包含写像 $i$ は連続なので Borel 可測であり，
+  $A\in\Borel(\mathcal{X})$，$A\subset K$ ならば $A=i(i^{-1}(A))$ かつ $i^{-1}(A)\in\Borel(K)$ である．
+  2 も同じ議論による．
+
+  延長の式：$i^{-1}(A)=i^{-1}(A\cap K)$ による．
+\end{proof}
+
 \begin{lemma}{compact 距離空間上の有限 Borel 測度の正則性}{meas-compact-regular}
-  compact 距離空間 $K$ 上の有限 Borel 測度 $\mu$ に対し，
-  任意の $A\in\Borel(K)$ と $\varepsilon>0$ について，閉集合 $F$ と開集合 $U$ が存在して
-  \[
-    F\subset A\subset U,\qquad \mu(U\setminus F)<\varepsilon
-  \]
-  となる．このように開集合で外から，compact 集合で内から近似できる測度を\textbf{正則}という．
+  % lean:begin Wasserstein.compact_regular
+  $K$ を空でない compact 距離空間，$\mu$ を $K$ 上の有限測度，$A\in \Borel(K)$，$\varepsilon>0$ とする．このとき，ある閉集合 $F\subset K$ と開集合 $U\subset K$ が存在して，$F\subset A\subset U$，かつ $\mu(U\setminus F)<\varepsilon$．
+  % lean:end
+  このように開集合で外から，閉集合で内から近似できる測度を\textbf{正則}という．
   $K$ は compact なので，その閉集合 $F$ も compact である．
 \end{lemma}
 
@@ -942,18 +1070,18 @@ $C(K)$ の可分性や可算な Borel 生成族の構成は，本文では主張
 \end{proof}
 
 \begin{theorem}{確率測度の族を平均した確率測度}{meas-kernel-composition}
-  $\mathcal{X},\mathcal{Y},\mathcal{Z}$ を Polish 空間，$\nu\in\Prob(\mathcal{Y})$ とし，
-  各 $y\in\mathcal{Y}$ に対して確率測度
-  $\lambda_y\in\Prob(\mathcal{X})$，$\sigma_y\in\Prob(\mathcal{Z})$ が与えられているとする．
-  任意の $A\in\Borel(\mathcal{X})$，$C\in\Borel(\mathcal{Z})$ について，
-  $y\mapsto\lambda_y(A)$，$y\mapsto\sigma_y(C)$ は可測と仮定する．
-  このとき $\gamma\in\Prob(\mathcal{X}\times\mathcal{Y}\times\mathcal{Z})$ で
+  % lean:begin Wasserstein.kernel_composition
+  $\mathcal{X},\mathcal{Y},\mathcal{Z}$ を Polish 空間，$\nu\in \Prob(\mathcal{Y})$，確率測度の族 $(\lambda_y)_{y\in \mathcal{Y}}$（$\lambda_y\in\Prob(\mathcal{X})$），確率測度の族 $(\sigma_y)_{y\in \mathcal{Y}}$（$\sigma_y\in\Prob(\mathcal{Z})$）とし，次をみたすとする．
+  \begin{enumerate}
+    \item[(a)] 任意の $A\in \Borel(\mathcal{X})$ に対して，$y\mapsto \lambda_{y}(A)$ は Borel 可測
+    \item[(b)] 任意の $C\in \Borel(\mathcal{Z})$ に対して，$y\mapsto \sigma_{y}(C)$ は Borel 可測
+  \end{enumerate}
+  このとき，ただ一つの $\gamma\in\Prob(\mathcal{X}\times \mathcal{Y}\times \mathcal{Z})$ が存在して，任意の $A\in \Borel(\mathcal{X})$，$B\in \Borel(\mathcal{Y})$，$C\in \Borel(\mathcal{Z})$ に対して，
   \[
-    \gamma(A\times B\times C)
-    =\int_B\lambda_y(A)\,\sigma_y(C)\,\d\nu(y)
-    \qquad(A\in\Borel(\mathcal{X}),\,B\in\Borel(\mathcal{Y}),\,C\in\Borel(\mathcal{Z}))
+    \gamma(A\times B\times C)=\int_{B}\lambda_{y}(A)\,\sigma_{y}(C)\,\d \nu(y)
   \]
-  をみたすものがただ一つ存在する．
+  が成り立つ．
+  % lean:end
 \end{theorem}
 
 \begin{proof}

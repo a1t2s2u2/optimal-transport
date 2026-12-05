@@ -25,7 +25,7 @@
   },
   "def:meas-indicator": {
     "kind": "def",
-    "tex": "816f8ee21356efa6",
+    "tex": "fd9ee30cf1c62fc1",
     "lean": "0d7079bb48a5496c"
   },
   "def:meas-limsup": {
@@ -42,7 +42,7 @@
   },
   "def:meas-pi-lambda-system": {
     "kind": "def",
-    "tex": "cbfa53225f330360",
+    "tex": "8a560b3153335e0c",
     "lean": "7a354d967913f52f"
   },
   "def:meas-pointwise-convergence": {
@@ -55,7 +55,7 @@
   },
   "def:meas-pushforward": {
     "kind": "def",
-    "tex": "35b4422438c4afc4",
+    "tex": "1cf703111b280ae5",
     "lean": "548065c71526d001"
   },
   "def:meas-sup-inf": {
@@ -94,7 +94,7 @@
   },
   "def:wp-wasserstein-space": {
     "kind": "def",
-    "tex": "f6ab1381774beb23",
+    "tex": "a58a7ace0a52bf60",
     "lean": "8fb7eae48fcd576b"
   },
   "lem:dis-compact": {
@@ -105,43 +105,43 @@
   },
   "lem:meas-change-of-variables": {
     "kind": "proof",
-    "tex": "89fdac07afce773b",
+    "tex": "815c2981e062d7b9",
     "texProof": "956d09dde8f105d8",
-    "lean": "5a0690ea7e272b4d"
+    "lean": "e422c939c9d997a2"
   },
   "lem:meas-closed-approx": {
     "kind": "proof",
-    "tex": "f9fca82f4e003f28",
-    "texProof": "f2ad1f1268304368",
+    "tex": "a58b9e882d064a85",
+    "texProof": "41bfead18cae486e",
     "lean": "2a9c6a17b2f02f7a"
   },
   "lem:meas-compact-regular": {
     "kind": "proof",
-    "tex": "9b13bbe8a1d59f6f",
+    "tex": "4bdba430669727e0",
     "texProof": "1166fb63fa603f86",
     "lean": "2476b94230f0f189"
   },
   "lem:meas-countable-generator": {
     "kind": "proof",
-    "tex": "3c6ea062a5636657",
+    "tex": "676eb043d59e607a",
     "texProof": "54d29e77d72eff6c",
-    "lean": "28fd2847af1d27f0"
+    "lean": "6947d59d56db57c7"
   },
   "lem:meas-distance-to-set": {
     "kind": "proof",
-    "tex": "7ce51e958bfac18c",
+    "tex": "877cc2ef3e173ebe",
     "texProof": "56fa6a3c5e7bb3fd",
     "lean": "41d25177d11a57c6"
   },
   "lem:meas-marginal-integral": {
     "kind": "proof",
-    "tex": "b9645c1b28b7dde8",
+    "tex": "2b483a837fe717fe",
     "texProof": "5c4b90ca1bf9684a",
     "lean": "eb5139f3e02ae01f"
   },
   "lem:meas-single-tight": {
     "kind": "proof",
-    "tex": "338ccad108d916e5",
+    "tex": "c321933b52d0a258",
     "texProof": "61c9ac7591cd2f23",
     "lean": "c3fee4e343bd4155"
   },
@@ -153,7 +153,7 @@
   },
   "lem:rn-l2-complete": {
     "kind": "proof",
-    "tex": "603da8a65b6727ff",
+    "tex": "43a58a7c2a74c27d",
     "texProof": "7ab38286394ba87f",
     "lean": "9379cc6d21c3e99b"
   },
@@ -207,12 +207,12 @@
   },
   "rem:meas-borel-product": {
     "kind": "proof",
-    "tex": "b05b4852553a37f6",
+    "tex": "9466b946c68ee3b2",
     "lean": "4add393a22670dfe"
   },
   "rem:meas-compact-continuous": {
     "kind": "known",
-    "tex": "de48f888b6b9f9b9",
+    "tex": "2ec205910fdce60d",
     "lean": "72521fa8ae4b5a77"
   },
   "rem:meas-compact-facts": {
@@ -221,7 +221,7 @@
   },
   "rem:meas-dirac": {
     "kind": "proof",
-    "tex": "f8fd22aef87c79ef",
+    "tex": "fde257ca65cafe70",
     "lean": "d43916c5ba09bb52"
   },
   "rem:meas-measurable-ops": {
@@ -234,7 +234,7 @@
   },
   "rem:meas-subspace-borel": {
     "kind": "proof",
-    "tex": "657d6bbcb7066a5c",
+    "tex": "566bf94a551e27b7",
     "lean": "102e01d3c00a5005"
   },
   "rem:rn-l2-notation": {
@@ -243,7 +243,7 @@
   },
   "rem:rn-null-characterization": {
     "kind": "proof",
-    "tex": "2c31b0312c8ec53a",
+    "tex": "3eb1f6cecf095b87",
     "lean": "284fbde3dc2e3bf9"
   },
   "rem:wp-family-symbol": {
@@ -256,24 +256,24 @@
   },
   "rem:wp-welldef": {
     "kind": "proof",
-    "tex": "9328b3edcf240658",
+    "tex": "272ff88719a10018",
     "lean": "e1a120a8aea8eebf"
   },
   "thm:meas-bounded-convergence": {
     "kind": "proof",
-    "tex": "5b4fe69a9ae39b88",
+    "tex": "2b16e78385a28c11",
     "texProof": "7f4e17598d2c79c2",
     "lean": "020e88b1ae3ba307"
   },
   "thm:meas-cb-determines": {
     "kind": "proof",
-    "tex": "81267213b539a8e2",
+    "tex": "edeef4ac0ce49370",
     "texProof": "c2ebaccf269a7af8",
     "lean": "1def05bf5daf02b9"
   },
   "thm:meas-ck-separable": {
     "kind": "proof",
-    "tex": "efb745e337765cfc",
+    "tex": "22b9b65d5a377356",
     "texProof": "dde3d79698046b4c",
     "lean": "39f6f3cbb8a0f33e"
   },
@@ -290,7 +290,7 @@
   },
   "thm:meas-kernel-composition": {
     "kind": "proof",
-    "tex": "0cd55e83c51bc106",
+    "tex": "5308a14ee4fbe88f",
     "texProof": "017babbd14d4ce5b",
     "lean": "ee3d670ec70ae8c8"
   },
@@ -306,7 +306,7 @@
   },
   "thm:meas-pi-lambda": {
     "kind": "known",
-    "tex": "3c97979f9a334540",
+    "tex": "6aefce62e734ca94",
     "lean": "b2507b106d5fdc99"
   },
   "thm:meas-product": {
@@ -333,9 +333,9 @@
   },
   "thm:meas-uniqueness": {
     "kind": "proof",
-    "tex": "817633e8fa213d07",
+    "tex": "55d8d4fdd4443902",
     "texProof": "040561cc0d24174e",
-    "lean": "023769047cf9912e"
+    "lean": "4f70c311f426256b"
   },
   "thm:rn-hilbert-riesz": {
     "kind": "proof",

@@ -258,8 +258,8 @@
         "name": "Wasserstein.change_of_variables",
         "file": "seminar/wasserstein/lean/Wasserstein/Foundations/Product.lean",
         "line": 82,
-        "source": "theorem change_of_variables {T : Ω → Ω'} (hT : Measurable T) (μ : Measure Ω) :\n    (∀ f : Ω' → ℝ≥0∞, Measurable f →\n      ∫⁻ y, f y ∂(Measure.map T μ) = ∫⁻ x, f (T x) ∂μ) ∧\n    (∀ f : Ω' → ℝ, Measurable f →\n      (Integrable f (Measure.map T μ) ↔ Integrable (f ∘ T) μ) ∧\n      ∫ y, f y ∂(Measure.map T μ) = ∫ x, f (T x) ∂μ)",
-        "type": "∀ {Ω : Type u_1} {Ω' : Type u_2} [inst : MeasurableSpace Ω] [inst_1 : MeasurableSpace Ω'] {T : Ω → Ω'},\n  Measurable T →\n    ∀ (μ : Measure Ω),\n      (∀ (f : Ω' → ℝ≥0∞), Measurable f → ∫⁻ (y : Ω'), f y ∂Measure.map T μ = ∫⁻ (x : Ω), f (T x) ∂μ) ∧\n        ∀ (f : Ω' → ℝ),\n          Measurable f →\n            (Integrable f (Measure.map T μ) ↔ Integrable (f ∘ T) μ) ∧\n              ∫ (y : Ω'), f y ∂Measure.map T μ = ∫ (x : Ω), f (T x) ∂μ"
+        "source": "theorem change_of_variables {T : Ω → Ω'} (hT : Measurable T) (μ : Measure Ω) :\n    (∀ f : Ω' → ℝ≥0∞, Measurable f →\n      ∫⁻ y, f y ∂(Measure.map T μ) = ∫⁻ x, f (T x) ∂μ) ∧\n    (∀ f : Ω' → ℝ, Measurable f →\n      (Integrable f (Measure.map T μ) ↔ Integrable (f ∘ T) μ)) ∧\n    (∀ f : Ω' → ℝ, Measurable f → Integrable (f ∘ T) μ →\n      ∫ y, f y ∂(Measure.map T μ) = ∫ x, f (T x) ∂μ)",
+        "type": "∀ {Ω : Type u_1} {Ω' : Type u_2} [inst : MeasurableSpace Ω] [inst_1 : MeasurableSpace Ω'] {T : Ω → Ω'},\n  Measurable T →\n    ∀ (μ : Measure Ω),\n      (∀ (f : Ω' → ℝ≥0∞), Measurable f → ∫⁻ (y : Ω'), f y ∂Measure.map T μ = ∫⁻ (x : Ω), f (T x) ∂μ) ∧\n        (∀ (f : Ω' → ℝ), Measurable f → (Integrable f (Measure.map T μ) ↔ Integrable (f ∘ T) μ)) ∧\n          ∀ (f : Ω' → ℝ), Measurable f → Integrable (f ∘ T) μ → ∫ (y : Ω'), f y ∂Measure.map T μ = ∫ (x : Ω), f (T x) ∂μ"
       }
     ]
   },
@@ -294,8 +294,8 @@
         "name": "Wasserstein.countable_generator",
         "file": "seminar/wasserstein/lean/Wasserstein/Foundations/DisintegrationPrep.lean",
         "line": 340,
-        "source": "theorem countable_generator [TopologicalSpace.SeparableSpace X] :\n    ∃ E : Set (Set X), E.Countable ∧ IsPiSystemTex E ∧\n      (inferInstance : MeasurableSpace X) = MeasurableSpace.generateFrom E",
-        "type": "∀ {X : Type u_1} [inst : MetricSpace X] [inst_1 : MeasurableSpace X] [BorelSpace X] [TopologicalSpace.SeparableSpace X],\n  ∃ E, E.Countable ∧ IsPiSystemTex E ∧ inferInstance = MeasurableSpace.generateFrom E"
+        "source": "theorem countable_generator [TopologicalSpace.SeparableSpace X] :\n    ∃ ℰ : Set (Set X), ℰ.Countable ∧ IsPiSystemTex ℰ ∧\n      (inferInstance : MeasurableSpace X) = MeasurableSpace.generateFrom ℰ",
+        "type": "∀ {X : Type u_1} [inst : MetricSpace X] [inst_1 : MeasurableSpace X] [BorelSpace X] [TopologicalSpace.SeparableSpace X],\n  ∃ ℰ, ℰ.Countable ∧ IsPiSystemTex ℰ ∧ inferInstance = MeasurableSpace.generateFrom ℰ"
       }
     ]
   },
@@ -324,14 +324,14 @@
       {
         "name": "Wasserstein.marginal_integral_fst",
         "file": "seminar/wasserstein/lean/Wasserstein/Foundations/Product.lean",
-        "line": 177,
+        "line": 179,
         "source": "theorem marginal_integral_fst (π : Measure (X × Y)) [IsProbabilityMeasure π]\n    (μ : Measure X) [IsProbabilityMeasure μ]\n    (hμ : ∀ A, MeasurableSet A → π (A ×ˢ univ) = μ A) :\n    (∀ f : X → ℝ≥0∞, Measurable f → ∫⁻ z, f z.1 ∂π = ∫⁻ x, f x ∂μ) ∧\n    (∀ f : X → ℝ, Measurable f → Integrable f μ → ∫ z, f z.1 ∂π = ∫ x, f x ∂μ)",
         "type": "∀ {X : Type u_1} {Y : Type u_2} [inst : MetricSpace X] [inst_1 : MeasurableSpace X] [BorelSpace X]\n  [inst : MetricSpace Y] [inst_2 : MeasurableSpace Y] [BorelSpace Y] (π : Measure (X × Y)) [IsProbabilityMeasure π]\n  (μ : Measure X) [IsProbabilityMeasure μ],\n  (∀ (A : Set X), MeasurableSet A → π (A ×ˢ univ) = μ A) →\n    (∀ (f : X → ℝ≥0∞), Measurable f → ∫⁻ (z : X × Y), f z.1 ∂π = ∫⁻ (x : X), f x ∂μ) ∧\n      ∀ (f : X → ℝ), Measurable f → Integrable f μ → ∫ (z : X × Y), f z.1 ∂π = ∫ (x : X), f x ∂μ"
       },
       {
         "name": "Wasserstein.marginal_integral_snd",
         "file": "seminar/wasserstein/lean/Wasserstein/Foundations/Product.lean",
-        "line": 192,
+        "line": 194,
         "source": "theorem marginal_integral_snd (π : Measure (X × Y)) [IsProbabilityMeasure π]\n    (ν : Measure Y) [IsProbabilityMeasure ν]\n    (hν : ∀ B, MeasurableSet B → π (univ ×ˢ B) = ν B) :\n    (∀ f : Y → ℝ≥0∞, Measurable f → ∫⁻ z, f z.2 ∂π = ∫⁻ y, f y ∂ν) ∧\n    (∀ f : Y → ℝ, Measurable f → Integrable f ν → ∫ z, f z.2 ∂π = ∫ y, f y ∂ν)",
         "type": "∀ {X : Type u_1} {Y : Type u_2} [inst : MetricSpace X] [inst_1 : MeasurableSpace X] [BorelSpace X]\n  [inst : MetricSpace Y] [inst_2 : MeasurableSpace Y] [BorelSpace Y] (π : Measure (X × Y)) [IsProbabilityMeasure π]\n  (ν : Measure Y) [IsProbabilityMeasure ν],\n  (∀ (B : Set Y), MeasurableSet B → π (univ ×ˢ B) = ν B) →\n    (∀ (f : Y → ℝ≥0∞), Measurable f → ∫⁻ (z : X × Y), f z.2 ∂π = ∫⁻ (y : Y), f y ∂ν) ∧\n      ∀ (f : Y → ℝ), Measurable f → Integrable f ν → ∫ (z : X × Y), f z.2 ∂π = ∫ (y : Y), f y ∂ν"
       }
@@ -476,7 +476,7 @@
       {
         "name": "Wasserstein.borel_product",
         "file": "seminar/wasserstein/lean/Wasserstein/Foundations/Product.lean",
-        "line": 100,
+        "line": 102,
         "source": "theorem borel_product [TopologicalSpace.SeparableSpace X] [TopologicalSpace.SeparableSpace Y] :\n    borel (X × Y) = MeasurableSpace.generateFrom\n      {S | ∃ A B, MeasurableSet A ∧ MeasurableSet B ∧ S = A ×ˢ B} ∧\n    (inferInstance : MeasurableSpace (X × Y)) = borel (X × Y) ∧\n    IsPiSystemTex {S : Set (X × Y) | ∃ A B, MeasurableSet A ∧ MeasurableSet B ∧ S = A ×ˢ B}",
         "type": "∀ {X : Type u_1} {Y : Type u_2} [inst : MetricSpace X] [inst_1 : MeasurableSpace X] [BorelSpace X]\n  [inst_3 : MetricSpace Y] [inst_4 : MeasurableSpace Y] [BorelSpace Y] [TopologicalSpace.SeparableSpace X]\n  [TopologicalSpace.SeparableSpace Y],\n  borel (X × Y) = MeasurableSpace.generateFrom {S | ∃ A B, MeasurableSet A ∧ MeasurableSet B ∧ S = A ×ˢ B} ∧\n    inferInstance = borel (X × Y) ∧ IsPiSystemTex {S | ∃ A B, MeasurableSet A ∧ MeasurableSet B ∧ S = A ×ˢ B}"
       }
@@ -693,7 +693,7 @@
       {
         "name": "Wasserstein.product_tonelli",
         "file": "seminar/wasserstein/lean/Wasserstein/Foundations/Product.lean",
-        "line": 207,
+        "line": 209,
         "source": "theorem product_tonelli [TopologicalSpace.SeparableSpace X] [TopologicalSpace.SeparableSpace Y]\n    (μ : Measure X) [IsProbabilityMeasure μ] (ν : Measure Y) [IsProbabilityMeasure ν] :\n    (∃! ρ : Measure (X × Y), IsProbabilityMeasure ρ ∧\n      ∀ A B, MeasurableSet A → MeasurableSet B → ρ (A ×ˢ B) = μ A * ν B) ∧\n    IsProbabilityMeasure (μ.prod ν) ∧\n    (∀ A B, MeasurableSet A → MeasurableSet B → μ.prod ν (A ×ˢ B) = μ A * ν B) ∧\n    (∀ f : X × Y → ℝ≥0∞, Measurable f →\n      Measurable (fun x => ∫⁻ y, f (x, y) ∂ν) ∧ Measurable (fun y => ∫⁻ x, f (x, y) ∂μ) ∧\n      ∫⁻ z, f z ∂(μ.prod ν) = ∫⁻ x, ∫⁻ y, f (x, y) ∂ν ∂μ ∧\n      ∫⁻ z, f z ∂(μ.prod ν) = ∫⁻ y, ∫⁻ x, f (x, y) ∂μ ∂ν)",
         "type": "∀ {X : Type u_1} {Y : Type u_2} [inst : MetricSpace X] [inst_1 : MeasurableSpace X] [BorelSpace X]\n  [inst_3 : MetricSpace Y] [inst_4 : MeasurableSpace Y] [BorelSpace Y] [TopologicalSpace.SeparableSpace X]\n  [TopologicalSpace.SeparableSpace Y] (μ : Measure X) [IsProbabilityMeasure μ] (ν : Measure Y) [IsProbabilityMeasure ν],\n  (∃! ρ,\n      IsProbabilityMeasure ρ ∧ ∀ (A : Set X) (B : Set Y), MeasurableSet A → MeasurableSet B → ρ (A ×ˢ B) = μ A * ν B) ∧\n    IsProbabilityMeasure (μ.prod ν) ∧\n      (∀ (A : Set X) (B : Set Y), MeasurableSet A → MeasurableSet B → (μ.prod ν) (A ×ˢ B) = μ A * ν B) ∧\n        ∀ (f : X × Y → ℝ≥0∞),\n          Measurable f →\n            (Measurable fun x => ∫⁻ (y : Y), f (x, y) ∂ν) ∧\n              (Measurable fun y => ∫⁻ (x : X), f (x, y) ∂μ) ∧\n                ∫⁻ (z : X × Y), f z ∂μ.prod ν = ∫⁻ (x : X), ∫⁻ (y : Y), f (x, y) ∂ν ∂μ ∧\n                  ∫⁻ (z : X × Y), f z ∂μ.prod ν = ∫⁻ (y : Y), ∫⁻ (x : X), f (x, y) ∂μ ∂ν"
       }
@@ -749,8 +749,8 @@
         "name": "Wasserstein.measure_eq_of_piSystem",
         "file": "seminar/wasserstein/lean/Wasserstein/Foundations/Measure.lean",
         "line": 32,
-        "source": "theorem measure_eq_of_piSystem {m : MeasurableSpace Ω} (C : Set (Set Ω))\n    (hm : m = MeasurableSpace.generateFrom C) (hC : IsPiSystemTex C)\n    (μ ν : Measure Ω) [IsFiniteMeasure μ] [IsFiniteMeasure ν]\n    (huniv : μ univ = ν univ) (hCeq : ∀ A ∈ C, μ A = ν A) : μ = ν",
-        "type": "∀ {Ω : Type u_1} {m : MeasurableSpace Ω} (C : Set (Set Ω)),\n  m = MeasurableSpace.generateFrom C →\n    IsPiSystemTex C →\n      ∀ (μ ν : Measure Ω) [IsFiniteMeasure μ] [IsFiniteMeasure ν], μ univ = ν univ → (∀ A ∈ C, μ A = ν A) → μ = ν"
+        "source": "theorem measure_eq_of_piSystem {m : MeasurableSpace Ω} (𝒞 : Set (Set Ω))\n    (hm : m = MeasurableSpace.generateFrom 𝒞) (hC : IsPiSystemTex 𝒞)\n    (μ ν : Measure Ω) [IsFiniteMeasure μ] [IsFiniteMeasure ν]\n    (huniv : μ univ = ν univ) (hCeq : ∀ A ∈ 𝒞, μ A = ν A) : μ = ν",
+        "type": "∀ {Ω : Type u_1} {m : MeasurableSpace Ω} (𝒞 : Set (Set Ω)),\n  m = MeasurableSpace.generateFrom 𝒞 →\n    IsPiSystemTex 𝒞 →\n      ∀ (μ ν : Measure Ω) [IsFiniteMeasure μ] [IsFiniteMeasure ν], μ univ = ν univ → (∀ A ∈ 𝒞, μ A = ν A) → μ = ν"
       }
     ]
   },

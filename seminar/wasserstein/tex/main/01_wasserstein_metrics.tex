@@ -80,12 +80,15 @@ Borel $\sigma$-代数 $\Borel(\mathcal{X})$ 上の確率測度全体を
 \end{definition}
 
 \begin{remark}{距離関数の可測性}{wp-welldef}
-  距離関数 $d\colon \mathcal{X}\times \mathcal{X}\to[0,\infty)$ は，三角不等式から従う評価
-  \[
-    \abs{d(x,y)-d(x',y')}\leq d(x,x')+d(y,y')
-  \]
-  により連続，したがって Borel 可測である
-  （注意~\ref{rem:meas-measurable-ops}）．
+  % lean:begin Wasserstein.dist_spec
+  $\mathcal{X}$ を可分距離空間とする．このとき，
+  \begin{enumerate}
+    \item 任意の $x,y,x',y'\in \mathcal{X}$ に対して，$\abs{d(x,y)-d(x',y')}\leq d(x,x')+d(y,y')$
+    \item $d$ は連続
+    \item $d$ は Borel 可測
+  \end{enumerate}
+  % lean:end
+  2 は 1 から，3 は 2 から従う（注意~\ref{rem:meas-measurable-ops}）．
 \end{remark}
 
 \begin{lemma}{$\Wass_p$ の有限性（Villani Def 6.4）}{wp-finite}
@@ -540,12 +543,9 @@ $\int d^p\,\d\pi$ と略記する．また，弱収束の定義
 \end{proof}
 
 \begin{definition}{Wasserstein 空間（Villani Def 6.4）}{wp-wasserstein-space}
-  $1\leq p<\infty$ に対し，距離 $\Wass_p$ を備えた
-  $\Pp{p}(\mathcal{X})$ を $p$ 次の \textbf{Wasserstein 空間}といい，
-  \[
-    (\Pp{p}(\mathcal{X}),\Wass_p)
-  \]
-  と書く．
+  命題~\ref{prop:wp-metric}より，$\Wass_p$ は $\Pp{p}(\mathcal{X})$ 上の距離である．
+  この距離を備えた $\Pp{p}(\mathcal{X})$ を $p$ 次の \textbf{Wasserstein 空間}といい，
+  $(\Pp{p}(\mathcal{X}),\Wass_p)$ と書く．
 \end{definition}
 
 \begin{remark}{文献との対応}{wp-metric-references}
