@@ -1,14 +1,14 @@
 {
   "cor:rn-density-integral": {
     "kind": "proof",
-    "tex": "b1be914595128e0b",
+    "tex": "b288990cef8f66df",
     "texProof": "45bd15b77d429ab4",
-    "lean": "219e8f2cab7e030c"
+    "lean": "6e9f6eab29e46618"
   },
   "def:meas-absolute-continuity": {
     "kind": "def",
-    "tex": "ef3dbab222e045e1",
-    "lean": "b33f2bd86ae54efd"
+    "tex": "e98ae1f7b840a59d",
+    "lean": "2272d2f7f87da301"
   },
   "def:meas-ae": {
     "kind": "none",
@@ -94,9 +94,9 @@
   },
   "lem:dis-compact": {
     "kind": "proof",
-    "tex": "13bc4415fb7a8ea5",
+    "tex": "691248e3ff288b81",
     "texProof": "2685956a24882aff",
-    "lean": "bc5c93099af02069"
+    "lean": "3f07220f68edfb03"
   },
   "lem:meas-change-of-variables": {
     "kind": "proof",
@@ -142,7 +142,7 @@
   },
   "lem:rn-integral-formula": {
     "kind": "proof",
-    "tex": "976ffd3c10e5ce6c",
+    "tex": "95d7f7013de8fabd",
     "texProof": "49dabae3c87a0bc7",
     "lean": "76f1fed5265ab2f4"
   },
@@ -154,7 +154,7 @@
   },
   "lem:rn-pointwise-bound": {
     "kind": "proof",
-    "tex": "86aedb5b62efd148",
+    "tex": "bc22d0db6b4d7378",
     "texProof": "c118bc6d1d6126cb",
     "lean": "2856aced1ce9620e"
   },
@@ -274,8 +274,8 @@
   },
   "thm:meas-disintegration": {
     "kind": "proof",
-    "tex": "6152255b77e4dcf3",
-    "texProof": "cbed529480c21201",
+    "tex": "4a9e68eb6b3af8ea",
+    "texProof": "b79186be7c9db2f5",
     "lean": "43765126ea7b837b"
   },
   "thm:meas-holder": {
@@ -316,13 +316,13 @@
   },
   "thm:meas-radon-nikodym": {
     "kind": "proof",
-    "tex": "30bbdc5fc027e99f",
+    "tex": "f19482c8ec01d75e",
     "texProof": "fd33b800a73c285a",
     "lean": "f27a2c8707459ed0"
   },
   "thm:meas-riesz-representation": {
     "kind": "proof",
-    "tex": "d795c6a1048334d5",
+    "tex": "0744cfb2779b42bc",
     "texProof": "ec7cb7e0a8b943f9",
     "lean": "0296f16724e1fea7"
   },
@@ -334,7 +334,7 @@
   },
   "thm:rn-hilbert-riesz": {
     "kind": "proof",
-    "tex": "9ca91fa0f4779804",
+    "tex": "0db7a28a17c464ff",
     "texProof": "71863164dee83006",
     "lean": "532524b8beeae061"
   },

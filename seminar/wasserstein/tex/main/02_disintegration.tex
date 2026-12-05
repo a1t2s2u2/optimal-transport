@@ -25,27 +25,30 @@ $C(K)$ の可分性や Borel 集合に関する補助結果には付録で証明
 \section{測度分解定理の主張}
 
 \begin{theorem}{測度分解定理（接着補題で用いる形）}{meas-disintegration}
-  $\mathcal{X},\mathcal{Y}$ を Polish 空間，$\pi\in\Prob(\mathcal{X}\times\mathcal{Y})$ とし，
-  第2周辺分布 $\nu\in\Prob(\mathcal{Y})$ を
+  % lean:begin Wasserstein.disintegration
+  $\mathcal{X},\mathcal{Y}$ を Polish 空間，$\pi\in \Prob(\mathcal{X}\times \mathcal{Y})$，$\nu$ を
   \[
-    \nu(B):=\pi(\mathcal{X}\times B)\qquad(B\in\Borel(\mathcal{Y}))
+    \nu(B)=\pi(\mathcal{X}\times B)\qquad(B\in \Borel(\mathcal{Y}))
   \]
-  で定める．
-  このとき，確率測度の族 $(\lambda_y)_{y\in\mathcal{Y}}$，$\lambda_y\in\Prob(\mathcal{X})$ で，
-  次をみたすものが存在する．
+  で定まる $\mathcal{Y}$ 上の測度とする．このとき，
   \begin{enumerate}
-    \item 各 Borel 集合 $A\in\Borel(\mathcal{X})$ に対して $y\mapsto\lambda_y(A)$ は Borel 可測である．
-    \item 任意の Borel 集合 $A\in\Borel(\mathcal{X})$，$B\in\Borel(\mathcal{Y})$ に対して
-      \[
-        \pi(A\times B)=\int_B\lambda_y(A)\,\d\nu(y).
-      \]
+    \item 次をみたす確率測度の族 $(\lambda_y)_{y\in \mathcal{Y}}$（$\lambda_y\in\Prob(\mathcal{X})$）が存在する．
+  \begin{enumerate}
+    \item[(a)] 任意の $A\in \Borel(\mathcal{X})$ に対して，$y\mapsto \lambda_{y}(A)$ は Borel 可測
+    \item[(b)] 任意の $A\in \Borel(\mathcal{X})$，$B\in \Borel(\mathcal{Y})$ に対して，
+  \[
+    \pi(A\times B)=\int_{B}\lambda_{y}(A)\,\d \nu(y)
+  \]
+  が成り立つ
   \end{enumerate}
-  さらに，この族は $\nu$-a.e. の意味で一意である．すなわち，別の族 $(\lambda'_y)$ も
-  条件 1，2 をみたすならば，ある Borel 集合 $N$ が存在して，
-  $\nu(N)=0$ かつすべての $y\notin N$ で $\lambda_y=\lambda'_y$ となる．
+    \item 任意の確率測度の族 $(\lambda_y)_{y\in \mathcal{Y}}$，$(\lambda'_y)_{y\in \mathcal{Y}}$（$\lambda_y,\lambda'_y\in\Prob(\mathcal{X})$）に対して，$\lambda$ と $\lambda'$ がともに 1 の条件 (a)，(b) をみたすならば，ある $N\in \Borel(\mathcal{Y})$ が存在して，$\nu(N)=0$，かつ任意の $y\notin N$ に対して，$\lambda_{y}=\lambda'_{y}$
+  \end{enumerate}
+  % lean:end
+  $\nu$ は $\pi$ の第2周辺分布である．
+  2 は，1 の条件 (a)，(b) をみたす族が $\nu$-a.e. の意味で一意であることを表す．
 \end{theorem}
 
-条件 1，2 をみたす族 $(\lambda_y)$ を $\pi$ の $\nu$ に関する\textbf{分解}という．
+1 の条件 (a)，(b) をみたす族 $(\lambda_y)$ を $\pi$ の $\nu$ に関する\textbf{分解}という．
 一意性では，一つの $\nu$-零集合の外で測度として一致することを要求する．
 まず $\mathcal{X}$ が compact な場合を考える．連続関数 $f$ に対して
 $\nu_f(B):=\int_{\mathcal{X}\times B}f(x)\,\d\pi(x,y)$ とおくと，証明の流れは
@@ -79,12 +82,9 @@ Corollary 4.6.2（p.~57）に対応する．原資料では，$L^2$ を用いて
 実 Hilbert 空間・有界線形汎関数の定義は定義~\ref{def:rn-hilbert-space}による．
 
 \begin{theorem}{Riesz--Fréchet の表現定理（実 Hilbert 空間）}{rn-hilbert-riesz}
-  $\mathcal{H}$ を実 Hilbert 空間，$L\colon\mathcal{H}\to\R$ を有界線形汎関数とする．
-  このとき，ただ一つの $h\in\mathcal{H}$ が存在して
-  \[
-    L(g)=(h,g)\qquad(g\in\mathcal{H})
-  \]
-  が成り立つ．
+  % lean:begin Wasserstein.hilbert_riesz
+  $\mathcal{H}$ を実 Hilbert 空間，$L\colon \mathcal{H}\to \R$ を有界線形汎関数とする．このとき，ただ一つの $h\in \mathcal{H}$ が存在して，任意の $g\in \mathcal{H}$ に対して，$L(g)=(h,g)$．
+  % lean:end
 \end{theorem}
 
 この定理は Hilbert 空間版 Riesz の表現定理ともよばれる．証明は付録に記す．
@@ -92,33 +92,33 @@ Corollary 4.6.2（p.~57）に対応する．原資料では，$L^2$ を用いて
 \subsection{絶対連続性と定理の主張}
 
 \begin{definition}{測度の絶対連続性}{meas-absolute-continuity}
-  $(X,\Sigma)$ 上の有限測度 $\mu,\nu$ を考える．
-  $\nu$ が $\mu$ に\textbf{絶対連続}であるとは，
-  \[
-    \mu(A)=0\quad\Longrightarrow\quad\nu(A)=0
-    \qquad(A\in\Sigma)
-  \]
-  が成り立つことをいう．このとき $\nu\ll\mu$ と書く．
-  この定義は Folland (1999) §3.2 に従う．北別府 p.~57 の $\varepsilon$--$\delta$ による定義との
-  同値性は，注意~\ref{rem:rn-null-characterization}で確認する．
+  % lean:begin Wasserstein.AbsCont
+  $(X,\Sigma)$ を可測空間，$\nu,\mu$ を $X$ 上の測度とする．$\nu\ll \mu$ であるとは，任意の $A\in \Sigma$ に対して，$\mu(A)=0$ ならば，$\nu(A)=0$ が成り立つことをいう．
+  % lean:end
+  $\nu$ は $\mu$ に\textbf{絶対連続}であるという．
 \end{definition}
 
+この定義は Folland (1999) §3.2 に従う．北別府 p.~57 の $\varepsilon$--$\delta$ による定義との
+同値性は，注意~\ref{rem:rn-null-characterization}で確認する．
+
 \begin{theorem}{Radon--Nikodym の定理（有限測度の場合；北別府 Cor 4.6.2）}{meas-radon-nikodym}
-  $(X,\Sigma)$ を可測空間とし，測度 $\mu,\nu\colon\Sigma\to[0,\infty]$ が
+  % lean:begin Wasserstein.radon_nikodym
+  $(X,\Sigma)$ を可測空間，$\mu,\nu$ を $X$ 上の有限測度，$\nu\ll \mu$ とする．このとき，次をみたす $f\colon X\to \R$ が存在する．
+  \begin{enumerate}
+    \item[(a)] $f$ は可測
+    \item[(b)] $f\geq 0$
+    \item[(c)] $f$ は $\mu$-可積分
+    \item[(d)] 任意の $A\in \Sigma$ に対して，
   \[
-    \mu(X)<\infty,\qquad\nu(X)<\infty,\qquad\nu\ll\mu
+    \nu(A)=\int_{A}f(x)\,\d \mu(x)
   \]
-  をみたすとする．
-  このとき，非負の $\mu$-可積分な可測関数 $f\colon X\to[0,\infty)$ が存在して，
-  \[
-    \nu(A)=\int_Af\,\d\mu\qquad(A\in\Sigma)
-  \]
-  が成り立つ．$f$ は $\mu$-a.e. の意味で一意である．この密度を
-  \textbf{Radon--Nikodym 微分}とよび，
-  \[
-    f=\frac{\d\nu}{\d\mu}
-  \]
-  と書く．
+  が成り立つ
+    \item[(e)] 任意の $g\colon X\to \R$ に対して，$g$ が条件 (a)，(b)，(c)，(d) をみたすならば，$f=g$ が $\mu$-a.e. に成り立つ
+  \end{enumerate}
+  % lean:end
+  (e) より，$f$ は $\mu$-a.e. の意味で一意である．
+  この $f$ を $\nu$ の $\mu$ に関する\textbf{Radon--Nikodym 微分}とよび，
+  $\d\nu/\d\mu:=f$ と書く．
 \end{theorem}
 
 証明の要点は，和の測度 $\pi:=\mu+\nu$ を基準にして，まず
@@ -140,15 +140,17 @@ $\norm{g}_{L^2(\pi)}=(\int_X\abs{g}^2\,\d\pi)^{1/2}$ により Hilbert 空間と
 証明の第2段では，集合上の積分表示を一般の非負関数の積分に書き換える次の補題を使う．
 
 \begin{lemma}{密度による積分公式}{rn-integral-formula}
-  $(X,\Sigma)$ 上の測度 $\mu,\pi$ と非負可測関数 $w\colon X\to[0,\infty]$ が
+  % lean:begin Wasserstein.integral_formula
+  $(X,\Sigma)$ を可測空間，$\pi$ を $X$ 上の測度，$w\colon X\to [0,\infty]$ を可測関数，$\mu$ を
   \[
-    \mu(A)=\int_Aw\,\d\pi\qquad(A\in\Sigma)
+    \mu(A)=\int_{A}w(x)\,\d \pi(x)\qquad(A\in \Sigma)
   \]
-  をみたすとする．このとき，任意の非負可測関数 $u\colon X\to[0,\infty]$ に対して
+  で定まる $X$ 上の測度，$u\colon X\to [0,\infty]$ を可測関数とする．このとき，
   \[
-    \int_Xu\,\d\mu=\int_Xuw\,\d\pi
+    \int_{X}u(x)\,\d \mu(x)=\int_{X}u(x)\,w(x)\,\d \pi(x)
   \]
   が成り立つ．
+  % lean:end
 \end{lemma}
 
 \begin{proof}
@@ -162,12 +164,13 @@ $\norm{g}_{L^2(\pi)}=(\int_X\abs{g}^2\,\d\pi)^{1/2}$ により Hilbert 空間と
 証明の第1段・第3段と測度分解では，集合上の積分の不等式から各点の不等式を導く次の補題を使う．
 
 \begin{lemma}{積分の比較による各点評価}{rn-pointwise-bound}
-  $\mu$ を $(X,\Sigma)$ 上の有限測度，$u\colon X\to\R$ を $\mu$-可積分な可測関数，$c\in\R$ とする．
-  すべての $A\in\Sigma$ で
+  % lean:begin Wasserstein.pointwise_bound
+  $(X,\Sigma)$ を可測空間，$\mu$ を $X$ 上の有限測度，$u\colon X\to \R$ を $\mu$-可積分な可測関数，$c\in \R$ とし，
   \[
-    \int_Au\,\d\mu\leq c\,\mu(A)
+    \int_{A}u(x)\,\d \mu(x)\leq c\,\mu(A)\qquad(A\in \Sigma)
   \]
-  ならば，$u\leq c$ が $\mu$-a.e. に成り立つ．
+  が成り立つとする．このとき，$\mu$-a.e. $x\in X$ に対して $u(x)\leq c$．
+  % lean:end
 \end{lemma}
 
 \begin{proof}
@@ -250,12 +253,18 @@ $\norm{g}_{L^2(\pi)}=(\int_X\abs{g}^2\,\d\pi)^{1/2}$ により Hilbert 空間と
 \end{proof}
 
 \begin{corollary}{密度による積分の書き換え}{rn-density-integral}
-  定理~\ref{thm:meas-radon-nikodym}の密度を $f=\d\nu/\d\mu$ とする．
-  任意の非負可測関数 $g\colon X\to[0,\infty]$ に対し
+  % lean:begin Wasserstein.density_integral
+  $(X,\Sigma)$ を可測空間，$\mu$ を $X$ 上の測度，$f\colon X\to \R$ を非負可測関数，$\nu$ を
   \[
-    \int_X g\,\d\nu=\int_X g\,f\,\d\mu
+    \nu(A)=\int_{A}f(x)\,\d \mu(x)\qquad(A\in \Sigma)
+  \]
+  で定まる $X$ 上の測度，$g\colon X\to [0,\infty]$ を可測関数とする．このとき，
+  \[
+    \int_{X}g(x)\,\d \nu(x)=\int_{X}g(x)\,f(x)\,\d \mu(x)
   \]
   が成り立つ．
+  % lean:end
+  特に，定理~\ref{thm:meas-radon-nikodym}の Radon--Nikodym 微分 $f$ について成り立つ．
 \end{corollary}
 
 \begin{proof}
@@ -273,18 +282,19 @@ $\norm{g}_{L^2(\pi)}=(\int_X\abs{g}^2\,\d\pi)^{1/2}$ により Hilbert 空間と
 $C(K)$ と一様ノルムの記法は注意~\ref{rem:meas-compact-continuous}による．
 
 \begin{theorem}{Riesz--Markov--Kakutani の表現定理（正の汎関数の場合；北別府 Thm 5.2.5）}{meas-riesz-representation}
-  $K$ を空でない compact 距離空間とする．
-  実線形写像 $L\colon C(K)\to\R$ が
+  % lean:begin Wasserstein.riesz_markov_kakutani
+  $K$ を空でない compact 距離空間，$L\colon C(K)\to \R$ を線形写像とし，次をみたすとする．
+  \begin{enumerate}
+    \item[(a)] 任意の $f\in C(K)$ に対して，$f\geq 0$ ならば，$0\leq L(f)$
+    \item[(b)] $L(1)=1$
+  \end{enumerate}
+  このとき，ただ一つの $\mu\in\Prob(K)$ が存在して，任意の $f\in C(K)$ に対して，
   \[
-    f\geq0\ \Longrightarrow\ L(f)\geq0,\qquad L(1)=1
+    L(f)=\int_{K}f(x)\,\d \mu(x)
   \]
-  をみたすならば，ある唯一の $\mu\in\Prob(K)$ により
-  \[
-    L(f)=\int_Kf\,\d\mu\qquad(f\in C(K))
-  \]
-  と表せる．
-  条件 $f\geq0\Rightarrow L(f)\geq0$ をみたす実線形写像を
-  \textbf{正の線形汎関数}という．
+  が成り立つ．
+  % lean:end
+  条件 (a) をみたす実線形写像を\textbf{正の線形汎関数}という．
 \end{theorem}
 
 正値性から $f\leq g$ ならば $L(f)\leq L(g)$ である．特に $L(1)=1$ より
@@ -364,15 +374,21 @@ $C(K)$ と一様ノルムの記法は注意~\ref{rem:meas-compact-continuous}に
 $C(K)$，$\norm{f}_\infty$，$f^\pm$ の記法は注意~\ref{rem:meas-compact-continuous}による．
 
 \begin{lemma}{compact な場合の分解}{dis-compact}
-  $K$ を空でない compact 距離空間，$\mathcal{Y}$ を距離空間とし，
-  $\pi$ を $K\times\mathcal{Y}$ 上の有限 Borel 測度，
-  $\nu(B):=\pi(K\times B)$ とする．
-  このとき，$\lambda_y\in\Prob(K)$ の族で，各 $A\in\Borel(K)$ に対し $y\mapsto\lambda_y(A)$ が Borel 可測となり，
+  % lean:begin Wasserstein.disintegration_compact
+  $K$ を空でない compact 距離空間，$\mathcal{Y}$ を距離空間，$\pi$ を $K\times \mathcal{Y}$ 上の有限測度，$\nu$ を
   \[
-    \pi(A\times B)=\int_B\lambda_y(A)\,\d\nu(y)
-    \qquad(A\in\Borel(K),\ B\in\Borel(\mathcal{Y}))
+    \nu(B)=\pi(K\times B)\qquad(B\in \Borel(\mathcal{Y}))
   \]
-  をみたすものが存在する．
+  で定まる $\mathcal{Y}$ 上の測度とする．このとき，次をみたす確率測度の族 $(\lambda_y)_{y\in \mathcal{Y}}$（$\lambda_y\in\Prob(K)$）が存在する．
+  \begin{enumerate}
+    \item[(a)] 任意の $A\in \Borel(K)$ に対して，$y\mapsto \lambda_{y}(A)$ は Borel 可測
+    \item[(b)] 任意の $A\in \Borel(K)$，$B\in \Borel(\mathcal{Y})$ に対して，
+  \[
+    \pi(A\times B)=\int_{B}\lambda_{y}(A)\,\d \nu(y)
+  \]
+  が成り立つ
+  \end{enumerate}
+  % lean:end
 \end{lemma}
 
 \begin{proof}
@@ -632,7 +648,7 @@ $C(K)$，$\norm{f}_\infty$，$f^\pm$ の記法は注意~\ref{rem:meas-compact-co
   \]
   と定める．$y\notin N_0$ では，確率測度を和が $1$ の非負の重みで足し合わせているので，
   $\lambda_y$ は確率測度である（可算加法性は非負二重級数の和の交換による）．
-  各項と $N_0$ の可測性から条件 1 が成り立つ．
+  各項と $N_0$ の可測性から条件 (a) が成り立つ．
   $\nu(N_0)=0$，系~\ref{cor:rn-density-integral}と単調収束定理より
   \[
     \begin{aligned}
@@ -642,7 +658,7 @@ $C(K)$，$\norm{f}_\infty$，$f^\pm$ の記法は注意~\ref{rem:meas-compact-co
       &=\sum_n\pi((A\cap E_n)\times B)=\pi(A\times B).
     \end{aligned}
   \]
-  よって条件 2 も成り立つ．
+  よって条件 (b) も成り立つ．
 \end{proof}
 
 \subsection{一意性}
@@ -650,9 +666,9 @@ $C(K)$，$\norm{f}_\infty$，$f^\pm$ の記法は注意~\ref{rem:meas-compact-co
 $A$ ごとに例外集合を取るだけでなく，一つの零集合の外で\emph{測度として一致する}ことを示す．
 
 \begin{proof}[定理~\ref{thm:meas-disintegration}の一意性の証明]
-  $(\lambda_y)$，$(\lambda'_y)$ がともに条件 1，2 をみたすとする．
+  $(\lambda_y)$，$(\lambda'_y)$ がともに条件 (a)，(b) をみたすとする．
   $A\in\Borel(\mathcal{X})$ を固定すると，$\lambda_y(A)$，$\lambda'_y(A)$ は $y$ の有界可測関数であり，
-  条件 2 よりすべての $B$ で同じ積分値をもつ．
+  条件 (b) よりすべての $B$ で同じ積分値をもつ．
   一意性の議論（定理~\ref{thm:meas-radon-nikodym}の証明の3）より，
   $N_A:=\{y\mid\lambda_y(A)\neq\lambda'_y(A)\}$ は Borel 零集合である．
 

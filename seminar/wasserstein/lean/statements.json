@@ -6,8 +6,8 @@
         "name": "Wasserstein.density_integral",
         "file": "seminar/wasserstein/lean/Wasserstein/Ch3/RadonNikodym.lean",
         "line": 290,
-        "source": "theorem density_integral (μ ν : Measure X) (f : X → ℝ) (hf : Measurable f)\n    (hfν : ∀ A, MeasurableSet A → ν A = ∫⁻ x in A, ENNReal.ofReal (f x) ∂μ) :\n    ∀ g : X → ℝ≥0∞, Measurable g → ∫⁻ x, g x ∂ν = ∫⁻ x, g x * ENNReal.ofReal (f x) ∂μ",
-        "type": "∀ {X : Type u_1} [inst : MeasurableSpace X] (μ ν : Measure X) (f : X → ℝ),\n  Measurable f →\n    (∀ (A : Set X), MeasurableSet A → ν A = ∫⁻ (x : X) in A, ENNReal.ofReal (f x) ∂μ) →\n      ∀ (g : X → ℝ≥0∞), Measurable g → ∫⁻ (x : X), g x ∂ν = ∫⁻ (x : X), g x * ENNReal.ofReal (f x) ∂μ"
+        "source": "theorem density_integral (μ ν : Measure X) (f : X → ℝ) (hf : Measurable f) (_hf0 : ∀ x, 0 ≤ f x)\n    (hfν : ∀ A, MeasurableSet A → ν A = ∫⁻ x in A, ENNReal.ofReal (f x) ∂μ) :\n    ∀ g : X → ℝ≥0∞, Measurable g → ∫⁻ x, g x ∂ν = ∫⁻ x, g x * ENNReal.ofReal (f x) ∂μ",
+        "type": "∀ {X : Type u_1} [inst : MeasurableSpace X] (μ ν : Measure X) (f : X → ℝ),\n  Measurable f →\n    (∀ (x : X), 0 ≤ f x) →\n      (∀ (A : Set X), MeasurableSet A → ν A = ∫⁻ (x : X) in A, ENNReal.ofReal (f x) ∂μ) →\n        ∀ (g : X → ℝ≥0∞), Measurable g → ∫⁻ (x : X), g x ∂ν = ∫⁻ (x : X), g x * ENNReal.ofReal (f x) ∂μ"
       }
     ]
   },
@@ -18,8 +18,8 @@
         "name": "Wasserstein.AbsCont",
         "file": "seminar/wasserstein/lean/Wasserstein/Defs.lean",
         "line": 40,
-        "source": "def AbsCont [MeasurableSpace Ω] (ν μ : Measure Ω) : Prop :=\n  ∀ A, MeasurableSet A → μ A = 0 → ν A = 0",
-        "type": "{Ω : Type u_1} → [inst : MeasurableSpace Ω] → Measure Ω → Measure Ω → Prop"
+        "source": "def AbsCont {X : Type*} [MeasurableSpace X] (ν μ : Measure X) : Prop :=\n  ∀ A, MeasurableSet A → μ A = 0 → ν A = 0",
+        "type": "{X : Type u_2} → [inst : MeasurableSpace X] → Measure X → Measure X → Prop"
       }
     ]
   },
@@ -226,9 +226,9 @@
       {
         "name": "Wasserstein.disintegration_compact",
         "file": "seminar/wasserstein/lean/Wasserstein/Ch3/Disintegration.lean",
-        "line": 625,
-        "source": "theorem disintegration_compact {K Y : Type*} [MetricSpace K] [CompactSpace K] [Nonempty K]\n    [MeasurableSpace K] [BorelSpace K] [MetricSpace Y] [MeasurableSpace Y] [BorelSpace Y]\n    (π : Measure (K × Y)) [IsFiniteMeasure π] :\n    ∃ lam : Y → Measure K, (∀ y, IsProbabilityMeasure (lam y)) ∧\n      (∀ A, MeasurableSet A → Measurable (fun y => lam y A)) ∧\n      ∀ A B, MeasurableSet A → MeasurableSet B →\n        π (A ×ˢ B) = ∫⁻ y in B, lam y A ∂(Measure.map Prod.snd π)",
-        "type": "∀ {K : Type u_1} {Y : Type u_2} [inst : MetricSpace K] [CompactSpace K] [Nonempty K] [inst_3 : MeasurableSpace K]\n  [BorelSpace K] [inst : MetricSpace Y] [inst_4 : MeasurableSpace Y] [BorelSpace Y] (π : Measure (K × Y))\n  [IsFiniteMeasure π],\n  ∃ lam,\n    (∀ (y : Y), IsProbabilityMeasure (lam y)) ∧\n      (∀ (A : Set K), MeasurableSet A → Measurable fun y => (lam y) A) ∧\n        ∀ (A : Set K) (B : Set Y),\n          MeasurableSet A → MeasurableSet B → π (A ×ˢ B) = ∫⁻ (y : Y) in B, (lam y) A ∂Measure.map Prod.snd π"
+        "line": 675,
+        "source": "theorem disintegration_compact {K Y : Type*} [MetricSpace K] [CompactSpace K] [Nonempty K]\n    [MeasurableSpace K] [BorelSpace K] [MetricSpace Y] [MeasurableSpace Y] [BorelSpace Y]\n    (π : Measure (K × Y)) [IsFiniteMeasure π]\n    (ν : Measure Y) (hν : ∀ B, MeasurableSet B → ν B = π (univ ×ˢ B)) :\n    ∃ lam : Y → Measure K, (∀ y, IsProbabilityMeasure (lam y)) ∧\n      (∀ A, MeasurableSet A → Measurable (fun y => lam y A)) ∧\n      ∀ A B, MeasurableSet A → MeasurableSet B →\n        π (A ×ˢ B) = ∫⁻ y in B, lam y A ∂ν",
+        "type": "∀ {K : Type u_3} {Y : Type u_4} [inst : MetricSpace K] [CompactSpace K] [Nonempty K] [inst_3 : MeasurableSpace K]\n  [BorelSpace K] [inst : MetricSpace Y] [inst_4 : MeasurableSpace Y] [BorelSpace Y] (π : Measure (K × Y))\n  [IsFiniteMeasure π] (ν : Measure Y),\n  (∀ (B : Set Y), MeasurableSet B → ν B = π (univ ×ˢ B)) →\n    ∃ lam,\n      (∀ (y : Y), IsProbabilityMeasure (lam y)) ∧\n        (∀ (A : Set K), MeasurableSet A → Measurable fun y => (lam y) A) ∧\n          ∀ (A : Set K) (B : Set Y), MeasurableSet A → MeasurableSet B → π (A ×ˢ B) = ∫⁻ (y : Y) in B, (lam y) A ∂ν"
       }
     ]
   },
@@ -602,7 +602,7 @@
       {
         "name": "Wasserstein.disintegration",
         "file": "seminar/wasserstein/lean/Wasserstein/Ch3/Disintegration.lean",
-        "line": 1008,
+        "line": 1024,
         "source": "theorem disintegration {X Y : Type*}\n    [MetricSpace X] [MeasurableSpace X] [BorelSpace X] [CompleteSpace X] [TopologicalSpace.SeparableSpace X]\n    [MetricSpace Y] [MeasurableSpace Y] [BorelSpace Y] [CompleteSpace Y] [TopologicalSpace.SeparableSpace Y]\n    (π : Measure (X × Y)) [IsProbabilityMeasure π]\n    (ν : Measure Y) (hν : ∀ B, MeasurableSet B → ν B = π (univ ×ˢ B)) :\n    (∃ lam : Y → Measure X, (∀ y, IsProbabilityMeasure (lam y)) ∧\n      (∀ A, MeasurableSet A → Measurable (fun y => lam y A)) ∧\n      ∀ A B, MeasurableSet A → MeasurableSet B → π (A ×ˢ B) = ∫⁻ y in B, lam y A ∂ν) ∧\n    ∀ lam lam' : Y → Measure X,\n      (∀ y, IsProbabilityMeasure (lam y)) →\n      (∀ A, MeasurableSet A → Measurable (fun y => lam y A)) →\n      (∀ A B, MeasurableSet A → MeasurableSet B → π (A ×ˢ B) = ∫⁻ y in B, lam y A ∂ν) →\n      (∀ y, IsProbabilityMeasure (lam' y)) →\n      (∀ A, MeasurableSet A → Measurable (fun y => lam' y A)) →\n      (∀ A B, MeasurableSet A → MeasurableSet B → π (A ×ˢ B) = ∫⁻ y in B, lam' y A ∂ν) →\n      ∃ N : Set Y, MeasurableSet N ∧ ν N = 0 ∧ ∀ y ∉ N, lam y = lam' y",
         "type": "∀ {X : Type u_1} {Y : Type u_2} [inst : MetricSpace X] [inst_1 : MeasurableSpace X] [BorelSpace X] [CompleteSpace X]\n  [TopologicalSpace.SeparableSpace X] [inst : MetricSpace Y] [inst_4 : MeasurableSpace Y] [BorelSpace Y]\n  [CompleteSpace Y] [TopologicalSpace.SeparableSpace Y] (π : Measure (X × Y)) [IsProbabilityMeasure π] (ν : Measure Y),\n  (∀ (B : Set Y), MeasurableSet B → ν B = π (univ ×ˢ B)) →\n    (∃ lam,\n        (∀ (y : Y), IsProbabilityMeasure (lam y)) ∧\n          (∀ (A : Set X), MeasurableSet A → Measurable fun y => (lam y) A) ∧\n            ∀ (A : Set X) (B : Set Y), MeasurableSet A → MeasurableSet B → π (A ×ˢ B) = ∫⁻ (y : Y) in B, (lam y) A ∂ν) ∧\n      ∀ (lam lam' : Y → Measure X),\n        (∀ (y : Y), IsProbabilityMeasure (lam y)) →\n          (∀ (A : Set X), MeasurableSet A → Measurable fun y => (lam y) A) →\n            (∀ (A : Set X) (B : Set Y),\n                MeasurableSet A → MeasurableSet B → π (A ×ˢ B) = ∫⁻ (y : Y) in B, (lam y) A ∂ν) →\n              (∀ (y : Y), IsProbabilityMeasure (lam' y)) →\n                (∀ (A : Set X), MeasurableSet A → Measurable fun y => (lam' y) A) →\n                  (∀ (A : Set X) (B : Set Y),\n                      MeasurableSet A → MeasurableSet B → π (A ×ˢ B) = ∫⁻ (y : Y) in B, (lam' y) A ∂ν) →\n                    ∃ N, MeasurableSet N ∧ ν N = 0 ∧ ∀ y ∉ N, lam y = lam' y"
       }
