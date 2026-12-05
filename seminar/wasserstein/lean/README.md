@@ -57,7 +57,13 @@ tex のブロックの中に次の区間を置くと，その中身を Lean の�
   `make wasserstein-lean` は，日本語の層の数式が関係記号（`=`，`\leq`，`\subset` など。`\in` と命名 `$S:=E$` は除く）や
   別行立てを含まないこと，生成部分に現れない記号を使わないことを検査する
 - 変換器は対応表にない定数に出会うと失敗する（意味を黙って落とさない）。新しい定数を使う主張は，対応表を足してから区間にする
-- 生成の対象は第2章・第3章の主張と定義（20 ブロック）と，付録のうち本編の主張の意味を決める定義（$C_b$・弱収束・tight・$\pi$-系と $\lambda$-系）と証明なしに認める定理（Dynkin・単調収束・Prokhorov・Hölder・Minkowski・直積測度と Tonelli）。付録で証明している補助的な補題，注意，命名だけの定義（`def:wp-wasserstein-space`）は手書きのまま（対応はハッシュで固定している）
+- **すべてのブロックの数学の主張を Lean から生成する**。区間をもたないブロックは日本語だけのブロック
+  （記号の約束・文献の注意・命名だけの定義。`rem:wp-family-symbol`，`rem:wp-metric-references`，`def:wp-wasserstein-space`）で，
+  `make wasserstein-lean` はその数式が関係記号・定義 `:=`・別行立てを含まないことを検査する。
+  付録の基本概念（上限・下限，上極限，距離空間，開球，連続性，compact，Polish 空間，a.e.，各点収束，内積など）も，
+  tex の文面どおりの Lean の定義（`Wasserstein/Foundations/Basic.lean` の `…Tex`）から生成し，
+  Mathlib の概念との一致を橋渡しの定理（`isOpenTex_iff`，`aeTex_iff` など）で証明している
+- 証明は手書きのまま（tex の証明と Lean の証明の対応はハッシュで固定し，構成が同じことを確認して記録する）
 - σ-代数は，位相をもつ空間では $\Borel(\mathcal{X})$，抽象的な可測空間では Radon–Nikodym の節の $(X,\Sigma)$，付録の $(\Omega,\mathcal{A})$ の記号で書く
 
 ## サイトでの表示
@@ -77,8 +83,7 @@ Lean のソースから切り出した主張（折りたたみ）を表示する
 - **既知とする定理**（kind `known`）：tex で証明なしに認める標準定理（Prokhorov，単調収束定理，Dynkin，
   Hölder，Minkowski，直積と Tonelli など）は，tex の主張の形で述べ，**Mathlib の証明から導く**。
   `axiom` は一つも置かない。
-- **形式化の対象がないもの**（kind `none`）：記号の注意や，Mathlib の基本概念そのもの（距離空間，開球，連続性，
-  compact，上限・下限，a.e. など）。理由を `blueprint.mjs` に書く。
+- **形式化の対象がないもの**（kind `none`）：記号の注意と文献との対応の注意だけ。理由を `blueprint.mjs` に書く。
 
 ## tex との対応の規約
 

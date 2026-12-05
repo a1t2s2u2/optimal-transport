@@ -14,6 +14,8 @@
 //   1. 数式に関係記号（=，≤，<，⊂ など）を書かない。`\in` と命名 `$S:=E$`（E は生成部分に現れる式）は書いてよい
 //   2. 数式には，生成部分に現れる記号だけを使う（命名した記号を除く）
 //   3. 別行立ての数式を書かない
+// 生成部分のないブロックは日本語だけのブロック（記号の約束・文献の注意）とし，1 と 3 を課す。
+// したがって数学の主張は，どのブロックでも Lean から生成した部分にしか現れない。
 //
 // --write なしでは検査だけを行い，生成部分が古い・日本語の層が規則に反するとき違反を返す（audit.mjs から呼ぶ）。
 
@@ -76,6 +78,17 @@ function checkProse(where, prose, generated) {
   return errs;
 }
 
+/** 生成部分のないブロック：関係記号と別行立ての数式を書かない。 */
+function checkProseOnly(where, prose) {
+  const errs = [];
+  if (/\\\[/.test(prose)) errs.push(`${where}: 別行立ての数式がある（数学の主張は Lean から生成する）`);
+  for (const m of prose.matchAll(/\$([^$]+)\$/g)) {
+    if (/^(.+?):=(.+)$/s.test(m[1])) { errs.push(`${where}: $${m[1]}$ は定義を述べている（Lean から生成する）`); continue; }
+    if (RELATIONS.test(m[1])) errs.push(`${where}: $${m[1]}$ は関係を述べている（数学の主張は Lean から生成する）`);
+  }
+  return errs;
+}
+
 /**
  * tex の生成部分を検査（write なら更新）する。違反の一覧を返す。
  * Lean のビルド（Wasserstein と TexGen）は済んでいること。
@@ -96,7 +109,6 @@ export function texgen(seminar, { write = false } = {}) {
   for (const f of files) {
     let src = readFileSync(f, "utf8");
     const rs = regions.filter((r) => r.file === f);
-    if (!rs.length) continue;
     // 後ろから置き換える
     for (const r of [...rs].reverse()) {
       const g = gen.get(r.name);
@@ -114,7 +126,10 @@ export function texgen(seminar, { write = false } = {}) {
     for (const b of src.matchAll(blockRe)) {
       const inner = b[4];
       const generatedParts = [...inner.matchAll(REGION)].map((m) => m[3]);
-      if (!generatedParts.length) continue;
+      if (!generatedParts.length) {
+        errors.push(...checkProseOnly(`[日本語だけのブロック] ${rel(f)} ${b[3]}`, inner.replace(/%.*$/gm, "")));
+        continue;
+      }
       const prose = inner.replace(REGION, "").replace(/%.*$/gm, "");
       errors.push(...checkProse(`[日本語の層] ${rel(f)} ${b[3]}`, prose, generatedParts.join("\n")));
     }
