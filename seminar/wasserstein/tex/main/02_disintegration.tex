@@ -154,10 +154,37 @@ $\norm{g}_{L^2(\pi)}=(\int_X\abs{g}^2\,\d\pi)^{1/2}$ により Hilbert 空間と
 \end{lemma}
 
 \begin{proof}
-  $u=\mathbf{1}_A$ のときは仮定そのものである．
-  積分の線形性から非負単関数について成り立つ．
-  一般の $u$ に対しては非負単関数の列 $s_n\uparrow u$（注意~\ref{rem:meas-measurable-ops}）を取る．
-  $s_nw\uparrow uw$ なので，両辺に単調収束定理（定理~\ref{thm:meas-mct}）を用いればよい．
+  $u$ の形について段階的に示す．
+  $u$ が定数 $c\in[0,\infty]$ と $s\in\Sigma$ による $c\,\mathbf{1}_s$ のとき，仮定より
+  % lean:begin Wasserstein.integral_formula/indicator_case
+  \[
+    \int_{X}c\,\mathbf{1}_{s}(x)\,\d \mu(x)=c\,\mu(s)=c\,\int_{s}w(x)\,\d \pi(x)=\int_{X}c\,\mathbf{1}_{s}(x)\,w(x)\,\d \pi(x)
+  \]
+  が成り立つ．
+  % lean:end
+  $f,g$ について等式が成り立てば，積分の線形性より
+  % lean:begin Wasserstein.integral_formula/sum_case
+  \[
+    \int_{X}(f(x)+g(x))\,\d \mu(x)=\int_{X}f(x)\,\d \mu(x)+\int_{X}g(x)\,\d \mu(x)=\int_{X}f(x)\,w(x)\,\d \pi(x)+\int_{X}g(x)\,w(x)\,\d \pi(x)=\int_{X}(f(x)+g(x))\,w(x)\,\d \pi(x)
+  \]
+  が成り立つ．
+  % lean:end
+  したがって非負単関数について等式が成り立つ．
+  一般の $u$ に対しては，$u$ に各点で単調増加に収束する非負単関数の列 $(s_n)$ をとる（注意~\ref{rem:meas-measurable-ops}）．
+  単調収束定理（定理~\ref{thm:meas-mct}）を両辺に用いて
+  % lean:begin Wasserstein.integral_formula/limit_left
+  \[
+    \int_{X}s_{n}(x)\,\d \mu(x)\to \int_{X}\sup_{n\in \N}s_{n}(x)\,\d \mu(x)\ (n\to\infty)
+  \]
+  が成り立つ．
+  % lean:end
+  % lean:begin Wasserstein.integral_formula/limit_right
+  \[
+    \int_{X}s_{n}(x)\,w(x)\,\d \pi(x)\to \int_{X}\sup_{n\in \N}s_{n}(x)\,w(x)\,\d \pi(x)\ (n\to\infty)
+  \]
+  が成り立つ．
+  % lean:end
+  左辺の積分は各 $n$ で一致するので，極限も一致する．
   この証明は Radon--Nikodym の定理を用いない．
 \end{proof}
 
@@ -174,82 +201,201 @@ $\norm{g}_{L^2(\pi)}=(\int_X\abs{g}^2\,\d\pi)^{1/2}$ により Hilbert 空間と
 \end{lemma}
 
 \begin{proof}
-  $n\in\N$ に対し
+  % lean:begin Wasserstein.pointwise_bound/E
   \[
-    E_n:=\{x\in X\mid u(x)\geq c+1/n\}=u^{-1}\bigl([c+1/n,\infty)\bigr)
+    E_{n}:=\{x\in X\mid c+1/(n+1)\leq u(x)\}\qquad(n\in \N)
   \]
-  とおく．$u$ は可測なので $E_n\in\Sigma$ であり，仮定を $A=E_n$ に用いることができる．
-  $E_n$ 上で $u\geq c+1/n$ なので
-  \[
-    c\,\mu(E_n)\geq\int_{E_n}u\,\d\mu\geq\Bigl(c+\frac1n\Bigr)\mu(E_n)
-  \]
-  となり，$\mu(E_n)<\infty$ から $\mu(E_n)/n\leq0$，すなわち $\mu(E_n)=0$ である．
-  $\{x\mid u(x)>c\}=\bigcup_nE_n$ は可算個の零集合の合併なので $\mu$-零集合である．
+  と定める．
+  % lean:end
+  $u$ は可測なので
+  % lean:begin Wasserstein.pointwise_bound/hEm
+  任意の $n\in \N$ に対して，$E_{n}\in \Sigma$．
+  % lean:end
+  したがって，仮定を $E_n$ に用いることができる．
+  $E_n$ の上では $u$ は $c+1/(n+1)$ 以上なので，$E_n$ 上の積分は $(c+1/(n+1))\,\mu(E_n)$ 以上であり，仮定とあわせると $\mu(E_n)/(n+1)$ は正でない．
+  $\mu$ は有限測度なので
+  % lean:begin Wasserstein.pointwise_bound/hE0
+  任意の $n\in \N$ に対して，$\mu(E_{n})=0$．
+  % lean:end
+  また
+  % lean:begin Wasserstein.pointwise_bound/cover
+  $\{x\in X\mid c<u(x)\}\subset \bigcup_{n\in \N}E_{n}$．
+  % lean:end
+  右辺は可算個の零集合の合併なので $\mu$-零集合である．
 \end{proof}
 
 \begin{proof}[定理~\ref{thm:meas-radon-nikodym}の証明]
-  \textbf{1. $\pi=\mu+\nu$ に関する表示を作る．}
-  $\pi$ は有限測度である．$L^2(\pi)$ 上の線形汎関数を
+  \textbf{1. 和の測度に関する表示を作る．}
+  % lean:begin Wasserstein.radon_nikodym/π
   \[
-    L(g):=\int_Xg\,\d\nu
+    \pi:=\mu+\nu
   \]
-  で定める．$\nu\leq\pi$ なので代表元によらず，Cauchy--Schwarz の不等式
-  （定理~\ref{thm:meas-holder}の $r=r'=2$ の場合）より
+  と定める．
+  % lean:end
+  このとき $\pi$ は有限測度であり
+  % lean:begin Wasserstein.radon_nikodym/hνπ
+  $\nu\leq \pi$．
+  % lean:end
+  $L^2(\pi)$ の元 $g$ に $\nu$ に関する積分を対応させる線形汎関数を $L$ とする．
+  $\nu$ は $\pi$ 以下なので，これは代表元によらず
+  % lean:begin Wasserstein.radon_nikodym/hLdef
+  任意の $g\in L^{2}(\pi)$ に対して，
   \[
-    \abs{L(g)}\leq\int_X\abs{g}\,\d\nu
-    \leq\nu(X)^{1/2}\left(\int_X\abs{g}^2\,\d\nu\right)^{1/2}
-    \leq\nu(X)^{1/2}\norm{g}_{L^2(\pi)}.
+    L(g)=\int_{X}g(x)\,\d \nu(x)
   \]
-  したがって $L$ は有界であり，Riesz--Fréchet の表現定理
-  （定理~\ref{thm:rn-hilbert-riesz}）から，ある $h\in L^2(\pi)$ について
+  が成り立つ．
+  % lean:end
+  Cauchy--Schwarz の不等式（定理~\ref{thm:meas-holder}で指数を 2 とした場合）より
+  % lean:begin Wasserstein.radon_nikodym/hLb
+  $L$ は有界である．
+  % lean:end
+  $L^2(\pi)$ は完備なので（補題~\ref{lem:rn-l2-complete}），Riesz--Fréchet の表現定理（定理~\ref{thm:rn-hilbert-riesz}）から，ある $h\in L^2(\pi)$ について
+  % lean:begin Wasserstein.radon_nikodym/hh
+  任意の $g\in L^{2}(\pi)$ に対して，$L(g)=(h,g)_{\pi}$．
+  % lean:end
+  $\pi$ が有限なので，任意の $A\in\Sigma$ の指示関数は $L^2(\pi)$ に属し，これを代入して
+  % lean:begin Wasserstein.radon_nikodym/hνA
+  任意の $A\in \Sigma$ に対して，
   \[
-    \int_Xg\,\d\nu=(h,g)_\pi=\int_Xgh\,\d\pi\qquad(g\in L^2(\pi))
+    \nu(A)=\int_{A}h(x)\,\d \pi(x)
   \]
-  と表される．$\pi$ が有限なので，任意の $A\in\Sigma$ について $\mathbf{1}_A\in L^2(\pi)$ であり，
+  が成り立つ．
+  % lean:end
+  $h$ の可測な代表元を $k$ とする．
+  % lean:begin Wasserstein.radon_nikodym/hke
+  $h=k$ が $\pi$-a.e. に成り立つ．
+  % lean:end
+  $\pi$ が有限なので，Cauchy--Schwarz の不等式より
+  % lean:begin Wasserstein.radon_nikodym/hki
+  $k$ は $\pi$-可積分である．
+  % lean:end
+  また
+  % lean:begin Wasserstein.radon_nikodym/hνk
+  任意の $A\in \Sigma$ に対して，
   \[
-    \nu(A)=\int_Ah\,\d\pi,\qquad
-    \mu(A)=\pi(A)-\nu(A)=\int_A(1-h)\,\d\pi.
+    \nu(A)=\int_{A}k(x)\,\d \pi(x)
   \]
-  $\pi$ が有限なので，Cauchy--Schwarz の不等式より $h$ は $\pi$-可積分である．
-  左辺の非負性から，すべての $A\in\Sigma$ で
+  が成り立つ．
+  % lean:end
+  $\pi$ は $\mu$ と $\nu$ の和なので
+  % lean:begin Wasserstein.radon_nikodym/hμk
+  任意の $A\in \Sigma$ に対して，
   \[
-    \int_A(-h)\,\d\pi\leq0\cdot\pi(A),\qquad
-    \int_A(h-1)\,\d\pi\leq0\cdot\pi(A)
+    \mu(A)=\int_{A}(1-k(x))\,\d \pi(x)
   \]
-  が成り立つ．補題~\ref{lem:rn-pointwise-bound}を $-h$ と $h-1$（$c=0$）に適用すると，
-  $0\leq h\leq1$ が $\pi$-a.e. に成り立つ．
-  この可測な例外集合上で $h=0$ と定め直し，以下では各点で $0\leq h\leq1$ とする．
+  が成り立つ．
+  % lean:end
+  左辺の非負性から，補題~\ref{lem:rn-pointwise-bound}を定数 $0$ について適用すると
+  % lean:begin Wasserstein.radon_nikodym/hk0
+  $\pi$-a.e. $x\in X$ に対して $-k(x)\leq 0$．
+  % lean:end
+  % lean:begin Wasserstein.radon_nikodym/hk1
+  $\pi$-a.e. $x\in X$ に対して $k(x)-1\leq 0$．
+  % lean:end
+  この例外集合の上で値を $0$ に定め直す．
+  % lean:begin Wasserstein.radon_nikodym/h₁
+  \[
+    h_1(x):=\begin{cases}k(x),&0\leq k(x)\leq 1,\\0,&\text{それ以外}\end{cases}\qquad(x\in X)
+  \]
+  と定める．
+  % lean:end
+  % lean:begin Wasserstein.radon_nikodym/hh₁m
+  $h_1$ は可測である．
+  % lean:end
+  % lean:begin Wasserstein.radon_nikodym/hh₁e
+  $k=h_1$ が $\pi$-a.e. に成り立つ．
+  % lean:end
+  % lean:begin Wasserstein.radon_nikodym/hh₁0
+  $h_1\geq 0$．
+  % lean:end
+  % lean:begin Wasserstein.radon_nikodym/hh₁1
+  任意の $x\in X$ に対して，$h_1(x)\leq 1$．
+  % lean:end
+  したがって，前の表示は $h_1$ についても成り立つ．
+  % lean:begin Wasserstein.radon_nikodym/hνE
+  任意の $A\in \Sigma$ に対して，
+  \[
+    \nu(A)=\int_{A}h_1(x)\,\d \pi(x)
+  \]
+  が成り立つ．
+  % lean:end
+  % lean:begin Wasserstein.radon_nikodym/hμE
+  任意の $A\in \Sigma$ に対して，
+  \[
+    \mu(A)=\int_{A}(1-h_1(x))\,\d \pi(x)
+  \]
+  が成り立つ．
+  % lean:end
 
   \textbf{2. $\mu$ に関する密度 $f$ を取り出す．}
-  $B:=\{h=1\}$ とおくと，前段の表示から $\mu(B)=0$ であり，
-  $\nu\ll\mu$ により $\nu(B)=0$，したがって $\pi(B)=0$ でもある．そこで
+  % lean:begin Wasserstein.radon_nikodym/B
   \[
-    f(x):=\begin{cases}
-      \dfrac{h(x)}{1-h(x)},&h(x)<1,\\
-      0,&h(x)=1
-    \end{cases}
+    B:=\{x\in X\mid h_1(x)=1\}
   \]
-  と定める．これは非負の有限値可測関数である．
-  前段の表示 $\mu(A)=\int_A(1-h)\,\d\pi$ と，各点で $1-h\geq0$ であることから，
-  補題~\ref{lem:rn-integral-formula}を $w=1-h$ として使える．
-  $f(1-h)=h$ は $X\setminus B$ 上で成り立ち，$\pi(B)=0$ である．
-  したがって，補題を $u=\mathbf{1}_A f$ に適用すると
+  と定める．
+  % lean:end
+  % lean:begin Wasserstein.radon_nikodym/hBm
+  $B\in \Sigma$．
+  % lean:end
+  前段の表示から
+  % lean:begin Wasserstein.radon_nikodym/hμB
+  $\mu(B)=0$．
+  % lean:end
+  絶対連続性により
+  % lean:begin Wasserstein.radon_nikodym/hνB
+  $\nu(B)=0$．
+  % lean:end
+  したがって
+  % lean:begin Wasserstein.radon_nikodym/hπB
+  $\pi(B)=0$．
+  % lean:end
+  そこで
+  % lean:begin Wasserstein.radon_nikodym/f
   \[
-    \int_Af\,\d\mu=\int_Af(1-h)\,\d\pi=\int_Ah\,\d\pi=\nu(A)
-    \qquad(A\in\Sigma)
+    f(x):=\begin{cases}h_1(x)/(1-h_1(x)),&h_1(x)<1,\\0,&\text{それ以外}\end{cases}\qquad(x\in X)
   \]
-  を得る．
-  特に $\int_Xf\,\d\mu=\nu(X)<\infty$ であり，$f$ は $\mu$-可積分である．
+  と定める．
+  % lean:end
+  % lean:begin Wasserstein.radon_nikodym/hfm
+  $f$ は可測である．
+  % lean:end
+  % lean:begin Wasserstein.radon_nikodym/hf0
+  $f\geq 0$．
+  % lean:end
+  前段の表示と補題~\ref{lem:rn-integral-formula}を，重みを $1-h_1$，被積分関数を $A$ 上の $f$ として用いる．
+  $B$ の外では $f\,(1-h_1)$ は $h_1$ に等しく，$\pi(B)$ は $0$ なので
+  % lean:begin Wasserstein.radon_nikodym/hfν
+  任意の $A\in \Sigma$ に対して，
+  \[
+    \nu(A)=\int_{A}f(x)\,\d \mu(x)
+  \]
+  が成り立つ．
+  % lean:end
+  特に $A$ を全体にとれば $f$ の積分は $\nu(X)$ で有限であり
+  % lean:begin Wasserstein.radon_nikodym/hfi
+  $f$ は $\mu$-可積分である．
+  % lean:end
 
   \textbf{3. 一意性．}
-  一般に，$\mu$-可積分な可測関数 $u,v\colon X\to\R$ がすべての $A\in\Sigma$ で
+  一般に，$\mu$-可積分な可測関数 $u,v$ が任意の可測集合の上で同じ積分をもつとする．
+  差の積分が $0$ なので，補題~\ref{lem:rn-pointwise-bound}を $u-v$ と定数 $0$ について適用して
+  % lean:begin Wasserstein.ae_eq_of_setIntegral_eq/huv
+  $\mu$-a.e. $x\in X$ に対して $u(x)-v(x)\leq 0$．
+  % lean:end
+  $u,v$ を入れ替えれば
+  % lean:begin Wasserstein.ae_eq_of_setIntegral_eq/hvu
+  $\mu$-a.e. $x\in X$ に対して $v(x)-u(x)\leq 0$．
+  % lean:end
+  したがって，$u$ と $v$ は $\mu$-a.e. に一致する．
+  密度 $f$ と，同じ条件をみたす $g$ について
+  % lean:begin Wasserstein.radon_nikodym/same_integrals
+  任意の $A\in \Sigma$ に対して，
   \[
-    \int_Au\,\d\mu=\int_Av\,\d\mu
+    \int_{A}f(x)\,\d \mu(x)=\int_{A}g(x)\,\d \mu(x)
   \]
-  をみたすとする．すべての $A$ で $\int_A(u-v)\,\d\mu=0\leq0\cdot\mu(A)$ なので，
-  補題~\ref{lem:rn-pointwise-bound}を $u-v$，$c=0$ に適用して $u\leq v$ が $\mu$-a.e. に成り立つ．
-  $u,v$ を入れ替えれば $v\leq u$ も $\mu$-a.e. に成り立つので，$u=v$ が $\mu$-a.e. に成り立つ．
-  特に，密度 $f$ の一意性が従う．
+  が成り立つ．
+  % lean:end
+  したがって，$f$ と $g$ は $\mu$-a.e. に一致する．
 \end{proof}
 
 \begin{corollary}{密度による積分の書き換え}{rn-density-integral}
@@ -268,8 +414,14 @@ $\norm{g}_{L^2(\pi)}=(\int_X\abs{g}^2\,\d\pi)^{1/2}$ により Hilbert 空間と
 \end{corollary}
 
 \begin{proof}
-  $\nu(A)=\int_Af\,\d\mu$ $(A\in\Sigma)$ なので，
-  補題~\ref{lem:rn-integral-formula}を $\mu,\pi,w$ をそれぞれ $\nu,\mu,f$ として適用すればよい．
+  補題~\ref{lem:rn-integral-formula}を，測度を $\nu$，基準の測度を $\mu$，重みを $f$ として適用すれば
+  % lean:begin Wasserstein.density_integral/formula
+  任意の可測関数 $g\colon X\to [0,\infty]$ に対して，
+  \[
+    \int_{X}g(x)\,\d \nu(x)=\int_{X}g(x)\,f(x)\,\d \mu(x)
+  \]
+  が成り立つ．
+  % lean:end
 \end{proof}
 
 \section{Riesz--Markov--Kakutani の表現定理}

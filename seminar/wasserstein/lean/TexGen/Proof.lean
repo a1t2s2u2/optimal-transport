@@ -25,7 +25,7 @@ structure Step where
   val? : Option Expr
 
 /-- 証明項 `e` の中で名前の列 `path` の段を探し，見つかれば局所文脈の中で `k` を呼ぶ。 -/
-partial def findStep {α} (e : Expr) (path : List Name) (k : Step → M α) : M (Option α) := do
+partial def findStepAux {α} (lamOk : Bool) (e : Expr) (path : List Name) (k : Step → M α) : M (Option α) := do
   match path with
   | [] => return none
   | p :: rest =>
@@ -34,22 +34,28 @@ partial def findStep {α} (e : Expr) (path : List Name) (k : Step → M α) : M 
       if n == p then
         if rest.isEmpty then
           return some (← withLocalDeclD n t fun x => k { x, val? := some v })
-        if let some r ← findStep v rest k then return some r
-        return ← withLocalDeclD n t fun x => findStep (b.instantiate1 x) rest k
+        if let some r ← findStepAux lamOk v rest k then return some r
+        return ← withLocalDeclD n t fun x => findStepAux lamOk (b.instantiate1 x) rest k
       -- 名指しされていない `have` の証明の中には入らない（入れ子の段は `h₁/h₂` と書く）
-      withLocalDeclD n t fun x => findStep (b.instantiate1 x) path k
+      withLocalDeclD n t fun x => findStepAux lamOk (b.instantiate1 x) path k
     | .lam n t b _ =>
       withLocalDeclD n t fun x => do
-        if n == p then
+        if n == p && lamOk then
           if rest.isEmpty then return some (← k { x, val? := none })
-          return ← findStep (b.instantiate1 x) rest k
-        findStep (b.instantiate1 x) path k
+          return ← findStepAux lamOk (b.instantiate1 x) rest k
+        findStepAux lamOk (b.instantiate1 x) path k
     | .app f a =>
-      if let some r ← findStep f path k then return some r
-      findStep a path k
-    | .mdata _ b => findStep b path k
-    | .proj _ _ b => findStep b path k
+      if let some r ← findStepAux lamOk f path k then return some r
+      findStepAux lamOk a path k
+    | .mdata _ b => findStepAux lamOk b path k
+    | .proj _ _ b => findStepAux lamOk b path k
     | _ => return none
+
+/-- 段を探す。`let`・`have` を先に探し，なければ仮定（λ の束縛変数）を探す
+（主張の `∃ f, …` の束縛変数を `let f` と取り違えない）。 -/
+def findStep {α} (e : Expr) (path : List Name) (k : Step → M α) : M (Option α) := do
+  if let some r ← findStepAux false e path k then return some r
+  findStepAux true e path k
 
 /-- 段を tex にする。命題は主張の文，データの `let` は定義 `U_n := …`。 -/
 def stepTex (s : Step) : M String := do

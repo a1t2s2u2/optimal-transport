@@ -912,7 +912,7 @@ $\mu$ が確率測度なら $(\mu\circ T^{-1})(\Omega')=\mu(\Omega)=1$ である
   % lean:begin Wasserstein.lintegral_comp_of_preimage/comp_indicator
   任意の $x\in \Omega$ に対して，$c\,\mathbf{1}_{B}(T(x))=c\,\mathbf{1}_{T^{-1}(B)}(x)$．
   % lean:end
-  であるから，
+  したがって，
   % lean:begin Wasserstein.lintegral_comp_of_preimage/indicator_case
   \[
     \int_{\Omega'}c\,\mathbf{1}_{B}(y)\,\d \nu(y)=c\,\nu(B)=c\,\mu(T^{-1}(B))=\int_{\Omega}c\,\mathbf{1}_{T^{-1}(B)}(x)\,\d \mu(x)
@@ -1069,7 +1069,7 @@ $\Borel(\mathcal{X}_1\times\cdots\times\mathcal{X}_k)$ を生成する
   % lean:begin Wasserstein.marginal_integral_fst/coord_measurable
   $(x,y)\mapsto x$ は Borel 可測である．
   % lean:end
-  であるから，$f(x)$ は可測である．指示関数については
+  したがって $f(x)$ は可測である．指示関数については
   % lean:begin Wasserstein.marginal_integral_fst/indicator_case
   任意の $A\in \Borel(\mathcal{X})$ に対して，
   \[

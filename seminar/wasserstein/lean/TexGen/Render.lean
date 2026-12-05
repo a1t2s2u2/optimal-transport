@@ -238,6 +238,11 @@ partial def nonneg (t : Expr) : M Bool := do
       if isZeroLit z && r == t then return true
     if let some f := nonnegFn? ty then
       if t.isApp && (t.getAppFn == f || t.appFn! == f) then return true
+    -- `c - f y` は仮定 `∀ x, f x ≤ c` があれば非負
+    if let (``HSub.hSub, #[_, _, _, _, c, .app f _]) := t.getAppFnArgs then
+      if let .forallE _ _ b _ := ty then
+        if let (``LE.le, #[_, _, .app f' (.bvar 0), c']) := b.getAppFnArgs then
+          if f' == f && c' == c then return true
   return false
 
 /-- `f` が有限測度か（`(μ A).toReal` を `μ(A)` と書いてよいか）。 -/
@@ -375,6 +380,18 @@ partial def math (e : Expr) : M String := do
   | (``Set.univ, #[α]) => space α
   | (``abs, #[_, _, _, a]) => return s!"\\abs\{{← math a}}"
   | (``Nat.cast, #[_, _, k]) => math k
+  | (``MeasureTheory.Measure.real, #[_, _, μ, A]) => return s!"{← math μ}({← math A})"
+  | (``ite, #[_, c, _, a, b]) =>
+    -- 場合分け：条件 `0 ≤ t ∧ t ≤ 1` は `0\leq t\leq 1` とつなぐ
+    let cond ← match c.getAppFnArgs with
+      | (``And, #[p, q]) =>
+        match p.getAppFnArgs, q.getAppFnArgs with
+        | (``LE.le, #[_, _, x, y]), (``LE.le, #[_, _, y', z]) =>
+          if y == y' then pure s!"{← math x}\\leq {← math y}\\leq {← math z}"
+          else pure s!"{← math p},\\ {← math q}"
+        | _, _ => pure s!"{← math p},\\ {← math q}"
+      | _ => math c
+    return s!"\\begin\{cases}{← math a},&{cond},\\\\{← math b},&\\text\{それ以外}\\end\{cases}"
   | (``Inv.inv, #[_, _, a]) =>
     let a := if a.isAppOfArity ``Nat.cast 3 then a.appArg! else a
     return s!"1/{← atom a 2}"
@@ -553,6 +570,9 @@ partial def lamTex (n : Name) (ty body : Expr) : M String := do
 partial def atom (e : Expr) (lvl : Nat := 4) : M String := do
   let s ← math e
   let e := e.headBeta
+  -- 非負で `t` と書く `ENNReal.ofReal t` は `t` の結合の強さで括弧を決める
+  let e ← if e.isAppOfArity ``ENNReal.ofReal 1 then
+      (do if ← nonneg e.appArg! then pure e.appArg! else pure e) else pure e
   let prec : Nat :=
     if e.isLambda then 0 else
     match e.getAppFn.constName? with

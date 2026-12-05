@@ -265,14 +265,13 @@ $\int d^p\,\d\pi$ と略記する．また，弱収束の定義
 \end{lemma}
 
 \begin{proof}
-  正の数 $\varepsilon$ をとる．$A,B$ の tightness より，compact 集合 $K$，$L$ を
+  正の数 $\varepsilon$ をとる．$A,B$ の tightness より，compact 集合 $K$，$L$ を次のように選ぶ．
   % lean:begin Wasserstein.plans_tight/hKA
   任意の $\eta\in A$ に対して，$\eta(\mathcal{X}\setminus K)\leq \varepsilon/2$．
   % lean:end
   % lean:begin Wasserstein.plans_tight/hLB
   任意の $\eta\in B$ に対して，$\eta(\mathcal{Y}\setminus L)\leq \varepsilon/2$．
   % lean:end
-  となるように選ぶ．
   任意の $\pi\in\Couplings(A,B)$ をとり，その二つの周辺分布を $\eta\in A$，$\rho\in B$ とする．
   $K\times L$ の外の点は，第1成分が $K$ の外にあるか，第2成分が $L$ の外にある．
   % lean:begin Wasserstein.plans_tight/outside
@@ -306,11 +305,11 @@ $\int d^p\,\d\pi$ と略記する．また，弱収束の定義
   \]
   と定める．
   % lean:end
-  とおく．$1/p$ 乗は連続かつ単調増加なので
+  $1/p$ 乗は連続かつ単調増加なので
   % lean:begin Wasserstein.optimal_coupling_exists/hWI
   $\Wass_{p}(\mu,\nu)=I^{1/p}$．
   % lean:end
-  であり，補題~\ref{lem:wp-finite}より
+  また，補題~\ref{lem:wp-finite}より
   % lean:begin Wasserstein.optimal_coupling_exists/hItop
   $I<\infty$．
   % lean:end
@@ -332,7 +331,7 @@ $\int d^p\,\d\pi$ と略記する．また，弱収束の定義
   \]
   が成り立つ．
   % lean:end
-  なので，はさみうちにより
+  したがって，はさみうちにより
   % lean:begin Wasserstein.optimal_coupling_exists/hJlim
   \[
     \int_{\mathcal{X}\times \mathcal{X}}d(x,y)^{p}\,\d \pi_{k}(x,y)\to I\ (k\to\infty)
@@ -450,7 +449,7 @@ $\int d^p\,\d\pi$ と略記する．また，弱収束の定義
   \]
   が成り立つ．
   % lean:end
-  であり，後者から
+  後者から
   % lean:begin Wasserstein.gluing/disint_σ
   任意の $B\in \Borel(\mathcal{Y})$，$C\in \Borel(\mathcal{Z})$ に対して，
   \[
@@ -652,7 +651,7 @@ $\int d^p\,\d\pi$ と略記する．また，弱収束の定義
   \]
   と定める．
   % lean:end
-  とし，$\gamma$ の第1成分と第3成分の分布を
+  また，$\gamma$ の第1成分と第3成分の分布を
   % lean:begin Wasserstein.Wp_triangle/ρ
   \[
     \rho:=\gamma\circ T_{13}^{-1}
@@ -704,7 +703,7 @@ $\int d^p\,\d\pi$ と略記する．また，弱収束の定義
   \]
   が成り立つ．
   % lean:end
-  なので，Minkowski の不等式（定理~\ref{thm:meas-minkowski}）の仮定がみたされ
+  したがって Minkowski の不等式（定理~\ref{thm:meas-minkowski}）の仮定がみたされ
   % lean:begin Wasserstein.Wp_triangle/hmink
   \[
     \biggl(\int_{\mathcal{X}\times \mathcal{X}\times \mathcal{X}}\abs{d(x,y)+d(y,z)}^{p}\,\d \gamma(x,y,z)\biggr)^{1/p}\leq \biggl(\int_{\mathcal{X}\times \mathcal{X}\times \mathcal{X}}\abs{d(x,y)}^{p}\,\d \gamma(x,y,z)\biggr)^{1/p}+\biggl(\int_{\mathcal{X}\times \mathcal{X}\times \mathcal{X}}\abs{d(y,z)}^{p}\,\d \gamma(x,y,z)\biggr)^{1/p}

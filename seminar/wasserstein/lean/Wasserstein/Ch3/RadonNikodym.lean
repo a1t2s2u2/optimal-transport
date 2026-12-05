@@ -20,22 +20,39 @@ theorem integral_formula (μ π : Measure X) (w : X → ℝ≥0∞) (hw : Measur
   intro u hu
   refine Measurable.ennreal_induction
     (motive := fun u => ∫⁻ x, u x ∂μ = ∫⁻ x, u x * w x ∂π) ?_ ?_ ?_ hu
-  · -- u = c 1_s のとき：仮定そのもの（の定数倍）
+  · -- tex: u = c 1_s のとき：仮定そのもの（の定数倍）
     intro c s hs
-    simp_rw [← Set.indicator_mul_left]
-    rw [lintegral_indicator hs, lintegral_indicator hs, lintegral_const_mul c hw,
-      setLIntegral_const, h s hs]
-  · -- 積分の線形性から非負単関数について成り立つ
+    have indicator_case : ∫⁻ x, s.indicator (fun _ => c) x ∂μ = c * μ s ∧
+        c * μ s = c * ∫⁻ x in s, w x ∂π ∧
+        c * ∫⁻ x in s, w x ∂π = ∫⁻ x, s.indicator (fun _ => c) x * w x ∂π := by
+      refine ⟨lintegral_indicator_const hs c, by rw [h s hs], ?_⟩
+      have e : (fun x => s.indicator (fun _ => c) x * w x) = s.indicator (fun x => c * w x) := by
+        funext x; by_cases hx : x ∈ s <;> simp [hx]
+      rw [e, lintegral_indicator hs, lintegral_const_mul c hw]
+    exact indicator_case.1.trans (indicator_case.2.1.trans indicator_case.2.2)
+  · -- tex: 積分の線形性から非負単関数について成り立つ
     intro f g _ hf hg ihf ihg
-    simp only [Pi.add_apply, add_mul]
-    rw [lintegral_add_left hf, ihf, ihg]
-    exact (lintegral_add_left (f := fun x => f x * w x) (hf.mul hw) _).symm
-  · -- s_n ↑ u に対し s_n w ↑ u w なので，両辺に単調収束定理を用いる
-    intro f hf hmono ihf
-    simp_rw [ENNReal.iSup_mul]
-    rw [lintegral_iSup hf hmono, lintegral_iSup (f := fun n x => f n x * w x)
-      (fun n => (hf n).mul hw) (fun n m hnm x => mul_le_mul_left (hmono hnm x) _)]
-    simp_rw [ihf]
+    have sum_case : ∫⁻ x, f x + g x ∂μ = ∫⁻ x, f x ∂μ + ∫⁻ x, g x ∂μ ∧
+        ∫⁻ x, f x ∂μ + ∫⁻ x, g x ∂μ = ∫⁻ x, f x * w x ∂π + ∫⁻ x, g x * w x ∂π ∧
+        ∫⁻ x, f x * w x ∂π + ∫⁻ x, g x * w x ∂π = ∫⁻ x, (f x + g x) * w x ∂π :=
+      ⟨lintegral_add_left hf _, by rw [ihf, ihg], by
+        simp only [add_mul]; exact (lintegral_add_left (f := fun x => f x * w x) (hf.mul hw) _).symm⟩
+    simp only [Pi.add_apply]
+    rw [sum_case.1, sum_case.2.1, sum_case.2.2]
+  · -- tex: s_n ↑ u に対し s_n w ↑ u w なので，両辺に単調収束定理を用いる
+    intro s hs hmono ih
+    have limit_left : Tendsto (fun n => ∫⁻ x, s n x ∂μ) atTop (𝓝 (∫⁻ x, ⨆ n, s n x ∂μ)) :=
+      mct μ s (fun x => ⨆ n, s n x) hs (fun x m n hmn => hmono hmn x)
+        (fun x => tendsto_atTop_iSup (fun m n hmn => hmono hmn x))
+    have limit_right : Tendsto (fun n => ∫⁻ x, s n x * w x ∂π) atTop
+        (𝓝 (∫⁻ x, (⨆ n, s n x) * w x ∂π)) :=
+      mct π (fun n x => s n x * w x) (fun x => (⨆ n, s n x) * w x) (fun n => (hs n).mul hw)
+        (fun x m n hmn => mul_le_mul_left (hmono hmn x) _)
+        (fun x => by
+          rw [ENNReal.iSup_mul]
+          exact tendsto_atTop_iSup (fun m n hmn => mul_le_mul_left (hmono hmn x) _))
+    simp only [ih] at limit_left
+    simpa using tendsto_nhds_unique limit_left limit_right
 
 /-- **[tex: lem:rn-pointwise-bound]** 積分の比較による各点評価。 -/
 theorem pointwise_bound (μ : Measure X) [IsFiniteMeasure μ] (u : X → ℝ) (hu : Measurable u)
@@ -43,7 +60,7 @@ theorem pointwise_bound (μ : Measure X) [IsFiniteMeasure μ] (u : X → ℝ) (h
     (h : ∀ A, MeasurableSet A → ∫ x in A, u x ∂μ ≤ c * (μ A).toReal) :
     ∀ᵐ x ∂μ, u x ≤ c := by
   -- E_n := {u ≥ c + 1/(n+1)}
-  set E : ℕ → Set X := fun n => {x | c + 1 / ((n : ℝ) + 1) ≤ u x} with hE
+  let E : ℕ → Set X := fun n => {x | c + 1 / ((n : ℝ) + 1) ≤ u x}
   -- u は可測なので E_n ∈ Σ
   have hEm : ∀ n, MeasurableSet (E n) := fun n => measurableSet_le measurable_const hu
   have hE0 : ∀ n, μ (E n) = 0 := by
@@ -60,13 +77,15 @@ theorem pointwise_bound (μ : Measure X) [IsFiniteMeasure μ] (u : X → ℝ) (h
     have h4 : μ.real (E n) = 0 :=
       le_antisymm (le_of_mul_le_mul_left h3 hpos) measureReal_nonneg
     exact (measureReal_eq_zero_iff (measure_ne_top μ _)).1 h4
-  -- {u > c} = ⋃_n E_n は可算個の零集合の合併
+  -- tex: {u > c} は ⋃_n E_n に含まれる
+  have cover : {x | c < u x} ⊆ ⋃ n, E n := by
+    intro x hx
+    obtain ⟨n, hn⟩ := exists_nat_one_div_lt (sub_pos.2 (show c < u x from hx))
+    exact mem_iUnion.2 ⟨n, show c + 1 / ((n : ℝ) + 1) ≤ u x by linarith⟩
   rw [ae_iff]
   refine measure_mono_null ?_ (measure_iUnion_null hE0)
   intro x hx
-  have hx' : c < u x := not_le.1 hx
-  obtain ⟨n, hn⟩ := exists_nat_one_div_lt (sub_pos.2 hx')
-  exact mem_iUnion.2 ⟨n, show c + 1 / ((n : ℝ) + 1) ≤ u x by linarith⟩
+  exact cover (not_le.1 hx)
 
 /-- **[tex: thm:meas-radon-nikodym] 証明の3**：集合上の積分がすべて一致する可積分関数は a.e. で等しい。
 （測度分解でも再利用する。） -/
@@ -101,24 +120,23 @@ theorem radon_nikodym (μ ν : Measure X) [IsFiniteMeasure μ] [IsFiniteMeasure 
         (∀ A, MeasurableSet A → ν A = ∫⁻ x in A, ENNReal.ofReal (g x) ∂μ) → f =ᵐ[μ] g := by
   classical
   /- 1. π = μ + ν に関する表示を作る． -/
-  set π : Measure X := μ + ν with hπ
+  let π : Measure X := μ + ν
   have hνπ : ν ≤ π := Measure.le_add_left le_rfl
-  have hνπac : ν ≪ π := Measure.absolutelyContinuous_of_le hνπ
+  have _hνπac : ν ≪ π := Measure.absolutelyContinuous_of_le hνπ
   -- L²(π) の元は（π が有限なので）π-可積分，ν ≤ π より ν-可積分
-  have hintπ : ∀ g : Lp ℝ 2 π, Integrable (g : X → ℝ) π := fun g =>
+  have _hintπ : ∀ g : Lp ℝ 2 π, Integrable (g : X → ℝ) π := fun g =>
     (Lp.memLp g).integrable (by norm_num)
-  have hint : ∀ g : Lp ℝ 2 π, Integrable (g : X → ℝ) ν := fun g => (hintπ g).mono_measure hνπ
+  have _hint : ∀ g : Lp ℝ 2 π, Integrable (g : X → ℝ) ν := fun g => (_hintπ g).mono_measure hνπ
   -- L(g) := ∫ g dν．ν ≤ π なので代表元によらない
-  let L : Lp ℝ 2 π →ₗ[ℝ] ℝ :=
-    { toFun := fun g => ∫ x, g x ∂ν
-      map_add' := fun g₁ g₂ => by
-        rw [← integral_add (hint g₁) (hint g₂)]
-        exact integral_congr_ae (hνπac.ae_le (Lp.coeFn_add g₁ g₂))
-      map_smul' := fun c g => by
-        simp only [RingHom.id_apply, smul_eq_mul]
-        rw [← integral_const_mul]
-        exact integral_congr_ae (hνπac.ae_le (Lp.coeFn_smul c g)) }
-  have hLdef : ∀ g, L g = ∫ x, g x ∂ν := fun g => rfl
+  obtain ⟨L, hLdef⟩ : ∃ L : Lp ℝ 2 π →ₗ[ℝ] ℝ, ∀ g, L g = ∫ x, g x ∂ν :=
+    ⟨{ toFun := fun g => ∫ x, g x ∂ν,
+       map_add' := fun g₁ g₂ => by
+         rw [← integral_add (_hint g₁) (_hint g₂)]
+         exact integral_congr_ae (_hνπac.ae_le (Lp.coeFn_add g₁ g₂)),
+       map_smul' := fun c g => by
+         simp only [RingHom.id_apply, smul_eq_mul]
+         rw [← integral_const_mul]
+         exact integral_congr_ae (_hνπac.ae_le (Lp.coeFn_smul c g)) }, fun _ => rfl⟩
   -- Cauchy–Schwarz（定理 meas-holder の r = r' = 2）より
   -- |L(g)| ≤ ∫|g| dν ≤ ν(X)^{1/2} (∫|g|² dν)^{1/2} ≤ ν(X)^{1/2} ‖g‖_{L²(π)}
   have hLb : IsBoundedFunctional L := by
@@ -127,7 +145,7 @@ theorem radon_nikodym (μ ν : Measure X) [IsFiniteMeasure μ] [IsFiniteMeasure 
     set g' : X → ℝ := (Lp.aestronglyMeasurable g).mk _ with hg'
     have hg'm : Measurable g' := (Lp.aestronglyMeasurable g).stronglyMeasurable_mk.measurable
     have hgg'π : (g : X → ℝ) =ᵐ[π] g' := (Lp.aestronglyMeasurable g).ae_eq_mk
-    have hgg' : (g : X → ℝ) =ᵐ[ν] g' := hνπac.ae_le hgg'π
+    have hgg' : (g : X → ℝ) =ᵐ[ν] g' := _hνπac.ae_le hgg'π
     -- ∫|g'|² dπ は ‖g‖² に等しく有限
     have hsq : ∀ m : Measure X, ∫⁻ x, ENNReal.ofReal (|g' x| ^ (2 : ℝ)) ∂m =
         ∫⁻ x, ‖g' x‖ₑ ^ (2 : ℝ) ∂m := fun m => by
@@ -153,7 +171,7 @@ theorem radon_nikodym (μ ν : Measure X) [IsFiniteMeasure μ] [IsFiniteMeasure 
     simp only [mul_one] at hH
     rw [hone] at hH
     -- |L(g)| ≤ ∫|g| dν = ∫|g'| dν
-    have h1 : |L g| ≤ ∫ x, |g x| ∂ν := abs_integral_le_integral_abs
+    have h1 : |L g| ≤ ∫ x, |g x| ∂ν := hLdef g ▸ abs_integral_le_integral_abs
     have h2 : ∫ x, |g x| ∂ν = (∫⁻ x, ENNReal.ofReal |g' x| ∂ν).toReal := by
       rw [integral_congr_ae (hgg'.mono fun x hx => by rw [hx]),
         integral_eq_lintegral_of_nonneg_ae (Eventually.of_forall fun x => abs_nonneg _)
@@ -176,20 +194,19 @@ theorem radon_nikodym (μ ν : Measure X) [IsFiniteMeasure μ] [IsFiniteMeasure 
     intro A hA
     have h1 := hh (indicatorConstLp 2 hA (measure_ne_top π A) (1 : ℝ))
     rw [real_inner_comm, L2.inner_indicatorConstLp_one, hLdef] at h1
-    rw [← h1, integral_congr_ae (hνπac.ae_le indicatorConstLp_coeFn),
+    rw [← h1, integral_congr_ae (_hνπac.ae_le indicatorConstLp_coeFn),
       integral_indicator_const _ hA, smul_eq_mul, mul_one]
   -- h の可測な代表元 k を取る
-  set k : X → ℝ := (Lp.aestronglyMeasurable h).mk h with hkdef
-  have hkm : Measurable k := (Lp.aestronglyMeasurable h).stronglyMeasurable_mk.measurable
-  have hke : (h : X → ℝ) =ᵐ[π] k := (Lp.aestronglyMeasurable h).ae_eq_mk
+  obtain ⟨k, hkm, hke⟩ : ∃ k : X → ℝ, Measurable k ∧ (h : X → ℝ) =ᵐ[π] k :=
+    ⟨_, (Lp.aestronglyMeasurable h).stronglyMeasurable_mk.measurable, (Lp.aestronglyMeasurable h).ae_eq_mk⟩
   -- π が有限なので h（したがって k）は π-可積分
-  have hki : Integrable k π := (hintπ h).congr hke
+  have hki : Integrable k π := (_hintπ h).congr hke
   have hνk : ∀ A, MeasurableSet A → ν.real A = ∫ x in A, k x ∂π := fun A hA => by
     rw [hνA A hA]; exact integral_congr_ae (ae_restrict_of_ae hke)
   -- μ(A) = π(A) - ν(A) = ∫_A (1 - k) dπ
   have hμk : ∀ A, MeasurableSet A → μ.real A = ∫ x in A, (1 - k x) ∂π := fun A hA => by
     rw [integral_sub (integrable_const _).integrableOn hki.integrableOn, setIntegral_const,
-      ← hνk A hA, hπ, measureReal_add_apply]
+      ← hνk A hA, measureReal_add_apply]
     simp
   -- 補題 pointwise_bound を -k と k - 1（c = 0）に適用して 0 ≤ k ≤ 1（π-a.e.）
   have hk0 : ∀ᵐ x ∂π, -k x ≤ 0 := by
@@ -204,50 +221,50 @@ theorem radon_nikodym (μ ν : Measure X) [IsFiniteMeasure μ] [IsFiniteMeasure 
     rw [this, ← hμk A hA, zero_mul]
     exact neg_nonpos.2 measureReal_nonneg
   -- 例外集合上で 0 と定め直し，各点で 0 ≤ h₁ ≤ 1 とする
-  set h₁ : X → ℝ := fun x => if 0 ≤ k x ∧ k x ≤ 1 then k x else 0 with hh₁def
+  let h₁ : X → ℝ := fun x => if 0 ≤ k x ∧ k x ≤ 1 then k x else 0
   have hh₁m : Measurable h₁ :=
     Measurable.ite ((measurableSet_le measurable_const hkm).inter
       (measurableSet_le hkm measurable_const)) hkm measurable_const
   have hh₁e : k =ᵐ[π] h₁ := by
     filter_upwards [hk0, hk1] with x h0 h1
     have : 0 ≤ k x ∧ k x ≤ 1 := ⟨by linarith, by linarith⟩
-    simp only [hh₁def, ite_eq_left this]
+    simp only [h₁, ite_eq_left this]
   have hh₁0 : ∀ x, 0 ≤ h₁ x := fun x => by
-    simp only [hh₁def]; split_ifs with hx
+    simp only [h₁]; split_ifs with hx
     · exact hx.1
     · exact le_rfl
   have hh₁1 : ∀ x, h₁ x ≤ 1 := fun x => by
-    simp only [hh₁def]; split_ifs with hx
+    simp only [h₁]; split_ifs with hx
     · exact hx.2
     · norm_num
-  have hh₁i : Integrable h₁ π := hki.congr hh₁e
+  have _hh₁i : Integrable h₁ π := hki.congr hh₁e
   have hνE : ∀ A, MeasurableSet A → ν A = ∫⁻ x in A, ENNReal.ofReal (h₁ x) ∂π := by
     intro A hA
-    refine measure_eq_lintegral_of_real ν π h₁ hh₁0 hh₁i ?_
+    refine measure_eq_lintegral_of_real ν π h₁ hh₁0 _hh₁i ?_
     rw [hνk A hA]; exact integral_congr_ae (ae_restrict_of_ae hh₁e)
   have hμE : ∀ A, MeasurableSet A → μ A = ∫⁻ x in A, ENNReal.ofReal (1 - h₁ x) ∂π := by
     intro A hA
     refine measure_eq_lintegral_of_real μ π (fun x => 1 - h₁ x)
-      (fun x => sub_nonneg.2 (hh₁1 x)) ((integrable_const _).sub hh₁i) ?_
+      (fun x => sub_nonneg.2 (hh₁1 x)) ((integrable_const _).sub _hh₁i) ?_
     rw [hμk A hA]
     exact integral_congr_ae (ae_restrict_of_ae (hh₁e.mono fun x hx => by simp [hx]))
   /- 2. μ に関する密度 f を取り出す． -/
   -- B := {h₁ = 1} は μ(B) = 0，ν ≪ μ により ν(B) = 0，したがって π(B) = 0
-  set B : Set X := {x | h₁ x = 1} with hBdef
+  let B : Set X := {x | h₁ x = 1}
   have hBm : MeasurableSet B := measurableSet_eq_fun hh₁m measurable_const
   have hμB : μ B = 0 := by
     rw [hμE B hBm, setLIntegral_congr_fun hBm (g := fun _ => 0) (fun x hx => by
-      simp only [hBdef, mem_ofPred_eq] at hx; simp [hx])]
+      simp only [B, mem_ofPred_eq] at hx; simp [hx])]
     simp
   have hνB : ν B = 0 := hνμ B hBm hμB
-  have hπB : π B = 0 := by rw [hπ, add_apply, hμB, hνB, add_zero]
+  have hπB : π B = 0 := by rw [add_apply, hμB, hνB, add_zero]
   -- f := h₁/(1 - h₁)（h₁ < 1），0（h₁ = 1）
-  set f : X → ℝ := fun x => if h₁ x < 1 then h₁ x / (1 - h₁ x) else 0 with hfdef
+  let f : X → ℝ := fun x => if h₁ x < 1 then h₁ x / (1 - h₁ x) else 0
   have hfm : Measurable f :=
     Measurable.ite (measurableSet_lt hh₁m measurable_const)
       (hh₁m.div (measurable_const.sub hh₁m)) measurable_const
   have hf0 : ∀ x, 0 ≤ f x := fun x => by
-    simp only [hfdef]; split_ifs
+    simp only [f]; split_ifs
     · exact div_nonneg (hh₁0 x) (sub_nonneg.2 (hh₁1 x))
     · exact le_rfl
   -- 補題 integral_formula を w = 1 - h₁，u = 𝟙_A f に適用する
@@ -270,7 +287,7 @@ theorem radon_nikodym (μ ν : Measure X) [IsFiniteMeasure μ] [IsFiniteMeasure 
     have hlt : h₁ x < 1 := lt_of_le_of_ne (hh₁1 x) hxB
     rw [← ENNReal.ofReal_mul (hf0 x)]
     congr 1
-    simp only [hfdef, ite_eq_left hlt]
+    simp only [f, ite_eq_left hlt]
     exact (div_mul_cancel₀ _ (sub_pos.2 hlt).ne').symm
   -- 特に ∫ f dμ = ν(X) < ∞ であり，f は μ-可積分
   have hfi : Integrable f μ := by
@@ -282,17 +299,23 @@ theorem radon_nikodym (μ ν : Measure X) [IsFiniteMeasure μ] [IsFiniteMeasure 
   refine ⟨f, hfm, hf0, hfi, hfν, ?_⟩
   /- 3. 一意性． -/
   intro g hgm hg0 hgi hgν
-  refine ae_eq_of_setIntegral_eq μ f g hfm hgm hfi hgi fun A hA => ?_
-  rw [integral_eq_lintegral_of_nonneg_ae (ae_of_all _ hf0) hfm.aestronglyMeasurable,
-    integral_eq_lintegral_of_nonneg_ae (ae_of_all _ hg0) hgm.aestronglyMeasurable,
-    ← hfν A hA, ← hgν A hA]
+  -- tex: f と g は集合上の積分がすべて一致する
+  have same_integrals : ∀ A, MeasurableSet A → ∫ x in A, f x ∂μ = ∫ x in A, g x ∂μ := by
+    intro A hA
+    rw [integral_eq_lintegral_of_nonneg_ae (ae_of_all _ hf0) hfm.aestronglyMeasurable,
+      integral_eq_lintegral_of_nonneg_ae (ae_of_all _ hg0) hgm.aestronglyMeasurable,
+      ← hfν A hA, ← hgν A hA]
+  exact ae_eq_of_setIntegral_eq μ f g hfm hgm hfi hgi same_integrals
 
 /-- **[tex: cor:rn-density-integral]** 密度による積分の書き換え。 -/
 theorem density_integral (μ ν : Measure X) (f : X → ℝ) (hf : Measurable f) (_hf0 : ∀ x, 0 ≤ f x)
     (hfν : ∀ A, MeasurableSet A → ν A = ∫⁻ x in A, ENNReal.ofReal (f x) ∂μ) :
     ∀ g : X → ℝ≥0∞, Measurable g → ∫⁻ x, g x ∂ν = ∫⁻ x, g x * ENNReal.ofReal (f x) ∂μ := by
-  -- 補題 integral_formula を (μ, π, w) := (ν, μ, f) として用いる
-  exact integral_formula ν μ (fun x => ENNReal.ofReal (f x)) (ENNReal.measurable_ofReal.comp hf) hfν
+  -- tex: 補題 integral_formula を (μ, π, w) := (ν, μ, f) として用いる
+  have formula : ∀ g : X → ℝ≥0∞, Measurable g →
+      ∫⁻ x, g x ∂ν = ∫⁻ x, g x * ENNReal.ofReal (f x) ∂μ :=
+    integral_formula ν μ (fun x => ENNReal.ofReal (f x)) (ENNReal.measurable_ofReal.comp hf) hfν
+  exact formula
 
 /-- **[tex: rem:rn-null-characterization]** 絶対連続性の二つの定義（零集合による定義と ε-δ による定義）の同値性。 -/
 theorem absCont_iff_eps_delta (μ ν : Measure X)

@@ -154,13 +154,18 @@ export function texgen(seminar, { write = false } = {}) {
     }
 
     // 証明：直前のブロックの主張の生成部分とあわせて記号を検査し，最上位の段がそろっているかを見る
-    for (const pf of src.matchAll(/\\begin\{proof\}([\s\S]*?)\\end\{proof\}/g)) {
-      const inner = pf[1];
+    for (const pf of src.matchAll(/\\begin\{proof\}(?:\[([^\]]*)\])?([\s\S]*?)\\end\{proof\}/g)) {
+      const inner = pf[2];
       const stepRegions = [...inner.matchAll(REGION)];
-      const owner = blocks.filter((b) => b.index < pf.index).at(-1);
+      // 「定理~\ref{…}の証明」はその定理の証明，そうでなければ直前のブロックの証明
+      const ref = pf[1]?.match(/\\ref\{[a-z]+:([^}]+)\}/)?.[1];
+      const owner = (ref && blocks.find((b) => b[3] === ref)) || blocks.filter((b) => b.index < pf.index).at(-1);
       const label = owner ? owner[3] : "?";
-      unconverted += stepRegions.length ? 0 : 1;
-      if (!stepRegions.length) continue;
+      if (!stepRegions.length) {
+        unconverted += 1;
+        if (process.env.TEXGEN_LIST) console.log(`段のない証明：${rel(f)} ${label}`);
+        continue;
+      }
       const stmtParts = owner ? [...owner[4].matchAll(REGION)].map((m) => m[3]) : [];
       const prose = inner.replace(REGION, "").replace(/%.*$/gm, "");
       errors.push(...checkProse(`[証明の日本語の層] ${rel(f)} ${label}`, prose,

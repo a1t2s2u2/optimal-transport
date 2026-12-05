@@ -5,7 +5,7 @@
       {
         "name": "Wasserstein.density_integral",
         "file": "seminar/wasserstein/lean/Wasserstein/Ch3/RadonNikodym.lean",
-        "line": 290,
+        "line": 310,
         "source": "theorem density_integral (μ ν : Measure X) (f : X → ℝ) (hf : Measurable f) (_hf0 : ∀ x, 0 ≤ f x)\n    (hfν : ∀ A, MeasurableSet A → ν A = ∫⁻ x in A, ENNReal.ofReal (f x) ∂μ) :\n    ∀ g : X → ℝ≥0∞, Measurable g → ∫⁻ x, g x ∂ν = ∫⁻ x, g x * ENNReal.ofReal (f x) ∂μ",
         "type": "∀ {X : Type u_1} [inst : MeasurableSpace X] (μ ν : Measure X) (f : X → ℝ),\n  Measurable f →\n    (∀ (x : X), 0 ≤ f x) →\n      (∀ (A : Set X), MeasurableSet A → ν A = ∫⁻ (x : X) in A, ENNReal.ofReal (f x) ∂μ) →\n        ∀ (g : X → ℝ≥0∞), Measurable g → ∫⁻ (x : X), g x ∂ν = ∫⁻ (x : X), g x * ENNReal.ofReal (f x) ∂μ"
       }
@@ -616,7 +616,7 @@
       {
         "name": "Wasserstein.pointwise_bound",
         "file": "seminar/wasserstein/lean/Wasserstein/Ch3/RadonNikodym.lean",
-        "line": 40,
+        "line": 57,
         "source": "theorem pointwise_bound (μ : Measure X) [IsFiniteMeasure μ] (u : X → ℝ) (hu : Measurable u)\n    (hui : Integrable u μ) (c : ℝ)\n    (h : ∀ A, MeasurableSet A → ∫ x in A, u x ∂μ ≤ c * (μ A).toReal) :\n    ∀ᵐ x ∂μ, u x ≤ c",
         "type": "∀ {X : Type u_1} [inst : MeasurableSpace X] (μ : Measure X) [IsFiniteMeasure μ] (u : X → ℝ),\n  Measurable u →\n    Integrable u μ →\n      ∀ (c : ℝ), (∀ (A : Set X), MeasurableSet A → ∫ (x : X) in A, u x ∂μ ≤ c * (μ A).toReal) → ∀ᵐ (x : X) ∂μ, u x ≤ c"
       }
@@ -893,7 +893,7 @@
       {
         "name": "Wasserstein.absCont_iff_eps_delta",
         "file": "seminar/wasserstein/lean/Wasserstein/Ch3/RadonNikodym.lean",
-        "line": 297,
+        "line": 320,
         "source": "theorem absCont_iff_eps_delta (μ ν : Measure X)\n    [IsFiniteMeasure μ] [IsFiniteMeasure ν] :\n    AbsCont ν μ ↔\n      ∀ ε : ℝ, 0 < ε → ∃ δ : ℝ, 0 < δ ∧ ∀ A, MeasurableSet A →\n        μ A < ENNReal.ofReal δ → ν A < ENNReal.ofReal ε",
         "type": "∀ {X : Type u_1} [inst : MeasurableSpace X] (μ ν : Measure X) [IsFiniteMeasure μ] [IsFiniteMeasure ν],\n  AbsCont ν μ ↔\n    ∀ (ε : ℝ), 0 < ε → ∃ δ, 0 < δ ∧ ∀ (A : Set X), MeasurableSet A → μ A < ENNReal.ofReal δ → ν A < ENNReal.ofReal ε"
       }
@@ -1059,14 +1059,14 @@
       {
         "name": "Wasserstein.radon_nikodym",
         "file": "seminar/wasserstein/lean/Wasserstein/Ch3/RadonNikodym.lean",
-        "line": 95,
+        "line": 114,
         "source": "theorem radon_nikodym (μ ν : Measure X) [IsFiniteMeasure μ] [IsFiniteMeasure ν]\n    (hνμ : AbsCont ν μ) :\n    ∃ f : X → ℝ, Measurable f ∧ (∀ x, 0 ≤ f x) ∧ Integrable f μ ∧\n      (∀ A, MeasurableSet A → ν A = ∫⁻ x in A, ENNReal.ofReal (f x) ∂μ) ∧\n      ∀ g : X → ℝ, Measurable g → (∀ x, 0 ≤ g x) → Integrable g μ →\n        (∀ A, MeasurableSet A → ν A = ∫⁻ x in A, ENNReal.ofReal (g x) ∂μ) → f =ᵐ[μ] g",
         "type": "∀ {X : Type u_1} [inst : MeasurableSpace X] (μ ν : Measure X) [IsFiniteMeasure μ] [IsFiniteMeasure ν],\n  AbsCont ν μ →\n    ∃ f,\n      Measurable f ∧\n        (∀ (x : X), 0 ≤ f x) ∧\n          Integrable f μ ∧\n            (∀ (A : Set X), MeasurableSet A → ν A = ∫⁻ (x : X) in A, ENNReal.ofReal (f x) ∂μ) ∧\n              ∀ (g : X → ℝ),\n                Measurable g →\n                  (∀ (x : X), 0 ≤ g x) →\n                    Integrable g μ →\n                      (∀ (A : Set X), MeasurableSet A → ν A = ∫⁻ (x : X) in A, ENNReal.ofReal (g x) ∂μ) → f =ᵐ[μ] g"
       },
       {
         "name": "Wasserstein.ae_eq_of_setIntegral_eq",
         "file": "seminar/wasserstein/lean/Wasserstein/Ch3/RadonNikodym.lean",
-        "line": 71,
+        "line": 90,
         "source": "theorem ae_eq_of_setIntegral_eq (μ : Measure X) [IsFiniteMeasure μ] (u v : X → ℝ)\n    (hu : Measurable u) (hv : Measurable v) (hui : Integrable u μ) (hvi : Integrable v μ)\n    (h : ∀ A, MeasurableSet A → ∫ x in A, u x ∂μ = ∫ x in A, v x ∂μ) :\n    u =ᵐ[μ] v",
         "type": "∀ {X : Type u_1} [inst : MeasurableSpace X] (μ : Measure X) [IsFiniteMeasure μ] (u v : X → ℝ),\n  Measurable u →\n    Measurable v →\n      Integrable u μ →\n        Integrable v μ → (∀ (A : Set X), MeasurableSet A → ∫ (x : X) in A, u x ∂μ = ∫ (x : X) in A, v x ∂μ) → u =ᵐ[μ] v"
       }
