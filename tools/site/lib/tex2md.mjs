@@ -312,6 +312,11 @@ class Converter {
         continue;
       } else {
         flushText();
+        // 項目が別行立ての数式などで始まるときも，ラベル（番号）を先に出す
+        if (firstText) {
+          output.push(/^\d+\. $/.test(prefix) ? `${prefix}\u00a0` : prefix.replace(/\s+$/, ""));
+          firstText = false;
+        }
         for (const bl of this.renderNodes([n])) output.push(bl);
       }
     }
