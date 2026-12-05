@@ -38,7 +38,6 @@ private lemma measurable_ofReal_dist_rpow (p : ℝ) (x₀ : X) :
   ENNReal.measurable_ofReal.comp
     ((continuous_id.dist continuous_const).measurable.pow_const p)
 
-omit [BorelSpace X] in
 -- 基点の変更：∫ d(x,x₀')^p dμ ≤ 2^{p-1}(∫ d(x,x₀)^p dμ + d(x₀,x₀')^p)
 private lemma moment_le {p : ℝ} (hp : 1 ≤ p) (x₀ x₀' : X) (μ : Measure X)
     [IsProbabilityMeasure μ] :

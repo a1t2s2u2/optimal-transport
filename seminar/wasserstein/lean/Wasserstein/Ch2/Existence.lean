@@ -17,10 +17,10 @@ variable {X : Type*} [MetricSpace X] [MeasurableSpace X] [BorelSpace X]
   [TopologicalSpace.SeparableSpace X]
 
 /-- **[tex: lem:wp-cost-lsc]** `p` 次輸送コストの下半連続性（Villani Lem 4.3）。 -/
-theorem cost_lsc {p : ℝ} (hp : 1 ≤ p) (π : ℕ → Measure (X × X)) (π' : Measure (X × X))
-    (hπ : ∀ k, IsProbabilityMeasure (π k)) [IsProbabilityMeasure π']
-    (hconv : WeakConv π π') :
-    cost p π' ≤ liminf (fun k => cost p (π k)) atTop := by
+theorem cost_lsc {p : ℝ} (hp : 1 ≤ p) (πs : ℕ → Measure (X × X)) (π : Measure (X × X))
+    (hπ : ∀ k, IsProbabilityMeasure (πs k)) [IsProbabilityMeasure π]
+    (hconv : WeakConv πs π) :
+    cost p π ≤ liminf (fun k => cost p (πs k)) atTop := by
   have hp0 : 0 ≤ p := by linarith
   -- d^p の大きい値を m で切り捨てた c_m := min{d^p, m}
   let g : X × X → ℝ := fun z => dist z.1 z.2 ^ p
@@ -48,21 +48,21 @@ theorem cost_lsc {p : ℝ} (hp : 1 ≤ p) (π : ℕ → Measure (X × X)) (π' :
           rw [lintegral_const, measure_univ, mul_one]
           exact ENNReal.natCast_lt_top m
   -- 各 m について ∫ c_m dπ = lim_k ∫ c_m dπ_k ≤ liminf_k ∫ d^p dπ_k
-  have hstep : ∀ m, ∫⁻ z, ENNReal.ofReal (c m z) ∂π' ≤ liminf (fun k => cost p (π k)) atTop := by
+  have hstep : ∀ m, ∫⁻ z, ENNReal.ofReal (c m z) ∂π ≤ liminf (fun k => cost p (πs k)) atTop := by
     intro m
     -- 弱収束の定義から ∫ c_m dπ_k → ∫ c_m dπ
-    have hlim : Tendsto (fun k => ∫⁻ z, ENNReal.ofReal (c m z) ∂(π k)) atTop
-        (𝓝 (∫⁻ z, ENNReal.ofReal (c m z) ∂π')) := by
-      rw [hconvert π' inferInstance m]
+    have hlim : Tendsto (fun k => ∫⁻ z, ENNReal.ofReal (c m z) ∂(πs k)) atTop
+        (𝓝 (∫⁻ z, ENNReal.ofReal (c m z) ∂π)) := by
+      rw [hconvert π inferInstance m]
       refine ((ENNReal.continuous_ofReal.tendsto _).comp (hconv _ (hcCb m))).congr
         (fun k => ?_)
-      exact (hconvert (π k) (hπ k) m).symm
+      exact (hconvert (πs k) (hπ k) m).symm
     rw [← hlim.liminf_eq]
     -- c_m ≤ d^p
     exact liminf_le_liminf (Eventually.of_forall fun k =>
       lintegral_mono fun z => ENNReal.ofReal_le_ofReal (min_le_left _ _))
   -- m を増やすと c_m は単調に増加して d^p に近づくので，単調収束定理を用いる
-  have hmct := mct π' (fun m z => ENNReal.ofReal (c m z)) (fun z => ENNReal.ofReal (g z))
+  have hmct := mct π (fun m z => ENNReal.ofReal (c m z)) (fun z => ENNReal.ofReal (g z))
     (fun m => ENNReal.measurable_ofReal.comp (hcc m).measurable)
     (fun z m n hmn => ENNReal.ofReal_le_ofReal (min_le_min_left _ (Nat.cast_le.2 hmn)))
     (fun z => tendsto_const_nhds.congr' ((eventually_ge_atTop ⌈g z⌉₊).mono fun m hm => by
@@ -107,7 +107,7 @@ theorem plans_tight {X Y : Type*}
 theorem optimal_coupling_exists {X : Type*}
     [MetricSpace X] [MeasurableSpace X] [BorelSpace X] [CompleteSpace X] [TopologicalSpace.SeparableSpace X]
     {p : ℝ} (hp : 1 ≤ p) (x₀ : X) {μ ν : Measure X} (hμ : μ ∈ Pp p x₀) (hν : ν ∈ Pp p x₀) :
-    ∃ π ∈ Couplings μ ν, Wp p μ ν = cost p π ^ (1 / p) := by
+    ∃ πstar ∈ Couplings μ ν, Wp p μ ν = cost p πstar ^ (1 / p) := by
   have := hμ.1
   have := hν.1
   have h1p : 0 < 1 / p := by have : 0 < p := by linarith

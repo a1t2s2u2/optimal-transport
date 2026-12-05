@@ -72,33 +72,40 @@ end Metric
 
 section Wasserstein
 
-variable {X Y : Type*} [MetricSpace X] [MeasurableSpace X] [MetricSpace Y] [MeasurableSpace Y]
+-- tex は Borel σ-代数を備えた距離空間の上で定義するので，定義の引数にも距離と Borel 性を含める
+-- （本体では使わない仮定もある。Lean から生成する tex の「距離空間」「A ∈ 𝓑(𝒳)」はこれに対応する）
+set_option linter.unusedVariables false
 
 /-- **[tex: def:wp-p-space]** `x₀` を基点とする `p` 次モーメント `∫ d(x,x₀)^p dμ(x)`。 -/
-noncomputable def moment (p : ℝ) (x₀ : X) (μ : Measure X) : ℝ≥0∞ :=
+noncomputable def moment {X : Type*} [MetricSpace X] [MeasurableSpace X] [BorelSpace X]
+    (p : ℝ) (x₀ : X) (μ : Measure X) : ℝ≥0∞ :=
   ∫⁻ x, ENNReal.ofReal (dist x x₀ ^ p) ∂μ
 
 /-- **[tex: def:wp-p-space]** 有限 `p` 次モーメントをもつ確率測度全体 `𝒫_p(𝒳)`（基点 `x₀`）。 -/
-def Pp (p : ℝ) (x₀ : X) : Set (Measure X) :=
+def Pp {X : Type*} [MetricSpace X] [MeasurableSpace X] [BorelSpace X] (p : ℝ) (x₀ : X) : Set (Measure X) :=
   {μ | IsProbabilityMeasure μ ∧ moment p x₀ μ < ∞}
 
 /-- **[tex: def:wp-coupling]** coupling 全体 `Π(μ,ν)`。 -/
-def Couplings (μ : Measure X) (ν : Measure Y) : Set (Measure (X × Y)) :=
+def Couplings {X Y : Type*} [MetricSpace X] [MeasurableSpace X] [BorelSpace X]
+    [MetricSpace Y] [MeasurableSpace Y] [BorelSpace Y] (μ : Measure X) (ν : Measure Y) : Set (Measure (X × Y)) :=
   {π | IsProbabilityMeasure π ∧
     (∀ A : Set X, MeasurableSet A → π (A ×ˢ univ) = μ A) ∧
     (∀ B : Set Y, MeasurableSet B → π (univ ×ˢ B) = ν B)}
 
 /-- **[tex: def:wp-wasserstein]** 輸送コスト `∫_{𝒳×𝒳} d(x,y)^p dπ(x,y)`。 -/
-noncomputable def cost (p : ℝ) (π : Measure (X × X)) : ℝ≥0∞ :=
+noncomputable def cost {X : Type*} [MetricSpace X] [MeasurableSpace X] [BorelSpace X]
+    (p : ℝ) (π : Measure (X × X)) : ℝ≥0∞ :=
   ∫⁻ z, ENNReal.ofReal (dist z.1 z.2 ^ p) ∂π
 
 /-- **[tex: def:wp-wasserstein]** の下限 `inf_{π∈Π(μ,ν)} (∫ d^p dπ)^{1/p}` を `[0,∞]` で取ったもの。
 tex の `W_p(μ,ν)`（実数）は，有限性（`lem:wp-finite`）のもとで `Wp p μ ν` の実数値 `W p μ ν` に等しい。 -/
-noncomputable def Wp (p : ℝ) (μ ν : Measure X) : ℝ≥0∞ :=
+noncomputable def Wp {X : Type*} [MetricSpace X] [MeasurableSpace X] [BorelSpace X]
+    (p : ℝ) (μ ν : Measure X) : ℝ≥0∞ :=
   ⨅ π ∈ Couplings μ ν, cost p π ^ (1 / p)
 
 /-- **[tex: def:wp-wasserstein]** Wasserstein 距離 `W_p(μ,ν)`（実数値）。 -/
-noncomputable def W (p : ℝ) (μ ν : Measure X) : ℝ := (Wp p μ ν).toReal
+noncomputable def W {X : Type*} [MetricSpace X] [MeasurableSpace X] [BorelSpace X]
+    (p : ℝ) (μ ν : Measure X) : ℝ := (Wp p μ ν).toReal
 
 end Wasserstein
 
