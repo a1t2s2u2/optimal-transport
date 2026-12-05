@@ -38,6 +38,27 @@ make wasserstein-lean-accept LABELS=lem:wp-plans-tight,thm:wp-optimal-coupling-e
 `--accept-all`（`node tools/lean-audit/audit.mjs seminar/wasserstein --accept-all`）は記録を作り直すときだけ使う。
 Lean の整形の仕方を変えたときなど，主張が変わらないのにハッシュが変わる場合に限る。
 
+## Lean から生成する tex の主張（`% lean:begin … % lean:end`）
+
+tex のブロックの中に次の区間を置くと，その中身を Lean の宣言の主張から生成する（`TexGen/Render.lean`）。
+
+```tex
+\begin{theorem}{…}{wp-optimal-coupling-existence}
+  % lean:begin Wasserstein.optimal_coupling_exists
+  （生成した主張。手で編集しない）
+  % lean:end
+  この $\pi^*$ を $\Wass_p$ の\textbf{最適 coupling}という．
+\end{theorem}
+```
+
+- 区間の中は数学の層で，`make wasserstein-texgen` が書き直す。`make wasserstein-lean` は区間が Lean から生成したものと
+  一致することを検査する。Lean の主張を変えたら `make wasserstein-texgen` で tex を更新する
+- 区間の外（同じブロックの中）は日本語の層で，人が書く。命名・言い換え・注釈だけを書き，数学の主張を書かない。
+  `make wasserstein-lean` は，日本語の層の数式が関係記号（`=`，`\leq`，`\subset` など。`\in` と命名 `$S:=E$` は除く）や
+  別行立てを含まないこと，生成部分に現れない記号を使わないことを検査する
+- 変換器は対応表にない定数に出会うと失敗する（意味を黙って落とさない）。新しい定数を使う主張は，対応表を足してから区間にする
+- 生成の対象は第2章の主張と定義（11 ブロック）。注意と命名だけの定義（`def:wp-wasserstein-space`）は手書きのまま
+
 ## サイトでの表示
 
 `site.config.mjs` の `lean` を設定すると，サイトの各ブロックの下に kind の印と，

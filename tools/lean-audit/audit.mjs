@@ -23,6 +23,7 @@ import { join, resolve, relative } from "node:path";
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
+import { texgen } from "./texgen.mjs";
 
 const argv = process.argv.slice(2);
 const seminar = resolve(argv.find((a, i) => !a.startsWith("--") && argv[i - 1] !== "--accept") ?? ".");
@@ -120,7 +121,7 @@ for (const f of walkLean(join(leanDir, "Wasserstein"))) {
 // ---- 3. ビルド ----
 const run = (args) => execFileSync("lake", args, { cwd: leanDir, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], maxBuffer: 1 << 28 });
 try {
-  run(["build", "Wasserstein", "Audit"]);
+  run(["build", "Wasserstein", "Audit", "TexGen"]);
 } catch (e) {
   console.error((e.stdout ?? "") + (e.stderr ?? ""));
   console.error("lake build が失敗した");
@@ -231,9 +232,13 @@ for (const label of [...texLabels.keys()].sort()) {
 }
 writeFileSync(join(leanDir, "statements.json"), JSON.stringify(statements, null, 2) + "\n");
 
+// ---- 7. Lean から生成した tex の主張（% lean:begin … % lean:end）と日本語の層 ----
+const generated = texgen(seminar);
+for (const e of generated.errors) err(e);
+
 // ---- 報告 ----
 console.log(`tex のブロック ${texLabels.size} 件：proof ${kinds.proof.length}，known ${kinds.known.length}，def ${kinds.def.length}，none ${kinds.none.length}`);
-console.log(`未証明 ${unproved.length} 件`);
+console.log(`未証明 ${unproved.length} 件，Lean から生成した主張 ${generated.count} 件`);
 for (const e of errors) console.log(e);
 if (errors.length) { console.log(`違反 ${errors.length} 件`); process.exit(1); }
 console.log("すべての検査に通った");

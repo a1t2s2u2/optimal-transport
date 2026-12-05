@@ -49,6 +49,7 @@ Villani の該当ページのスキャンは `reference/old_and_new/pNNN.jpg` �
 - `lean/` に tex の Lean 4 + Mathlib による形式化を置く（方針と対応の規約は `lean/README.md`）。**tex の変更は `make wasserstein-lean` が通ることを条件とする**
 - tex のブロック（ラベル）と Lean の宣言の対応は `lean/blueprint.mjs` に書く。ブロックを追加・削除・改名したら対応表も更新する
 - tex の主張・証明と Lean の主張のハッシュを `lean/correspondence.lock.json` で固定している。片方だけ変えると `make wasserstein-lean` が `[要確認]` で失敗する。対応（証明なら構成）を確認して両方を揃えてから，`make wasserstein-lean-accept LABELS=…` でそのブロックだけ記録を更新する。確認せずに `--accept-all` で通さない
+- `% lean:begin 宣言名` … `% lean:end` の区間は Lean の主張から生成する。手で編集せず，Lean を直して `make wasserstein-texgen` で更新する。区間の外には命名・言い換えだけを書き，数学の主張を書かない（`lean/README.md`）
 - 主張は tex の文面どおりに写し，Lean の都合で変えない。tex で証明した主張は tex と同じ構成で証明し，`forbidden` に当たる Mathlib の定理で代用しない
 - tex で証明なしに認める定理（Prokhorov など）は Mathlib の証明から導く。`axiom` と `sorry` は置かない
 - Lean で主張の誤りや論理の抜けが見つかったら，Lean 側で回避せず tex を直す
