@@ -1593,6 +1593,8 @@ def binderParts (xs : Array Expr) : M Hyp := do
     h := h.add (.wo #[subj] kind)
   -- 仮定 `x ∈ S`，`a ≤ x`，`x ⊂ S` などで述べられる変数は，型だけの宣言を省く
   let mut described : Std.HashSet FVarId := {}
+  -- 変数を述べる不等式の仮定（`1 ≤ p`，`0 < ε`）。条件を列挙するときも宣言と並べて残す
+  let mut describers : Std.HashSet FVarId := {}
   -- 関数・線形写像の性質（可測・可積分・非負・有界）は宣言の述べ方に吸収する
   let mut used : Std.HashSet FVarId := {}
   let mut adj : Std.HashMap FVarId (Array String) := {}
@@ -1614,9 +1616,12 @@ def binderParts (xs : Array Expr) : M Hyp := do
       if (← whnfR α).isAppOf ``Set then
         if let .fvar a := l then
           if !r.isFVar then described := described.insert a
-      else if let .fvar a := r then described := described.insert a
+      -- 両辺が変数（`x ≤ y`）なら右辺の型の宣言は省かない
+      else if let .fvar a := r then
+        if !l.isFVar then described := described.insert a; describers := describers.insert x.fvarId!
     | (``HasSubset.Subset, #[_, _, .fvar a, _]) => described := described.insert a
-    | (``LT.lt, #[_, _, _, .fvar a]) => described := described.insert a
+    | (``LT.lt, #[_, _, l, .fvar a]) =>
+      if !l.isFVar then described := described.insert a; describers := describers.insert x.fvarId!
     | (``MeasurableSet, #[_, _, .fvar a]) => described := described.insert a
     | (``Measurable, #[_, _, _, _, .fvar f]) =>
       adj := adj.insert f ((adj.getD f #[]).push "可測"); used := used.insert x.fvarId!
@@ -1662,6 +1667,7 @@ def binderParts (xs : Array Expr) : M Hyp := do
         let m ← if t.isForall then pure none else try pure (some (← math t)) catch _ => pure none
         match m with
         | some m => if hasInt m then h := { h with displays := h.displays.push m }
+                    else if describers.contains x.fvarId! then h := h.add (.raw s!"${m}$")
                     else h := { h with parts := h.parts.push (.raw s!"${m}$", some false) }
         | none => h := { h with parts := h.parts.push (.raw (← prop t), some t.isForall) }
     else
