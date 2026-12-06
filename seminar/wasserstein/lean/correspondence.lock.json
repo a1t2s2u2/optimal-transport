@@ -77,7 +77,7 @@
   },
   "def:meas-weak-convergence": {
     "kind": "def",
-    "tex": "972849dcc5b0e598",
+    "tex": "5bf5fd69742b5110",
     "lean": "ac89f45d474a956e"
   },
   "def:rn-hilbert-space": {
@@ -87,13 +87,13 @@
   },
   "def:wp-coupling": {
     "kind": "def",
-    "tex": "3989e27fc658f682",
-    "lean": "2f6100d8aef8ead3"
+    "tex": "a782538b8c695544",
+    "lean": "3581a64589e688f4"
   },
   "def:wp-p-space": {
     "kind": "def",
-    "tex": "fef343e24ff360ca",
-    "lean": "32954cc8b1ea25a0"
+    "tex": "99efafc8bc91a60a",
+    "lean": "cd0232be32aafce9"
   },
   "def:wp-wasserstein": {
     "kind": "def",
@@ -297,7 +297,7 @@
   "thm:meas-disintegration": {
     "kind": "proof",
     "tex": "4a9e68eb6b3af8ea",
-    "texProof": "fd0f9636b60fd222",
+    "texProof": "695bae57f7a407f9",
     "lean": "43765126ea7b837b"
   },
   "thm:meas-holder": {

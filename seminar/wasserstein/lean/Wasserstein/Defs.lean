@@ -103,12 +103,36 @@ noncomputable def moment {X : Type*} [MetricSpace X] [MeasurableSpace X] [BorelS
 def Pp {X : Type*} [MetricSpace X] [MeasurableSpace X] [BorelSpace X] (p : ℝ) (x₀ : X) : Set (Measure X) :=
   {μ | IsProbabilityMeasure μ ∧ moment p x₀ μ < ∞}
 
+/-- **[tex: def:wp-p-space]** tex の定義どおり `1 ≤ p` に限った `𝒫_p(𝒳)`。
+値は `Pp p x₀` と同じ（`PpOn_eq`）。`p ≤ 0` では `d(x,x₀)^p` の約束が tex と合わないので除く。 -/
+def PpOn {X : Type*} [MetricSpace X] [MeasurableSpace X] [BorelSpace X] (p : ℝ) (hp : 1 ≤ p)
+    (x₀ : X) : Set (Measure X) :=
+  {μ | IsProbabilityMeasure μ ∧ moment p x₀ μ < ∞}
+
+/-- **[tex: def:wp-p-space]** tex の定義域に限った定義は，形式化で使う定義と一致する。 -/
+theorem PpOn_eq {X : Type*} [MetricSpace X] [MeasurableSpace X] [BorelSpace X] (p : ℝ) (hp : 1 ≤ p)
+    (x₀ : X) : PpOn p hp x₀ = Pp p x₀ := rfl
+
 /-- **[tex: def:wp-coupling]** coupling 全体 `Π(μ,ν)`。 -/
 def Couplings {X Y : Type*} [MetricSpace X] [MeasurableSpace X] [BorelSpace X]
     [MetricSpace Y] [MeasurableSpace Y] [BorelSpace Y] (μ : Measure X) (ν : Measure Y) : Set (Measure (X × Y)) :=
   {π | IsProbabilityMeasure π ∧
     (∀ A : Set X, MeasurableSet A → π (A ×ˢ univ) = μ A) ∧
     (∀ B : Set Y, MeasurableSet B → π (univ ×ˢ B) = ν B)}
+
+/-- **[tex: def:wp-coupling]** tex の定義どおり `μ,ν` を確率測度に限った `Π(μ,ν)`。
+値は `Couplings μ ν` と同じ（`CouplingsOn_eq`）。 -/
+def CouplingsOn {X Y : Type*} [MetricSpace X] [MeasurableSpace X] [BorelSpace X]
+    [MetricSpace Y] [MeasurableSpace Y] [BorelSpace Y] (μ : Measure X) [IsProbabilityMeasure μ]
+    (ν : Measure Y) [IsProbabilityMeasure ν] : Set (Measure (X × Y)) :=
+  {π | IsProbabilityMeasure π ∧
+    (∀ A : Set X, MeasurableSet A → π (A ×ˢ univ) = μ A) ∧
+    (∀ B : Set Y, MeasurableSet B → π (univ ×ˢ B) = ν B)}
+
+/-- **[tex: def:wp-coupling]** tex の定義域に限った定義は，形式化で使う定義と一致する。 -/
+theorem CouplingsOn_eq {X Y : Type*} [MetricSpace X] [MeasurableSpace X] [BorelSpace X]
+    [MetricSpace Y] [MeasurableSpace Y] [BorelSpace Y] (μ : Measure X) [IsProbabilityMeasure μ]
+    (ν : Measure Y) [IsProbabilityMeasure ν] : CouplingsOn μ ν = Couplings μ ν := rfl
 
 /-- **[tex: def:wp-wasserstein]** 輸送コスト `∫_{𝒳×𝒳} d(x,y)^p dπ(x,y)`。 -/
 noncomputable def cost {X : Type*} [MetricSpace X] [MeasurableSpace X] [BorelSpace X]

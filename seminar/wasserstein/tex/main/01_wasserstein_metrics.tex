@@ -18,8 +18,8 @@ Borel $\sigma$-代数 $\Borel(\mathcal{X})$ 上の確率測度全体を
 とおく．
 
 \begin{definition}{有限 $p$ 次モーメントをもつ確率測度（Villani Def 6.4）}{wp-p-space}
-  % lean:begin Wasserstein.Pp
-  $\mathcal{X}$ を距離空間，$p\in \R$，$x_0\in \mathcal{X}$ とする．
+  % lean:begin Wasserstein.PpOn
+  $\mathcal{X}$ を距離空間，$1\leq p$，$x_0\in \mathcal{X}$ とする．
   \[
     \Pp{p}(\mathcal{X};x_0):=\left\{\mu\in\Prob(\mathcal{X})\;\middle|\;\int_{\mathcal{X}}d(x,x_0)^{p}\,\d \mu(x)<\infty\right\}
   \]
@@ -71,8 +71,8 @@ Borel $\sigma$-代数 $\Borel(\mathcal{X})$ 上の確率測度全体を
 そこで以下では，$\Pp{p}(\mathcal{X};x_0)$ を単に $\Pp{p}(\mathcal{X})$ とも書く．
 
 \begin{definition}{Coupling（Villani Def 1.1）}{wp-coupling}
-  % lean:begin Wasserstein.Couplings
-  $\mathcal{X},\mathcal{Y}$ を距離空間，$\mu$ を $\mathcal{X}$ 上の測度，$\nu$ を $\mathcal{Y}$ 上の測度とする．$\Couplings(\mu,\nu)$ を，次をみたす $\pi\in\Prob(\mathcal{X}\times \mathcal{Y})$ の全体と定める．
+  % lean:begin Wasserstein.CouplingsOn
+  $\mathcal{X},\mathcal{Y}$ を距離空間，$\mu\in \Prob(\mathcal{X})$，$\nu\in \Prob(\mathcal{Y})$ とする．$\Couplings(\mu,\nu)$ を，次をみたす $\pi\in\Prob(\mathcal{X}\times \mathcal{Y})$ の全体と定める．
   \begin{enumerate}
     \item 任意の $A\in \Borel(\mathcal{X})$ に対して，$\pi(A\times \mathcal{Y})=\mu(A)$
     \item 任意の $B\in \Borel(\mathcal{Y})$ に対して，$\pi(\mathcal{X}\times B)=\nu(B)$

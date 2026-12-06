@@ -418,9 +418,23 @@
     "kind": "def",
     "decls": [
       {
+        "name": "Wasserstein.CouplingsOn",
+        "file": "seminar/wasserstein/lean/Wasserstein/Defs.lean",
+        "line": 123,
+        "source": "def CouplingsOn {X Y : Type*} [MetricSpace X] [MeasurableSpace X] [BorelSpace X]\n    [MetricSpace Y] [MeasurableSpace Y] [BorelSpace Y] (μ : Measure X) [IsProbabilityMeasure μ]\n    (ν : Measure Y) [IsProbabilityMeasure ν] : Set (Measure (X × Y)) :=\n  {π | IsProbabilityMeasure π ∧\n    (∀ A : Set X, MeasurableSet A → π (A ×ˢ univ) = μ A) ∧\n    (∀ B : Set Y, MeasurableSet B → π (univ ×ˢ B) = ν B)}",
+        "type": "{X : Type u_1} →\n  {Y : Type u_2} →\n    [inst : MetricSpace X] →\n      [inst_1 : MeasurableSpace X] →\n        [BorelSpace X] →\n          [inst : MetricSpace Y] →\n            [inst_2 : MeasurableSpace Y] →\n              [BorelSpace Y] →\n                (μ : Measure X) →\n                  [IsProbabilityMeasure μ] → (ν : Measure Y) → [IsProbabilityMeasure ν] → Set (Measure (X × Y))"
+      },
+      {
+        "name": "Wasserstein.CouplingsOn_eq",
+        "file": "seminar/wasserstein/lean/Wasserstein/Defs.lean",
+        "line": 132,
+        "source": "theorem CouplingsOn_eq {X Y : Type*} [MetricSpace X] [MeasurableSpace X] [BorelSpace X]\n    [MetricSpace Y] [MeasurableSpace Y] [BorelSpace Y] (μ : Measure X) [IsProbabilityMeasure μ]\n    (ν : Measure Y) [IsProbabilityMeasure ν] : CouplingsOn μ ν = Couplings μ ν := rfl",
+        "type": "∀ {X : Type u_1} {Y : Type u_2} [inst : MetricSpace X] [inst_1 : MeasurableSpace X] [inst_2 : BorelSpace X]\n  [inst_3 : MetricSpace Y] [inst_4 : MeasurableSpace Y] [inst_5 : BorelSpace Y] (μ : Measure X)\n  [inst_6 : IsProbabilityMeasure μ] (ν : Measure Y) [inst_7 : IsProbabilityMeasure ν], CouplingsOn μ ν = Couplings μ ν"
+      },
+      {
         "name": "Wasserstein.Couplings",
         "file": "seminar/wasserstein/lean/Wasserstein/Defs.lean",
-        "line": 106,
+        "line": 116,
         "source": "def Couplings {X Y : Type*} [MetricSpace X] [MeasurableSpace X] [BorelSpace X]\n    [MetricSpace Y] [MeasurableSpace Y] [BorelSpace Y] (μ : Measure X) (ν : Measure Y) : Set (Measure (X × Y)) :=\n  {π | IsProbabilityMeasure π ∧\n    (∀ A : Set X, MeasurableSet A → π (A ×ˢ univ) = μ A) ∧\n    (∀ B : Set Y, MeasurableSet B → π (univ ×ˢ B) = ν B)}",
         "type": "{X : Type u_1} →\n  {Y : Type u_2} →\n    [inst : MetricSpace X] →\n      [inst_1 : MeasurableSpace X] →\n        [BorelSpace X] →\n          [inst : MetricSpace Y] →\n            [inst_2 : MeasurableSpace Y] → [BorelSpace Y] → Measure X → Measure Y → Set (Measure (X × Y))"
       }
@@ -429,6 +443,20 @@
   "def:wp-p-space": {
     "kind": "def",
     "decls": [
+      {
+        "name": "Wasserstein.PpOn",
+        "file": "seminar/wasserstein/lean/Wasserstein/Defs.lean",
+        "line": 106,
+        "source": "def PpOn {X : Type*} [MetricSpace X] [MeasurableSpace X] [BorelSpace X] (p : ℝ) (hp : 1 ≤ p)\n    (x₀ : X) : Set (Measure X) :=\n  {μ | IsProbabilityMeasure μ ∧ moment p x₀ μ < ∞}",
+        "type": "{X : Type u_1} →\n  [inst : MetricSpace X] → [inst_1 : MeasurableSpace X] → [BorelSpace X] → (p : ℝ) → 1 ≤ p → X → Set (Measure X)"
+      },
+      {
+        "name": "Wasserstein.PpOn_eq",
+        "file": "seminar/wasserstein/lean/Wasserstein/Defs.lean",
+        "line": 112,
+        "source": "theorem PpOn_eq {X : Type*} [MetricSpace X] [MeasurableSpace X] [BorelSpace X] (p : ℝ) (hp : 1 ≤ p)\n    (x₀ : X) : PpOn p hp x₀ = Pp p x₀ := rfl",
+        "type": "∀ {X : Type u_1} [inst : MetricSpace X] [inst_1 : MeasurableSpace X] [inst_2 : BorelSpace X] (p : ℝ) (hp : 1 ≤ p)\n  (x₀ : X), PpOn p hp x₀ = Pp p x₀"
+      },
       {
         "name": "Wasserstein.Pp",
         "file": "seminar/wasserstein/lean/Wasserstein/Defs.lean",
@@ -451,35 +479,35 @@
       {
         "name": "Wasserstein.WpOn",
         "file": "seminar/wasserstein/lean/Wasserstein/Defs.lean",
-        "line": 128,
+        "line": 152,
         "source": "noncomputable def WpOn {X : Type*} [MetricSpace X] [MeasurableSpace X] [BorelSpace X]\n    (p : ℝ) (hp : 1 ≤ p) (x₀ : X) (μ ν : Measure X) (hμ : μ ∈ Pp p x₀) (hν : ν ∈ Pp p x₀) : ℝ≥0∞ :=\n  ⨅ π ∈ Couplings μ ν, cost p π ^ (1 / p)",
         "type": "{X : Type u_1} →\n  [inst : MetricSpace X] →\n    [inst_1 : MeasurableSpace X] →\n      [inst_2 : BorelSpace X] → (p : ℝ) → 1 ≤ p → (x₀ : X) → (μ ν : Measure X) → μ ∈ Pp p x₀ → ν ∈ Pp p x₀ → ℝ≥0∞"
       },
       {
         "name": "Wasserstein.WpOn_eq",
         "file": "seminar/wasserstein/lean/Wasserstein/Defs.lean",
-        "line": 134,
+        "line": 158,
         "source": "theorem WpOn_eq {X : Type*} [MetricSpace X] [MeasurableSpace X] [BorelSpace X]\n    (p : ℝ) (hp : 1 ≤ p) (x₀ : X) (μ ν : Measure X) (hμ : μ ∈ Pp p x₀) (hν : ν ∈ Pp p x₀) :\n    WpOn p hp x₀ μ ν hμ hν = Wp p μ ν := rfl",
         "type": "∀ {X : Type u_1} [inst : MetricSpace X] [inst_1 : MeasurableSpace X] [inst_2 : BorelSpace X] (p : ℝ) (hp : 1 ≤ p)\n  (x₀ : X) (μ ν : Measure X) (hμ : μ ∈ Pp p x₀) (hν : ν ∈ Pp p x₀), WpOn p hp x₀ μ ν hμ hν = Wp p μ ν"
       },
       {
         "name": "Wasserstein.Wp",
         "file": "seminar/wasserstein/lean/Wasserstein/Defs.lean",
-        "line": 118,
+        "line": 142,
         "source": "noncomputable def Wp {X : Type*} [MetricSpace X] [MeasurableSpace X] [BorelSpace X]\n    (p : ℝ) (μ ν : Measure X) : ℝ≥0∞ :=\n  ⨅ π ∈ Couplings μ ν, cost p π ^ (1 / p)",
         "type": "{X : Type u_1} →\n  [inst : MetricSpace X] → [inst_1 : MeasurableSpace X] → [BorelSpace X] → ℝ → Measure X → Measure X → ℝ≥0∞"
       },
       {
         "name": "Wasserstein.W",
         "file": "seminar/wasserstein/lean/Wasserstein/Defs.lean",
-        "line": 124,
+        "line": 148,
         "source": "noncomputable def W {X : Type*} [MetricSpace X] [MeasurableSpace X] [BorelSpace X]\n    (p : ℝ) (μ ν : Measure X) : ℝ := (Wp p μ ν).toReal",
         "type": "{X : Type u_1} → [inst : MetricSpace X] → [inst_1 : MeasurableSpace X] → [BorelSpace X] → ℝ → Measure X → Measure X → ℝ"
       },
       {
         "name": "Wasserstein.cost",
         "file": "seminar/wasserstein/lean/Wasserstein/Defs.lean",
-        "line": 113,
+        "line": 137,
         "source": "noncomputable def cost {X : Type*} [MetricSpace X] [MeasurableSpace X] [BorelSpace X]\n    (p : ℝ) (π : Measure (X × X)) : ℝ≥0∞ :=\n  ∫⁻ z, ENNReal.ofReal (dist z.1 z.2 ^ p) ∂π",
         "type": "{X : Type u_1} → [inst : MetricSpace X] → [inst_1 : MeasurableSpace X] → [BorelSpace X] → ℝ → Measure (X × X) → ℝ≥0∞"
       }

@@ -237,8 +237,11 @@ partial def nonnegByHyps (t : Expr) (depth : Nat := 2) : MetaM Bool := do
       if d.isImplementationDetail then continue
       let ty ← instantiateMVars d.type
       let ok ← withNewMCtxDepth do
-        let (_, _, concl) ← forallMetaTelescopeReducing ty
+        let (ms, _, concl) ← forallMetaTelescopeReducing ty
         let (``LE.le, #[_, _, r', c']) := concl.getAppFnArgs | return false
+        -- 前件のある仮定（`P → r ≤ c`）は前件を確かめられないので使わない
+        for m in ms do
+          if ← isProp (← inferType m) then return false
         return (← isDefEq r' r) && (← isDefEq c' c)
       if ok then return true
   for d in ← getLCtx do
@@ -623,6 +626,10 @@ partial def math (e : Expr) : M String := do
   -- 本形式化の定義（Defs.lean）
   | (`Wasserstein.Couplings, #[_, _, _, _, _, _, _, _, μ, ν]) => return s!"\\Couplings({← math μ},{← math ν})"
   | (`Wasserstein.Prob, #[α, _]) => return s!"\\Prob({← space α})"
+  | (`Wasserstein.PpOn, #[α, _, _, _, p, _, x₀]) =>
+    return s!"\\Pp\{{← math p}}({← space α};{← math x₀})"
+  | (`Wasserstein.CouplingsOn, #[_, _, _, _, _, _, _, _, μ, _, ν, _]) =>
+    return s!"\\Couplings({← math μ},{← math ν})"
   | (`Wasserstein.Pp, #[α, _, _, _, p, x₀]) =>
     -- 基点 x₀ を落とさず明示する
     return s!"\\Pp\{{← math p}}({← space α};{← math x₀})"
@@ -1438,12 +1445,15 @@ partial def forallChain (e : Expr) : M String :=
       let h ← prop prem[0]!
       -- 全称の仮定 `(∀ x, P x) → Q` は「任意の x に対して P(x) が成り立つならば」とし，
       -- 量化子の範囲が「ならば」の後ろまで及ぶ読み（∀ x, P x → Q）にしない
-      if prem[0]!.isForall && h.startsWith "任意の" then
-        if let d :: rest@(_ :: _) := h.splitOn "に対して，" then
-          let b := "に対して，".intercalate rest
-          if !b.contains '\n' then
-            let b := if b.endsWith "が成り立つ" then b else s!"{b}{if endsAscii b then " " else ""}が成り立つ"
-            return s!"{head}{d}に対して {b}ならば，{concl}"
+      -- 存在の仮定 `(∃ x, P x) → Q` も同じく「ある x が存在して P(x) が成り立つならば」とする
+      for (isQ, pre, sep, sep') in [(prem[0]!.isForall, "任意の", "に対して，", "に対して"),
+          (prem[0]!.isAppOf ``Exists, "ある", "が存在して，", "が存在して")] do
+        if isQ && h.startsWith pre then
+          if let d :: rest@(_ :: _) := h.splitOn sep then
+            let b := sep.intercalate rest
+            if !b.contains '\n' then
+              let b := if b.endsWith "が成り立つ" then b else s!"{b}{if endsAscii b then " " else ""}が成り立つ"
+              return s!"{head}{d}{sep'} {b}ならば，{concl}"
       let h := toGa h
       return s!"{head}{h}{if endsAscii h then " " else ""}ならば，{concl}"
     return s!"{head}次がすべて成り立つとする．\n{enumerate (← prem.mapM (prop ·))}\nこのとき，{concl}"

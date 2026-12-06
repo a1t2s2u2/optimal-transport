@@ -51,9 +51,9 @@ export default {
 
   entries: {
     // ---- 第2章 ----
-    "def:wp-p-space": { lean: ["Wasserstein.Pp", "Wasserstein.moment"], kind: "def" },
+    "def:wp-p-space": { lean: ["Wasserstein.PpOn", "Wasserstein.PpOn_eq", "Wasserstein.Pp", "Wasserstein.moment"], kind: "def" },
     "lem:wp-p-indep": { lean: ["Wasserstein.moment_finite_iff"], kind: "proof" },
-    "def:wp-coupling": { lean: ["Wasserstein.Couplings"], kind: "def" },
+    "def:wp-coupling": { lean: ["Wasserstein.CouplingsOn", "Wasserstein.CouplingsOn_eq", "Wasserstein.Couplings"], kind: "def" },
     "def:wp-wasserstein": { lean: ["Wasserstein.WpOn", "Wasserstein.WpOn_eq", "Wasserstein.Wp", "Wasserstein.W", "Wasserstein.cost"], kind: "def" },
     "rem:wp-welldef": { lean: ["Wasserstein.dist_spec"], kind: "proof" },
     "lem:wp-finite": { lean: ["Wasserstein.Wp_lt_top"], kind: "proof" },
