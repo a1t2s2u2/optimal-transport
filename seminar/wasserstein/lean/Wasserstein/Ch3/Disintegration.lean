@@ -631,7 +631,7 @@ variable {X Y : Type*}
   [MetricSpace Y] [MeasurableSpace Y] [BorelSpace Y] [CompleteSpace Y] [TopologicalSpace.SeparableSpace Y]
 
 
-/-- **[tex: lem:dis-compact]** compact な場合の分解。
+/-- **[tex: thm:meas-disintegration]** 証明の第1部：compact な場合の分解。
 （`K × 𝒴` 上の測度は Mathlib の直積 σ-代数上の測度として書く。`K` は第2可算なので，
 直積 σ-代数は `Borel(K × 𝒴)` と一致する。） -/
 theorem disintegration_compact {K Y : Type*} [MetricSpace K] [CompactSpace K] [Nonempty K]

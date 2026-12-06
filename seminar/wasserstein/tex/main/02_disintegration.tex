@@ -597,16 +597,15 @@ $C(K)$ と一様ノルムの記法は注意~\ref{rem:meas-compact-continuous}に
 \section{測度分解定理の証明}
 
 まず第1の空間が compact な場合に分解を構成し，tightness によって一般の場合へ拡張した後，一意性を示す．
-
-\subsection{第1の空間が compact な場合}
-
-構成は二段階である．Radon--Nikodym の定理で連続関数の積分を $y$ の関数として表し，
+compact な場合の構成は二段階である．Radon--Nikodym の定理で連続関数の積分を $y$ の関数として表し，
 各 $y$ で得られる正の線形汎関数に Riesz--Markov--Kakutani の表現定理を適用する．
-一般の場合への拡張に備え，ここでは有限測度を扱う．
+一般の場合への拡張に備え，compact な場合は有限測度で扱う．
 
 $C(K)$，$\norm{f}_\infty$，$f^\pm$ の記法は注意~\ref{rem:meas-compact-continuous}による．
 
-\begin{lemma}{compact な場合の分解}{dis-compact}
+\begin{proof}[定理~\ref{thm:meas-disintegration}の証明]
+  \textbf{第1部：第1の空間が compact な場合．}
+  次を示す．
   % lean:begin Wasserstein.disintegration_compact
   $K$ を空でない compact 距離空間，$\mathcal{Y}$ を距離空間，$\pi$ を $K\times \mathcal{Y}$ 上の有限測度，$\nu$ を
   \[
@@ -622,9 +621,7 @@ $C(K)$，$\norm{f}_\infty$，$f^\pm$ の記法は注意~\ref{rem:meas-compact-co
   が成り立つ
   \end{enumerate}
   % lean:end
-\end{lemma}
 
-\begin{proof}
   \textbf{1. Radon--Nikodym の定理による $l_f$ の構成．}
   $f\in C(K)$ に対し，$K\times B$ の上での $f$ の積分を $\nu_f(B)$ とおく．
   $f$ は有界で $\pi$ は有限測度なので，$\nu_f(B)$ は有限値であり，その絶対値は $\norm{f}_\infty\,\nu(B)$ 以下である．
@@ -757,17 +754,12 @@ $C(K)$，$\norm{f}_\infty$，$f^\pm$ の記法は注意~\ref{rem:meas-compact-co
   \]
   が成り立つ．
   % lean:end
-\end{proof}
 
-\subsection{定理~\ref{thm:meas-disintegration}の証明}
-
-補題~\ref{lem:dis-compact}を tightness によって一般の Polish 空間へ拡張して存在を示し，続けて一意性を示す．
-
-\begin{proof}[定理~\ref{thm:meas-disintegration}の証明]
-  \textbf{存在．}
+  \textbf{第2部：一般の Polish 空間での存在．}
+  第1部の結果を tightness によって一般の Polish 空間へ拡張する．
   $\pi$ は確率測度なので $\mathcal{X}$ は空でなく，点 $x_0\in\mathcal{X}$ を固定する．
 
-  \textbf{1. compact 集合の列による分割．}
+  \textbf{8. compact 集合の列による分割．}
   第1周辺分布を $\mu$ とする．
   % lean:begin Wasserstein.disintegration_exists/hμ
   任意の $A\in \Borel(\mathcal{X})$ に対して，$\mu(A)=\pi(A\times \mathcal{Y})$．
@@ -818,13 +810,13 @@ $C(K)$，$\norm{f}_\infty$，$f^\pm$ の記法は注意~\ref{rem:meas-compact-co
   任意の $A\in \Borel(\mathcal{X})$，$B\in \Borel(\mathcal{Y})$ に対して，$\pi(A\times B)=\sum_{n\in \N}\pi((A\cap E_{n})\times B)$．
   % lean:end
 
-  \textbf{2. 各部分での分解．}
+  \textbf{9. 各部分での分解．}
   $\pi$ を $E_n\times\mathcal{Y}$ に制限した測度の第2周辺分布を $\nu_n$ とする．
   % lean:begin Wasserstein.disintegration_exists/hνs_apply
   任意の $n\in \N$，$B\in \Borel(\mathcal{Y})$ に対して，$\nu_{n}(B)=\pi(E_{n}\times B)$．
   % lean:end
-  $\nu_n$ が零測度でなければ $E_n$ は空でなく，それを含む $K_{n+1}$ も空でないので，補題~\ref{lem:dis-compact}の仮定がみたされる．
-  $\pi$ の $E_n\times\mathcal{Y}$ への制限を $K_{n+1}\times\mathcal{Y}$ 上の有限測度とみて（注意~\ref{rem:meas-subspace-borel}），補題~\ref{lem:dis-compact}を適用し，得た確率測度を $\mathcal{X}$ 上に延長する．
+  $\nu_n$ が零測度でなければ $E_n$ は空でなく，それを含む $K_{n+1}$ も空でないので，第1部の仮定がみたされる．
+  $\pi$ の $E_n\times\mathcal{Y}$ への制限を $K_{n+1}\times\mathcal{Y}$ 上の有限測度とみて（注意~\ref{rem:meas-subspace-borel}），第1部の結果を適用し，得た確率測度を $\mathcal{X}$ 上に延長する．
   $E_n$ 自身は compact とは限らないので，測度を載せる空間には $K_{n+1}$ を使う．
   $\nu_n$ が零測度のときは Dirac 測度を用いれば両辺 $0$ で成り立つ．
   % lean:begin Wasserstein.disintegration_exists/pieces
@@ -853,7 +845,7 @@ $C(K)$，$\norm{f}_\infty$，$f^\pm$ の記法は注意~\ref{rem:meas-compact-co
   が成り立つ．
   % lean:end
 
-  \textbf{3. 重みを付けて足し合わせる．}
+  \textbf{10. 重みを付けて足し合わせる．}
   $\nu_n$ は $\nu$ に関して絶対連続なので，Radon--Nikodym の定理（定理~\ref{thm:meas-radon-nikodym}）より
   % lean:begin Wasserstein.disintegration_exists/hdens
   任意の $n\in \N$ に対して，次をみたす $g\colon \mathcal{Y}\to \R$ が存在する．
@@ -890,7 +882,7 @@ $C(K)$，$\norm{f}_\infty$，$f^\pm$ の記法は注意~\ref{rem:meas-compact-co
   % lean:begin Wasserstein.disintegration_exists/hsm
   $s$ は Borel 可測である．
   % lean:end
-  単調収束定理と 1 の分割より
+  単調収束定理と 8 の分割より
   % lean:begin Wasserstein.disintegration_exists/hsB
   任意の $B\in \Borel(\mathcal{Y})$ に対して，
   \[
@@ -945,7 +937,7 @@ $C(K)$，$\norm{f}_\infty$，$f^\pm$ の記法は注意~\ref{rem:meas-compact-co
   が成り立つ．
   % lean:end
 
-  \textbf{一意性．}
+  \textbf{第3部：一意性．}
   $A$ ごとに例外集合を取るだけでなく，一つの零集合の外で\emph{測度として一致する}ことを示す．
   $(\lambda_y)$，$(\lambda'_y)$ がともに条件 (a)，(b) をみたすとする．
   $A$ を固定すると，$\lambda_y(A)$，$\lambda'_y(A)$ は $y$ の有界可測関数であり，条件 (b) より任意の Borel 集合の上で同じ積分をもつ．

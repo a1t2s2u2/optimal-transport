@@ -405,7 +405,8 @@ class Converter {
       }
 
       if (kind === "standalone_proof") {
-        output.push(":::details-embedded 証明");
+        const proofTitle = node[2] ? this.applyInline(node[2]) : "証明";
+        output.push(`:::details-embedded ${proofTitle}`);
         const proofText = this.renderNodes(node[1]).join("\n").trim();
         if (proofText) output.push(proofText);
         output.push(":::");
@@ -697,10 +698,12 @@ class TexParser {
 
       // ブロックに続かない単独の証明。\begin{proof}[...] も受け付ける。
       if (/^\\begin\{proof\}/.test(stripped)) {
+        // 見出し \begin{proof}[定理~\ref{…}の証明] があれば，それをそのまま見出しにする
+        const titleMatch = stripped.match(/^\\begin\{proof\}\[(.*)\]\s*$/);
         this.advance();
         const proofNodes = [];
         this.parseBody(proofNodes, "proof");
-        nodes.push(["standalone_proof", proofNodes]);
+        nodes.push(["standalone_proof", proofNodes, titleMatch ? titleMatch[1] : null]);
         continue;
       }
 

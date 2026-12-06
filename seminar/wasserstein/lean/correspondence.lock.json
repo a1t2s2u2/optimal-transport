@@ -105,12 +105,6 @@
     "tex": "a58a7ace0a52bf60",
     "lean": "8fb7eae48fcd576b"
   },
-  "lem:dis-compact": {
-    "kind": "proof",
-    "tex": "691248e3ff288b81",
-    "texProof": "31f56dcbd0d5f266",
-    "lean": "3f07220f68edfb03"
-  },
   "lem:meas-change-of-variables": {
     "kind": "proof",
     "tex": "815c2981e062d7b9",
@@ -297,8 +291,8 @@
   "thm:meas-disintegration": {
     "kind": "proof",
     "tex": "4a9e68eb6b3af8ea",
-    "texProof": "b3e17d9082e56a8b",
-    "lean": "43765126ea7b837b"
+    "texProof": "6017b5d8bfa48cb4",
+    "lean": "84c677049a19d444"
   },
   "thm:meas-holder": {
     "kind": "known",

@@ -70,7 +70,7 @@ export default {
     "rem:wp-metric-references": { kind: "none", reason: "文献との対応の注意のみ" },
 
     // ---- 第3章 ----
-    "thm:meas-disintegration": { lean: ["Wasserstein.disintegration"], kind: "proof" },
+    "thm:meas-disintegration": { lean: ["Wasserstein.disintegration", "Wasserstein.disintegration_compact"], kind: "proof" },
     "thm:rn-hilbert-riesz": { lean: ["Wasserstein.hilbert_riesz"], kind: "proof" },
     "def:meas-absolute-continuity": { lean: ["Wasserstein.AbsCont"], kind: "def" },
     "thm:meas-radon-nikodym": {
@@ -80,7 +80,7 @@ export default {
     "lem:rn-pointwise-bound": { lean: ["Wasserstein.pointwise_bound"], kind: "proof" },
     "cor:rn-density-integral": { lean: ["Wasserstein.density_integral"], kind: "proof" },
     "thm:meas-riesz-representation": { lean: ["Wasserstein.riesz_markov_kakutani"], kind: "proof" },
-    "lem:dis-compact": { lean: ["Wasserstein.disintegration_compact"], kind: "proof" },
+    
 
     // ---- 付録 ----
     "def:meas-sup-inf": {
