@@ -51,10 +51,10 @@ export default {
 
   entries: {
     // ---- 第2章 ----
-    "def:wp-p-space": { lean: ["Wasserstein.Pp", "Wasserstein.moment"], kind: "def" },
+    "def:wp-p-space": { lean: ["Wasserstein.PpOn", "Wasserstein.PpOn_eq", "Wasserstein.Pp", "Wasserstein.moment"], kind: "def" },
     "lem:wp-p-indep": { lean: ["Wasserstein.moment_finite_iff"], kind: "proof" },
-    "def:wp-coupling": { lean: ["Wasserstein.Couplings"], kind: "def" },
-    "def:wp-wasserstein": { lean: ["Wasserstein.Wp", "Wasserstein.W", "Wasserstein.cost"], kind: "def" },
+    "def:wp-coupling": { lean: ["Wasserstein.CouplingsOn", "Wasserstein.CouplingsOn_eq", "Wasserstein.Couplings"], kind: "def" },
+    "def:wp-wasserstein": { lean: ["Wasserstein.WpOn", "Wasserstein.WpOn_eq", "Wasserstein.Wp", "Wasserstein.W", "Wasserstein.cost"], kind: "def" },
     "rem:wp-welldef": { lean: ["Wasserstein.dist_spec"], kind: "proof" },
     "lem:wp-finite": { lean: ["Wasserstein.Wp_lt_top"], kind: "proof" },
     "lem:wp-cost-lsc": { lean: ["Wasserstein.cost_lsc"], kind: "proof" },
@@ -70,7 +70,7 @@ export default {
     "rem:wp-metric-references": { kind: "none", reason: "文献との対応の注意のみ" },
 
     // ---- 第3章 ----
-    "thm:meas-disintegration": { lean: ["Wasserstein.disintegration"], kind: "proof" },
+    "thm:meas-disintegration": { lean: ["Wasserstein.disintegration", "Wasserstein.disintegration_compact"], kind: "proof" },
     "thm:rn-hilbert-riesz": { lean: ["Wasserstein.hilbert_riesz"], kind: "proof" },
     "def:meas-absolute-continuity": { lean: ["Wasserstein.AbsCont"], kind: "def" },
     "thm:meas-radon-nikodym": {
@@ -80,38 +80,48 @@ export default {
     "lem:rn-pointwise-bound": { lean: ["Wasserstein.pointwise_bound"], kind: "proof" },
     "cor:rn-density-integral": { lean: ["Wasserstein.density_integral"], kind: "proof" },
     "thm:meas-riesz-representation": { lean: ["Wasserstein.riesz_markov_kakutani"], kind: "proof" },
-    "lem:dis-compact": { lean: ["Wasserstein.disintegration_compact"], kind: "proof" },
+    
 
     // ---- 付録 ----
     "def:meas-sup-inf": {
-      kind: "none",
-      reason: "Mathlib の ⨅ / ⨆ を使う。tex の約束（inf ∅ = +∞ など）は [0,∞] 上の ⨅（Wp）で一致し，実数の ⨅（distToSet）は空でない集合にだけ使う",
+      lean: ["Wasserstein.IsUpperBoundTex", "Wasserstein.BddAboveTex", "Wasserstein.IsSupTex", "Wasserstein.sup_exists", "Wasserstein.supTex", "Wasserstein.supTex_spec", "Wasserstein.IsLowerBoundTex", "Wasserstein.BddBelowTex", "Wasserstein.IsInfTex", "Wasserstein.inf_exists", "Wasserstein.infTex", "Wasserstein.infTex_spec"],
+      kind: "def",
     },
-    "def:meas-limsup": { kind: "none", reason: "Mathlib の limsup / liminf をそのまま使う" },
-    "rem:meas-real-facts": { kind: "none", reason: "微積分の標準的事実。Mathlib の補題として使う" },
-    "def:meas-metric-space": { kind: "none", reason: "Mathlib の MetricSpace（3条件を含む）をそのまま使う" },
-    "def:meas-open-ball": { kind: "none", reason: "Mathlib の Metric.ball と IsOpen をそのまま使う" },
-    "def:meas-continuous-compact": { kind: "none", reason: "Mathlib の Continuous と IsCompact をそのまま使う" },
+    "def:meas-limsup": { lean: ["Wasserstein.limsupTex", "Wasserstein.liminfTex", "Wasserstein.limsup_spec"], kind: "def" },
+    "rem:meas-real-facts": { lean: ["Wasserstein.real_facts"], kind: "known" },
+    "def:meas-metric-space": { lean: ["Wasserstein.IsMetricTex", "Wasserstein.isMetricTex_dist"], kind: "def" },
+    "def:meas-open-ball": { lean: ["Wasserstein.ballTex", "Wasserstein.IsOpenTex", "Wasserstein.IsClosedTex"], kind: "def" },
+    "def:meas-continuous-compact": { lean: ["Wasserstein.ContinuousTex", "Wasserstein.IsCompactTex"], kind: "def" },
     "def:meas-polish": {
-      kind: "none", reason: "Mathlib の Dense / SeparableSpace / CauchySeq / CompleteSpace をそのまま使う",
+      lean: ["Wasserstein.DenseTex", "Wasserstein.SeparableTex", "Wasserstein.CauchySeqTex", "Wasserstein.CompleteTex", "Wasserstein.PolishTex"],
+      kind: "def",
     },
-    "rem:meas-compact-facts": { kind: "none", reason: "距離空間の標準的事実。Mathlib の補題として使う" },
-    "lem:meas-distance-to-set": { lean: ["Wasserstein.distToSet", "Wasserstein.distToSet_spec"], kind: "proof" },
+    "rem:meas-compact-facts": {
+      lean: ["Wasserstein.compact_closed", "Wasserstein.compact_closed_subset", "Wasserstein.compact_union", "Wasserstein.compact_prod", "Wasserstein.compact_extreme", "Wasserstein.compact_uniform", "Wasserstein.compact_iff_seq", "Wasserstein.compact_polish"],
+      kind: "known",
+    },
+    "lem:meas-distance-to-set": { lean: ["Wasserstein.distToSetOn", "Wasserstein.distToSetOn_eq", "Wasserstein.distToSet", "Wasserstein.distToSet_spec"], kind: "proof" },
     "lem:meas-closed-approx": { lean: ["Wasserstein.closed_approx"], kind: "proof" },
     "rem:meas-dirac": { lean: ["Wasserstein.dirac_spec"], kind: "proof" },
-    "rem:meas-measurable-ops": { kind: "none", reason: "測度論の標準的事実。Mathlib の補題として使う" },
+    "rem:meas-measurable-ops": {
+      lean: ["Wasserstein.continuous_measurable", "Wasserstein.measurable_ops", "Wasserstein.measurable_seq", "Wasserstein.IsSimpleTex", "Wasserstein.simple_approx"],
+      kind: "known",
+    },
+    "def:meas-pi-lambda-system": {
+      lean: ["Wasserstein.IsPiSystemTex", "Wasserstein.IsLambdaSystem"], kind: "def",
+    },
     "thm:meas-pi-lambda": { lean: ["Wasserstein.pi_lambda"], kind: "known" },
     "thm:meas-uniqueness": { lean: ["Wasserstein.measure_eq_of_piSystem"], kind: "proof" },
     "def:meas-indicator": {
       lean: ["Wasserstein.indicatorOne", "Wasserstein.integral_indicatorOne"], kind: "def",
     },
-    "def:meas-ae": { kind: "none", reason: "Mathlib の ∀ᵐ（ae）をそのまま使う" },
-    "def:meas-pointwise-convergence": { kind: "none", reason: "各点の Tendsto として直接書く" },
+    "def:meas-ae": { lean: ["Wasserstein.AETex"], kind: "def" },
+    "def:meas-pointwise-convergence": { lean: ["Wasserstein.PointwiseTex", "Wasserstein.MonoDecTex", "Wasserstein.MonoIncTex"], kind: "def" },
     "thm:meas-mct": { lean: ["Wasserstein.mct"], kind: "known" },
     "thm:meas-bounded-convergence": { lean: ["Wasserstein.bounded_convergence"], kind: "proof" },
     "def:meas-cb": { lean: ["Wasserstein.Cb"], kind: "def" },
     "def:meas-weak-convergence": {
-      lean: ["Wasserstein.WeakConv"], kind: "def",
+      lean: ["Wasserstein.WeakConvOn", "Wasserstein.WeakConvOn_iff", "Wasserstein.WeakConv"], kind: "def",
       note: "列の弱収束のみ形式化する。弱位相は本文の証明で使わない",
     },
     "thm:meas-cb-determines": { lean: ["Wasserstein.eq_of_integral_Cb"], kind: "proof" },
@@ -121,13 +131,10 @@ export default {
     "thm:meas-holder": { lean: ["Wasserstein.holder"], kind: "known" },
     "thm:meas-minkowski": { lean: ["Wasserstein.minkowski"], kind: "known" },
     "def:rn-hilbert-space": {
-      lean: ["Wasserstein.IsBoundedFunctional"], kind: "def",
-      note: "内積と実 Hilbert 空間は Mathlib の InnerProductSpace ℝ H と CompleteSpace H で表す（公理は tex と同じ）",
+      lean: ["Wasserstein.IsInnerProductTex", "Wasserstein.inner_spec", "Wasserstein.IsBoundedFunctional", "Wasserstein.bounded_continuous"],
+      kind: "def",
     },
-    "rem:rn-l2-notation": {
-      kind: "none",
-      reason: "Mathlib の Lp ℝ 2 π を L²(π) として使う（内積 ∫gh dπ は Mathlib の L2.innerProductSpace）",
-    },
+    "rem:rn-l2-notation": { lean: ["Wasserstein.l2_spec"], kind: "def" },
     "lem:rn-l2-complete": { lean: ["Wasserstein.l2_complete"], kind: "proof" },
     "def:meas-pushforward": { lean: ["Wasserstein.pushforward_spec"], kind: "def" },
     "lem:meas-change-of-variables": { lean: ["Wasserstein.change_of_variables"], kind: "proof" },

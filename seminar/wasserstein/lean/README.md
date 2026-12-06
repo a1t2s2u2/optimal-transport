@@ -15,6 +15,70 @@ make wasserstein-lean   # リポジトリのルートで実行
 3. `lake build` が通る
 4. 各宣言が標準の公理（`propext`, `Classical.choice`, `Quot.sound`）以外に依存しない。`sorry` と独自の `axiom` は使わない
 5. tex で証明を付けた主張（kind `proof`）が，`blueprint.mjs` の `forbidden` に当たる Mathlib の定理を直接使わない
+6. tex の主張・証明と Lean の主張が，`correspondence.lock.json` に記録した対応から変わっていない
+
+検査の後，サイトに表示する Lean の主張を `statements.json` に書き出す（`make wasserstein-site` が読む）。
+
+## 対応の固定（`correspondence.lock.json`）
+
+各ブロックについて，tex の主張（環境の中身）・tex の証明（kind `proof` のみ）・Lean の主張（宣言の型と定義の本体）の
+ハッシュを記録する。空白の違いは無視する。どれか一つでも記録と食い違うと検査は失敗し，
+どのブロックの何が変わったかを表示する。
+
+- tex だけを直した場合：Lean の主張がまだ tex と一致するかを確認する。合わなければ Lean を直す
+- Lean だけを直した場合：tex の主張と一致するかを確認する
+- tex の証明を直した場合：Lean の証明の構成を同じように直す
+
+確認が済んだら，そのブロックだけ記録を更新する。
+
+```sh
+make wasserstein-lean-accept LABELS=lem:wp-plans-tight,thm:wp-optimal-coupling-existence
+```
+
+`--accept-all`（`node tools/lean-audit/audit.mjs seminar/wasserstein --accept-all`）は記録を作り直すときだけ使う。
+Lean の整形の仕方を変えたときなど，主張が変わらないのにハッシュが変わる場合に限る。
+
+## Lean から生成する tex の主張（`% lean:begin … % lean:end`）
+
+tex のブロックの中に次の区間を置くと，その中身を Lean の宣言の主張から生成する（`TexGen/Render.lean`）。
+
+```tex
+\begin{theorem}{…}{wp-optimal-coupling-existence}
+  % lean:begin Wasserstein.optimal_coupling_exists
+  （生成した主張。手で編集しない）
+  % lean:end
+  この $\pi^*$ を $\Wass_p$ の\textbf{最適 coupling}という．
+\end{theorem}
+```
+
+- 区間の中は数学の層で，`make wasserstein-texgen` が書き直す。`make wasserstein-lean` は区間が Lean から生成したものと
+  一致することを検査する。Lean の主張を変えたら `make wasserstein-texgen` で tex を更新する
+- 区間の外（同じブロックの中）は日本語の層で，人が書く。命名・言い換え・注釈だけを書き，数学の主張を書かない。
+  `make wasserstein-lean` は，日本語の層の数式が関係記号（`=`，`\leq`，`\subset` など。`\in` と命名 `$S:=E$` は除く）や
+  別行立てを含まないこと，生成部分に現れない記号を使わないことを検査する
+- 変換器は対応表にない定数に出会うと失敗する（意味を黙って落とさない）。新しい定数を使う主張は，対応表を足してから区間にする
+- **すべてのブロックの数学の主張を Lean から生成する**。区間をもたないブロックは日本語だけのブロック
+  （記号の約束・文献の注意・命名だけの定義。`rem:wp-family-symbol`，`rem:wp-metric-references`，`def:wp-wasserstein-space`）で，
+  `make wasserstein-lean` はその数式が関係記号・定義 `:=`・別行立てを含まないことを検査する。
+  付録の基本概念（上限・下限，上極限，距離空間，開球，連続性，compact，Polish 空間，a.e.，各点収束，内積など）も，
+  tex の文面どおりの Lean の定義（`Wasserstein/Foundations/Basic.lean` の `…Tex`）から生成し，
+  Mathlib の概念との一致を橋渡しの定理（`isOpenTex_iff`，`aeTex_iff` など）で証明している
+- **証明も Lean から生成する**。tex の証明の中に `% lean:begin Wasserstein.宣言名/段名` … `% lean:end` を置くと，
+  Lean の証明の段（名前付きの `have`，`let`，`obtain` で得た仮定）の主張をその位置に生成する。入れ子の段は
+  `宣言名/段名/内側の段名` と書く。`let` は「\[ … := … \] と定める．」と定義の形で書く。`_` で始まる名前は補助的な段で，tex には現れない
+  - 証明が参照する宣言の最上位の段は，すべて Lean と同じ順で tex の証明に現れなければならない（段の抜けを検査する）。
+    一つの宣言に二つの tex の証明が対応する場合は，宣言を分ける（例：`disintegration_exists` と `disintegration_unique`）
+  - 段の間の日本語（「単調収束定理より」など）は日本語の層で，主張と同じ規則（関係記号を書かない，生成部分にない記号を使わない）に従う。
+    記号は，証明の段と，証明の持ち主のブロック（`[定理~\ref{X}の証明]` なら X，そうでなければ直前のブロック）の主張に現れるものに限る
+  - すべての証明が段をもつ。段のない証明が残っていると `make wasserstein-texgen` は失敗する（`TEXGEN_LIST=1` で一覧を表示する）
+- tex の証明と Lean の証明の構成の対応は，ハッシュで固定し，確認して記録する（段の文面も対応の一部）
+- σ-代数は，位相をもつ空間では $\Borel(\mathcal{X})$，抽象的な可測空間では Radon–Nikodym の節の $(X,\Sigma)$，付録の $(\Omega,\mathcal{A})$ の記号で書く
+
+## サイトでの表示
+
+`site.config.mjs` の `lean` を設定すると，サイトの各ブロックの下に kind の印と，
+Lean のソースから切り出した主張（折りたたみ）を表示する。`section` の `variable` で与えた仮定も含む
+省略なしの型も併せて表示する。表示は検証済みの Lean から自動生成するので，手で書き写した主張とずれることはない。
 
 ## 方針
 
@@ -27,8 +91,7 @@ make wasserstein-lean   # リポジトリのルートで実行
 - **既知とする定理**（kind `known`）：tex で証明なしに認める標準定理（Prokhorov，単調収束定理，Dynkin，
   Hölder，Minkowski，直積と Tonelli など）は，tex の主張の形で述べ，**Mathlib の証明から導く**。
   `axiom` は一つも置かない。
-- **形式化の対象がないもの**（kind `none`）：記号の注意や，Mathlib の基本概念そのもの（距離空間，開球，連続性，
-  compact，上限・下限，a.e. など）。理由を `blueprint.mjs` に書く。
+- **形式化の対象がないもの**（kind `none`）：記号の注意と文献との対応の注意だけ。理由を `blueprint.mjs` に書く。
 
 ## tex との対応の規約
 
