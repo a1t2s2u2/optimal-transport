@@ -225,7 +225,7 @@ $\norm{g}_{L^2(\pi)}=(\int_X\abs{g}^2\,\d\pi)^{1/2}$ により Hilbert 空間と
 \end{proof}
 
 \begin{proof}[定理~\ref{thm:meas-radon-nikodym}の証明]
-  \textbf{1. 和の測度に関する表示を作る．}
+  \textbf{Step 1. 和の測度に関する表示を作る．}
   % lean:begin Wasserstein.radon_nikodym/π
   \[
     \pi:=\mu+\nu
@@ -327,7 +327,7 @@ $\norm{g}_{L^2(\pi)}=(\int_X\abs{g}^2\,\d\pi)^{1/2}$ により Hilbert 空間と
   が成り立つ．
   % lean:end
 
-  \textbf{2. $\mu$ に関する密度 $f$ を取り出す．}
+  \textbf{Step 2. $\mu$ に関する密度 $f$ を取り出す．}
   % lean:begin Wasserstein.radon_nikodym/B
   \[
     B:=\{x\in X\mid h_1(x)=1\}
@@ -376,7 +376,7 @@ $\norm{g}_{L^2(\pi)}=(\int_X\abs{g}^2\,\d\pi)^{1/2}$ により Hilbert 空間と
   $f$ は $\mu$-可積分である．
   % lean:end
 
-  \textbf{3. 一意性．}
+  \textbf{Step 3. 一意性．}
   一般に，$\mu$-可積分な可測関数 $u,v$ が任意の可測集合の上で同じ積分をもつとする．
   差の積分が $0$ なので，補題~\ref{lem:rn-pointwise-bound}を $u-v$ と定数 $0$ について適用して
   % lean:begin Wasserstein.ae_eq_of_setIntegral_eq/huv
@@ -465,7 +465,7 @@ $C(K)$ と一様ノルムの記法は注意~\ref{rem:meas-compact-continuous}に
   任意の $f\in C(K)$，$\varepsilon\in \R$ に対して，任意の $x\in K$ に対して $\abs{f(x)}\leq \varepsilon$ が成り立つならば，$\abs{L(f)}\leq \varepsilon$．
   % lean:end
 
-  \textbf{1. 近似する確率測度を作る．}
+  \textbf{Step 1. 近似する確率測度を作る．}
   % lean:begin Wasserstein.riesz_markov_kakutani/r
   \[
     r_{n}:=1/(4\,(n+1))\qquad(n\in \N)
@@ -527,7 +527,7 @@ $C(K)$ と一様ノルムの記法は注意~\ref{rem:meas-compact-continuous}に
   が成り立つ．
   % lean:end
 
-  \textbf{2. 積分が $L(f)$ に近づくことを示す．}
+  \textbf{Step 2. 積分が $L(f)$ に近づくことを示す．}
   $f\in C(K)$ と正の数 $\varepsilon$ を固定する．$f$ は一様連続なので，正の数 $\delta$ を，距離が $\delta$ 未満の2点での $f$ の値の差が $\varepsilon/2$ 未満となるようにとる．
   $n$ が十分大きければ
   % lean:begin Wasserstein.riesz_markov_kakutani/hconv/hrn
@@ -553,7 +553,7 @@ $C(K)$ と一様ノルムの記法は注意~\ref{rem:meas-compact-continuous}に
   が成り立つ．
   % lean:end
 
-  \textbf{3. Prokhorov の定理で極限を取る．}
+  \textbf{Step 3. Prokhorov の定理で極限を取る．}
   compact 距離空間 $K$ は Polish 空間である（注意~\ref{rem:meas-compact-facts}）．
   さらに，$K$ 自身が compact で各 $\mu_n$ は確率測度なので
   % lean:begin Wasserstein.riesz_markov_kakutani/htight
@@ -577,7 +577,7 @@ $C(K)$ と一様ノルムの記法は注意~\ref{rem:meas-compact-continuous}に
   が成り立つ．
   % lean:end
 
-  \textbf{4. 一意性．}
+  \textbf{Step 4. 一意性．}
   $\mu'\in\Prob(K)$ も同じ表示をみたすなら
   % lean:begin Wasserstein.riesz_markov_kakutani/same
   任意の $g\in C_b(K)$ に対して，
@@ -626,7 +626,7 @@ $C(K)$，$\norm{f}_\infty$，$f^\pm$ の記法は注意~\ref{rem:meas-compact-co
   \end{enumerate}
   % lean:end
 
-  \textbf{1. Radon--Nikodym の定理による $l_f$ の構成．}
+  \textbf{Step 1. Radon--Nikodym の定理による $l_f$ の構成．}
   $f\in C(K)$ に対し，$K\times B$ の上での $f$ の積分を $\nu_f(B)$ とおく．
   $f$ は有界で $\pi$ は有限測度なので，$\nu_f(B)$ は有限値である．
   $f$ の絶対値は $\norm{f}_\infty$ 以下で，$K\times B$ の $\pi$-測度は $\nu(B)$ なので
@@ -637,8 +637,8 @@ $C(K)$，$\norm{f}_\infty$，$f^\pm$ の記法は注意~\ref{rem:meas-compact-co
   \]
   が成り立つ．
   % lean:end
-  これを (1) と呼ぶ．
-  $f$ が非負なら，単調収束定理より $\nu_f$ は有限測度であり，(1) より $\nu$ に関して絶対連続である．
+  これを評価 (1) と呼ぶ．
+  $f$ が非負なら，単調収束定理より $\nu_f$ は有限測度であり，評価 (1) より $\nu$ に関して絶対連続である．
   Radon--Nikodym の定理（定理~\ref{thm:meas-radon-nikodym}）を，基準測度を $\nu$ として $f$ の正部分と負部分に適用し，それぞれの密度の差を $l_f$ とする．
   % lean:begin Wasserstein.disintegration_compact/l_measurable
   任意の $f\in C(K)$ に対して，$l_{f}$ は Borel 可測である．
@@ -650,11 +650,11 @@ $C(K)$，$\norm{f}_\infty$，$f^\pm$ の記法は注意~\ref{rem:meas-compact-co
   \]
   が成り立つ．
   % lean:end
-  この等式をみたす $\nu$-可積分関数は $\nu$-a.e. の意味で一意である（定理~\ref{thm:meas-radon-nikodym}の証明の3）．
+  この等式をみたす $\nu$-可積分関数は $\nu$-a.e. の意味で一意である（定理~\ref{thm:meas-radon-nikodym}の証明の Step 3）．
 
-  \textbf{2. $l_f$ の性質．}
+  \textbf{Step 2. $l_f$ の性質．}
   いずれも，$\nu_f$ についての関係を $l_f$ の集合上の積分の関係に書き換え，各点の関係に戻す．
-  戻す段階では，等式なら 1 の一意性を，不等式なら補題~\ref{lem:rn-pointwise-bound}を用いる．
+  戻す段階では，等式なら Step 1 の末尾で述べた密度の一意性を，不等式なら補題~\ref{lem:rn-pointwise-bound}を用いる．
   $l_f$ は Borel 可測なので，補題の適用に必要な可測性はみたされている．
 
   (a) 線形性．$f,g\in C(K)$，$a,b\in\R$ を固定する．積分の線形性より
@@ -665,7 +665,7 @@ $C(K)$，$\norm{f}_\infty$，$f^\pm$ の記法は注意~\ref{rem:meas-compact-co
   \]
   が成り立つ．
   % lean:end
-  1 の等式を左辺と右辺の各項に用いれば
+  Step 1 の積分公式を左辺と右辺の各項に用いれば
   % lean:begin Wasserstein.disintegration_compact/l_linear/set_eq
   任意の $B\in \Borel(\mathcal{Y})$ に対して，
   \[
@@ -673,7 +673,7 @@ $C(K)$，$\norm{f}_\infty$，$f^\pm$ の記法は注意~\ref{rem:meas-compact-co
   \]
   が成り立つ．
   % lean:end
-  1 の一意性より
+  両辺の被積分関数はともに Borel 可測で $\nu$-可積分であり，任意の $B\in\Borel(\mathcal{Y})$ の上で積分が等しいので，Step 1 の末尾で述べた密度の一意性（定理~\ref{thm:meas-radon-nikodym}の証明の Step 3）より
   % lean:begin Wasserstein.disintegration_compact/l_linear
   任意の $f,g\in C(K)$，$a,b\in \R$ に対して，$\nu$-a.e. $y\in \mathcal{Y}$ に対して $l_{a\,f+b\,g}(y)=a\,l_{f}(y)+b\,l_{g}(y)$．
   % lean:end
@@ -686,7 +686,7 @@ $C(K)$，$\norm{f}_\infty$，$f^\pm$ の記法は注意~\ref{rem:meas-compact-co
   \]
   が成り立つ．
   % lean:end
-  1 の等式と合わせて
+  Step 1 の積分公式と合わせて
   % lean:begin Wasserstein.disintegration_compact/l_one/set_eq
   任意の $B\in \Borel(\mathcal{Y})$ に対して，
   \[
@@ -694,12 +694,12 @@ $C(K)$，$\norm{f}_\infty$，$f^\pm$ の記法は注意~\ref{rem:meas-compact-co
   \]
   が成り立つ．
   % lean:end
-  1 の一意性より
+  両辺の被積分関数はともに Borel 可測で $\nu$-可積分であり，任意の $B\in\Borel(\mathcal{Y})$ の上で積分が等しいので，Step 1 の末尾で述べた密度の一意性（定理~\ref{thm:meas-radon-nikodym}の証明の Step 3）より
   % lean:begin Wasserstein.disintegration_compact/l_one
   $\nu$-a.e. $y\in \mathcal{Y}$ に対して $l_{1}(y)=1$．
   % lean:end
 
-  (c) 有界性．$f\in C(K)$ を固定する．1 の等式を (1) に代入すれば
+  (c) 有界性．$f\in C(K)$ を固定する． Step 1 の積分公式を評価 (1) に代入すれば
   % lean:begin Wasserstein.disintegration_compact/l_bound/set_bound
   任意の $B\in \Borel(\mathcal{Y})$ に対して，
   \[
@@ -719,21 +719,24 @@ $C(K)$，$\norm{f}_\infty$，$f^\pm$ の記法は注意~\ref{rem:meas-compact-co
   任意の $f\in C(K)$ に対して，$\nu$-a.e. $y\in \mathcal{Y}$ に対して $\abs{l_{f}(y)}\leq \norm{f}_\infty$．
   % lean:end
 
-  \textbf{3. 可算稠密集合と共通の零集合．}
+  \textbf{Step 3. 可算稠密集合と共通の零集合．}
   (a)--(c) の例外集合は関数に依存するので，関数を可算個に絞る．
-  定理~\ref{thm:meas-ck-separable}により，次をみたす $C(K)$ の部分集合 $D$ をとる．
-  % lean:begin Wasserstein.disintegration_compact/hDc
-  $D$ は可算である．
+  定理~\ref{thm:meas-ck-separable}（$C(K)$ の可分性）の 2 より
+  % lean:begin Wasserstein.disintegration_compact/D_exists
+  次をみたす集合 $D\subset C(K)$ が存在する．
+  \begin{enumerate}
+    \item[(a)] $D$ は可算
+    \item[(b)] $D$ は稠密
+    \item[(c)] $1\in D$
+    \item[(d)] 任意の $f,g\in D$，$a,b\in \mathbb{Q}$ に対して，$a\,f+b\,g\in D$
+  \end{enumerate}
   % lean:end
-  % lean:begin Wasserstein.disintegration_compact/hDd
-  $D$ は稠密である．
-  % lean:end
-  % lean:begin Wasserstein.disintegration_compact/hD1
-  $1\in D$．
-  % lean:end
-  % lean:begin Wasserstein.disintegration_compact/hDlin
-  任意の $f,g\in D$，$a,b\in \mathbb{Q}$ に対して，$a\,f+b\,g\in D$．
-  % lean:end
+  このような $D$ を一つとる．
+  四つの条件はそれぞれ次の目的で使う．
+  可算性は，$D$ の元と有理係数にわたる例外集合の合併を零集合に保つため（この Step）．
+  稠密性は，$D$ 上の汎関数を $C(K)$ 全体へ延長するため（Step 4）と，一般の連続関数を $D$ の元で近似するため（Step 6）．
+  $1$ を含むことは，延長した汎関数の $1$ での値を (b) から定めるため（Step 4）．
+  有理係数の線形結合で閉じていることは，(a) を $D$ の中で使い，差 $f-g$ も $D$ に属するようにするため（Step 4）．
   $D$ の元と有理係数について，(a)--(c) の例外集合の合併をとる．
   % lean:begin Wasserstein.disintegration_compact/N
   \[
@@ -741,7 +744,7 @@ $C(K)$，$\norm{f}_\infty$，$f^\pm$ の記法は注意~\ref{rem:meas-compact-co
   \]
   と定める．
   % lean:end
-  これは可算個の集合の合併であり，各集合は $l_f$ の Borel 可測性から Borel 集合，2 より $\nu$-零集合なので
+  これは可算個の集合の合併であり，各集合は $l_f$ の Borel 可測性から Borel 集合，Step 2 より $\nu$-零集合なので
   % lean:begin Wasserstein.disintegration_compact/N_measurable
   $N\in \Borel(\mathcal{Y})$．
   % lean:end
@@ -750,7 +753,7 @@ $C(K)$，$\norm{f}_\infty$，$f^\pm$ の記法は注意~\ref{rem:meas-compact-co
   % lean:end
   したがって，$N$ の外では (a)--(c) が $D$ 上で同時に成り立つ．
 
-  \textbf{4. 線形汎関数 $m_y$ の構成と $C(K)$ 全体への拡張．}
+  \textbf{Step 4. 線形汎関数 $m_y$ の構成と $C(K)$ 全体への拡張．}
   $N$ に属さない $y\in\mathcal{Y}$ を固定する．$N$ の定義から，$D$ 上で (a)--(c) が成り立つ．
   % lean:begin Wasserstein.disintegration_compact/m_ext/ha
   任意の $f,g\in D$，$a,b\in \mathbb{Q}$ に対して，$l_{a\,f+b\,g}(y)=a\,l_{f}(y)+b\,l_{g}(y)$．
@@ -807,7 +810,7 @@ $C(K)$，$\norm{f}_\infty$，$f^\pm$ の記法は注意~\ref{rem:meas-compact-co
   \end{enumerate}
   % lean:end
 
-  \textbf{5. Riesz--Markov--Kakutani の表現定理による測度の構成．}
+  \textbf{Step 5. Riesz--Markov--Kakutani の表現定理による測度の構成．}
   Riesz--Markov--Kakutani の表現定理（定理~\ref{thm:meas-riesz-representation}）を 4 の $m$ に適用して確率測度を得る．
   $y\in N$ に対しては，点 $x_0\in K$ を一つ固定して Dirac 測度を用いる．
   % lean:begin Wasserstein.disintegration_compact/choice
@@ -834,7 +837,7 @@ $C(K)$，$\norm{f}_\infty$，$f^\pm$ の記法は注意~\ref{rem:meas-compact-co
   ここで $m(f)$ と $l_f(y)$ の一致を $N$ の外のすべての $y$ で使えるのは，$f\in D$ に限る．
   残りは，この族が第1部の主張の二つの条件をみたすことの確認である．
 
-  \textbf{6. 連続関数に対する可測性と積分公式．}
+  \textbf{Step 6. 連続関数に対する可測性と積分公式．}
   $f\in D$ なら，$K$ 上の積分は $N$ の外で $l_f(y)$，$N$ の上で $f(x_0)$ であり，$\nu(N)$ は $0$ なので
   % lean:begin Wasserstein.disintegration_compact/h6D
   任意の $f\in D$ に対して，$y\mapsto \int_{K}f(x)\,\d \lambda_{y}(x)$ は Borel 可測，かつ任意の $B\in \Borel(\mathcal{Y})$ に対して，
@@ -894,7 +897,7 @@ $C(K)$，$\norm{f}_\infty$，$f^\pm$ の記法は注意~\ref{rem:meas-compact-co
   が成り立つ．
   % lean:end
 
-  \textbf{7. 閉集合と Borel 集合への拡張．}
+  \textbf{Step 7. 閉集合と Borel 集合への拡張．}
   空でない閉集合 $A$ に対して
   % lean:begin Wasserstein.disintegration_compact/closed_case/u
   \[
@@ -914,11 +917,11 @@ $C(K)$，$\norm{f}_\infty$，$f^\pm$ の記法は注意~\ref{rem:meas-compact-co
   \]
   が成り立つ．
   % lean:end
-  6 の可測性と各点極限から
+  Step 6 の可測性と各点極限から
   % lean:begin Wasserstein.disintegration_compact/closed_case/hm
   $y\mapsto \lambda_{y}(A)$ は Borel 可測である．
   % lean:end
-  $B\in\Borel(\mathcal{Y})$ を固定し，6 の積分公式の両辺で有界収束定理を用いれば
+  $B\in\Borel(\mathcal{Y})$ を固定し，Step 6 の積分公式の両辺で有界収束定理を用いれば
   % lean:begin Wasserstein.disintegration_compact/closed_case/hL
   \[
     \int_{B}\int_{K}u_{n}(x)\,\d \lambda_{y}(x)\,\d \nu(y)\to \int_{B}\lambda_{y}(A)\,\d \nu(y)\ (n\to\infty)
@@ -931,7 +934,7 @@ $C(K)$，$\norm{f}_\infty$，$f^\pm$ の記法は注意~\ref{rem:meas-compact-co
   \]
   が成り立つ．
   % lean:end
-  6 より両辺の列は等しいので，極限の一意性より
+  Step 6 より両辺の列は等しいので，極限の一意性より
   % lean:begin Wasserstein.disintegration_compact/closed_case/heq
   \[
     \int_{B}\lambda_{y}(A)\,\d \nu(y)=\int_{K\times B}\mathbf{1}_{A}(x)\,\d \pi(x,y)
@@ -998,7 +1001,7 @@ $C(K)$，$\norm{f}_\infty$，$f^\pm$ の記法は注意~\ref{rem:meas-compact-co
   第1部の結果を tightness によって一般の Polish 空間へ拡張する．
   $\pi$ は確率測度なので $\mathcal{X}$ は空でなく，点 $x_0\in\mathcal{X}$ を固定する．
 
-  \textbf{8. compact 集合の列による分割．}
+  \textbf{Step 8. compact 集合の列による分割．}
   第1周辺分布を $\mu$ とする．
   % lean:begin Wasserstein.disintegration_exists/hμ
   任意の $A\in \Borel(\mathcal{X})$ に対して，$\mu(A)=\pi(A\times \mathcal{Y})$．
@@ -1049,7 +1052,7 @@ $C(K)$，$\norm{f}_\infty$，$f^\pm$ の記法は注意~\ref{rem:meas-compact-co
   任意の $A\in \Borel(\mathcal{X})$，$B\in \Borel(\mathcal{Y})$ に対して，$\pi(A\times B)=\sum_{n\in \N}\pi((A\cap E_{n})\times B)$．
   % lean:end
 
-  \textbf{9. 各部分での分解．}
+  \textbf{Step 9. 各部分での分解．}
   $\pi$ を $E_n\times\mathcal{Y}$ に制限した測度の第2周辺分布を $\nu_n$ とする．
   % lean:begin Wasserstein.disintegration_exists/hνs_apply
   任意の $n\in \N$，$B\in \Borel(\mathcal{Y})$ に対して，$\nu_{n}(B)=\pi(E_{n}\times B)$．
@@ -1084,7 +1087,7 @@ $C(K)$，$\norm{f}_\infty$，$f^\pm$ の記法は注意~\ref{rem:meas-compact-co
   が成り立つ．
   % lean:end
 
-  \textbf{10. 重みを付けて足し合わせる．}
+  \textbf{Step 10. 重みを付けて足し合わせる．}
   $\nu_n$ は $\nu$ に関して絶対連続なので，Radon--Nikodym の定理（定理~\ref{thm:meas-radon-nikodym}）より
   % lean:begin Wasserstein.disintegration_exists/hdens
   任意の $n\in \N$ に対して，次をみたす $g\colon \mathcal{Y}\to \R$ が存在する．
@@ -1121,7 +1124,7 @@ $C(K)$，$\norm{f}_\infty$，$f^\pm$ の記法は注意~\ref{rem:meas-compact-co
   % lean:begin Wasserstein.disintegration_exists/hsm
   $s$ は Borel 可測である．
   % lean:end
-  単調収束定理と 8 の分割より
+  単調収束定理と Step 8 の分割より
   % lean:begin Wasserstein.disintegration_exists/hsB
   任意の $B\in \Borel(\mathcal{Y})$ に対して，
   \[
@@ -1133,7 +1136,7 @@ $C(K)$，$\norm{f}_\infty$，$f^\pm$ の記法は注意~\ref{rem:meas-compact-co
   % lean:begin Wasserstein.disintegration_exists/hsfin
   $\nu$-a.e. $y\in \mathcal{Y}$ に対して $s(y)<\infty$．
   % lean:end
-  $s$ の値が有限な点で値を実数に直した関数と定数 $1$ は，任意の Borel 集合の上で同じ積分をもつので，一意性の議論（定理~\ref{thm:meas-radon-nikodym}の証明の3）より
+  $s$ の値が有限な点で値を実数に直した関数と定数 $1$ は，任意の Borel 集合の上で同じ積分をもつので，一意性の議論（定理~\ref{thm:meas-radon-nikodym}の証明の Step 3）より
   % lean:begin Wasserstein.disintegration_exists/hs1
   $\nu$-a.e. $y\in \mathcal{Y}$ に対して $s(y)=1$．
   % lean:end
@@ -1182,7 +1185,7 @@ $C(K)$，$\norm{f}_\infty$，$f^\pm$ の記法は注意~\ref{rem:meas-compact-co
   \]
   が成り立つ．
   % lean:end
-  9 より
+  Step 9 より
   % lean:begin Wasserstein.disintegration_exists/lam_formula/piece_eq
   任意の $n\in \N$ に対して，
   \[
@@ -1190,7 +1193,7 @@ $C(K)$，$\norm{f}_\infty$，$f^\pm$ の記法は注意~\ref{rem:meas-compact-co
   \]
   が成り立つ．
   % lean:end
-  これらを 8 の分割と合わせれば
+  これらを Step 8 の分割と合わせれば
   % lean:begin Wasserstein.disintegration_exists/lam_formula
   任意の $A\in \Borel(\mathcal{X})$，$B\in \Borel(\mathcal{Y})$ に対して，
   \[
@@ -1207,7 +1210,7 @@ $C(K)$，$\norm{f}_\infty$，$f^\pm$ の記法は注意~\ref{rem:meas-compact-co
   $A$ ごとに例外集合を取るだけでなく，一つの零集合の外で\emph{測度として一致する}ことを示す．
   $(\lambda_y)$，$(\lambda'_y)$ がともに条件 (a)，(b) をみたすとする．
   $A$ を固定すると，$\lambda_y(A)$，$\lambda'_y(A)$ は $y$ の有界可測関数であり，条件 (b) より任意の Borel 集合の上で同じ積分をもつ．
-  一意性の議論（定理~\ref{thm:meas-radon-nikodym}の証明の3）より
+  一意性の議論（定理~\ref{thm:meas-radon-nikodym}の証明の Step 3）より
   % lean:begin Wasserstein.disintegration_unique/hNA
   任意の $A\in \Borel(\mathcal{X})$ に対して，$\{y\in \mathcal{Y}\mid \lambda_{y}(A)\neq \lambda'_{y}(A)\}\in \Borel(\mathcal{Y})$，かつ $\nu(\{y\in \mathcal{Y}\mid \lambda_{y}(A)\neq \lambda'_{y}(A)\})=0$．
   % lean:end

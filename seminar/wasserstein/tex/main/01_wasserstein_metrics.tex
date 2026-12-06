@@ -314,7 +314,7 @@ $\int d^p\,\d\pi$ と略記する．また，弱収束の定義
   $I<\infty$．
   % lean:end
 
-  \textbf{1. コストを下限に近づける．}
+  \textbf{Step 1. コストを下限に近づける．}
   下限の定義より
   % lean:begin Wasserstein.optimal_coupling_exists/hk
   任意の $k\in \N$ に対して，ある $\pi\in \Couplings(\mu,\nu)$ が存在して，
@@ -339,7 +339,7 @@ $\int d^p\,\d\pi$ と略記する．また，弱収束の定義
   が成り立つ．
   % lean:end
 
-  \textbf{2. 収束する部分列を取る．}
+  \textbf{Step 2. 収束する部分列を取る．}
   一点からなる集合の列は定数列なので，Prokhorov の定理（定理~\ref{thm:meas-prokhorov}）より
   % lean:begin Wasserstein.optimal_coupling_exists/hsingle
   任意の $\rho\in \Prob(\mathcal{X})$ に対して，$\{\rho\}$ は tight である．
@@ -353,7 +353,7 @@ $\int d^p\,\d\pi$ と略記する．また，弱収束の定義
   $\pi_{\varphi(j)}\weakto \pi^*$．
   % lean:end
 
-  \textbf{3. 極限でも送り元と送り先の分布は変わらない．}
+  \textbf{Step 3. 極限でも送り元と送り先の分布は変わらない．}
   任意の有界連続関数に対し，それを第1成分に施した関数も有界連続である．
   周辺積分公式（補題~\ref{lem:meas-marginal-integral}）を $\pi^*$ と各 $\pi_{\varphi(j)}$ に用い，弱収束で極限をとれば，
   $\pi^*$ の第1周辺分布と $\mu$ は有界連続関数の積分が一致する．
@@ -370,7 +370,7 @@ $\int d^p\,\d\pi$ と略記する．また，弱収束の定義
   $\pi^*\in \Couplings(\mu,\nu)$．
   % lean:end
 
-  \textbf{4. 極限のコストが下限に一致する．}
+  \textbf{Step 4. 極限のコストが下限に一致する．}
   コストの下半連続性（補題~\ref{lem:wp-cost-lsc}）と部分列の収束より
   % lean:begin Wasserstein.optimal_coupling_exists/hle
   \[
@@ -552,10 +552,10 @@ $\int d^p\,\d\pi$ と略記する．また，弱収束の定義
 \begin{proof}
   $\mu,\nu,\xi\in\Pp{p}(\mathcal{X})$ を任意に取り，距離の公理（定義~\ref{def:meas-metric-space}）を順に確かめる．
 
-  \textbf{1. 非負性と有限性．}
+  \textbf{Step 1. 非負性と有限性．}
   $\Wass_p(\mu,\nu)$ は非負の数の下限なので非負であり，有限性は補題~\ref{lem:wp-finite}による．
 
-  \textbf{2. 一致の公理．}
+  \textbf{Step 2. 一致の公理．}
   まず $\mu$ と $\mu$ の距離を調べる．
   命題~\ref{prop:wp-diagonal-coupling}の coupling $\pi\in\Couplings(\mu,\mu)$ は対角集合の外に質量をもたない．
   % lean:begin Wasserstein.Wp_self_eq_zero/off_diag
@@ -600,7 +600,7 @@ $\int d^p\,\d\pi$ と略記する．また，弱収束の定義
   % lean:end
   $A$ は任意なので $\mu$ と $\nu$ は一致する．
 
-  \textbf{3. 対称性．}
+  \textbf{Step 3. 対称性．}
   成分を入れ替える写像を考える．
   % lean:begin Wasserstein.Wp_symm_le/S
   \[
@@ -629,7 +629,7 @@ $\int d^p\,\d\pi$ と略記する．また，弱収束の定義
   $\pi$ は任意なので，下限をとって $\Wass_p(\nu,\mu)$ は $\Wass_p(\mu,\nu)$ 以下である．
   $\mu$ と $\nu$ の役割を入れ替えれば逆向きの不等式も得られ，両者は等しい．
 
-  \textbf{4. 三角不等式．}
+  \textbf{Step 4. 三角不等式．}
   定理~\ref{thm:wp-optimal-coupling-existence}より，最適 coupling $\pi\in\Couplings(\mu,\nu)$，$\sigma\in\Couplings(\nu,\xi)$ をとる．
   接着補題（補題~\ref{lem:wp-gluing}）の確率測度を $\gamma$ とする．
   二つの成分を取り出す写像を
@@ -725,7 +725,7 @@ $\int d^p\,\d\pi$ と略記する．また，弱収束の定義
   が成り立つ．
   % lean:end
 
-  1--4 より，$\Wass_p$ は $\Pp{p}(\mathcal{X})$ 上の距離である．
+  Step 1--4 より，$\Wass_p$ は $\Pp{p}(\mathcal{X})$ 上の距離である．
 \end{proof}
 
 \begin{definition}{Wasserstein 空間（Villani Def 6.4）}{wp-wasserstein-space}

@@ -438,12 +438,14 @@ theorem disintegration_compact {K Y : Type*} [MetricSpace K] [CompactSpace K] [N
     filter_upwards [upper, lower] with y h1 h2
     exact abs_le.2 ⟨by linarith, h1⟩
   /- 3. 可算稠密集合と共通の零集合 -/
-  obtain ⟨-, D, hDc, hDd, hD1, hDlin⟩ := ck_separable (K := K)
+  have D_exists : ∃ D : Set C(K, ℝ), D.Countable ∧ Dense D ∧ (1 : C(K, ℝ)) ∈ D ∧
+      ∀ f ∈ D, ∀ g ∈ D, ∀ a b : ℚ, (a : ℝ) • f + (b : ℝ) • g ∈ D := (ck_separable (K := K)).2
+  obtain ⟨D, _hDc, _hDd, _hD1, _hDlin⟩ := D_exists
   let N : Set Y := (⋃ f ∈ D, ⋃ g ∈ D, ⋃ a : ℚ, ⋃ b : ℚ,
       {y | l ((a : ℝ) • f + (b : ℝ) • g) y ≠ a * l f y + b * l g y}) ∪
     {y | l 1 y ≠ 1} ∪ ⋃ f ∈ D, {y | ‖f‖ < |l f y|}
-  have N_measurable : MeasurableSet N := NSet_measurable l_measurable hDc
-  have N_null : ν N = 0 := NSet_null ν hDc l_linear l_one l_bound
+  have N_measurable : MeasurableSet N := NSet_measurable l_measurable _hDc
+  have N_null : ν N = 0 := NSet_null ν _hDc l_linear l_one l_bound
   /- 4. 線形汎関数 m_y の構成と C(K) 全体への拡張 -/
   have m_ext : ∀ y, y ∉ N → ∃ m : C(K, ℝ) →ₗ[ℝ] ℝ, (∀ f : C(K, ℝ), (∀ x, 0 ≤ f x) → 0 ≤ m f) ∧
       m 1 = 1 ∧ ∀ f ∈ D, m f = l f y := by
@@ -462,12 +464,12 @@ theorem disintegration_compact {K Y : Type*} [MetricSpace K] [CompactSpace K] [N
       intro f hf
       by_contra hne
       exact hy (Or.inr (mem_biUnion hf (not_le.1 hne)))
-    have hE : ExtHyp D (fun f => l f y) := ⟨hDd, hD1, hDlin, ha, hb, hc⟩
+    have hE : ExtHyp D (fun f => l f y) := ⟨_hDd, _hD1, _hDlin, ha, hb, hc⟩
     have lip : ∀ f ∈ D, ∀ g ∈ D, |l f y - l g y| ≤ ‖f - g‖ := fun f hf g hg => hE.lip hf hg
     -- 一様近似の極限による延長
     obtain ⟨m, m_lip, m_D⟩ : ∃ m : C(K, ℝ) →ₗ[ℝ] ℝ, (∀ f g : C(K, ℝ), |m f - m g| ≤ ‖f - g‖) ∧
         ∀ f ∈ D, m f = l f y := ⟨hE.extLin, hE.ext_lip, fun f hf => hE.ext_eq hf⟩
-    have m_one : m 1 = 1 := by rw [m_D 1 hD1, hb]
+    have m_one : m 1 = 1 := by rw [m_D 1 _hD1, hb]
     have m_bound : ∀ f : C(K, ℝ), |m f| ≤ ‖f‖ := fun f => by simpa using m_lip f 0
     have m_pos : ∀ f : C(K, ℝ), (∀ x, 0 ≤ f x) → 0 ≤ m f := by
       intro f hf
@@ -521,7 +523,7 @@ theorem disintegration_compact {K Y : Type*} [MetricSpace K] [CompactSpace K] [N
     obtain ⟨s, hsD, hs⟩ : ∃ s : ℕ → C(K, ℝ), (∀ k, s k ∈ D) ∧
         Tendsto (fun k => ‖s k - f‖) atTop (𝓝 0) := by
       have hex : ∀ k : ℕ, ∃ g ∈ D, dist f g < 1 / ((k : ℝ) + 1) :=
-        fun k => hDd.exists_dist_lt f Nat.one_div_pos_of_nat
+        fun k => _hDd.exists_dist_lt f Nat.one_div_pos_of_nat
       choose s hsD hsd using hex
       refine ⟨s, hsD, squeeze_zero (fun _ => norm_nonneg _) (fun k => ?_)
         tendsto_one_div_add_atTop_nhds_zero_nat⟩
