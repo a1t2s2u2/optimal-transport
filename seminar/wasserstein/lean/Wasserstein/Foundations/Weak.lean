@@ -144,11 +144,12 @@ theorem single_tight (μ : Measure X) [IsProbabilityMeasure μ] : IsTight {μ} :
   -- tex: 可算稠密集合 {x_1, x_2, …} を取る
   obtain ⟨xs, hxs⟩ := TopologicalSpace.exists_dense_seq X
   -- 以下 tex の n ≥ 1 を n + 1 (n ≥ 0) と書く。半径 r_n := 1/(n+1)，許容誤差
-  -- δ_n := ε 2^{-(n+1)} = ε/2/2^n とする
+  -- δ_n := ε/2^{n+1} とする
   let r : ℕ → ℝ := fun n => 1 / ((n : ℝ) + 1)
   have _hrpos : ∀ n, 0 < r n := fun n => Nat.one_div_pos_of_nat
-  let δ : ℕ → ℝ := fun n => ε / 2 / 2 ^ n
+  let δ : ℕ → ℝ := fun n => ε / 2 ^ (n + 1)
   have _hδpos : ∀ n, 0 < δ n := fun n => by positivity
+  have _hδeq : ∀ n, δ n = ε / 2 / 2 ^ n := fun n => by simp only [δ]; ring
   -- 有限個の開球の合併 B n m := ⋃_{j<m} B_{r_n}(x_j)
   let B : ℕ → ℕ → Set X := fun n m => ⋃ j ∈ Finset.range m, Metric.ball (xs j) (r n)
   have _hBmeas : ∀ n m, MeasurableSet (B n m) := fun n m =>
@@ -202,7 +203,8 @@ theorem single_tight (μ : Measure X) [IsProbabilityMeasure μ] : IsTight {μ} :
       _ ≤ ∑' n, μ (univ \ F n) := measure_iUnion_le _
       _ ≤ ∑' n, ENNReal.ofReal (δ n) := tsum_le_tsum hFn
       _ = ENNReal.ofReal ε := by
-          rw [← ENNReal.ofReal_tsum_of_nonneg (fun n => (_hδpos n).le) (summable_geometric_two' ε),
+          simp_rw [_hδeq]
+          rw [← ENNReal.ofReal_tsum_of_nonneg (fun n => by positivity) (summable_geometric_two' ε),
             tsum_geometric_two' ε]
   refine ⟨K, ?_, fun η hη => by rw [Set.mem_singleton_iff.1 hη]; exact hKmass⟩
   -- tex: K が compact であることを確かめる。tex の対角線論法（Cauchy 部分列を取り完備性で収束させる）を，

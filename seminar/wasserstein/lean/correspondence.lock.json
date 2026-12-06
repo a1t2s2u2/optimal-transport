@@ -150,7 +150,7 @@
   "lem:meas-single-tight": {
     "kind": "proof",
     "tex": "c321933b52d0a258",
-    "texProof": "3840f6563279c05c",
+    "texProof": "502f0dc56e43822b",
     "lean": "c3fee4e343bd4155"
   },
   "lem:rn-integral-formula": {
@@ -291,13 +291,13 @@
   "thm:meas-ck-separable": {
     "kind": "proof",
     "tex": "22b9b65d5a377356",
-    "texProof": "8efd20300eda52c9",
+    "texProof": "4597b280cacf3d17",
     "lean": "39f6f3cbb8a0f33e"
   },
   "thm:meas-disintegration": {
     "kind": "proof",
     "tex": "4a9e68eb6b3af8ea",
-    "texProof": "55e52d9d5f1f4b80",
+    "texProof": "e10ff01c3082fef2",
     "lean": "43765126ea7b837b"
   },
   "thm:meas-holder": {

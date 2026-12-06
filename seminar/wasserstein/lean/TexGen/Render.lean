@@ -697,8 +697,11 @@ partial def measureName (μ : Expr) : M String := do
     let t ← whnfR (← id.getType)
     unless t.isForall do return s!"{n}({← math y})"
     let cod ← whnfR t.bindingBody!
+    -- 自然数の列は添字（`m_n`）。ただし部分列の添字写像（文脈に `StrictMono φ` がある）は `φ(k)` と書く
+    let isSubseq := cod.isConstOf ``Nat && ((← id.getDecl).userName.eraseMacroScopes == `φ ||
+      (← getLCtx).any fun d => d.type.isAppOf ``StrictMono && d.type.appArg! == .fvar id)
     if (cod.isAppOf ``MeasureTheory.Measure || cod.isForall ||
-        ((← whnfR t.bindingDomain!).isConstOf ``Nat && !cod.isConstOf ``Nat) || cod.isAppOf ``Set) then
+        ((← whnfR t.bindingDomain!).isConstOf ``Nat && !isSubseq) || cod.isAppOf ``Set) then
       return s!"{n}_\{{← math y}}"
     if let (``Prod.mk, #[_, _, a, b]) := y.getAppFnArgs then
       if n == "(\\cdot,\\cdot)" then return s!"({← math a},{← math b})"
@@ -1178,7 +1181,9 @@ partial def prop (e : Expr) (top := false) : M String := do
     | _ => fail s!"Pairwise {← ppExpr r}"
   | (``MeasurableSet, #[α, inst, A]) => return s!"${← math A}\\in {← sigmaOf α inst}$"
   | _ =>
-    if let some f := nonnegFn? e then return s!"${← math f}\\geq 0$"
+    -- `∀ x, 0 ≤ f x` は `f ≥ 0`。束縛変数が二つ以上なら「任意の … に対して」と読む
+    if let some f := nonnegFn? e then
+      if !e.bindingBody!.isForall then return s!"${← math f}\\geq 0$"
     if let some p ← predM? e then return ← p.render
     if let (``Not, #[q]) := e.getAppFnArgs then
       if let some p ← predM? q then return ← p.render true

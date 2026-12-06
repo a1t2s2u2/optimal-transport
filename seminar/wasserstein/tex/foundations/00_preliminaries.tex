@@ -723,7 +723,7 @@ $\mathcal{X}$ 上の Borel 確率測度全体を $\Prob(\mathcal{X})$ と書く�
   % lean:end
   % lean:begin Wasserstein.single_tight/δ
   \[
-    \delta_{n}:=\varepsilon/2/2^{n}\qquad(n\in \N)
+    \delta_{n}:=\varepsilon/2^{n+1}\qquad(n\in \N)
   \]
   と定める．
   % lean:end
@@ -744,7 +744,7 @@ $\mathcal{X}$ 上の Borel 確率測度全体を $\Prob(\mathcal{X})$ と書く�
   このような $m$ を各 $n$ について一つ選び，閉球の有限合併を考える．
   % lean:begin Wasserstein.single_tight/F
   \[
-    F_{n}:=\bigcup_{j\in \{0,\dots,m(n)-1\}}\{y\in \mathcal{X}\mid d(y,x_{j})\leq r_{n}\}\qquad(n\in \N)
+    F_{n}:=\bigcup_{j\in \{0,\dots,m_{n}-1\}}\{y\in \mathcal{X}\mid d(y,x_{j})\leq r_{n}\}\qquad(n\in \N)
   \]
   と定める．
   % lean:end
@@ -1453,7 +1453,7 @@ $C(K)$ の列 $(f_n)$ と $f\in C(K)$ について，$\norm{f_n-f}_\infty\to0$ �
   任意の $n\in \N$，$c\in K$ に対して，$\psi_{n,c}$ は連続である．
   % lean:end
   % lean:begin Wasserstein.ck_separable/hψ0
-  $\psi\geq 0$．
+  任意の $n\in \N$，$c,x\in K$ に対して，$0\leq \psi_{n,c}(x)$．
   % lean:end
   % lean:begin Wasserstein.ck_separable/hψpos
   任意の $n\in \N$，$c,x\in K$ に対して，$\psi_{n,c}(x)>0\iff d(x,c)<1/(n+1)$．
