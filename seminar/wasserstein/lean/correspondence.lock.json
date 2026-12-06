@@ -37,7 +37,7 @@
   },
   "def:meas-metric-space": {
     "kind": "def",
-    "tex": "63f7d1542232f619",
+    "tex": "e9f2df263cd21352",
     "lean": "c6c39fc8be17ae8e"
   },
   "def:meas-open-ball": {
@@ -82,7 +82,7 @@
   },
   "def:rn-hilbert-space": {
     "kind": "def",
-    "tex": "5cd501d0fa0b7af6",
+    "tex": "59733f9f7945798b",
     "lean": "c3a84092888b0b91"
   },
   "def:wp-coupling": {
@@ -209,7 +209,7 @@
   },
   "prop:wp-metric": {
     "kind": "proof",
-    "tex": "51b949f158d72854",
+    "tex": "3f44dcd279884d2e",
     "texProof": "fb397b8e81867523",
     "lean": "b620063d7a589b2e"
   },
@@ -221,7 +221,7 @@
   },
   "rem:meas-compact-continuous": {
     "kind": "known",
-    "tex": "2ec205910fdce60d",
+    "tex": "9334a56a5ef3c006",
     "lean": "72521fa8ae4b5a77"
   },
   "rem:meas-compact-facts": {
@@ -291,13 +291,13 @@
   "thm:meas-ck-separable": {
     "kind": "proof",
     "tex": "22b9b65d5a377356",
-    "texProof": "4597b280cacf3d17",
+    "texProof": "339197cf758d8923",
     "lean": "39f6f3cbb8a0f33e"
   },
   "thm:meas-disintegration": {
     "kind": "proof",
     "tex": "4a9e68eb6b3af8ea",
-    "texProof": "e10ff01c3082fef2",
+    "texProof": "fd0f9636b60fd222",
     "lean": "43765126ea7b837b"
   },
   "thm:meas-holder": {
@@ -344,8 +344,8 @@
   },
   "thm:meas-riesz-representation": {
     "kind": "proof",
-    "tex": "0744cfb2779b42bc",
-    "texProof": "6f909ce9876bdedf",
+    "tex": "9ca030b1ce030a8e",
+    "texProof": "9447a0e01ee2310e",
     "lean": "0296f16724e1fea7"
   },
   "thm:meas-uniqueness": {

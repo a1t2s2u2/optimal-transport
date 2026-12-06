@@ -568,6 +568,8 @@ partial def math (e : Expr) : M String := do
     -- 集合の `≤`（`⊆` を簡約したもの）は包含
     if (← whnfR α).isAppOf ``Set then return s!"{← math a}\\subset {← math b}"
     if (← whnfR α).isAppOf ``MeasurableSpace then return s!"{← sigmaTex a}\\subset {← sigmaTex b}"
+    -- 単独の `0 ≤ b` は `b ≥ 0`（連鎖 `0 ≤ b ≤ 1` は chainRels が元の向きで組む）
+    if isZeroLit a then return s!"{← math b}\\geq 0"
     return s!"{← math a}\\leq {← math b}"
   | (``LT.lt, #[_, _, a, b]) =>
     if isZeroLit a then return s!"{← math b}>0"

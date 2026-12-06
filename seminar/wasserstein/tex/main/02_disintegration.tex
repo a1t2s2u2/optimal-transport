@@ -437,7 +437,7 @@ $C(K)$ と一様ノルムの記法は注意~\ref{rem:meas-compact-continuous}に
   % lean:begin Wasserstein.riesz_markov_kakutani
   $K$ を空でない compact 距離空間，$L\colon C(K)\to \R$ を線形写像とし，次をみたすとする．
   \begin{enumerate}
-    \item[(a)] 任意の $f\in C(K)$ に対して，$f\geq 0$ ならば，$0\leq L(f)$
+    \item[(a)] 任意の $f\in C(K)$ に対して，$f\geq 0$ ならば，$L(f)\geq 0$
     \item[(b)] $L(1)=1$
   \end{enumerate}
   このとき，ただ一つの $\mu\in\Prob(K)$ が存在して，任意の $f\in C(K)$ に対して，
@@ -488,7 +488,7 @@ $C(K)$ と一様ノルムの記法は注意~\ref{rem:meas-compact-continuous}に
   任意の $n\in \N$，$x,y\in K$ に対して，$\psi_{n,x}(y)=\max\{r_{n}-d(y,x),0\}$．
   % lean:end
   % lean:begin Wasserstein.riesz_markov_kakutani/hψ0
-  任意の $n\in \N$，$x,y\in K$ に対して，$0\leq \psi_{n,x}(y)$．
+  任意の $n\in \N$，$x,y\in K$ に対して，$\psi_{n,x}(y)\geq 0$．
   % lean:end
   開球による被覆から分母は各点で正である．
   % lean:begin Wasserstein.riesz_markov_kakutani/hS
@@ -498,7 +498,7 @@ $C(K)$ と一様ノルムの記法は注意~\ref{rem:meas-compact-continuous}に
   任意の $n\in \N$，$x,y\in K$ に対して，$\varphi_{n,x}(y)=\psi_{n,x}(y)/(\sum_{i\in t_{n}}\psi_{n,i}(y))$．
   % lean:end
   % lean:begin Wasserstein.riesz_markov_kakutani/hφ0
-  任意の $n\in \N$，$x,y\in K$ に対して，$0\leq \varphi_{n,x}(y)$．
+  任意の $n\in \N$，$x,y\in K$ に対して，$\varphi_{n,x}(y)\geq 0$．
   % lean:end
   % lean:begin Wasserstein.riesz_markov_kakutani/hφsum
   任意の $n\in \N$，$y\in K$ に対して，$\sum_{x\in t_{n}}\varphi_{n,x}(y)=1$．
@@ -868,7 +868,7 @@ $C(K)$，$\norm{f}_\infty$，$f^\pm$ の記法は注意~\ref{rem:meas-compact-co
   任意の $n\in \N$ に対して，$h_{n}$ は Borel 可測である．
   % lean:end
   % lean:begin Wasserstein.disintegration_exists/hh0
-  任意の $n\in \N$，$y\in \mathcal{Y}$ に対して，$0\leq h_{n}(y)$．
+  任意の $n\in \N$，$y\in \mathcal{Y}$ に対して，$h_{n}(y)\geq 0$．
   % lean:end
   % lean:begin Wasserstein.disintegration_exists/hhB
   任意の $n\in \N$，$B\in \Borel(\mathcal{Y})$ に対して，

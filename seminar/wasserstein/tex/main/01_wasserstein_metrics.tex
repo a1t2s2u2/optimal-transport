@@ -539,7 +539,7 @@ $\int d^p\,\d\pi$ と略記する．また，弱収束の定義
   % lean:begin Wasserstein.W_isMetric
   $\mathcal{X}$ を Polish 空間，$1\leq p$，$x_0\in \mathcal{X}$，$\mu,\nu,\xi\in \Pp{p}(\mathcal{X};x_0)$ とする．このとき，
   \begin{enumerate}
-    \item $0\leq \Wass_{p}(\mu,\nu)$，かつ$\Wass_{p}(\mu,\nu)<\infty$
+    \item $\Wass_{p}(\mu,\nu)\geq 0$，かつ $\Wass_{p}(\mu,\nu)<\infty$
     \item $\Wass_{p}(\mu,\nu)=0\iff \mu=\nu$
     \item $\Wass_{p}(\mu,\nu)=\Wass_{p}(\nu,\mu)$
     \item $\Wass_{p}(\mu,\xi)\leq \Wass_{p}(\mu,\nu)+\Wass_{p}(\nu,\xi)$
