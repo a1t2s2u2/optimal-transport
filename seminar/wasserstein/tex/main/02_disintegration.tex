@@ -823,6 +823,7 @@ $C(K)$，$\norm{f}_\infty$，$f^\pm$ の記法は注意~\ref{rem:meas-compact-co
   % lean:begin Wasserstein.disintegration_exists/hνs_apply
   任意の $n\in \N$，$B\in \Borel(\mathcal{Y})$ に対して，$\nu_{n}(B)=\pi(E_{n}\times B)$．
   % lean:end
+  $\nu_n$ が零測度でなければ $E_n$ は空でなく，それを含む $K_{n+1}$ も空でないので，補題~\ref{lem:dis-compact}の仮定がみたされる．
   $\pi$ の $E_n\times\mathcal{Y}$ への制限を $K_{n+1}\times\mathcal{Y}$ 上の有限測度とみて（注意~\ref{rem:meas-subspace-borel}），補題~\ref{lem:dis-compact}を適用し，得た確率測度を $\mathcal{X}$ 上に延長する．
   $E_n$ 自身は compact とは限らないので，測度を載せる空間には $K_{n+1}$ を使う．
   $\nu_n$ が零測度のときは Dirac 測度を用いれば両辺 $0$ で成り立つ．
