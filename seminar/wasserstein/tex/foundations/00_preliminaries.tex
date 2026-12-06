@@ -96,7 +96,7 @@ Villani \emph{Optimal Transport} (2009) 第1章を参照．
     \item[(a)] $\liminf_{k\to\infty}a_{k}=c$，かつ $\limsup_{k\to\infty}a_{k}=c$
     \item[(b)] $a_{k}\to c\ (k\to\infty)$
   \end{enumerate}
-    \item 任意の $k\in \N$ に対して，$a_{k}\leq b_{k}$ ならば，$\liminf_{k\to\infty}a_{k}\leq \liminf_{k\to\infty}b_{k}$
+    \item 任意の $k\in \N$ に対して $a_{k}\leq b_{k}$ が成り立つならば，$\liminf_{k\to\infty}a_{k}\leq \liminf_{k\to\infty}b_{k}$
   \end{enumerate}
   % lean:end
   3 を\textbf{$\liminf$ の単調性}という．
@@ -239,8 +239,8 @@ compact 距離空間の可分性は，各 $n\geq1$ で半径 $1/n$ の有限個�
 また，Cauchy 列は収束部分列をもち，三角不等式から全列も同じ極限に収束するので完備である．
 
 \begin{lemma}{集合への距離}{meas-distance-to-set}
-  % lean:begin Wasserstein.distToSet
-  $\mathcal{X}$ を距離空間，$x\in \mathcal{X}$，集合 $A\subset \mathcal{X}$ とする．
+  % lean:begin Wasserstein.distToSetOn
+  $\mathcal{X}$ を距離空間，$x\in \mathcal{X}$，$A$ を $\mathcal{X}$ の空でない部分集合とする．
   \[
     d(x,A):=\inf_{a\in A}d(x,a)
   \]
@@ -392,7 +392,7 @@ $\mathcal{X}$ 上の Borel 確率測度全体を $\Prob(\mathcal{X})$ と書く�
   \begin{enumerate}
     \item $x\mapsto \sup_{n\in \N}f_{n}(x)$ は可測
     \item $x\mapsto \inf_{n\in \N}f_{n}(x)$ は可測
-    \item 任意の $f\colon \Omega\to \R$ に対して，任意の $x\in \Omega$ に対して，$f_{n}(x)\to f(x)\ (n\to\infty)$ ならば，$f$ は可測
+    \item 任意の $f\colon \Omega\to \R$ に対して，任意の $x\in \Omega$ に対して $f_{n}(x)\to f(x)\ (n\to\infty)$ が成り立つならば，$f$ は可測
   \end{enumerate}
   % lean:end
 
@@ -618,8 +618,8 @@ $\mathcal{X}$ 上の Borel 確率測度全体を $\Prob(\mathcal{X})$ と書く�
 \end{definition}
 
 \begin{definition}{確率測度の弱収束と弱位相（Villani p.~43）}{meas-weak-convergence}
-  % lean:begin Wasserstein.WeakConv
-  $\mathcal{X}$ を距離空間，$(\eta_k)_{k\in\N}$ を $\mathcal{X}$ 上の測度の列，$\eta$ を $\mathcal{X}$ 上の測度とする．$\eta_k\weakto \eta$ であるとは，任意の $f\in C_b(\mathcal{X})$ に対して，
+  % lean:begin Wasserstein.WeakConvOn
+  $\mathcal{X}$ を距離空間，$\Prob(\mathcal{X})$ の列 $(\eta_k)_{k\in\N}$，$\eta\in \Prob(\mathcal{X})$ とする．$\eta_k\weakto \eta$ であるとは，任意の $f\in C_b(\mathcal{X})$ に対して，
   \[
     \int_{\mathcal{X}}f(x)\,\d \eta_{k}(x)\to \int_{\mathcal{X}}f(x)\,\d \eta(x)\ (k\to\infty)
   \]
@@ -1103,6 +1103,7 @@ $\mu$ が確率測度なら $(\mu\circ T^{-1})(\Omega')=\mu(\Omega)=1$ である
   % lean:begin Wasserstein.change_of_variables/h
   任意の $B\in \mathcal{A}'$ に対して，$(\mu\circ T^{-1})(B)=\mu(T^{-1}(B))$．
   % lean:end
+  以下，像測度 $\mu\circ T^{-1}$ を $\nu$ と書く．
   この性質だけを用いて，1 を $f$ の形について段階的に示す．
   $f$ が定数 $c\in[0,\infty]$ と $B\in\mathcal{A}'$ による $c\,\mathbf{1}_B$ のとき，
   % lean:begin Wasserstein.lintegral_comp_of_preimage/comp_indicator

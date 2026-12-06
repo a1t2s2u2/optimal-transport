@@ -459,10 +459,10 @@ $C(K)$ と一様ノルムの記法は注意~\ref{rem:meas-compact-continuous}に
 \begin{proof}[定理~\ref{thm:meas-riesz-representation}の証明]
   まず，正値性と，定数関数 $1$ での値が $1$ であることから，次の二つの評価が従う．
   % lean:begin Wasserstein.riesz_markov_kakutani/hmono
-  任意の $f,g\in C(K)$ に対して，任意の $x\in K$ に対して，$f(x)\leq g(x)$ ならば，$L(f)\leq L(g)$．
+  任意の $f,g\in C(K)$ に対して，任意の $x\in K$ に対して $f(x)\leq g(x)$ が成り立つならば，$L(f)\leq L(g)$．
   % lean:end
   % lean:begin Wasserstein.riesz_markov_kakutani/hbound
-  任意の $f\in C(K)$，$\varepsilon\in \R$ に対して，任意の $x\in K$ に対して，$\abs{f(x)}\leq \varepsilon$ ならば，$\abs{L(f)}\leq \varepsilon$．
+  任意の $f\in C(K)$，$\varepsilon\in \R$ に対して，任意の $x\in K$ に対して $\abs{f(x)}\leq \varepsilon$ が成り立つならば，$\abs{L(f)}\leq \varepsilon$．
   % lean:end
 
   \textbf{1. 近似する確率測度を作る．}

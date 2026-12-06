@@ -32,7 +32,7 @@
   },
   "def:meas-limsup": {
     "kind": "def",
-    "tex": "b8784ecedc486567",
+    "tex": "93d6771c294cb05d",
     "lean": "d2f861688e6fc852"
   },
   "def:meas-metric-space": {
@@ -77,8 +77,8 @@
   },
   "def:meas-weak-convergence": {
     "kind": "def",
-    "tex": "686c7417a8654f55",
-    "lean": "5e6860c55e731fd2"
+    "tex": "972849dcc5b0e598",
+    "lean": "ac89f45d474a956e"
   },
   "def:rn-hilbert-space": {
     "kind": "def",
@@ -97,8 +97,8 @@
   },
   "def:wp-wasserstein": {
     "kind": "def",
-    "tex": "f89c0cc0f50ff6c2",
-    "lean": "93109796c13a44dc"
+    "tex": "60a1350ae975a7de",
+    "lean": "42aaaac2e48c3bc9"
   },
   "def:wp-wasserstein-space": {
     "kind": "def",
@@ -114,7 +114,7 @@
   "lem:meas-change-of-variables": {
     "kind": "proof",
     "tex": "815c2981e062d7b9",
-    "texProof": "04e86de053c63d5c",
+    "texProof": "c52c70509afd2fb3",
     "lean": "e422c939c9d997a2"
   },
   "lem:meas-closed-approx": {
@@ -137,9 +137,9 @@
   },
   "lem:meas-distance-to-set": {
     "kind": "proof",
-    "tex": "877cc2ef3e173ebe",
+    "tex": "1a7163ceaa757995",
     "texProof": "4d3281088ba46dec",
-    "lean": "41d25177d11a57c6"
+    "lean": "2e6e605e22829cc1"
   },
   "lem:meas-marginal-integral": {
     "kind": "proof",
@@ -237,7 +237,7 @@
   },
   "rem:meas-measurable-ops": {
     "kind": "known",
-    "tex": "6ac9a3a7947e2598",
+    "tex": "f50ccd71aff240a2",
     "lean": "14e027a481021099"
   },
   "rem:meas-real-facts": {
@@ -345,7 +345,7 @@
   "thm:meas-riesz-representation": {
     "kind": "proof",
     "tex": "9ca030b1ce030a8e",
-    "texProof": "9447a0e01ee2310e",
+    "texProof": "628f6259f195ca12",
     "lean": "0296f16724e1fea7"
   },
   "thm:meas-uniqueness": {

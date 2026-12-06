@@ -84,8 +84,8 @@ Borel $\sigma$-代数 $\Borel(\mathcal{X})$ 上の確率測度全体を
 \end{definition}
 
 \begin{definition}{Wasserstein 距離（Villani Def 6.1）}{wp-wasserstein}
-  % lean:begin Wasserstein.Wp
-  $\mathcal{X}$ を距離空間，$p\in \R$，$\mu,\nu$ を $\mathcal{X}$ 上の測度とする．
+  % lean:begin Wasserstein.WpOn
+  $\mathcal{X}$ を距離空間，$1\leq p$，$x_0\in \mathcal{X}$，$\mu,\nu\in \Pp{p}(\mathcal{X};x_0)$ とする．
   \[
     \Wass_{p}(\mu,\nu):=\inf_{\pi\in \Couplings(\mu,\nu)}\biggl(\int_{\mathcal{X}\times \mathcal{X}}d(x,y)^{p}\,\d \pi(x,y)\biggr)^{1/p}
   \]

@@ -41,7 +41,7 @@
       {
         "name": "Wasserstein.Cb",
         "file": "seminar/wasserstein/lean/Wasserstein/Defs.lean",
-        "line": 53,
+        "line": 61,
         "source": "def Cb (X : Type*) [MetricSpace X] : Set (X → ℝ) :=\n  {f | Continuous f ∧ ∃ M : ℝ, ∀ x, |f x| ≤ M}",
         "type": "(X : Type u_2) → [MetricSpace X] → Set (X → ℝ)"
       }
@@ -348,7 +348,7 @@
       {
         "name": "Wasserstein.IsTight",
         "file": "seminar/wasserstein/lean/Wasserstein/Defs.lean",
-        "line": 67,
+        "line": 85,
         "source": "def IsTight [BorelSpace X] (ℱ : Set (Measure X)) : Prop :=\n  ∀ ε : ℝ, 0 < ε → ∃ K : Set X, IsCompact K ∧ ∀ η ∈ ℱ, η (univ \\ K) ≤ ENNReal.ofReal ε",
         "type": "{X : Type u_1} → [inst : MetricSpace X] → [inst_1 : MeasurableSpace X] → [BorelSpace X] → Set (Measure X) → Prop"
       }
@@ -359,9 +359,23 @@
     "note": "列の弱収束のみ形式化する。弱位相は本文の証明で使わない",
     "decls": [
       {
+        "name": "Wasserstein.WeakConvOn",
+        "file": "seminar/wasserstein/lean/Wasserstein/Defs.lean",
+        "line": 75,
+        "source": "def WeakConvOn [BorelSpace X] (ηs : ℕ → Measure X) [∀ k, IsProbabilityMeasure (ηs k)]\n    (η : Measure X) [IsProbabilityMeasure η] : Prop :=\n  ∀ f ∈ Cb X, Tendsto (fun k => ∫ x, f x ∂(ηs k)) atTop (𝓝 (∫ x, f x ∂η))",
+        "type": "{X : Type u_1} →\n  [inst : MetricSpace X] →\n    [inst_1 : MeasurableSpace X] →\n      [BorelSpace X] →\n        (ηs : ℕ → Measure X) →\n          [∀ (k : ℕ), IsProbabilityMeasure (ηs k)] → (η : Measure X) → [IsProbabilityMeasure η] → Prop"
+      },
+      {
+        "name": "Wasserstein.WeakConvOn_iff",
+        "file": "seminar/wasserstein/lean/Wasserstein/Defs.lean",
+        "line": 81,
+        "source": "theorem WeakConvOn_iff [BorelSpace X] (ηs : ℕ → Measure X) [∀ k, IsProbabilityMeasure (ηs k)]\n    (η : Measure X) [IsProbabilityMeasure η] : WeakConvOn ηs η ↔ WeakConv ηs η := Iff.rfl",
+        "type": "∀ {X : Type u_1} [inst : MetricSpace X] [inst_1 : MeasurableSpace X] [inst_2 : BorelSpace X] (ηs : ℕ → Measure X)\n  [inst_3 : ∀ (k : ℕ), IsProbabilityMeasure (ηs k)] (η : Measure X) [inst_4 : IsProbabilityMeasure η],\n  WeakConvOn ηs η ↔ WeakConv ηs η"
+      },
+      {
         "name": "Wasserstein.WeakConv",
         "file": "seminar/wasserstein/lean/Wasserstein/Defs.lean",
-        "line": 63,
+        "line": 71,
         "source": "def WeakConv [BorelSpace X] (ηs : ℕ → Measure X) (η : Measure X) : Prop :=\n  ∀ f ∈ Cb X, Tendsto (fun k => ∫ x, f x ∂(ηs k)) atTop (𝓝 (∫ x, f x ∂η))",
         "type": "{X : Type u_1} →\n  [inst : MetricSpace X] → [inst_1 : MeasurableSpace X] → [BorelSpace X] → (ℕ → Measure X) → Measure X → Prop"
       }
@@ -406,7 +420,7 @@
       {
         "name": "Wasserstein.Couplings",
         "file": "seminar/wasserstein/lean/Wasserstein/Defs.lean",
-        "line": 88,
+        "line": 106,
         "source": "def Couplings {X Y : Type*} [MetricSpace X] [MeasurableSpace X] [BorelSpace X]\n    [MetricSpace Y] [MeasurableSpace Y] [BorelSpace Y] (μ : Measure X) (ν : Measure Y) : Set (Measure (X × Y)) :=\n  {π | IsProbabilityMeasure π ∧\n    (∀ A : Set X, MeasurableSet A → π (A ×ˢ univ) = μ A) ∧\n    (∀ B : Set Y, MeasurableSet B → π (univ ×ˢ B) = ν B)}",
         "type": "{X : Type u_1} →\n  {Y : Type u_2} →\n    [inst : MetricSpace X] →\n      [inst_1 : MeasurableSpace X] →\n        [BorelSpace X] →\n          [inst : MetricSpace Y] →\n            [inst_2 : MeasurableSpace Y] → [BorelSpace Y] → Measure X → Measure Y → Set (Measure (X × Y))"
       }
@@ -418,14 +432,14 @@
       {
         "name": "Wasserstein.Pp",
         "file": "seminar/wasserstein/lean/Wasserstein/Defs.lean",
-        "line": 84,
+        "line": 102,
         "source": "def Pp {X : Type*} [MetricSpace X] [MeasurableSpace X] [BorelSpace X] (p : ℝ) (x₀ : X) : Set (Measure X) :=\n  {μ | IsProbabilityMeasure μ ∧ moment p x₀ μ < ∞}",
         "type": "{X : Type u_1} → [inst : MetricSpace X] → [inst_1 : MeasurableSpace X] → [BorelSpace X] → ℝ → X → Set (Measure X)"
       },
       {
         "name": "Wasserstein.moment",
         "file": "seminar/wasserstein/lean/Wasserstein/Defs.lean",
-        "line": 79,
+        "line": 97,
         "source": "noncomputable def moment {X : Type*} [MetricSpace X] [MeasurableSpace X] [BorelSpace X]\n    (p : ℝ) (x₀ : X) (μ : Measure X) : ℝ≥0∞ :=\n  ∫⁻ x, ENNReal.ofReal (dist x x₀ ^ p) ∂μ",
         "type": "{X : Type u_1} → [inst : MetricSpace X] → [inst_1 : MeasurableSpace X] → [BorelSpace X] → ℝ → X → Measure X → ℝ≥0∞"
       }
@@ -435,23 +449,37 @@
     "kind": "def",
     "decls": [
       {
+        "name": "Wasserstein.WpOn",
+        "file": "seminar/wasserstein/lean/Wasserstein/Defs.lean",
+        "line": 128,
+        "source": "noncomputable def WpOn {X : Type*} [MetricSpace X] [MeasurableSpace X] [BorelSpace X]\n    (p : ℝ) (hp : 1 ≤ p) (x₀ : X) (μ ν : Measure X) (hμ : μ ∈ Pp p x₀) (hν : ν ∈ Pp p x₀) : ℝ≥0∞ :=\n  ⨅ π ∈ Couplings μ ν, cost p π ^ (1 / p)",
+        "type": "{X : Type u_1} →\n  [inst : MetricSpace X] →\n    [inst_1 : MeasurableSpace X] →\n      [inst_2 : BorelSpace X] → (p : ℝ) → 1 ≤ p → (x₀ : X) → (μ ν : Measure X) → μ ∈ Pp p x₀ → ν ∈ Pp p x₀ → ℝ≥0∞"
+      },
+      {
+        "name": "Wasserstein.WpOn_eq",
+        "file": "seminar/wasserstein/lean/Wasserstein/Defs.lean",
+        "line": 134,
+        "source": "theorem WpOn_eq {X : Type*} [MetricSpace X] [MeasurableSpace X] [BorelSpace X]\n    (p : ℝ) (hp : 1 ≤ p) (x₀ : X) (μ ν : Measure X) (hμ : μ ∈ Pp p x₀) (hν : ν ∈ Pp p x₀) :\n    WpOn p hp x₀ μ ν hμ hν = Wp p μ ν := rfl",
+        "type": "∀ {X : Type u_1} [inst : MetricSpace X] [inst_1 : MeasurableSpace X] [inst_2 : BorelSpace X] (p : ℝ) (hp : 1 ≤ p)\n  (x₀ : X) (μ ν : Measure X) (hμ : μ ∈ Pp p x₀) (hν : ν ∈ Pp p x₀), WpOn p hp x₀ μ ν hμ hν = Wp p μ ν"
+      },
+      {
         "name": "Wasserstein.Wp",
         "file": "seminar/wasserstein/lean/Wasserstein/Defs.lean",
-        "line": 100,
+        "line": 118,
         "source": "noncomputable def Wp {X : Type*} [MetricSpace X] [MeasurableSpace X] [BorelSpace X]\n    (p : ℝ) (μ ν : Measure X) : ℝ≥0∞ :=\n  ⨅ π ∈ Couplings μ ν, cost p π ^ (1 / p)",
         "type": "{X : Type u_1} →\n  [inst : MetricSpace X] → [inst_1 : MeasurableSpace X] → [BorelSpace X] → ℝ → Measure X → Measure X → ℝ≥0∞"
       },
       {
         "name": "Wasserstein.W",
         "file": "seminar/wasserstein/lean/Wasserstein/Defs.lean",
-        "line": 106,
+        "line": 124,
         "source": "noncomputable def W {X : Type*} [MetricSpace X] [MeasurableSpace X] [BorelSpace X]\n    (p : ℝ) (μ ν : Measure X) : ℝ := (Wp p μ ν).toReal",
         "type": "{X : Type u_1} → [inst : MetricSpace X] → [inst_1 : MeasurableSpace X] → [BorelSpace X] → ℝ → Measure X → Measure X → ℝ"
       },
       {
         "name": "Wasserstein.cost",
         "file": "seminar/wasserstein/lean/Wasserstein/Defs.lean",
-        "line": 95,
+        "line": 113,
         "source": "noncomputable def cost {X : Type*} [MetricSpace X] [MeasurableSpace X] [BorelSpace X]\n    (p : ℝ) (π : Measure (X × X)) : ℝ≥0∞ :=\n  ∫⁻ z, ENNReal.ofReal (dist z.1 z.2 ^ p) ∂π",
         "type": "{X : Type u_1} → [inst : MetricSpace X] → [inst_1 : MeasurableSpace X] → [BorelSpace X] → ℝ → Measure (X × X) → ℝ≥0∞"
       }
@@ -539,6 +567,20 @@
   "lem:meas-distance-to-set": {
     "kind": "proof",
     "decls": [
+      {
+        "name": "Wasserstein.distToSetOn",
+        "file": "seminar/wasserstein/lean/Wasserstein/Defs.lean",
+        "line": 53,
+        "source": "noncomputable def distToSetOn (x : X) (A : Set X) (_hA : A.Nonempty) : ℝ := ⨅ a : A, dist x a",
+        "type": "{X : Type u_1} → [MetricSpace X] → X → (A : Set X) → A.Nonempty → ℝ"
+      },
+      {
+        "name": "Wasserstein.distToSetOn_eq",
+        "file": "seminar/wasserstein/lean/Wasserstein/Defs.lean",
+        "line": 57,
+        "source": "theorem distToSetOn_eq (x : X) (A : Set X) (hA : A.Nonempty) :\n    distToSetOn x A hA = distToSet x A := rfl",
+        "type": "∀ {X : Type u_1} [inst : MetricSpace X] (x : X) (A : Set X) (hA : A.Nonempty), distToSetOn x A hA = distToSet x A"
+      },
       {
         "name": "Wasserstein.distToSet",
         "file": "seminar/wasserstein/lean/Wasserstein/Defs.lean",

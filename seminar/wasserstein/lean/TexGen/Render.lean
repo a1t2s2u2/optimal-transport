@@ -512,6 +512,7 @@ partial def math (e : Expr) : M String := do
     if (← whnfR (← inferType last)).isAppOf ``Set then return s!"\\mathbf\{1}_\{{← math last}}"
     return s!"\\mathbf\{1}_\{{← math args[args.size - 2]!}}({← math last})"
   | (`Wasserstein.distToSet, #[_, _, x, A]) => return s!"d({← math x},{← math A})"
+  | (`Wasserstein.distToSetOn, #[_, _, x, A, _]) => return s!"d({← math x},{← math A})"
   | (``MeasureTheory.Measure.dirac, #[_, _, x]) => return s!"\\delta_\{{← math x}}"
   -- 逆像・像。包含写像 `Subtype.val` は `i` と書き，その宣言を記録する
   | (``Set.preimage, #[_, _, f, B]) => return s!"{← fnName f}^\{-1}({← math B})"
@@ -606,6 +607,9 @@ partial def math (e : Expr) : M String := do
     return s!"({← math a},{← math args.back!}){sub}"
   | (`Wasserstein.AbsCont, #[_, _, ν, μ]) => return s!"{← math ν}\\ll {← math μ}"
   | (`Wasserstein.Cb, #[α, _]) => return s!"C_b({← space α})"
+  | (`Wasserstein.WeakConvOn, #[a, b, c, d, η, _, η', _]) =>
+    -- 確率測度であることは引数（インスタンス）で表す
+    math (mkAppN (.const `Wasserstein.WeakConv e.getAppFn.constLevels!) #[a, b, c, d, η, η'])
   | (`Wasserstein.WeakConv, #[_, _, _, _, η, η']) =>
     -- 部分列 `fun j => η (φ j)` は `η_{φ(j)}`，列の変数は `η_k`
     match η with
@@ -625,6 +629,7 @@ partial def math (e : Expr) : M String := do
   | (`Wasserstein.moment, #[α, _, _, _, p, x₀, μ]) =>
     return s!"\\int_\{{← space α}}d(x,{← math x₀})^\{{← math p}}\\,\\d {← measureName μ}(x)"
   | (`Wasserstein.Wp, #[_, _, _, _, p, μ, ν]) => return s!"\\Wass_\{{← math p}}({← math μ},{← math ν})"
+  | (`Wasserstein.WpOn, #[_, _, _, _, p, _, _, μ, ν, _, _]) => return s!"\\Wass_\{{← math p}}({← math μ},{← math ν})"
   | (`Wasserstein.W, #[_, _, _, _, p, μ, ν]) => return s!"\\Wass_\{{← math p}}({← math μ},{← math ν})"
   | (`Wasserstein.cost, #[α, _, _, _, p, π]) =>
     return s!"\\int_\{{← space α}\\times {← space α}}d(x,y)^\{{← math p}}\\,\\d {← measureName π}(x,y)"
@@ -1430,7 +1435,16 @@ partial def forallChain (e : Expr) : M String :=
             let items ← (prem.extract 0 k).mapM (prop ·)
             return s!"{head}${← math a}$ と ${← math b}$ がともに次をみたすとする．\n{enumerate items}\nこのとき，{concl}"
     if prem.size == 1 then
-      let h := toGa (← prop prem[0]!)
+      let h ← prop prem[0]!
+      -- 全称の仮定 `(∀ x, P x) → Q` は「任意の x に対して P(x) が成り立つならば」とし，
+      -- 量化子の範囲が「ならば」の後ろまで及ぶ読み（∀ x, P x → Q）にしない
+      if prem[0]!.isForall && h.startsWith "任意の" then
+        if let d :: rest@(_ :: _) := h.splitOn "に対して，" then
+          let b := "に対して，".intercalate rest
+          if !b.contains '\n' then
+            let b := if b.endsWith "が成り立つ" then b else s!"{b}{if endsAscii b then " " else ""}が成り立つ"
+            return s!"{head}{d}に対して {b}ならば，{concl}"
+      let h := toGa h
       return s!"{head}{h}{if endsAscii h then " " else ""}ならば，{concl}"
     return s!"{head}次がすべて成り立つとする．\n{enumerate (← prem.mapM (prop ·))}\nこのとき，{concl}"
 

@@ -54,7 +54,7 @@ export default {
     "def:wp-p-space": { lean: ["Wasserstein.Pp", "Wasserstein.moment"], kind: "def" },
     "lem:wp-p-indep": { lean: ["Wasserstein.moment_finite_iff"], kind: "proof" },
     "def:wp-coupling": { lean: ["Wasserstein.Couplings"], kind: "def" },
-    "def:wp-wasserstein": { lean: ["Wasserstein.Wp", "Wasserstein.W", "Wasserstein.cost"], kind: "def" },
+    "def:wp-wasserstein": { lean: ["Wasserstein.WpOn", "Wasserstein.WpOn_eq", "Wasserstein.Wp", "Wasserstein.W", "Wasserstein.cost"], kind: "def" },
     "rem:wp-welldef": { lean: ["Wasserstein.dist_spec"], kind: "proof" },
     "lem:wp-finite": { lean: ["Wasserstein.Wp_lt_top"], kind: "proof" },
     "lem:wp-cost-lsc": { lean: ["Wasserstein.cost_lsc"], kind: "proof" },
@@ -100,7 +100,7 @@ export default {
       lean: ["Wasserstein.compact_closed", "Wasserstein.compact_closed_subset", "Wasserstein.compact_union", "Wasserstein.compact_prod", "Wasserstein.compact_extreme", "Wasserstein.compact_uniform", "Wasserstein.compact_iff_seq", "Wasserstein.compact_polish"],
       kind: "known",
     },
-    "lem:meas-distance-to-set": { lean: ["Wasserstein.distToSet", "Wasserstein.distToSet_spec"], kind: "proof" },
+    "lem:meas-distance-to-set": { lean: ["Wasserstein.distToSetOn", "Wasserstein.distToSetOn_eq", "Wasserstein.distToSet", "Wasserstein.distToSet_spec"], kind: "proof" },
     "lem:meas-closed-approx": { lean: ["Wasserstein.closed_approx"], kind: "proof" },
     "rem:meas-dirac": { lean: ["Wasserstein.dirac_spec"], kind: "proof" },
     "rem:meas-measurable-ops": {
@@ -121,7 +121,7 @@ export default {
     "thm:meas-bounded-convergence": { lean: ["Wasserstein.bounded_convergence"], kind: "proof" },
     "def:meas-cb": { lean: ["Wasserstein.Cb"], kind: "def" },
     "def:meas-weak-convergence": {
-      lean: ["Wasserstein.WeakConv"], kind: "def",
+      lean: ["Wasserstein.WeakConvOn", "Wasserstein.WeakConvOn_iff", "Wasserstein.WeakConv"], kind: "def",
       note: "列の弱収束のみ形式化する。弱位相は本文の証明で使わない",
     },
     "thm:meas-cb-determines": { lean: ["Wasserstein.eq_of_integral_Cb"], kind: "proof" },

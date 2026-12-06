@@ -50,6 +50,14 @@ variable {X : Type*} [MetricSpace X]
 /-- **[tex: lem:meas-distance-to-set]** 集合への距離 `d(x,A) := inf_{a∈A} d(x,a)`。 -/
 noncomputable def distToSet (x : X) (A : Set X) : ℝ := ⨅ a : A, dist x a
 
+/-- **[tex: lem:meas-distance-to-set]** tex の定義どおり `A` を空でない集合に限った `d(x,A)`。
+値は `distToSet x A` と同じ（`distToSetOn_eq`）。`A = ∅` では実数値の下限が `0` になり tex と合わないので除く。 -/
+noncomputable def distToSetOn (x : X) (A : Set X) (_hA : A.Nonempty) : ℝ := ⨅ a : A, dist x a
+
+/-- **[tex: lem:meas-distance-to-set]** tex の定義域に限った定義は，形式化で使う定義と一致する。 -/
+theorem distToSetOn_eq (x : X) (A : Set X) (hA : A.Nonempty) :
+    distToSetOn x A hA = distToSet x A := rfl
+
 /-- **[tex: def:meas-cb]** 有界連続関数の空間 `C_b(𝒳)`。 -/
 def Cb (X : Type*) [MetricSpace X] : Set (X → ℝ) :=
   {f | Continuous f ∧ ∃ M : ℝ, ∀ x, |f x| ≤ M}
@@ -63,6 +71,16 @@ def Prob (X : Type*) [MeasurableSpace X] : Set (Measure X) :=
 /-- **[tex: def:meas-weak-convergence]** 確率測度列の弱収束 `η_n ⇀ η`。 -/
 def WeakConv [BorelSpace X] (ηs : ℕ → Measure X) (η : Measure X) : Prop :=
   ∀ f ∈ Cb X, Tendsto (fun k => ∫ x, f x ∂(ηs k)) atTop (𝓝 (∫ x, f x ∂η))
+
+/-- **[tex: def:meas-weak-convergence]** tex の定義どおり確率測度に限った弱収束。
+値は `WeakConv ηs η` と同じ（`WeakConvOn_iff`）。一般の測度では有界連続関数が可積分とは限らない。 -/
+def WeakConvOn [BorelSpace X] (ηs : ℕ → Measure X) [∀ k, IsProbabilityMeasure (ηs k)]
+    (η : Measure X) [IsProbabilityMeasure η] : Prop :=
+  ∀ f ∈ Cb X, Tendsto (fun k => ∫ x, f x ∂(ηs k)) atTop (𝓝 (∫ x, f x ∂η))
+
+/-- **[tex: def:meas-weak-convergence]** tex の定義域に限った定義は，形式化で使う定義と一致する。 -/
+theorem WeakConvOn_iff [BorelSpace X] (ηs : ℕ → Measure X) [∀ k, IsProbabilityMeasure (ηs k)]
+    (η : Measure X) [IsProbabilityMeasure η] : WeakConvOn ηs η ↔ WeakConv ηs η := Iff.rfl
 
 /-- **[tex: def:meas-tight]** tight な確率測度族。 -/
 def IsTight [BorelSpace X] (ℱ : Set (Measure X)) : Prop :=
@@ -106,6 +124,17 @@ noncomputable def Wp {X : Type*} [MetricSpace X] [MeasurableSpace X] [BorelSpace
 /-- **[tex: def:wp-wasserstein]** Wasserstein 距離 `W_p(μ,ν)`（実数値）。 -/
 noncomputable def W {X : Type*} [MetricSpace X] [MeasurableSpace X] [BorelSpace X]
     (p : ℝ) (μ ν : Measure X) : ℝ := (Wp p μ ν).toReal
+
+/-- **[tex: def:wp-wasserstein]** tex の定義どおり `1 ≤ p` と `μ,ν ∈ 𝒫_p(𝒳)` に限った `W_p(μ,ν)`。
+値は `Wp p μ ν` と同じ（`WpOn_eq`）。 -/
+noncomputable def WpOn {X : Type*} [MetricSpace X] [MeasurableSpace X] [BorelSpace X]
+    (p : ℝ) (hp : 1 ≤ p) (x₀ : X) (μ ν : Measure X) (hμ : μ ∈ Pp p x₀) (hν : ν ∈ Pp p x₀) : ℝ≥0∞ :=
+  ⨅ π ∈ Couplings μ ν, cost p π ^ (1 / p)
+
+/-- **[tex: def:wp-wasserstein]** tex の定義域に限った定義は，形式化で使う定義と一致する。 -/
+theorem WpOn_eq {X : Type*} [MetricSpace X] [MeasurableSpace X] [BorelSpace X]
+    (p : ℝ) (hp : 1 ≤ p) (x₀ : X) (μ ν : Measure X) (hμ : μ ∈ Pp p x₀) (hν : ν ∈ Pp p x₀) :
+    WpOn p hp x₀ μ ν hμ hν = Wp p μ ν := rfl
 
 end Wasserstein
 

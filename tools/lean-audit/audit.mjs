@@ -18,7 +18,7 @@
 //
 // 1 件でも違反があれば終了コード 1。
 
-import { readFileSync, readdirSync, writeFileSync, statSync, existsSync } from "node:fs";
+import { readFileSync, readdirSync, writeFileSync, statSync, existsSync, unlinkSync } from "node:fs";
 import { join, resolve, relative } from "node:path";
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
@@ -31,6 +31,9 @@ const acceptAll = argv.includes("--accept-all");
 const acceptIdx = argv.indexOf("--accept");
 const accept = new Set(acceptIdx >= 0 ? (argv[acceptIdx + 1] ?? "").split(",").filter(Boolean) : []);
 const leanDir = join(seminar, "lean");
+// 検査に落ちた状態の主張を「Lean で検証済み」としてサイトに出さないよう，失敗時は書き出しを消す
+const statementsPath = join(leanDir, "statements.json");
+const failClosed = () => { if (existsSync(statementsPath)) unlinkSync(statementsPath); process.exit(1); };
 const blueprint = (await import(pathToFileURL(join(leanDir, "blueprint.mjs")).href)).default;
 
 const errors = [];
@@ -125,7 +128,7 @@ try {
 } catch (e) {
   console.error((e.stdout ?? "") + (e.stderr ?? ""));
   console.error("lake build が失敗した");
-  process.exit(1);
+  failClosed();
 }
 
 // ---- 4, 5. 公理と禁止パターン ----
@@ -142,7 +145,7 @@ try {
   out = run(["env", "lean", auditFile]);
 } catch (e) {
   console.error((e.stdout ?? "") + (e.stderr ?? ""));
-  process.exit(1);
+  failClosed();
 }
 const results = new Map();
 for (const line of out.split("\n")) if (line.startsWith("{")) { const r = JSON.parse(line); results.set(r.name, r); }
@@ -230,7 +233,7 @@ for (const label of [...texLabels.keys()].sort()) {
     }),
   };
 }
-writeFileSync(join(leanDir, "statements.json"), JSON.stringify(statements, null, 2) + "\n");
+// 書き出しはすべての検査（texgen を含む）に通ってから行う（下の「報告」）
 
 // ---- 7. Lean から生成した tex の主張（% lean:begin … % lean:end）と日本語の層 ----
 const generated = texgen(seminar);
@@ -240,5 +243,9 @@ for (const e of generated.errors) err(e);
 console.log(`tex のブロック ${texLabels.size} 件：proof ${kinds.proof.length}，known ${kinds.known.length}，def ${kinds.def.length}，none ${kinds.none.length}`);
 console.log(`未証明 ${unproved.length} 件，Lean から生成した主張 ${generated.count} 件`);
 for (const e of errors) console.log(e);
-if (errors.length) { console.log(`違反 ${errors.length} 件`); process.exit(1); }
+if (errors.length) {
+  console.log(`違反 ${errors.length} 件（statements.json を削除した。検査に通ると書き出す）`);
+  failClosed();
+}
+writeFileSync(statementsPath, JSON.stringify(statements, null, 2) + "\n");
 console.log("すべての検査に通った");
