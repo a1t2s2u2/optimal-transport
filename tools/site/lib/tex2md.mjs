@@ -406,7 +406,9 @@ class Converter {
 
       if (kind === "standalone_proof") {
         const proofTitle = node[2] ? this.applyInline(node[2]) : "証明";
-        output.push(`:::details-embedded ${proofTitle}`);
+        // 参照先のラベルの接頭辞（thm: など）でブロックの色を決める
+        const refPrefix = node[2]?.match(/\\ref\{(\w+):/)?.[1] ?? "none";
+        output.push(`:::standalone-proof ${refPrefix} ${proofTitle}`);
         const proofText = this.renderNodes(node[1]).join("\n").trim();
         if (proofText) output.push(proofText);
         output.push(":::");

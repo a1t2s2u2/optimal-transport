@@ -455,6 +455,12 @@ select {
   border-top: 1px solid var(--line);
 }
 
+/* 主張から離れた位置の証明：ブロックの中に証明だけを置く */
+.block--proof-only .proof {
+  margin-top: -8px;
+  border-top: none;
+}
+
 .proof summary {
   padding: 12px 0 8px;
   color: var(--muted);

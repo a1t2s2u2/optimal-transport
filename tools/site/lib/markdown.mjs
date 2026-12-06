@@ -203,6 +203,18 @@ export class MarkdownRenderer {
         stack.push("</details>");
         return;
       }
+      if (spec.startsWith("standalone-proof ")) {
+        // 主張から離れた位置の証明（\begin{proof}[定理~\ref{…}の証明]）も，参照先の種別の色のブロックに入れる
+        const rest = spec.slice("standalone-proof ".length);
+        const sp = rest.indexOf(" ");
+        const prefix = rest.slice(0, sp);
+        const title = rest.slice(sp + 1);
+        const known = ["def", "thm", "prop", "lem", "clm", "cor"];
+        const cls = known.includes(prefix) ? ` block--${prefix}` : "";
+        html.push(`<div class="block${cls} block--proof-only"><details class="proof"><summary>${this.renderInline(title)}</summary>`);
+        stack.push("</details></div>");
+        return;
+      }
       if (spec.startsWith("demo ")) {
         // セミナー固有の図。site.config.mjs の demos から差し込む。
         const name = spec.slice("demo ".length).trim();
