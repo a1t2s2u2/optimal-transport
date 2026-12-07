@@ -1611,22 +1611,22 @@ $C(K)$ の可分性や可算な Borel 生成族の構成は，本文では主張
 compact 距離空間 $K$ に対し，$K$ 上の実数値連続関数全体のなす実ベクトル空間を $C(K)$ と書き，$f\in C(K)$ の一様ノルムを $\norm{f}_\infty$ と書く．
 
 \begin{remark}{記法：compact 空間上の連続関数}{meas-compact-continuous}
+  $f\in C(K)$ の\textbf{正部分} $f^+$ を各点で $f$ と $0$ の大きい方，\textbf{負部分} $f^-$ を各点で $-f$ と $0$ の大きい方として定める．
   % lean:begin Wasserstein.compact_continuous_spec
   $K$ を空でない compact 距離空間，$f\in C(K)$ とする．このとき，
   \begin{enumerate}
     \item $\norm{f}_\infty=\sup_{x\in K}\abs{f(x)}$
     \item $\{\abs{f(x)}\mid x\in K\}$ は上に有界
-    \item $x\mapsto \max\{f(x),0\}$ は連続
-    \item $x\mapsto \max\{-f(x),0\}$ は連続
+    \item $x\mapsto f^{+}(x)$ は連続
+    \item $x\mapsto f^{-}(x)$ は連続
     \item 任意の $x\in K$ に対して，次が成り立つ．
   \begin{enumerate}
-    \item[(a)] $\max\{f(x),0\}\geq 0$
-    \item[(b)] $\max\{-f(x),0\}\geq 0$
-    \item[(c)] $f(x)=\max\{f(x),0\}-\max\{-f(x),0\}$
+    \item[(a)] $f^{+}(x)\geq 0$
+    \item[(b)] $f^{-}(x)\geq 0$
+    \item[(c)] $f(x)=f^{+}(x)-f^{-}(x)$
   \end{enumerate}
   \end{enumerate}
   % lean:end
-  以下，$f^+(x):=\max\{f(x),0\}$，$f^-(x):=\max\{-f(x),0\}$ と書く．
 \end{remark}
 
 $C(K)$ の列 $(f_n)$ と $f\in C(K)$ について，$\norm{f_n-f}_\infty\to0$ を\textbf{一様収束}という．

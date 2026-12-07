@@ -273,8 +273,8 @@ theorem disintegration_compact {K Y : Type*} [MetricSpace K] [CompactSpace K] [N
     rw [integral_eq_lintegral_of_nonneg_ae (Filter.Eventually.of_forall hg0) hg.aestronglyMeasurable,
       ← hgB B hB, _hnu B hB, ENNReal.toReal_ofReal
         (setIntegral_nonneg (MeasurableSet.univ.prod hB) fun z _ => le_max_right _ _)]
-  choose p p_measurable _p_nonneg p_int p_formula using pos_density
-  let l : C(K, ℝ) → Y → ℝ := fun f y => p f y - p (-f) y
+  choose lpos p_measurable _p_nonneg p_int p_formula using pos_density
+  let l : C(K, ℝ) → Y → ℝ := fun f y => lpos f y - lpos (-f) y
   have l_measurable : ∀ f, Measurable (l f) := fun f => (p_measurable f).sub (p_measurable (-f))
   have l_int : ∀ f, Integrable (l f) ν := fun f => (p_int f).sub (p_int (-f))
   have l_formula : ∀ f B, MeasurableSet B →
@@ -286,7 +286,7 @@ theorem disintegration_compact {K Y : Type*} [MetricSpace K] [CompactSpace K] [N
         (integrable_comp_fst π f).neg_part.integrableOn]
       exact integral_congr_ae (Filter.Eventually.of_forall fun z =>
         (max_zero_sub_max_neg_zero_eq_self (f z.1)).symm)
-    have _neg_eq : ∫ y in B, p (-f) y ∂ν = ∫ z in univ ×ˢ B, max (-f z.1) 0 ∂π :=
+    have _neg_eq : ∫ y in B, lpos (-f) y ∂ν = ∫ z in univ ×ˢ B, max (-f z.1) 0 ∂π :=
       p_formula (-f) B hB
     rw [pos_neg, ← p_formula f B hB, ← _neg_eq,
       ← integral_sub (p_int f).integrableOn (p_int (-f)).integrableOn]
@@ -474,7 +474,7 @@ theorem disintegration_compact {K Y : Type*} [MetricSpace K] [CompactSpace K] [N
       m_pos, m_one, m_D⟩
   /- 5. y ∉ N では Riesz–Markov–Kakutani の表現定理で λ_y，y ∈ N では λ_y := δ_{x₀} -/
   obtain ⟨x₀⟩ : Nonempty K := inferInstance
-  have choice : ∀ y, ∃ ρ : Measure K, IsProbabilityMeasure ρ ∧
+  have _choice : ∀ y, ∃ ρ : Measure K, IsProbabilityMeasure ρ ∧
       (y ∉ N → ∀ f ∈ D, ∫ x, f x ∂ρ = l f y) ∧ (y ∈ N → ρ = Measure.dirac x₀) := by
     intro y
     by_cases hy : y ∈ N
@@ -482,10 +482,11 @@ theorem disintegration_compact {K Y : Type*} [MetricSpace K] [CompactSpace K] [N
     · obtain ⟨L, hLpos, hL1, hLD⟩ := m_ext y hy
       obtain ⟨m, ⟨hm, hmL⟩, -⟩ := riesz_markov_kakutani L hLpos hL1
       exact ⟨m, hm, fun _ f hf => by rw [← hmL, hLD f hf], fun h => absurd h hy⟩
-  obtain ⟨lam, hlamP, hlamD, hlamN⟩ : ∃ lam : Y → Measure K, (∀ y, IsProbabilityMeasure (lam y)) ∧
+  have choice : ∃ lam : Y → Measure K, (∀ y, IsProbabilityMeasure (lam y)) ∧
       (∀ y, y ∉ N → ∀ f ∈ D, ∫ x, f x ∂lam y = l f y) ∧ (∀ y, y ∈ N → lam y = Measure.dirac x₀) :=
-    ⟨fun y => (choice y).choose, fun y => (choice y).choose_spec.1,
-      fun y => (choice y).choose_spec.2.1, fun y => (choice y).choose_spec.2.2⟩
+    ⟨fun y => (_choice y).choose, fun y => (_choice y).choose_spec.1,
+      fun y => (_choice y).choose_spec.2.1, fun y => (_choice y).choose_spec.2.2⟩
+  obtain ⟨lam, hlamP, hlamD, hlamN⟩ := choice
   /- 6. 連続関数に対する可測性と積分公式 -/
   have h6D : ∀ f ∈ D, Measurable (fun y => ∫ x, f x ∂lam y) ∧ ∀ B, MeasurableSet B →
       ∫ y in B, (∫ x, f x ∂lam y) ∂ν = ∫ z in univ ×ˢ B, f z.1 ∂π := by
@@ -830,9 +831,9 @@ theorem disintegration_exists {X Y : Type*}
     rw [_hνs, Measure.map_apply measurable_snd hB, Measure.restrict_apply (measurable_snd hB),
       ← univ_prod, prod_inter_prod]
     simp
-  have pieces : ∀ n, ∃ ρ : Y → Measure X, (∀ y, IsProbabilityMeasure (ρ y)) ∧
-      (∀ A, MeasurableSet A → Measurable (fun y => ρ y A)) ∧
-      ∀ A B, MeasurableSet A → MeasurableSet B → π ((A ∩ E n) ×ˢ B) = ∫⁻ y in B, ρ y A ∂(νs n) := by
+  have pieces : ∀ n, ∃ lam : Y → Measure X, (∀ y, IsProbabilityMeasure (lam y)) ∧
+      (∀ A, MeasurableSet A → Measurable (fun y => lam y A)) ∧
+      ∀ A B, MeasurableSet A → MeasurableSet B → π ((A ∩ E n) ×ˢ B) = ∫⁻ y in B, lam y A ∂(νs n) := by
     intro n
     by_cases h0 : νs n univ = 0
     · -- `ν_n = 0` の場合：`δ_{x₀}` を用いれば両辺 `0`

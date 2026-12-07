@@ -221,7 +221,7 @@
   },
   "rem:meas-compact-continuous": {
     "kind": "known",
-    "tex": "9334a56a5ef3c006",
+    "tex": "7f2b7ff0bb18597c",
     "lean": "72521fa8ae4b5a77"
   },
   "rem:meas-compact-facts": {
@@ -297,7 +297,7 @@
   "thm:meas-disintegration": {
     "kind": "proof",
     "tex": "4a9e68eb6b3af8ea",
-    "texProof": "d236b0de013642d8",
+    "texProof": "3d027af25e2c7608",
     "lean": "84c677049a19d444"
   },
   "thm:meas-holder": {

@@ -784,11 +784,12 @@ $C(K)$，$\norm{f}_\infty$，$f^\pm$ の記法は注意~\ref{rem:meas-compact-co
   % lean:end
   これを評価 (1) と呼ぶ．
   $f$ は符号を変えうるので，正部分と負部分に分けて Radon--Nikodym の定理を適用する．
+  正部分 $f^{+}$ と負部分 $f^{-}$ はどちらも非負の連続関数で，$f$ はその差である．
   $f\in C(K)$ を固定する．$f$ の正部分も絶対値が $\norm{f}_\infty$ 以下なので，同様に
   % lean:begin Wasserstein.disintegration_compact/pos_density/pos_le
   任意の $B\in \Borel(\mathcal{Y})$ に対して，
   \[
-    \int_{K\times B}\max\{f(x),0\}\,\d \pi(x,y)\leq \norm{f}_\infty\,\nu(B)
+    \int_{K\times B}f^{+}(x)\,\d \pi(x,y)\leq \norm{f}_\infty\,\nu(B)
   \]
   が成り立つ．
   % lean:end
@@ -803,20 +804,21 @@ $C(K)$，$\norm{f}_\infty$，$f^\pm$ の記法は注意~\ref{rem:meas-compact-co
     \item[(c)] $g$ は $\nu$-可積分
     \item[(d)] 任意の $B\in \Borel(\mathcal{Y})$ に対して，
   \[
-    \int_{B}g(y)\,\d \nu(y)=\int_{K\times B}\max\{f(x),0\}\,\d \pi(x,y)
+    \int_{B}g(y)\,\d \nu(y)=\int_{K\times B}f^{+}(x)\,\d \pi(x,y)
   \]
   が成り立つ
   \end{enumerate}
   % lean:end
-  各 $f$ についてこのような関数を一つ選んで $p_{f}$ とし，
+  各 $f$ についてこのような関数を一つ選んで $l_{f^{+}}$ とする．
+  $-f$ の正部分は $f$ の負部分なので，$-f$ に対して選んだ関数を $l_{f^{-}}$ と書けば，これは $f$ の負部分の積分の密度である．
+  そこで
   % lean:begin Wasserstein.disintegration_compact/l
   \[
-    l_{f}(y):=p_{f}(y)-p_{-f}(y)\qquad(f\in C(K),y\in \mathcal{Y})
+    l_{f}(y):=l_{f^{+}}(y)-l_{f^{-}}(y)\qquad(f\in C(K),y\in \mathcal{Y})
   \]
   と定める．
   % lean:end
-  $-f$ の正部分は $f$ の負部分なので，$p_{-f}$ は $f$ の負部分の積分の密度である．
-  $p_{f}$，$p_{-f}$ は Borel 可測かつ $\nu$-可積分なので
+  $l_{f^{+}}$，$l_{f^{-}}$ は Borel 可測かつ $\nu$-可積分なので
   % lean:begin Wasserstein.disintegration_compact/l_measurable
   任意の $f\in C(K)$ に対して，$l_{f}$ は Borel 可測である．
   % lean:end
@@ -826,11 +828,11 @@ $C(K)$，$\norm{f}_\infty$，$f^\pm$ の記法は注意~\ref{rem:meas-compact-co
   $B\in\Borel(\mathcal{Y})$ を固定する．$f$ は正部分と負部分の差であり，それぞれ $K\times B$ 上で可積分なので
   % lean:begin Wasserstein.disintegration_compact/l_formula/pos_neg
   \[
-    \int_{K\times B}f(x)\,\d \pi(x,y)=\int_{K\times B}\max\{f(x),0\}\,\d \pi(x,y)-\int_{K\times B}\max\{-f(x),0\}\,\d \pi(x,y)
+    \int_{K\times B}f(x)\,\d \pi(x,y)=\int_{K\times B}f^{+}(x)\,\d \pi(x,y)-\int_{K\times B}f^{-}(x)\,\d \pi(x,y)
   \]
   が成り立つ．
   % lean:end
-  右辺の二項に $p_{f}$，$p_{-f}$ の積分表示を用いれば
+  右辺の二項に $l_{f^{+}}$，$l_{f^{-}}$ の積分表示を用いれば
   % lean:begin Wasserstein.disintegration_compact/l_formula
   任意の $f\in C(K)$，$B\in \Borel(\mathcal{Y})$ に対して，
   \[
@@ -1143,34 +1145,17 @@ $C(K)$，$\norm{f}_\infty$，$f^\pm$ の記法は注意~\ref{rem:meas-compact-co
   これを適用して，$m$ を表現する確率測度を得る．
   $y\in N$ に対しては，点 $x_0\in K$ を一つ固定して Dirac 測度を用いる．
   % lean:begin Wasserstein.disintegration_compact/choice
-  任意の $y\in \mathcal{Y}$ に対して，ある $\rho\in\Prob(K)$ が存在して，$y\notin N$ ならば，任意の $f\in D$ に対して，
-  \[
-    \int_{K}f(x)\,\d \rho(x)=l_{f}(y)
-  \]
-  が成り立つ，かつ $y\in N$ ならば，
-  \[
-    \rho=\delta_{x_0}
-  \]
-  が成り立つ．
-  % lean:end
-  これらを一つずつ選んで，確率測度の族 $(\lambda_y)$ を得る．
-  % lean:begin Wasserstein.disintegration_compact/hlamP
-  任意の $y\in \mathcal{Y}$ に対して，$\lambda_{y}$ は確率測度である．
-  % lean:end
-  % lean:begin Wasserstein.disintegration_compact/hlamD
-  任意の $y\notin N$，$f\in D$ に対して，
+  次をみたす確率測度の族 $(\lambda_y)_{y\in \mathcal{Y}}$（$\lambda_y\in\Prob(K)$）が存在する．
+  \begin{enumerate}
+    \item[(a)] 任意の $y\notin N$，$f\in D$ に対して，
   \[
     \int_{K}f(x)\,\d \lambda_{y}(x)=l_{f}(y)
   \]
-  が成り立つ．
+  が成り立つ
+    \item[(b)] 任意の $y\in N$ に対して，$\lambda_{y}=\delta_{x_0}$
+  \end{enumerate}
   % lean:end
-  % lean:begin Wasserstein.disintegration_compact/hlamN
-  任意の $y\in N$ に対して，
-  \[
-    \lambda_{y}=\delta_{x_0}
-  \]
-  が成り立つ．
-  % lean:end
+  以下，この族 $(\lambda_y)$ を一つ固定する．
   積分の値と $l_f(y)$ の一致を $N$ の外のすべての $y$ で使えるのは，Step 4 の (c) により $f\in D$ に限る．
   残りは，この族が第1部の主張の二つの条件をみたすことの確認である．
 
@@ -1524,12 +1509,12 @@ $C(K)$，$\norm{f}_\infty$，$f^\pm$ の記法は注意~\ref{rem:meas-compact-co
   この有限測度に第1部の結果を適用し，得た $K_{n+1}$ 上の確率測度を，同じ注意により $\mathcal{X}$ 上の確率測度に延長する．
   延長した測度の $A\in\Borel(\mathcal{X})$ での値は $A\cap K_{n+1}$ の値なので，可測性と積分公式は第1部の結果から従う．
   % lean:begin Wasserstein.disintegration_exists/pieces
-  任意の $n\in \N$ に対して，次をみたす確率測度の族 $(\rho_y)_{y\in \mathcal{Y}}$（$\rho_y\in\Prob(\mathcal{X})$）が存在する．
+  任意の $n\in \N$ に対して，次をみたす確率測度の族 $(\lambda_y)_{y\in \mathcal{Y}}$（$\lambda_y\in\Prob(\mathcal{X})$）が存在する．
   \begin{enumerate}
-    \item[(a)] 任意の $A\in \Borel(\mathcal{X})$ に対して，$y\mapsto \rho_{y}(A)$ は Borel 可測
+    \item[(a)] 任意の $A\in \Borel(\mathcal{X})$ に対して，$y\mapsto \lambda_{y}(A)$ は Borel 可測
     \item[(b)] 任意の $A\in \Borel(\mathcal{X})$，$B\in \Borel(\mathcal{Y})$ に対して，
   \[
-    \pi((A\cap E_{n})\times B)=\int_{B}\rho_{y}(A)\,\d \nu_{n}(y)
+    \pi((A\cap E_{n})\times B)=\int_{B}\lambda_{y}(A)\,\d \nu_{n}(y)
   \]
   が成り立つ
   \end{enumerate}

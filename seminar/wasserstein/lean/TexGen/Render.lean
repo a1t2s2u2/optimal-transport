@@ -408,6 +408,12 @@ partial def math (e : Expr) : M String := do
     -- 一般の二変数の関数族 `l f y` は `l_f(y)`
     if e.getAppNumArgs == 2 then
       let args := e.getAppArgs
+      -- 正部分の密度 `lpos f y` は `l_{f^+}(y)`，`lpos (-f) y` は `l_{f^-}(y)`
+      if (← fid.getDecl).userName.eraseMacroScopes == `lpos then
+        let sub ← match args[0]!.getAppFnArgs with
+          | (``Neg.neg, #[_, _, g]) => pure s!"{← atom g 2}^\{-}"
+          | _ => pure s!"{← atom args[0]! 2}^\{+}"
+        return s!"l_\{{sub}}({← math args[1]!})"
       return s!"{texName (← fid.getDecl).userName}_\{{← math args[0]!}}({← math args[1]!})"
     -- 三変数 `ψ n c x` は `ψ_{n,c}(x)`
     if e.getAppNumArgs == 3 then
@@ -494,6 +500,19 @@ partial def math (e : Expr) : M String := do
   | (``Inter.inter, #[_, _, a, b]) => return s!"{← math a}\\cap {← math b}"
   | (``Max.max, #[α, _, a, b]) =>
     if (← whnfR α).isAppOf ``Set then return s!"{← setAtom a}\\cup {← setAtom b}"
+    -- 連続関数の正部分・負部分 `max (f x) 0 = f^+(x)`，`max (-f x) 0 = f^-(x)`
+    if b.isAppOfArity ``OfNat.ofNat 3 && (b.getArg! 1).rawNatLit? == some 0 then
+      let posNeg? : Option (Expr × Expr × String) := match a.getAppFnArgs with
+        | (``DFunLike.coe, #[_, _, _, _, f, x]) => match f.getAppFnArgs with
+          | (``Neg.neg, #[_, _, g]) => some (g, x, "-")
+          | _ => some (f, x, "+")
+        | (``Neg.neg, #[_, _, c]) => match c.getAppFnArgs with
+          | (``DFunLike.coe, #[_, _, _, _, f, x]) => some (f, x, "-")
+          | _ => none
+        | _ => none
+      if let some (f, x, sgn) := posNeg? then
+        if (← whnfR (← inferType f)).isAppOf ``ContinuousMap then
+          return s!"{← atom f 2}^\{{sgn}}({← math x})"
     return s!"\\max\\\{{← math a},{← math b}\\}"
   | (``HSub.hSub, #[_, _, _, _, a, b]) => return s!"{← math a}-{← atom b 2}"
   | (``Neg.neg, #[_, _, a]) => return s!"-{← atom a 2}"
