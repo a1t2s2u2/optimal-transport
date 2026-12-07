@@ -57,11 +57,32 @@ def findStep {α} (e : Expr) (path : List Name) (k : Step → M α) : M (Option 
   if let some r ← findStepAux false e path k then return some r
   findStepAux true e path k
 
+/-- 段の主張が数式だけ，または「…，$X$」と数式で終わるなら，その数式を別行立てにする
+（証明の段を一つずつ段落にしたとき，文中の数式が左に寄って並ばないように）。 -/
+def displayTail (c : String) : String :=
+  let ps := c.splitOn "$"
+  if ps.length < 3 || ps.getLast! != "" then c else
+  let x := ps[ps.length - 2]!
+  let pre := "$".intercalate (ps.take (ps.length - 2))
+  if pre == "" || pre.endsWith "，" then s!"{pre}\n\\[\n  {x}\n\\]\nが成り立つ"
+  -- 「$\nu$-a.e. $y$ に対して $X$」
+  else if pre.endsWith "に対して " then s!"{dropR pre 1}\n\\[\n  {x}\n\\]\nが成り立つ"
+  else c
+
+/-- 集合の合併 `a ∪ b ∪ …` の項を左から並べる。 -/
+partial def unionTerms (e : Expr) : Array Expr :=
+  match e.getAppFnArgs with
+  | (``Union.union, #[_, _, a, b]) => unionTerms a ++ unionTerms b
+  -- `Set` の合併は束の上限 `Max.max` として現れる
+  | (``Max.max, #[ty, _, a, b]) =>
+    if ty.isAppOf ``Set then unionTerms a ++ unionTerms b else #[e]
+  | _ => #[e]
+
 /-- 段を tex にする。命題は主張の文，データの `let` は定義 `U_n := …`。 -/
 def stepTex (s : Step) : M String := do
   let t ← inferType s.x
   if ← isProp t then
-    let c ← prop t (top := true)
+    let c := displayTail (← prop t (top := true))
     -- 別行立てで始まる文の先頭の改行は落とす（区間の中に空行を作らない）
     let c := if c.startsWith "\n" then (c.drop 1).toString else c
     return s!"{c}{finish c}"
@@ -83,7 +104,14 @@ def stepTex (s : Step) : M String := do
     let dom ← xs.mapM fun y => do
       return s!"{← math y}\\in {← space (← inferType y)}"
     let rng := if dom.isEmpty then "" else s!"\\qquad({",".intercalate dom.toList})"
-    return s!"\\[\n  {head}:={← math body}{rng}\n\\]\nと定める．"
+    let m ← math body
+    -- 長い合併は項ごとに改行する
+    let ts := unionTerms body
+    if ts.size ≥ 3 && m.length > 160 then
+      let ms ← ts.mapM math
+      let lines := "\\\\\n  &\\cup ".intercalate ms.toList
+      return s!"\\[\n  \\begin\{aligned}{head}:={"{}"}&{lines}\\end\{aligned}{rng}\n\\]\nと定める．"
+    return s!"\\[\n  {head}:={m}{rng}\n\\]\nと定める．"
 
 /-- 証明の最上位の段（`have`・`let` の値の中に入らずにたどれるもの）の名前を，現れる順に並べる。 -/
 partial def topSteps (e : Expr) : MetaM (Array Name) := do

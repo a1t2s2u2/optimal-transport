@@ -1067,6 +1067,8 @@ def relOp (e : Expr) : M String := do
 数式の配列（まとめたもの）を返す。 -/
 def chainRels (cs : Array Expr) : M (Array (Option String)) := do
   let mut out : Array (Option String) := #[]
+  -- 連鎖した数式の切れ目（左辺，各関係と右辺）。長い連鎖は別行立てで関係ごとに改行する
+  let mut parts : Array (Array String) := #[]
   let mut prev : Option Expr := none
   -- 直前の数式が連鎖の始まりなら，その関係（`0 < r` を `r > 0` と書いたものを `0<r` に戻すため）
   let mut start : Option Expr := none
@@ -1078,18 +1080,25 @@ def chainRels (cs : Array Expr) : M (Array (Option String)) := do
         let tail := s!"{← relOp c}{← math b}"
         match out.back? with
         | some (some m) =>
-          let m ← match start with
+          let (m, ps) ← match start with
             | some c0 => match relSides? c0 with
-              | some (a0, b0) => pure s!"{← math a0}{← relOp c0}{← math b0}"
-              | none => pure m
-            | none => pure m
-          out := out.pop.push (some (m ++ tail)); prev := some b; start := none; continue
+              | some (a0, b0) =>
+                pure (s!"{← math a0}{← relOp c0}{← math b0}", #[← math a0, s!"{← relOp c0}{← math b0}"])
+              | none => pure (m, parts.back!)
+            | none => pure (m, parts.back!)
+          out := out.pop.push (some (m ++ tail)); parts := parts.pop.push (ps.push tail)
+          prev := some b; start := none; continue
         | _ => pure ()
-      out := out.push (← try pure (some (← math c)) catch _ => pure none); prev := some b; start := some c
+      out := out.push (← try pure (some (← math c)) catch _ => pure none); parts := parts.push #[]
+      prev := some b; start := some c
     | some (_, b), none =>
-      out := out.push (← try pure (some (← math c)) catch _ => pure none); prev := some b; start := some c
-    | none, _ => out := out.push none; prev := none; start := none
-  return out
+      out := out.push (← try pure (some (← math c)) catch _ => pure none); parts := parts.push #[]
+      prev := some b; start := some c
+    | none, _ => out := out.push none; parts := parts.push #[]; prev := none; start := none
+  return (out.zip parts).map fun (m?, ps) => m?.map fun m =>
+    if ps.size ≥ 3 && hasInt m && m.length > 160 then
+      s!"\\begin\{aligned}{ps[0]!}&{"\\\\\n  &".intercalate (ps.extract 1 ps.size).toList}\\end\{aligned}"
+    else m
 
 /-- 「$x$ は W」を条件の形「$x$ が W」にする（「ならば」の前）。 -/
 def toGa (h : String) : String :=

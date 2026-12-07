@@ -42,7 +42,11 @@ Borel $\sigma$-代数 $\Borel(\mathcal{X})$ 上の確率測度全体を
 \begin{proof}
   三角不等式と，凸性から従う評価（注意~\ref{rem:meas-real-facts}）により
   % lean:begin Wasserstein.moment_finite_iff/pointwise
-  任意の $x,a,b\in \mathcal{X}$ に対して，$d(x,b)^{p}\leq 2^{p-1}\,(d(x,a)^{p}+d(a,b)^{p})$．
+  任意の $x,a,b\in \mathcal{X}$ に対して，
+  \[
+    d(x,b)^{p}\leq 2^{p-1}\,(d(x,a)^{p}+d(a,b)^{p})
+  \]
+  が成り立つ．
   % lean:end
   両辺を $\mu$ で積分すれば
   % lean:begin Wasserstein.moment_finite_iff/bound
@@ -108,11 +112,19 @@ Borel $\sigma$-代数 $\Borel(\mathcal{X})$ 上の確率測度全体を
 \begin{proof}
   三角不等式より
   % lean:begin Wasserstein.dist_spec/triangle
-  任意の $x,y,x',y'\in \mathcal{X}$ に対して，$d(x,y)\leq d(x,x')+d(x',y')+d(y',y)$．
+  任意の $x,y,x',y'\in \mathcal{X}$ に対して，
+  \[
+    d(x,y)\leq d(x,x')+d(x',y')+d(y',y)
+  \]
+  が成り立つ．
   % lean:end
   $x,y$ と $x',y'$ の役割を入れ替えれば 1 を得る．
   % lean:begin Wasserstein.dist_spec/hlip
-  任意の $x,y,x',y'\in \mathcal{X}$ に対して，$\abs{d(x,y)-d(x',y')}\leq d(x,x')+d(y,y')$．
+  任意の $x,y,x',y'\in \mathcal{X}$ に対して，
+  \[
+    \abs{d(x,y)-d(x',y')}\leq d(x,x')+d(y,y')
+  \]
+  が成り立つ．
   % lean:end
   2 は 1 から従う．
   % lean:begin Wasserstein.dist_spec/hcont
@@ -134,18 +146,33 @@ Borel $\sigma$-代数 $\Borel(\mathcal{X})$ 上の確率測度全体を
   輸送コストを，送り元と送り先から基点 $x_0$ までの距離で抑える．
   三角不等式と補題~\ref{lem:wp-p-indep}の証明で用いた凸性の評価から
   % lean:begin Wasserstein.Wp_lt_top/pointwise
-  任意の $x,y\in \mathcal{X}$ に対して，$d(x,y)^{p}\leq 2^{p-1}\,(d(x,x_0)^{p}+d(x_0,y)^{p})$．
+  任意の $x,y\in \mathcal{X}$ に対して，
+  \[
+    d(x,y)^{p}\leq 2^{p-1}\,(d(x,x_0)^{p}+d(x_0,y)^{p})
+  \]
+  が成り立つ．
   % lean:end
   直積確率測度 $\mu\otimes\nu$（定理~\ref{thm:meas-product}）について
   % lean:begin Wasserstein.Wp_lt_top/hfst
-  任意の $A\in \Borel(\mathcal{X})$ に対して，$(\mu\otimes \nu)(A\times \mathcal{X})=\mu(A)$．
+  任意の $A\in \Borel(\mathcal{X})$ に対して，
+  \[
+    (\mu\otimes \nu)(A\times \mathcal{X})=\mu(A)
+  \]
+  が成り立つ．
   % lean:end
   % lean:begin Wasserstein.Wp_lt_top/hsnd
-  任意の $B\in \Borel(\mathcal{X})$ に対して，$(\mu\otimes \nu)(\mathcal{X}\times B)=\nu(B)$．
+  任意の $B\in \Borel(\mathcal{X})$ に対して，
+  \[
+    (\mu\otimes \nu)(\mathcal{X}\times B)=\nu(B)
+  \]
+  が成り立つ．
   % lean:end
   すなわち
   % lean:begin Wasserstein.Wp_lt_top/coupling
-  $\mu\otimes \nu\in \Couplings(\mu,\nu)$．
+  \[
+    \mu\otimes \nu\in \Couplings(\mu,\nu)
+  \]
+  が成り立つ．
   % lean:end
   その周辺分布は $\mu,\nu$ なので，周辺積分公式（補題~\ref{lem:meas-marginal-integral}）より
   % lean:begin Wasserstein.Wp_lt_top/marginal_μ
@@ -163,7 +190,8 @@ Borel $\sigma$-代数 $\Borel(\mathcal{X})$ 上の確率測度全体を
   したがって，$\mu,\nu\in\Pp{p}(\mathcal{X})$ とあわせて
   % lean:begin Wasserstein.Wp_lt_top/estimate
   \[
-    \int_{\mathcal{X}\times \mathcal{X}}d(x,y)^{p}\,\d (\mu\otimes \nu)(x,y)\leq 2^{p-1}\,\biggl(\int_{\mathcal{X}}d(x,x_0)^{p}\,\d \mu(x)+\int_{\mathcal{X}}d(x_0,y)^{p}\,\d \nu(y)\biggr)<\infty
+    \begin{aligned}\int_{\mathcal{X}\times \mathcal{X}}d(x,y)^{p}\,\d (\mu\otimes \nu)(x,y)&\leq 2^{p-1}\,\biggl(\int_{\mathcal{X}}d(x,x_0)^{p}\,\d \mu(x)+\int_{\mathcal{X}}d(x_0,y)^{p}\,\d \nu(y)\biggr)\\
+    &<\infty\end{aligned}
   \]
   が成り立つ．
   % lean:end
@@ -223,7 +251,11 @@ $\int d^p\,\d\pi$ と略記する．また，弱収束の定義
   % lean:end
   $d$ は連続（注意~\ref{rem:wp-welldef}）だから
   % lean:begin Wasserstein.cost_lsc/hcCb
-  任意の $m\in \N$ に対して，$c_{m}\in C_b(\mathcal{X}\times \mathcal{X})$．
+  任意の $m\in \N$ に対して，
+  \[
+    c_{m}\in C_b(\mathcal{X}\times \mathcal{X})
+  \]
+  が成り立つ．
   % lean:end
   各 $m$ について，弱収束の定義（定義~\ref{def:meas-weak-convergence}）より
   % lean:begin Wasserstein.cost_lsc/hstep/hlim
@@ -267,19 +299,33 @@ $\int d^p\,\d\pi$ と略記する．また，弱収束の定義
 \begin{proof}
   正の数 $\varepsilon$ をとる．$A,B$ の tightness より，compact 集合 $K$，$L$ を次のように選ぶ．
   % lean:begin Wasserstein.plans_tight/hKA
-  任意の $\eta\in A$ に対して，$\eta(\mathcal{X}\setminus K)\leq \varepsilon/2$．
+  任意の $\eta\in A$ に対して，
+  \[
+    \eta(\mathcal{X}\setminus K)\leq \varepsilon/2
+  \]
+  が成り立つ．
   % lean:end
   % lean:begin Wasserstein.plans_tight/hLB
-  任意の $\eta\in B$ に対して，$\eta(\mathcal{Y}\setminus L)\leq \varepsilon/2$．
+  任意の $\eta\in B$ に対して，
+  \[
+    \eta(\mathcal{Y}\setminus L)\leq \varepsilon/2
+  \]
+  が成り立つ．
   % lean:end
   任意の $\pi\in\Couplings(A,B)$ をとり，その二つの周辺分布を $\eta\in A$，$\rho\in B$ とする．
   $K\times L$ の外の点は，第1成分が $K$ の外にあるか，第2成分が $L$ の外にある．
   % lean:begin Wasserstein.plans_tight/outside
-  $(\mathcal{X}\times \mathcal{Y})\setminus (K\times L)\subset ((\mathcal{X}\setminus K)\times \mathcal{Y})\cup (\mathcal{X}\times (\mathcal{Y}\setminus L))$．
+  \[
+    (\mathcal{X}\times \mathcal{Y})\setminus (K\times L)\subset ((\mathcal{X}\setminus K)\times \mathcal{Y})\cup (\mathcal{X}\times (\mathcal{Y}\setminus L))
+  \]
+  が成り立つ．
   % lean:end
   したがって，周辺分布の条件より
   % lean:begin Wasserstein.plans_tight/estimate
-  $\pi((\mathcal{X}\times \mathcal{Y})\setminus (K\times L))\leq \pi((\mathcal{X}\setminus K)\times \mathcal{Y})+\pi(\mathcal{X}\times (\mathcal{Y}\setminus L))=\eta(\mathcal{X}\setminus K)+\rho(\mathcal{Y}\setminus L)\leq \varepsilon/2+\varepsilon/2=\varepsilon$．
+  \[
+    \pi((\mathcal{X}\times \mathcal{Y})\setminus (K\times L))\leq \pi((\mathcal{X}\setminus K)\times \mathcal{Y})+\pi(\mathcal{X}\times (\mathcal{Y}\setminus L))=\eta(\mathcal{X}\setminus K)+\rho(\mathcal{Y}\setminus L)\leq \varepsilon/2+\varepsilon/2=\varepsilon
+  \]
+  が成り立つ．
   % lean:end
   同じ compact 集合 $K\times L$ で，すべての $\pi\in\Couplings(A,B)$ に対してこの評価が成り立つので，
   $\Couplings(A,B)$ は tight である．
@@ -307,11 +353,17 @@ $\int d^p\,\d\pi$ と略記する．また，弱収束の定義
   % lean:end
   $1/p$ 乗は連続かつ単調増加なので
   % lean:begin Wasserstein.optimal_coupling_exists/hWI
-  $\Wass_{p}(\mu,\nu)=I^{1/p}$．
+  \[
+    \Wass_{p}(\mu,\nu)=I^{1/p}
+  \]
+  が成り立つ．
   % lean:end
   また，補題~\ref{lem:wp-finite}より
   % lean:begin Wasserstein.optimal_coupling_exists/hItop
-  $I<\infty$．
+  \[
+    I<\infty
+  \]
+  が成り立つ．
   % lean:end
 
   \textbf{Step 1. コストを下限に近づける．}
@@ -350,7 +402,10 @@ $\int d^p\,\d\pi$ と略記する．また，弱収束の定義
   % lean:end
   直積空間も Polish 空間なので，再び Prokhorov の定理により，ある部分列 $\pi_{\varphi(j)}$ と $\pi^*\in\Prob(\mathcal{X}\times\mathcal{X})$ に対して
   % lean:begin Wasserstein.optimal_coupling_exists/hwc
-  $\pi_{\varphi(j)}\weakto \pi^*$．
+  \[
+    \pi_{\varphi(j)}\weakto \pi^*
+  \]
+  が成り立つ．
   % lean:end
 
   \textbf{Step 3. 極限でも送り元と送り先の分布は変わらない．}
@@ -359,15 +414,26 @@ $\int d^p\,\d\pi$ と略記する．また，弱収束の定義
   $\pi^*$ の第1周辺分布と $\mu$ は有界連続関数の積分が一致する．
   有界連続関数による測度の判定（定理~\ref{thm:meas-cb-determines}）より
   % lean:begin Wasserstein.optimal_coupling_exists/hfst
-  任意の $A\in \Borel(\mathcal{X})$ に対して，$\pi^*(A\times \mathcal{X})=\mu(A)$．
+  任意の $A\in \Borel(\mathcal{X})$ に対して，
+  \[
+    \pi^*(A\times \mathcal{X})=\mu(A)
+  \]
+  が成り立つ．
   % lean:end
   第2成分だけの関数で同様に調べれば
   % lean:begin Wasserstein.optimal_coupling_exists/hsnd
-  任意の $B\in \Borel(\mathcal{X})$ に対して，$\pi^*(\mathcal{X}\times B)=\nu(B)$．
+  任意の $B\in \Borel(\mathcal{X})$ に対して，
+  \[
+    \pi^*(\mathcal{X}\times B)=\nu(B)
+  \]
+  が成り立つ．
   % lean:end
   したがって
   % lean:begin Wasserstein.optimal_coupling_exists/hcpl
-  $\pi^*\in \Couplings(\mu,\nu)$．
+  \[
+    \pi^*\in \Couplings(\mu,\nu)
+  \]
+  が成り立つ．
   % lean:end
 
   \textbf{Step 4. 極限のコストが下限に一致する．}
@@ -408,7 +474,11 @@ $\int d^p\,\d\pi$ と略記する．また，弱収束の定義
   共通の変数 $y$ に沿って二つの測度を分解し，得られた分布を直積にしてから $\nu$ で平均する．
   $\pi\in\Couplings(\mu,\nu)$ より
   % lean:begin Wasserstein.gluing/marginal_π
-  任意の $B\in \Borel(\mathcal{Y})$ に対して，$\pi(\mathcal{X}\times B)=\nu(B)$．
+  任意の $B\in \Borel(\mathcal{Y})$ に対して，
+  \[
+    \pi(\mathcal{X}\times B)=\nu(B)
+  \]
+  が成り立つ．
   % lean:end
   次に，成分を入れ替える写像による $\sigma$ の像測度を考える．
   % lean:begin Wasserstein.gluing/S
@@ -427,11 +497,19 @@ $\int d^p\,\d\pi$ と略記する．また，弱収束の定義
   と定める．
   % lean:end
   % lean:begin Wasserstein.gluing/rect_σ'
-  任意の $C\in \Borel(\mathcal{Z})$，$B\in \Borel(\mathcal{Y})$ に対して，$\sigma'(C\times B)=\sigma(B\times C)$．
+  任意の $C\in \Borel(\mathcal{Z})$，$B\in \Borel(\mathcal{Y})$ に対して，
+  \[
+    \sigma'(C\times B)=\sigma(B\times C)
+  \]
+  が成り立つ．
   % lean:end
   $\sigma\in\Couplings(\nu,\xi)$ とあわせて
   % lean:begin Wasserstein.gluing/marginal_σ'
-  任意の $B\in \Borel(\mathcal{Y})$ に対して，$\sigma'(\mathcal{Z}\times B)=\nu(B)$．
+  任意の $B\in \Borel(\mathcal{Y})$ に対して，
+  \[
+    \sigma'(\mathcal{Z}\times B)=\nu(B)
+  \]
+  が成り立つ．
   % lean:end
   したがって，定理~\ref{thm:meas-disintegration}を $\pi$ と $\sigma'$ に適用でき，第2周辺分布はどちらも $\nu$ である．
   得られた確率測度の族を $\lambda_y$，$\sigma_y$ とすると
@@ -495,7 +573,10 @@ $\int d^p\,\d\pi$ と略記する．また，弱収束の定義
 \begin{proof}
   距離関数は連続なので（注意~\ref{rem:wp-welldef}），対角集合は閉集合，特に Borel 集合である．
   % lean:begin Wasserstein.diagonal_coupling/diag_measurable
-  $\{(x,x)\mid x\in \mathcal{X}\}\in \Borel(\mathcal{X}\times \mathcal{X})$．
+  \[
+    \{(x,x)\mid x\in \mathcal{X}\}\in \Borel(\mathcal{X}\times \mathcal{X})
+  \]
+  が成り立つ．
   % lean:end
   % lean:begin Wasserstein.diagonal_coupling/T
   \[
@@ -513,25 +594,43 @@ $\int d^p\,\d\pi$ と略記する．また，弱収束の定義
 
   \textbf{coupling であること．}
   % lean:begin Wasserstein.diagonal_coupling/rect
-  任意の $A,B\in \Borel(\mathcal{X})$ に対して，$(\mu\circ T^{-1})(A\times B)=\mu(A\cap B)$．
+  任意の $A,B\in \Borel(\mathcal{X})$ に対して，
+  \[
+    (\mu\circ T^{-1})(A\times B)=\mu(A\cap B)
+  \]
+  が成り立つ．
   % lean:end
   $B$ または $A$ を全体にとれば
   % lean:begin Wasserstein.diagonal_coupling/marginal_fst
-  任意の $A\in \Borel(\mathcal{X})$ に対して，$(\mu\circ T^{-1})(A\times \mathcal{X})=\mu(A)$．
+  任意の $A\in \Borel(\mathcal{X})$ に対して，
+  \[
+    (\mu\circ T^{-1})(A\times \mathcal{X})=\mu(A)
+  \]
+  が成り立つ．
   % lean:end
   % lean:begin Wasserstein.diagonal_coupling/marginal_snd
-  任意の $B\in \Borel(\mathcal{X})$ に対して，$(\mu\circ T^{-1})(\mathcal{X}\times B)=\mu(B)$．
+  任意の $B\in \Borel(\mathcal{X})$ に対して，
+  \[
+    (\mu\circ T^{-1})(\mathcal{X}\times B)=\mu(B)
+  \]
+  が成り立つ．
   % lean:end
   よって $\mu\circ T^{-1}$ は $\mu$ と $\mu$ の coupling である．
 
   \textbf{対角集合の測度が $1$ であること．}
   任意の点 $x$ について $(x,x)$ は対角集合に属するので
   % lean:begin Wasserstein.diagonal_coupling/preimage_diag
-  $T^{-1}(\{(x,x)\mid x\in \mathcal{X}\})=\mathcal{X}$．
+  \[
+    T^{-1}(\{(x,x)\mid x\in \mathcal{X}\})=\mathcal{X}
+  \]
+  が成り立つ．
   % lean:end
   したがって
   % lean:begin Wasserstein.diagonal_coupling/diag_full
-  $(\mu\circ T^{-1})(\{(x,x)\mid x\in \mathcal{X}\})=\mu(T^{-1}(\{(x,x)\mid x\in \mathcal{X}\}))=\mu(\mathcal{X})=1$．
+  \[
+    (\mu\circ T^{-1})(\{(x,x)\mid x\in \mathcal{X}\})=\mu(T^{-1}(\{(x,x)\mid x\in \mathcal{X}\}))=\mu(\mathcal{X})=1
+  \]
+  が成り立つ．
   % lean:end
 \end{proof}
 
@@ -559,10 +658,17 @@ $\int d^p\,\d\pi$ と略記する．また，弱収束の定義
   まず $\mu$ と $\mu$ の距離を調べる．
   命題~\ref{prop:wp-diagonal-coupling}の coupling $\pi\in\Couplings(\mu,\mu)$ は対角集合の外に質量をもたない．
   % lean:begin Wasserstein.Wp_self_eq_zero/off_diag
-  $\pi((\mathcal{X}\times \mathcal{X})\setminus \{(x,x)\mid x\in \mathcal{X}\})=0$．
+  \[
+    \pi((\mathcal{X}\times \mathcal{X})\setminus \{(x,x)\mid x\in \mathcal{X}\})=0
+  \]
+  が成り立つ．
   % lean:end
   % lean:begin Wasserstein.Wp_self_eq_zero/ae_diag
-  $\pi$-a.e. $z\in \mathcal{X}\times \mathcal{X}$ に対して $z\in \{(x,x)\mid x\in \mathcal{X}\}$．
+  $\pi$-a.e. $z\in \mathcal{X}\times \mathcal{X}$ に対して
+  \[
+    z\in \{(x,x)\mid x\in \mathcal{X}\}
+  \]
+  が成り立つ．
   % lean:end
   対角集合の上では距離が消えるので
   % lean:begin Wasserstein.Wp_self_eq_zero/cost_zero
@@ -588,15 +694,25 @@ $\int d^p\,\d\pi$ と略記する．また，弱収束の定義
   % lean:end
   被積分関数は非負なので，距離が消える，すなわち
   % lean:begin Wasserstein.eq_of_Wp_eq_zero/ae_eq
-  $\pi$-a.e. $(x,y)\in \mathcal{X}\times \mathcal{X}$ に対して $x=y$．
+  $\pi$-a.e. $(x,y)\in \mathcal{X}\times \mathcal{X}$ に対して
+  \[
+    x=y
+  \]
+  が成り立つ．
   % lean:end
   任意の Borel 集合 $A$ をとる．
   $A$ と補集合の直積は対角集合と交わらないので，周辺分布の条件より
   % lean:begin Wasserstein.eq_of_Wp_eq_zero/chain_μ
-  $\mu(A)=\pi(A\times \mathcal{X})=\pi(A\times A)$．
+  \[
+    \mu(A)=\pi(A\times \mathcal{X})=\pi(A\times A)
+  \]
+  が成り立つ．
   % lean:end
   % lean:begin Wasserstein.eq_of_Wp_eq_zero/chain_ν
-  $\nu(A)=\pi(\mathcal{X}\times A)=\pi(A\times A)$．
+  \[
+    \nu(A)=\pi(\mathcal{X}\times A)=\pi(A\times A)
+  \]
+  が成り立つ．
   % lean:end
   $A$ は任意なので $\mu$ と $\nu$ は一致する．
 
@@ -610,7 +726,10 @@ $\int d^p\,\d\pi$ と略記する．また，弱収束の定義
   % lean:end
   任意の $\pi\in\Couplings(\mu,\nu)$ をとると，周辺分布が入れ替わるので
   % lean:begin Wasserstein.Wp_symm_le/transpose_coupling
-  $\pi\circ S^{-1}\in \Couplings(\nu,\mu)$．
+  \[
+    \pi\circ S^{-1}\in \Couplings(\nu,\mu)
+  \]
+  が成り立つ．
   % lean:end
   変数変換公式（補題~\ref{lem:meas-change-of-variables}）と距離の対称性より
   % lean:begin Wasserstein.Wp_symm_le/transpose_cost
@@ -622,7 +741,8 @@ $\int d^p\,\d\pi$ と略記する．また，弱収束の定義
   したがって，下限の定義より
   % lean:begin Wasserstein.Wp_symm_le/bound
   \[
-    \Wass_{p}(\nu,\mu)\leq \biggl(\int_{\mathcal{X}\times \mathcal{X}}d(x,y)^{p}\,\d (\pi\circ S^{-1})(x,y)\biggr)^{1/p}=\biggl(\int_{\mathcal{X}\times \mathcal{X}}d(x,y)^{p}\,\d \pi(x,y)\biggr)^{1/p}
+    \begin{aligned}\Wass_{p}(\nu,\mu)&\leq \biggl(\int_{\mathcal{X}\times \mathcal{X}}d(x,y)^{p}\,\d (\pi\circ S^{-1})(x,y)\biggr)^{1/p}\\
+    &=\biggl(\int_{\mathcal{X}\times \mathcal{X}}d(x,y)^{p}\,\d \pi(x,y)\biggr)^{1/p}\end{aligned}
   \]
   が成り立つ．
   % lean:end
@@ -660,16 +780,25 @@ $\int d^p\,\d\pi$ と略記する．また，弱収束の定義
   % lean:end
   接着補題の等式から周辺分布を計算すると
   % lean:begin Wasserstein.Wp_triangle/hρc
-  $\rho\in \Couplings(\mu,\xi)$．
+  \[
+    \rho\in \Couplings(\mu,\xi)
+  \]
+  が成り立つ．
   % lean:end
   また，接着補題の等式は，像測度が矩形集合の上で $\pi$，$\sigma$ と一致することを意味する．
   矩形集合の全体は直積の Borel 集合族を生成する $\pi$-系なので（注意~\ref{rem:meas-borel-product}），
   一致定理（定理~\ref{thm:meas-uniqueness}）より
   % lean:begin Wasserstein.Wp_triangle/h12
-  $\gamma\circ T_{12}^{-1}=\pi$．
+  \[
+    \gamma\circ T_{12}^{-1}=\pi
+  \]
+  が成り立つ．
   % lean:end
   % lean:begin Wasserstein.Wp_triangle/h23
-  $\gamma\circ T_{23}^{-1}=\sigma$．
+  \[
+    \gamma\circ T_{23}^{-1}=\sigma
+  \]
+  が成り立つ．
   % lean:end
   変数変換公式（補題~\ref{lem:meas-change-of-variables}）より
   % lean:begin Wasserstein.Wp_triangle/hcπ
@@ -720,7 +849,10 @@ $\int d^p\,\d\pi$ と略記する．また，弱収束の定義
   以上と下限の定義，最適性をあわせて
   % lean:begin Wasserstein.Wp_triangle/estimate
   \[
-    \Wass_{p}(\mu,\xi)\leq \biggl(\int_{\mathcal{X}\times \mathcal{X}}d(x,y)^{p}\,\d \rho(x,y)\biggr)^{1/p}\leq \biggl(\int_{\mathcal{X}\times \mathcal{X}\times \mathcal{X}}\abs{d(x,y)+d(y,z)}^{p}\,\d \gamma(x,y,z)\biggr)^{1/p}\leq \biggl(\int_{\mathcal{X}\times \mathcal{X}\times \mathcal{X}}\abs{d(x,y)}^{p}\,\d \gamma(x,y,z)\biggr)^{1/p}+\biggl(\int_{\mathcal{X}\times \mathcal{X}\times \mathcal{X}}\abs{d(y,z)}^{p}\,\d \gamma(x,y,z)\biggr)^{1/p}=\Wass_{p}(\mu,\nu)+\Wass_{p}(\nu,\xi)
+    \begin{aligned}\Wass_{p}(\mu,\xi)&\leq \biggl(\int_{\mathcal{X}\times \mathcal{X}}d(x,y)^{p}\,\d \rho(x,y)\biggr)^{1/p}\\
+    &\leq \biggl(\int_{\mathcal{X}\times \mathcal{X}\times \mathcal{X}}\abs{d(x,y)+d(y,z)}^{p}\,\d \gamma(x,y,z)\biggr)^{1/p}\\
+    &\leq \biggl(\int_{\mathcal{X}\times \mathcal{X}\times \mathcal{X}}\abs{d(x,y)}^{p}\,\d \gamma(x,y,z)\biggr)^{1/p}+\biggl(\int_{\mathcal{X}\times \mathcal{X}\times \mathcal{X}}\abs{d(y,z)}^{p}\,\d \gamma(x,y,z)\biggr)^{1/p}\\
+    &=\Wass_{p}(\mu,\nu)+\Wass_{p}(\nu,\xi)\end{aligned}
   \]
   が成り立つ．
   % lean:end
