@@ -236,61 +236,70 @@ theorem disintegration_compact {K Y : Type*} [MetricSpace K] [CompactSpace K] [N
     rw [hν B hB, ← Real.norm_eq_abs]
     exact norm_setIntegral_le_of_norm_le_const (measure_lt_top _ _)
       fun z _ => f.norm_coe_le_norm z.1
-  -- 正部分 `f⁺ = max{f, 0}` の積分の密度
-  have pos_density : ∀ f : C(K, ℝ), ∃ g : Y → ℝ, Measurable g ∧ (∀ y, 0 ≤ g y) ∧
-      Integrable g ν ∧ ∀ B, MeasurableSet B →
-        ∫ y in B, g y ∂ν = ∫ z in univ ×ˢ B, max (f z.1) 0 ∂π := by
-    intro f
+  -- 正部分 `g⁺` の積分の密度（`g⁺ = 0` なら零関数を選ぶ）
+  have pos_density : ∀ g : C(K, ℝ), ∃ h : Y → ℝ, Measurable h ∧ (∀ y, 0 ≤ h y) ∧
+      Integrable h ν ∧ (∀ B, MeasurableSet B →
+        ∫ y in B, h y ∂ν = ∫ z in univ ×ˢ B, g⁺ z.1 ∂π) ∧ (g⁺ = 0 → h = 0) := by
+    intro g
+    have hpp : ∀ x, g⁺ x = max (g x) 0 := fun x => by simp [posPart_def]
+    by_cases hg0 : g⁺ = 0
+    · refine ⟨0, measurable_const, fun _ => le_rfl, integrable_zero _ _ _, fun B _ => ?_, fun _ => rfl⟩
+      simp [hg0]
     have pos_le : ∀ B, MeasurableSet B →
-        ∫ z in univ ×ˢ B, max (f z.1) 0 ∂π ≤ ‖f‖ * (ν B).toReal := by
+        ∫ z in univ ×ˢ B, g⁺ z.1 ∂π ≤ ‖g‖ * (ν B).toReal := by
       intro B hB
+      simp only [hpp]
       rw [hν B hB]
       refine (le_abs_self _).trans ?_
       rw [← Real.norm_eq_abs]
       exact norm_setIntegral_le_of_norm_le_const (measure_lt_top _ _) fun z _ => by
         rw [Real.norm_eq_abs, abs_of_nonneg (le_max_right _ _)]
-        exact max_le ((le_abs_self _).trans (f.norm_coe_le_norm z.1)) (norm_nonneg f)
-    -- `ν_{f⁺}(B) = ∫_{K×B} f⁺ dπ`
+        exact max_le ((le_abs_self _).trans (g.norm_coe_le_norm z.1)) (norm_nonneg g)
+    -- `ν_{g⁺}(B) = ∫_{K×B} g⁺ dπ`
     have _hnu : ∀ B, MeasurableSet B →
-        nuPos π f B = ENNReal.ofReal (∫ z in univ ×ˢ B, max (f z.1) 0 ∂π) := by
+        nuPos π g B = ENNReal.ofReal (∫ z in univ ×ˢ B, g⁺ z.1 ∂π) := by
       intro B hB
-      rw [nuPos_apply π f hB, ofReal_integral_eq_lintegral_ofReal
-        (integrable_comp_fst π f).pos_part.integrableOn
+      simp only [hpp]
+      rw [nuPos_apply π g hB, ofReal_integral_eq_lintegral_ofReal
+        (integrable_comp_fst π g).pos_part.integrableOn
         (Filter.Eventually.of_forall fun z => le_max_right _ _)]
       refine lintegral_congr fun z => ?_
-      rcases le_total (f z.1) 0 with h | h
+      rcases le_total (g z.1) 0 with h | h
       · rw [max_eq_right h, ENNReal.ofReal_of_nonpos h, ENNReal.ofReal_zero]
       · rw [max_eq_left h]
-    have := nuPos_finite π f
-    -- 評価から `ν(B) = 0` ならば `ν_{f⁺}(B) = 0`
-    have _hac : AbsCont (nuPos π f) ν := fun B hB h0 => by
+    have := nuPos_finite π g
+    -- 評価から `ν(B) = 0` ならば `ν_{g⁺}(B) = 0`
+    have _hac : AbsCont (nuPos π g) ν := fun B hB h0 => by
       rw [_hnu B hB]
       have h := pos_le B hB
       rw [h0, ENNReal.toReal_zero, mul_zero] at h
       exact ENNReal.ofReal_eq_zero.2 h
-    obtain ⟨g, hg, hg0, hgi, hgB, -⟩ := radon_nikodym ν (nuPos π f) _hac
-    refine ⟨g, hg, hg0, hgi, fun B hB => ?_⟩
-    rw [integral_eq_lintegral_of_nonneg_ae (Filter.Eventually.of_forall hg0) hg.aestronglyMeasurable,
-      ← hgB B hB, _hnu B hB, ENNReal.toReal_ofReal
-        (setIntegral_nonneg (MeasurableSet.univ.prod hB) fun z _ => le_max_right _ _)]
-  choose lpos p_measurable _p_nonneg p_int p_formula using pos_density
-  let l : C(K, ℝ) → Y → ℝ := fun f y => lpos f y - lpos (-f) y
-  have l_measurable : ∀ f, Measurable (l f) := fun f => (p_measurable f).sub (p_measurable (-f))
-  have l_int : ∀ f, Integrable (l f) ν := fun f => (p_int f).sub (p_int (-f))
+    obtain ⟨h, hh, hh0, hhi, hhB, -⟩ := radon_nikodym ν (nuPos π g) _hac
+    refine ⟨h, hh, hh0, hhi, fun B hB => ?_, fun h' => absurd h' hg0⟩
+    rw [integral_eq_lintegral_of_nonneg_ae (Filter.Eventually.of_forall hh0) hh.aestronglyMeasurable,
+      ← hhB B hB, _hnu B hB, ENNReal.toReal_ofReal
+        (setIntegral_nonneg (MeasurableSet.univ.prod hB) fun z _ => by
+          rw [hpp]; exact le_max_right _ _)]
+  choose lpos p_measurable _p_nonneg p_int p_formula _p_zero using pos_density
+  let l : C(K, ℝ) → Y → ℝ := fun f y => lpos f⁺ y - lpos f⁻ y
+  have l_measurable : ∀ f, Measurable (l f) := fun f => (p_measurable _).sub (p_measurable _)
+  have l_int : ∀ f, Integrable (l f) ν := fun f => (p_int _).sub (p_int _)
   have l_formula : ∀ f B, MeasurableSet B →
       ∫ y in B, l f y ∂ν = ∫ z in univ ×ˢ B, f z.1 ∂π := by
     intro f B hB
-    have chain : ∫ y in B, l f y ∂ν = ∫ y in B, lpos f y ∂ν - ∫ y in B, lpos (-f) y ∂ν ∧
-        ∫ y in B, lpos f y ∂ν - ∫ y in B, lpos (-f) y ∂ν =
-          ∫ z in univ ×ˢ B, max (f z.1) 0 ∂π - ∫ z in univ ×ˢ B, max (-f z.1) 0 ∂π ∧
-        ∫ z in univ ×ˢ B, max (f z.1) 0 ∂π - ∫ z in univ ×ˢ B, max (-f z.1) 0 ∂π =
+    have chain : ∫ y in B, l f y ∂ν = ∫ y in B, lpos f⁺ y ∂ν - ∫ y in B, lpos f⁻ y ∂ν ∧
+        ∫ y in B, lpos f⁺ y ∂ν - ∫ y in B, lpos f⁻ y ∂ν =
+          ∫ z in univ ×ˢ B, f⁺ z.1 ∂π - ∫ z in univ ×ˢ B, f⁻ z.1 ∂π ∧
+        ∫ z in univ ×ˢ B, f⁺ z.1 ∂π - ∫ z in univ ×ˢ B, f⁻ z.1 ∂π =
           ∫ z in univ ×ˢ B, f z.1 ∂π := by
-      refine ⟨integral_sub (p_int f).integrableOn (p_int (-f)).integrableOn,
-        by rw [p_formula f B hB, p_formula (-f) B hB]; rfl, ?_⟩
-      rw [← integral_sub (integrable_comp_fst π f).pos_part.integrableOn
-        (integrable_comp_fst π f).neg_part.integrableOn]
-      exact integral_congr_ae (Filter.Eventually.of_forall fun z =>
-        (max_zero_sub_max_neg_zero_eq_self (f z.1)))
+      refine ⟨integral_sub (p_int _).integrableOn (p_int _).integrableOn, ?_, ?_⟩
+      · rw [p_formula _ B hB, p_formula _ B hB, posPart_eq_self.2 (posPart_nonneg f),
+          posPart_eq_self.2 (negPart_nonneg f)]
+      · rw [← integral_sub (integrable_comp_fst π f⁺).integrableOn
+          (integrable_comp_fst π f⁻).integrableOn]
+        congr 1
+        funext z
+        rw [← ContinuousMap.sub_apply, posPart_sub_negPart]
     exact chain.1.trans (chain.2.1.trans chain.2.2)
   /- 2. f ↦ l_f の性質 -/
   have l_linear : ∀ (f g : C(K, ℝ)) (a b : ℝ),

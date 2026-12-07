@@ -789,41 +789,45 @@ $C(K)$，$\norm{f}_\infty$，$f^\pm$ の記法は注意~\ref{rem:meas-compact-co
   が成り立つ．
   % lean:end
   これを評価 (1) と呼ぶ．
-  $f$ は符号を変えうるので，正部分と負部分に分けて Radon--Nikodym の定理を適用する．
-  正部分 $f^{+}$ と負部分 $f^{-}$ はどちらも非負の連続関数で，$f$ はその差である．
-  $f\in C(K)$ を固定する．$f$ の正部分も絶対値が $\norm{f}_\infty$ 以下なので，同様に
+  $f$ は符号を変えうるので，まず非負の連続関数について密度を選び，一般の $f$ は正部分 $f^{+}$ と負部分 $f^{-}$ の差として扱う．
+  $f^{+}$，$f^{-}$ はどちらも非負の連続関数である．
+  $g\in C(K)$ を固定する．$g$ の正部分も絶対値が $\norm{g}_\infty$ 以下なので，同様に
   % lean:begin Wasserstein.disintegration_compact/pos_density/pos_le
   任意の $B\in \Borel(\mathcal{Y})$ に対して，
   \[
-    \int_{K\times B}f^{+}(x)\,\d \pi(x,y)\leq \norm{f}_\infty\,\nu(B)
+    \int_{K\times B}g^{+}(x)\,\d \pi(x,y)\leq \norm{g}_\infty\,\nu(B)
   \]
   が成り立つ．
   % lean:end
-  単調収束定理より，$B$ に $K\times B$ の上での $f$ の正部分の積分を対応させる写像は $\mathcal{Y}$ 上の測度である．
+  単調収束定理より，$B$ に $K\times B$ の上での $g$ の正部分の積分を対応させる写像は $\mathcal{Y}$ 上の測度である．
   上の評価より，この測度は有限で，$\nu$ に関して絶対連続である．
-  これに基準測度を $\nu$ として Radon--Nikodym の定理（定理~\ref{thm:meas-radon-nikodym}）を適用すれば
+  これに基準測度を $\nu$ として Radon--Nikodym の定理（定理~\ref{thm:meas-radon-nikodym}）を適用すれば，次の (a)--(d) をみたす関数が得られる．
+  $g$ の正部分が零関数のときは，零関数がこれらをみたすので，それを選ぶ．したがって
   % lean:begin Wasserstein.disintegration_compact/pos_density
-  任意の $f\in C(K)$ に対して，次をみたす $g\colon \mathcal{Y}\to \R$ が存在する．
+  任意の $g\in C(K)$ に対して，次をみたす $h\colon \mathcal{Y}\to \R$ が存在する．
   \begin{enumerate}
-    \item[(a)] $g$ は Borel 可測
-    \item[(b)] $g\geq 0$
-    \item[(c)] $g$ は $\nu$-可積分
+    \item[(a)] $h$ は Borel 可測
+    \item[(b)] $h\geq 0$
+    \item[(c)] $h$ は $\nu$-可積分
     \item[(d)] 任意の $B\in \Borel(\mathcal{Y})$ に対して，
   \[
-    \int_{B}g(y)\,\d \nu(y)=\int_{K\times B}f^{+}(x)\,\d \pi(x,y)
+    \int_{B}h(y)\,\d \nu(y)=\int_{K\times B}g^{+}(x)\,\d \pi(x,y)
   \]
   が成り立つ
+    \item[(e)] $g^{+}=0$ ならば，$h=0$
   \end{enumerate}
   % lean:end
-  各 $f$ についてこのような関数を一つ選んで $l_{f^{+}}$ とする．
-  $-f$ の正部分は $f$ の負部分なので，$-f$ に対して選んだ関数を $l_{f^{-}}$ と書けば，これは $f$ の負部分の積分の密度である．
-  そこで
+  各 $g$ についてこのような関数を一つ選び，非負の $g$ に対してはそれを $l_g$ と書く．
+  $g$ が非負なら $g$ の正部分は $g$ 自身なので，$l_g$ は $K\times B$ の上での $g$ の積分の密度であり，(e) より零関数に対する $l_0$ は零関数である．
+  密度は関数 $g$ そのものに対して選ぶので，同じ非負関数には同じ $l_g$ が対応する．
+  一般の $f\in C(K)$ に対しては，非負関数 $f^{+}$，$f^{-}$ の密度を用いて
   % lean:begin Wasserstein.disintegration_compact/l
   \[
     l_{f}(y):=l_{f^{+}}(y)-l_{f^{-}}(y)\qquad(f\in C(K),y\in \mathcal{Y})
   \]
   と定める．
   % lean:end
+  $f$ が非負なら，$f^{+}$ は $f$ 自身，$f^{-}$ は零関数で $l_0$ は零関数なので，この定義は先に選んだ $l_f$ と一致し，記号は矛盾しない．
   $l_{f^{+}}$，$l_{f^{-}}$ は Borel 可測かつ $\nu$-可積分なので
   % lean:begin Wasserstein.disintegration_compact/l_measurable
   任意の $f\in C(K)$ に対して，$l_{f}$ は Borel 可測である．

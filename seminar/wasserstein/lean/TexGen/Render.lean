@@ -409,11 +409,9 @@ partial def math (e : Expr) : M String := do
     if e.getAppNumArgs == 2 then
       let args := e.getAppArgs
       -- 正部分の密度 `lpos f y` は `l_{f^+}(y)`，`lpos (-f) y` は `l_{f^-}(y)`
+      -- 正部分の密度 `lpos g y` は `l_g(y)`（`g` は `f⁺`，`f⁻` として現れる）
       if (← fid.getDecl).userName.eraseMacroScopes == `lpos then
-        let sub ← match args[0]!.getAppFnArgs with
-          | (``Neg.neg, #[_, _, g]) => pure s!"{← atom g 2}^\{-}"
-          | _ => pure s!"{← atom args[0]! 2}^\{+}"
-        return s!"l_\{{sub}}({← math args[1]!})"
+        return s!"l_\{{← math args[0]!}}({← math args[1]!})"
       return s!"{texName (← fid.getDecl).userName}_\{{← math args[0]!}}({← math args[1]!})"
     -- 三変数 `ψ n c x` は `ψ_{n,c}(x)`
     if e.getAppNumArgs == 3 then
@@ -498,6 +496,9 @@ partial def math (e : Expr) : M String := do
     let a := if a.isAppOfArity ``Nat.cast 3 then a.appArg! else a
     return s!"1/{← atom a 2}"
   | (``Inter.inter, #[_, _, a, b]) => return s!"{← math a}\\cap {← math b}"
+  -- 正部分・負部分 `f⁺`，`f⁻`
+  | (``PosPart.posPart, #[_, _, f]) => return s!"{← atom f 5}^\{+}"
+  | (``NegPart.negPart, #[_, _, f]) => return s!"{← atom f 5}^\{-}"
   | (``Max.max, #[α, _, a, b]) =>
     if (← whnfR α).isAppOf ``Set then return s!"{← setAtom a}\\cup {← setAtom b}"
     -- 連続関数の正部分・負部分 `max (f x) 0 = f^+(x)`，`max (-f x) 0 = f^-(x)`
