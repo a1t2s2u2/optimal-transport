@@ -810,10 +810,10 @@ $C(K)$，$\norm{f}_\infty$，$f^\pm$ の記法は注意~\ref{rem:meas-compact-co
   % lean:begin Wasserstein.disintegration_compact/N_null
   $\nu(N)=0$．
   % lean:end
-  したがって，$N$ の外では Step 2 の (a)--(c) が $D$ 上で同時に成り立つ．
+  したがって，$N$ の外では Step 2 の (a)--(c) が $D$ 上で同時に成り立つ．ただし線形性 (a) は有理係数に限る．
 
   \textbf{Step 4. 線形汎関数 $m_y$ の構成と $C(K)$ 全体への拡張．}
-  $N$ に属さない $y\in\mathcal{Y}$ を固定する．$N$ の定義から，$D$ 上で Step 2 の (a)--(c) が成り立つ．
+  $N$ に属さない $y\in\mathcal{Y}$ を固定する．$N$ の定義から，$D$ 上で Step 2 の (a)--(c) が成り立つ．線形性は有理係数に限られ，実係数の線形性は延長の後で示す．
   % lean:begin Wasserstein.disintegration_compact/m_ext/ha
   任意の $f,g\in D$，$a,b\in \mathbb{Q}$ に対して，$l_{a\,f+b\,g}(y)=a\,l_{f}(y)+b\,l_{g}(y)$．
   % lean:end
@@ -1168,7 +1168,7 @@ $C(K)$，$\norm{f}_\infty$，$f^\pm$ の記法は注意~\ref{rem:meas-compact-co
   % lean:begin Wasserstein.disintegration_exists/hKnull
   $\mu(\mathcal{X}\setminus \bigcup_{n\in \N}K_{n})=0$．
   % lean:end
-  また，各点は初めて属する $K_{n+1}$ の番号 $n$ の $E_n$ に属するので
+  また，いずれかの $K_n$ に属する点は，初めて属する $K_{n+1}$ の番号 $n$ の $E_n$ に属するので
   % lean:begin Wasserstein.disintegration_exists/hEU
   $\bigcup_{n\in \N}E_{n}=\bigcup_{n\in \N}K_{n}$．
   % lean:end

@@ -1478,11 +1478,11 @@ $C(K)$ の列 $(f_n)$ と $f\in C(K)$ について，$\norm{f_n-f}_\infty\to0$ �
   % lean:begin Wasserstein.ck_separable/hφpos
   任意の $n\in \N$，$c,x\in K$ に対して，$\varphi_{n,c}(x)>0$ ならば，$d(x,c)<1/(n+1)$．
   % lean:end
-  $\mathcal{C}$ を，$\varphi_{n,c}$ の有理係数の有限線形結合の全体とする．
+  $\mathcal{C}$ を，$n\in\N$ と $c\in t_{n}$ にわたる $\varphi_{n,c}$ の有理係数の有限線形結合の全体とする．中心 $c$ は有限集合 $t_{n}$ の点に限る．
   % lean:begin Wasserstein.ck_separable/hmem
   任意の $n\in \N$，$c\in t_{n}$ に対して，$\varphi_{n,c}\in \mathcal{C}$．
   % lean:end
-  関数 $\varphi_{n,c}$ は可算個なので
+  各 $n$ について $t_{n}$ は有限集合なので，$c\in t_{n}$ に限った関数 $\varphi_{n,c}$ は可算個であり
   % lean:begin Wasserstein.ck_separable/hcount
   $\mathcal{C}$ は可算である．
   % lean:end

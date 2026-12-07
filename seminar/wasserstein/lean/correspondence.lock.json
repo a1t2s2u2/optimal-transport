@@ -291,13 +291,13 @@
   "thm:meas-ck-separable": {
     "kind": "proof",
     "tex": "22b9b65d5a377356",
-    "texProof": "339197cf758d8923",
+    "texProof": "d0b66f0f462fe378",
     "lean": "39f6f3cbb8a0f33e"
   },
   "thm:meas-disintegration": {
     "kind": "proof",
     "tex": "4a9e68eb6b3af8ea",
-    "texProof": "3684f582da640fb2",
+    "texProof": "dd2a4ee9cf47a775",
     "lean": "84c677049a19d444"
   },
   "thm:meas-holder": {
