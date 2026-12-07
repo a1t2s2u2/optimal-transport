@@ -73,11 +73,10 @@ export default {
     "thm:meas-disintegration": { lean: ["Wasserstein.disintegration", "Wasserstein.disintegration_compact"], kind: "proof" },
     "thm:rn-hilbert-riesz": { lean: ["Wasserstein.hilbert_riesz"], kind: "proof" },
     "def:meas-absolute-continuity": { lean: ["Wasserstein.AbsCont"], kind: "def" },
-    "thm:meas-radon-nikodym": {
-      lean: ["Wasserstein.radon_nikodym", "Wasserstein.ae_eq_of_setIntegral_eq"], kind: "proof",
-    },
+    "thm:meas-radon-nikodym": { lean: ["Wasserstein.radon_nikodym"], kind: "proof" },
     "lem:rn-integral-formula": { lean: ["Wasserstein.integral_formula"], kind: "proof" },
     "lem:rn-pointwise-bound": { lean: ["Wasserstein.pointwise_bound"], kind: "proof" },
+    "lem:rn-ae-unique": { lean: ["Wasserstein.ae_eq_of_setIntegral_eq"], kind: "proof" },
     "cor:rn-density-integral": { lean: ["Wasserstein.density_integral"], kind: "proof" },
     "thm:meas-riesz-representation": { lean: ["Wasserstein.riesz_markov_kakutani"], kind: "proof" },
     

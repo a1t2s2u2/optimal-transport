@@ -87,8 +87,8 @@ theorem pointwise_bound (μ : Measure X) [IsFiniteMeasure μ] (u : X → ℝ) (h
   intro x hx
   exact cover (not_le.1 hx)
 
-/-- **[tex: thm:meas-radon-nikodym] 証明の3**：集合上の積分がすべて一致する可積分関数は a.e. で等しい。
-（測度分解でも再利用する。） -/
+/-- **[tex: lem:rn-ae-unique]** 積分の一致による a.e. 一意性。
+Radon–Nikodym の定理の証明の Step 3 と測度分解で用いる。 -/
 theorem ae_eq_of_setIntegral_eq (μ : Measure X) [IsFiniteMeasure μ] (u v : X → ℝ)
     (hu : Measurable u) (hv : Measurable v) (hui : Integrable u μ) (hvi : Integrable v μ)
     (h : ∀ A, MeasurableSet A → ∫ x in A, u x ∂μ = ∫ x in A, v x ∂μ) :

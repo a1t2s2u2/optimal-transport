@@ -147,6 +147,12 @@
     "texProof": "502f0dc56e43822b",
     "lean": "c3fee4e343bd4155"
   },
+  "lem:rn-ae-unique": {
+    "kind": "proof",
+    "tex": "85fdd31b751256a7",
+    "texProof": "866fd82701621fc1",
+    "lean": "e856fd2a6ff169ca"
+  },
   "lem:rn-integral-formula": {
     "kind": "proof",
     "tex": "95d7f7013de8fabd",
@@ -291,7 +297,7 @@
   "thm:meas-disintegration": {
     "kind": "proof",
     "tex": "4a9e68eb6b3af8ea",
-    "texProof": "ddc8e0cb94d4dae1",
+    "texProof": "3684f582da640fb2",
     "lean": "84c677049a19d444"
   },
   "thm:meas-holder": {
@@ -333,8 +339,8 @@
   "thm:meas-radon-nikodym": {
     "kind": "proof",
     "tex": "f19482c8ec01d75e",
-    "texProof": "56810023c7d21483",
-    "lean": "f27a2c8707459ed0"
+    "texProof": "b24ca2de9096f882",
+    "lean": "99a3b6acb0db8235"
   },
   "thm:meas-riesz-representation": {
     "kind": "proof",

@@ -644,6 +644,18 @@
       }
     ]
   },
+  "lem:rn-ae-unique": {
+    "kind": "proof",
+    "decls": [
+      {
+        "name": "Wasserstein.ae_eq_of_setIntegral_eq",
+        "file": "seminar/wasserstein/lean/Wasserstein/Ch3/RadonNikodym.lean",
+        "line": 90,
+        "source": "theorem ae_eq_of_setIntegral_eq (μ : Measure X) [IsFiniteMeasure μ] (u v : X → ℝ)\n    (hu : Measurable u) (hv : Measurable v) (hui : Integrable u μ) (hvi : Integrable v μ)\n    (h : ∀ A, MeasurableSet A → ∫ x in A, u x ∂μ = ∫ x in A, v x ∂μ) :\n    u =ᵐ[μ] v",
+        "type": "∀ {X : Type u_1} [inst : MeasurableSpace X] (μ : Measure X) [IsFiniteMeasure μ] (u v : X → ℝ),\n  Measurable u →\n    Measurable v →\n      Integrable u μ →\n        Integrable v μ → (∀ (A : Set X), MeasurableSet A → ∫ (x : X) in A, u x ∂μ = ∫ (x : X) in A, v x ∂μ) → u =ᵐ[μ] v"
+      }
+    ]
+  },
   "lem:rn-integral-formula": {
     "kind": "proof",
     "decls": [
@@ -1021,14 +1033,14 @@
       {
         "name": "Wasserstein.disintegration",
         "file": "seminar/wasserstein/lean/Wasserstein/Ch3/Disintegration.lean",
-        "line": 1027,
+        "line": 1047,
         "source": "theorem disintegration {X Y : Type*}\n    [MetricSpace X] [MeasurableSpace X] [BorelSpace X] [CompleteSpace X] [TopologicalSpace.SeparableSpace X]\n    [MetricSpace Y] [MeasurableSpace Y] [BorelSpace Y] [CompleteSpace Y] [TopologicalSpace.SeparableSpace Y]\n    (π : Measure (X × Y)) [IsProbabilityMeasure π]\n    (ν : Measure Y) (hν : ∀ B, MeasurableSet B → ν B = π (univ ×ˢ B)) :\n    (∃ lam : Y → Measure X, (∀ y, IsProbabilityMeasure (lam y)) ∧\n      (∀ A, MeasurableSet A → Measurable (fun y => lam y A)) ∧\n      ∀ A B, MeasurableSet A → MeasurableSet B → π (A ×ˢ B) = ∫⁻ y in B, lam y A ∂ν) ∧\n    ∀ lam lam' : Y → Measure X,\n      (∀ y, IsProbabilityMeasure (lam y)) →\n      (∀ A, MeasurableSet A → Measurable (fun y => lam y A)) →\n      (∀ A B, MeasurableSet A → MeasurableSet B → π (A ×ˢ B) = ∫⁻ y in B, lam y A ∂ν) →\n      (∀ y, IsProbabilityMeasure (lam' y)) →\n      (∀ A, MeasurableSet A → Measurable (fun y => lam' y A)) →\n      (∀ A B, MeasurableSet A → MeasurableSet B → π (A ×ˢ B) = ∫⁻ y in B, lam' y A ∂ν) →\n      ∃ N : Set Y, MeasurableSet N ∧ ν N = 0 ∧ ∀ y ∉ N, lam y = lam' y",
         "type": "∀ {X : Type u_1} {Y : Type u_2} [inst : MetricSpace X] [inst_1 : MeasurableSpace X] [BorelSpace X] [CompleteSpace X]\n  [TopologicalSpace.SeparableSpace X] [inst : MetricSpace Y] [inst_4 : MeasurableSpace Y] [BorelSpace Y]\n  [CompleteSpace Y] [TopologicalSpace.SeparableSpace Y] (π : Measure (X × Y)) [IsProbabilityMeasure π] (ν : Measure Y),\n  (∀ (B : Set Y), MeasurableSet B → ν B = π (univ ×ˢ B)) →\n    (∃ lam,\n        (∀ (y : Y), IsProbabilityMeasure (lam y)) ∧\n          (∀ (A : Set X), MeasurableSet A → Measurable fun y => (lam y) A) ∧\n            ∀ (A : Set X) (B : Set Y), MeasurableSet A → MeasurableSet B → π (A ×ˢ B) = ∫⁻ (y : Y) in B, (lam y) A ∂ν) ∧\n      ∀ (lam lam' : Y → Measure X),\n        (∀ (y : Y), IsProbabilityMeasure (lam y)) →\n          (∀ (A : Set X), MeasurableSet A → Measurable fun y => (lam y) A) →\n            (∀ (A : Set X) (B : Set Y),\n                MeasurableSet A → MeasurableSet B → π (A ×ˢ B) = ∫⁻ (y : Y) in B, (lam y) A ∂ν) →\n              (∀ (y : Y), IsProbabilityMeasure (lam' y)) →\n                (∀ (A : Set X), MeasurableSet A → Measurable fun y => (lam' y) A) →\n                  (∀ (A : Set X) (B : Set Y),\n                      MeasurableSet A → MeasurableSet B → π (A ×ˢ B) = ∫⁻ (y : Y) in B, (lam' y) A ∂ν) →\n                    ∃ N, MeasurableSet N ∧ ν N = 0 ∧ ∀ y ∉ N, lam y = lam' y"
       },
       {
         "name": "Wasserstein.disintegration_compact",
         "file": "seminar/wasserstein/lean/Wasserstein/Ch3/Disintegration.lean",
-        "line": 364,
+        "line": 215,
         "source": "theorem disintegration_compact {K Y : Type*} [MetricSpace K] [CompactSpace K] [Nonempty K]\n    [MeasurableSpace K] [BorelSpace K] [MetricSpace Y] [MeasurableSpace Y] [BorelSpace Y]\n    (π : Measure (K × Y)) [IsFiniteMeasure π]\n    (ν : Measure Y) (hν : ∀ B, MeasurableSet B → ν B = π (univ ×ˢ B)) :\n    ∃ lam : Y → Measure K, (∀ y, IsProbabilityMeasure (lam y)) ∧\n      (∀ A, MeasurableSet A → Measurable (fun y => lam y A)) ∧\n      ∀ A B, MeasurableSet A → MeasurableSet B →\n        π (A ×ˢ B) = ∫⁻ y in B, lam y A ∂ν",
         "type": "∀ {K : Type u_3} {Y : Type u_4} [inst : MetricSpace K] [CompactSpace K] [Nonempty K] [inst_3 : MeasurableSpace K]\n  [BorelSpace K] [inst : MetricSpace Y] [inst_4 : MeasurableSpace Y] [BorelSpace Y] (π : Measure (K × Y))\n  [IsFiniteMeasure π] (ν : Measure Y),\n  (∀ (B : Set Y), MeasurableSet B → ν B = π (univ ×ˢ B)) →\n    ∃ lam,\n      (∀ (y : Y), IsProbabilityMeasure (lam y)) ∧\n        (∀ (A : Set K), MeasurableSet A → Measurable fun y => (lam y) A) ∧\n          ∀ (A : Set K) (B : Set Y), MeasurableSet A → MeasurableSet B → π (A ×ˢ B) = ∫⁻ (y : Y) in B, (lam y) A ∂ν"
       }
@@ -1127,13 +1139,6 @@
         "line": 114,
         "source": "theorem radon_nikodym (μ ν : Measure X) [IsFiniteMeasure μ] [IsFiniteMeasure ν]\n    (hνμ : AbsCont ν μ) :\n    ∃ f : X → ℝ, Measurable f ∧ (∀ x, 0 ≤ f x) ∧ Integrable f μ ∧\n      (∀ A, MeasurableSet A → ν A = ∫⁻ x in A, ENNReal.ofReal (f x) ∂μ) ∧\n      ∀ g : X → ℝ, Measurable g → (∀ x, 0 ≤ g x) → Integrable g μ →\n        (∀ A, MeasurableSet A → ν A = ∫⁻ x in A, ENNReal.ofReal (g x) ∂μ) → f =ᵐ[μ] g",
         "type": "∀ {X : Type u_1} [inst : MeasurableSpace X] (μ ν : Measure X) [IsFiniteMeasure μ] [IsFiniteMeasure ν],\n  AbsCont ν μ →\n    ∃ f,\n      Measurable f ∧\n        (∀ (x : X), 0 ≤ f x) ∧\n          Integrable f μ ∧\n            (∀ (A : Set X), MeasurableSet A → ν A = ∫⁻ (x : X) in A, ENNReal.ofReal (f x) ∂μ) ∧\n              ∀ (g : X → ℝ),\n                Measurable g →\n                  (∀ (x : X), 0 ≤ g x) →\n                    Integrable g μ →\n                      (∀ (A : Set X), MeasurableSet A → ν A = ∫⁻ (x : X) in A, ENNReal.ofReal (g x) ∂μ) → f =ᵐ[μ] g"
-      },
-      {
-        "name": "Wasserstein.ae_eq_of_setIntegral_eq",
-        "file": "seminar/wasserstein/lean/Wasserstein/Ch3/RadonNikodym.lean",
-        "line": 90,
-        "source": "theorem ae_eq_of_setIntegral_eq (μ : Measure X) [IsFiniteMeasure μ] (u v : X → ℝ)\n    (hu : Measurable u) (hv : Measurable v) (hui : Integrable u μ) (hvi : Integrable v μ)\n    (h : ∀ A, MeasurableSet A → ∫ x in A, u x ∂μ = ∫ x in A, v x ∂μ) :\n    u =ᵐ[μ] v",
-        "type": "∀ {X : Type u_1} [inst : MeasurableSpace X] (μ : Measure X) [IsFiniteMeasure μ] (u v : X → ℝ),\n  Measurable u →\n    Measurable v →\n      Integrable u μ →\n        Integrable v μ → (∀ (A : Set X), MeasurableSet A → ∫ (x : X) in A, u x ∂μ = ∫ (x : X) in A, v x ∂μ) → u =ᵐ[μ] v"
       }
     ]
   },

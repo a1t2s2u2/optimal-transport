@@ -598,7 +598,8 @@ partial def math (e : Expr) : M String := do
     match v.getAppFnArgs with
     | (``DFunLike.coe, #[_, _, _, _, μ, _]) =>
       if ← finiteMeasure μ then math v else fail s!"有限と分からない測度の値 {← ppExpr v}"
-    | _ => fail s!"toReal {← ppExpr v}"
+    -- 有限と分かる場合分けの中で使う `[0,∞]` 値関数の値（`s(y) < ∞` のとき）はそのまま書く
+    | _ => if v.getAppFn.isFVar then math v else fail s!"toReal {← ppExpr v}"
   | (``Inner.inner, args) =>
     let a := args[args.size - 2]!
     -- `L²(π)` の内積は `(g,h)_π`
@@ -879,7 +880,7 @@ def binderDesc (x : Expr) : M String := do
     | (``Set, #[β]) => return s!"${← space β}$ の部分集合族 ${n}$"
     | _ => return s!"集合 ${n}\\subset {← space α}$"
   | (``MeasureTheory.Measure, #[α, _]) => return s!"${n}$（${← space α}$ 上の測度）"
-  | (``LinearMap, args) => return s!"${n}\\colon {← space args[5]!}\\to {← space args[6]!}$"
+  | (``LinearMap, args) => return s!"線形写像 ${n}\\colon {← space args[5]!}\\to {← space args[6]!}$"
   | _ =>
     if ty.isForall then
       let .forallE _ a b _ := ty | unreachable!
@@ -1126,6 +1127,7 @@ partial def prop (e : Expr) (top := false) : M String := do
     else return joinKatsu its.toList
   | (``Exists, #[_, .lam n ty body _]) => existsProp false n ty body
   | (``ExistsUnique, #[_, .lam n ty body _]) => existsProp true n ty body
+  | (``MeasureTheory.IsFiniteMeasure, #[_, _, μ]) => return s!"${← measureName μ}$ は有限測度"
   | (``MeasureTheory.IsProbabilityMeasure, #[_, _, μ]) =>
     let m ← if μ.isAppOf ``MeasureTheory.Measure.prod || μ.isAppOf ``MeasureTheory.Measure.map then math μ
       else measureName μ
@@ -1169,8 +1171,9 @@ partial def prop (e : Expr) (top := false) : M String := do
   | (``IsClosed, #[_, _, F]) => return s!"${← math F}$ は閉集合"
   | (``CauchySeq, args) =>
     let u := args.back!
-    withLocalDeclD `n (mkConst ``Nat) fun n => do
-      return s!"$({← math (mkApp u n)})_\{n\\in\\N}$ は Cauchy 列"
+    let k := if let .lam k _ _ _ := u then k else `n
+    withLocalDeclD k (mkConst ``Nat) fun n => do
+      return s!"$({← math (mkApp u n).headBeta})_\{{texName k}\\in\\N}$ は Cauchy 列"
   | (``Summable, args) =>
     let some f := args.find? (·.isLambda) | fail "級数の項が λ 式でない"
     let .lam n ty body _ := f | fail "級数の項が λ 式でない"
@@ -1257,6 +1260,12 @@ partial def existsProp (uniq : Bool) (n : Name) (ty body : Expr) : M String :=
         if φ == x then
           let rest ← (cs.extract 1 cs.size).mapM (prop ·)
           return s!"{q}狭義単調増加な {← binderDesc x} が存在して，{joinKatsu rest.toList}"
+      -- 先頭の `∀ k, s k ∈ S` は「ある S の元の列 (s_k)」に吸収する
+      if let .forallE k _ (.app (.app (.app (.app (.app (.const ``Membership.mem _) _) _) _) S) (.app (.fvar v) (.bvar 0))) _ := cs[0]! then
+        if v == x.fvarId! && !S.hasLooseBVars then
+          let rest ← (cs.extract 1 cs.size).mapM (prop ·)
+          let i := texName k
+          return s!"{q} ${← math S}$ の元の列 $({← math x}_{i})_\{{i}\\in\\N}$ が存在して，{joinKatsu rest.toList}"
       if cs.size > 2 then
         -- 条件を記録し（一意性の仮定から参照する），後の条件は前の条件のもとで読む
         let st ← get
@@ -1397,7 +1406,10 @@ partial def forallChain (e : Expr) : M String :=
     let fams ← vars.filterM fun v => do
       return absorbed.contains v.fvarId! && (← whnfR (← inferType v)).isForall
     let famTypes ← fams.mapM fun v => inferType v
-    let merge := fams.size == 2 && famTypes[0]! == famTypes[1]!
+    -- 値が測度の族のときだけまとめる（`D` の元の列などはまとめない）
+    let isMeasFam ← if fams.size == 2 then
+        pure ((← whnfR famTypes[0]!).bindingBody!.isAppOf ``MeasureTheory.Measure) else pure false
+    let merge := fams.size == 2 && famTypes[0]! == famTypes[1]! && isMeasFam
     let mut parts : Array Part := #[]
     for v in vars do
       match absorbed[v.fvarId!]? with
