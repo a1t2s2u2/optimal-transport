@@ -768,8 +768,14 @@ $C(K)$，$\norm{f}_\infty$，$f^\pm$ の記法は注意~\ref{rem:meas-compact-co
   が成り立つ
   \end{enumerate}
   % lean:end
+  証明の流れは次のとおりである．
+  Step 1--2 で，各 $f\in C(K)$ に $\mathcal{Y}$ 上の関数 $l_f$ を対応させ，その線形性・正規化・有界性を $\nu$-a.e. に示す．
+  Step 3--4 で，関数を可算個に絞って例外集合を一つにまとめ，その外の各 $y$ で $C(K)$ 上の正の線形汎関数 $m_y$ を作る．
+  Step 5 で，表現定理により $m_y$ を表す確率測度 $\lambda_y$ を得る．
+  Step 6--7 で，可測性と積分公式を連続関数，閉集合，Borel 集合の順に確かめる．
 
   \textbf{Step 1. Radon--Nikodym の定理による $l_f$ の構成．}
+  各 $f\in C(K)$ に対して，$B$ 上の $\nu$-積分が $K\times B$ の上での $f$ の $\pi$-積分に一致する $\mathcal{Y}$ 上の関数 $l_f$ を作る．
   $\nu(\mathcal{Y})$ は $K\times\mathcal{Y}$ の $\pi$-測度に等しく有限なので
   % lean:begin Wasserstein.disintegration_compact/nu_finite
   $\nu$ は有限測度である．
@@ -960,6 +966,7 @@ $C(K)$，$\norm{f}_\infty$，$f^\pm$ の記法は注意~\ref{rem:meas-compact-co
   したがって，$N$ の外では Step 2 の (a)--(c) が $D$ 上で同時に成り立つ．ただし線形性 (a) は有理係数に限る．
 
   \textbf{Step 4. 線形汎関数 $m_y$ の構成と $C(K)$ 全体への拡張．}
+  目的は，Riesz--Markov--Kakutani の表現定理を適用できる $C(K)$ 上の汎関数を作ることである．$D$ の元では値 $l_f(y)$ をそのまま使い，一様ノルムについての連続性によって $C(K)$ 全体へ延長する．
   $N$ に属さない $y\in\mathcal{Y}$ を固定する．$N$ の定義から，$D$ 上で Step 2 の (a)--(c) が成り立つ．線形性は有理係数に限られ，実係数の線形性は延長の後で示す．
   % lean:begin Wasserstein.disintegration_compact/m_ext/ha
   任意の $f,g\in D$，$a,b\in \mathbb{Q}$ に対して，
@@ -1142,6 +1149,8 @@ $C(K)$，$\norm{f}_\infty$，$f^\pm$ の記法は注意~\ref{rem:meas-compact-co
   残りは，この族が第1部の主張の二つの条件をみたすことの確認である．
 
   \textbf{Step 6. 連続関数に対する可測性と積分公式．}
+  ここからは，得た族が第1部の主張の (a)，(b) をみたすことを確かめる．
+  Step 5 で積分と $l_f(y)$ の一致が $N$ の外で保証されるのは $D$ の元だけなので，まず $D$ の元で示し，一様近似で $C(K)$ 全体に広げる．
   $f\in D$ を固定する．$N$ の外では Step 5 より，$N$ の上では Dirac 測度の積分として
   % lean:begin Wasserstein.disintegration_compact/h6D/hcase
   任意の $y\in \mathcal{Y}$ に対して，
@@ -1220,6 +1229,7 @@ $C(K)$，$\norm{f}_\infty$，$f^\pm$ の記法は注意~\ref{rem:meas-compact-co
   % lean:end
 
   \textbf{Step 7. 閉集合と Borel 集合への拡張．}
+  閉集合の指示関数は値が $0$ と $1$ の間にある連続関数の列の各点極限なので，Step 6 から有界収束定理で移る．Borel 集合へは Dynkin の定理で広げる．
   まず閉集合 $A$ について示す．$A$ が空集合なら，$\lambda_y(A)$ はすべての $y$ で $0$ であり，$A\times B$ も空集合なので，可測性と積分公式は明らかである．
   以下，$A$ は空でない閉集合とし
   % lean:begin Wasserstein.disintegration_compact/closed_case/u
@@ -1356,9 +1366,11 @@ $C(K)$，$\norm{f}_\infty$，$f^\pm$ の記法は注意~\ref{rem:meas-compact-co
   \textbf{第2部：一般の Polish 空間での存在．}
 
   第1部の結果を tightness によって一般の Polish 空間へ拡張する．
+  一般の Polish 空間は compact とは限らないので，第1周辺分布がほぼ載る compact 集合の列をとって空間を互いに素な部分に分け（Step 8），各部分で第1部を適用し（Step 9），Radon--Nikodym の密度を重みとして足し合わせる（Step 10）．
   $\pi$ は確率測度なので $\mathcal{X}$ は空でなく，点 $x_0\in\mathcal{X}$ を固定する．
 
   \textbf{Step 8. compact 集合の列による分割．}
+  目的は，第1周辺分布の零集合を除いて，$\mathcal{X}$ を互いに素な Borel 集合 $E_n$ に分け，各 $E_n$ を compact 集合に含めることである．
   第1周辺分布を $\mu$ とする．
   % lean:begin Wasserstein.disintegration_exists/hμ
   任意の $A\in \Borel(\mathcal{X})$ に対して，
@@ -1454,6 +1466,7 @@ $C(K)$，$\norm{f}_\infty$，$f^\pm$ の記法は注意~\ref{rem:meas-compact-co
   % lean:end
 
   \textbf{Step 9. 各部分での分解．}
+  各部分 $E_n$ は compact 集合 $K_{n+1}$ に含まれるので，$\pi$ を $E_n\times\mathcal{Y}$ に制限した測度に第1部を適用できる．
   $\pi$ を $E_n\times\mathcal{Y}$ に制限した測度の第2周辺分布を $\nu_n$ とする．
   % lean:begin Wasserstein.disintegration_exists/hνs_apply
   任意の $n\in \N$，$B\in \Borel(\mathcal{Y})$ に対して，
@@ -1510,6 +1523,8 @@ $C(K)$，$\norm{f}_\infty$，$f^\pm$ の記法は注意~\ref{rem:meas-compact-co
   % lean:end
 
   \textbf{Step 10. 重みを付けて足し合わせる．}
+  Step 9 の分解は $\nu$ ではなく $\nu_n$ についての積分で書かれている．そこで $\nu_n$ を $\nu$ に関する密度 $h_n$ で表し，$\lambda^{(n)}_y$ を重み $h_n(y)$ で足し合わせて $\lambda_y$ を作る．
+  重みの和が $\nu$-a.e. に $1$ であることを示せば，その零集合の外で $\lambda_y$ は確率測度になる．
   $E_n\times B$ は $\mathcal{X}\times B$ に含まれるので
   % lean:begin Wasserstein.disintegration_exists/hνs_le
   任意の $n\in \N$，$B\in \Borel(\mathcal{Y})$ に対して，
