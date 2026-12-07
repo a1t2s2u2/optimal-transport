@@ -280,48 +280,53 @@ theorem disintegration_compact {K Y : Type*} [MetricSpace K] [CompactSpace K] [N
   have l_formula : ∀ f B, MeasurableSet B →
       ∫ y in B, l f y ∂ν = ∫ z in univ ×ˢ B, f z.1 ∂π := by
     intro f B hB
-    have pos_neg : ∫ z in univ ×ˢ B, f z.1 ∂π =
-        ∫ z in univ ×ˢ B, max (f z.1) 0 ∂π - ∫ z in univ ×ˢ B, max (-f z.1) 0 ∂π := by
+    have chain : ∫ y in B, l f y ∂ν = ∫ y in B, lpos f y ∂ν - ∫ y in B, lpos (-f) y ∂ν ∧
+        ∫ y in B, lpos f y ∂ν - ∫ y in B, lpos (-f) y ∂ν =
+          ∫ z in univ ×ˢ B, max (f z.1) 0 ∂π - ∫ z in univ ×ˢ B, max (-f z.1) 0 ∂π ∧
+        ∫ z in univ ×ˢ B, max (f z.1) 0 ∂π - ∫ z in univ ×ˢ B, max (-f z.1) 0 ∂π =
+          ∫ z in univ ×ˢ B, f z.1 ∂π := by
+      refine ⟨integral_sub (p_int f).integrableOn (p_int (-f)).integrableOn,
+        by rw [p_formula f B hB, p_formula (-f) B hB]; rfl, ?_⟩
       rw [← integral_sub (integrable_comp_fst π f).pos_part.integrableOn
         (integrable_comp_fst π f).neg_part.integrableOn]
       exact integral_congr_ae (Filter.Eventually.of_forall fun z =>
-        (max_zero_sub_max_neg_zero_eq_self (f z.1)).symm)
-    have _neg_eq : ∫ y in B, lpos (-f) y ∂ν = ∫ z in univ ×ˢ B, max (-f z.1) 0 ∂π :=
-      p_formula (-f) B hB
-    rw [pos_neg, ← p_formula f B hB, ← _neg_eq,
-      ← integral_sub (p_int f).integrableOn (p_int (-f)).integrableOn]
+        (max_zero_sub_max_neg_zero_eq_self (f z.1)))
+    exact chain.1.trans (chain.2.1.trans chain.2.2)
   /- 2. f ↦ l_f の性質 -/
   have l_linear : ∀ (f g : C(K, ℝ)) (a b : ℝ),
       l (a • f + b • g) =ᵐ[ν] fun y => a * l f y + b * l g y := by
     intro f g a b
-    have int_linear : ∀ B, MeasurableSet B → ∫ z in univ ×ˢ B, (a • f + b • g) z.1 ∂π =
-        a * ∫ z in univ ×ˢ B, f z.1 ∂π + b * ∫ z in univ ×ˢ B, g z.1 ∂π := by
-      intro B _
-      rw [← integral_const_mul, ← integral_const_mul, ← integral_add
-        ((integrable_comp_fst π f).integrableOn.const_mul a)
-        ((integrable_comp_fst π g).integrableOn.const_mul b)]
-      simp
-    have set_eq : ∀ B, MeasurableSet B →
-        ∫ y in B, l (a • f + b • g) y ∂ν = ∫ y in B, (a * l f y + b * l g y) ∂ν := by
+    have chain : ∀ B, MeasurableSet B →
+        ∫ y in B, l (a • f + b • g) y ∂ν = ∫ z in univ ×ˢ B, (a • f + b • g) z.1 ∂π ∧
+        ∫ z in univ ×ˢ B, (a • f + b • g) z.1 ∂π =
+          a * ∫ z in univ ×ˢ B, f z.1 ∂π + b * ∫ z in univ ×ˢ B, g z.1 ∂π ∧
+        a * ∫ z in univ ×ˢ B, f z.1 ∂π + b * ∫ z in univ ×ˢ B, g z.1 ∂π =
+          a * ∫ y in B, l f y ∂ν + b * ∫ y in B, l g y ∂ν ∧
+        a * ∫ y in B, l f y ∂ν + b * ∫ y in B, l g y ∂ν = ∫ y in B, (a * l f y + b * l g y) ∂ν := by
       intro B hB
-      rw [l_formula _ B hB, int_linear B hB, integral_add ((l_int f).const_mul a).integrableOn
-        ((l_int g).const_mul b).integrableOn, integral_const_mul, integral_const_mul,
-        l_formula f B hB, l_formula g B hB]
+      refine ⟨l_formula _ B hB, ?_, by rw [l_formula f B hB, l_formula g B hB], ?_⟩
+      · rw [← integral_const_mul, ← integral_const_mul, ← integral_add
+          ((integrable_comp_fst π f).integrableOn.const_mul a)
+          ((integrable_comp_fst π g).integrableOn.const_mul b)]
+        simp
+      · rw [integral_add ((l_int f).const_mul a).integrableOn ((l_int g).const_mul b).integrableOn,
+          integral_const_mul, integral_const_mul]
     exact ae_eq_of_setIntegral_eq ν _ _ (l_measurable _)
       (((l_measurable f).const_mul a).add ((l_measurable g).const_mul b)) (l_int _)
-      (((l_int f).const_mul a).add ((l_int g).const_mul b)) set_eq
+      (((l_int f).const_mul a).add ((l_int g).const_mul b)) fun B hB =>
+        (chain B hB).1.trans ((chain B hB).2.1.trans ((chain B hB).2.2.1.trans (chain B hB).2.2.2))
   have l_one : l 1 =ᵐ[ν] fun _ => (1 : ℝ) := by
-    have int_one : ∀ B, MeasurableSet B →
-        ∫ z in univ ×ˢ B, (1 : C(K, ℝ)) z.1 ∂π = (ν B).toReal := by
+    have chain : ∀ B, MeasurableSet B →
+        ∫ y in B, l 1 y ∂ν = ∫ z in univ ×ˢ B, (1 : C(K, ℝ)) z.1 ∂π ∧
+        ∫ z in univ ×ˢ B, (1 : C(K, ℝ)) z.1 ∂π = (ν B).toReal ∧
+        (ν B).toReal = ∫ y in B, (1 : ℝ) ∂ν := by
       intro B hB
-      rw [hν B hB]
-      simp [Measure.real, Measure.restrict_apply MeasurableSet.univ]
-    have set_eq : ∀ B, MeasurableSet B → ∫ y in B, l 1 y ∂ν = ∫ y in B, (1 : ℝ) ∂ν := by
-      intro B hB
-      rw [l_formula 1 B hB, int_one B hB]
-      simp [Measure.real, Measure.restrict_apply MeasurableSet.univ]
+      refine ⟨l_formula 1 B hB, ?_, ?_⟩
+      · rw [hν B hB]
+        simp [Measure.real, Measure.restrict_apply MeasurableSet.univ]
+      · simp [Measure.real, Measure.restrict_apply MeasurableSet.univ]
     exact ae_eq_of_setIntegral_eq ν _ _ (l_measurable 1) measurable_const (l_int 1)
-      (integrable_const _) set_eq
+      (integrable_const _) fun B hB => (chain B hB).1.trans ((chain B hB).2.1.trans (chain B hB).2.2)
   have l_bound : ∀ f : C(K, ℝ), ∀ᵐ y ∂ν, |l f y| ≤ ‖f‖ := by
     intro f
     have set_bound : ∀ B, MeasurableSet B → |∫ y in B, l f y ∂ν| ≤ ‖f‖ * (ν B).toReal := by
@@ -463,13 +468,15 @@ theorem disintegration_compact {K Y : Type*} [MetricSpace K] [CompactSpace K] [N
         simp only [ContinuousMap.sub_apply, ContinuousMap.smul_apply, ContinuousMap.one_apply,
           smul_eq_mul, mul_one, Real.norm_eq_abs]
         rw [abs_le]; constructor <;> linarith [hf x]
-      have m_eq : m f = ‖f‖ - m (‖f‖ • (1 : C(K, ℝ)) - f) := by
+      have chain : 0 ≤ ‖f‖ - ‖‖f‖ • (1 : C(K, ℝ)) - f‖ ∧
+          ‖f‖ - ‖‖f‖ • (1 : C(K, ℝ)) - f‖ ≤ ‖f‖ - m (‖f‖ • (1 : C(K, ℝ)) - f) ∧
+          ‖f‖ - m (‖f‖ • (1 : C(K, ℝ)) - f) = m f := by
+        have hb := (le_abs_self _).trans (m_bound (‖f‖ • (1 : C(K, ℝ)) - f))
+        refine ⟨by linarith, by linarith, ?_⟩
         have h := m_rlin 1 f ‖f‖ (-1)
         rw [neg_one_smul, ← sub_eq_add_neg, m_one] at h
         rw [h]; ring
-      have m_ge : ‖f‖ - ‖‖f‖ • (1 : C(K, ℝ)) - f‖ ≤ m f := by
-        rw [m_eq]; linarith [(le_abs_self _).trans (m_bound (‖f‖ • (1 : C(K, ℝ)) - f))]
-      linarith
+      linarith [chain.1, chain.2.1, chain.2.2]
     exact ⟨{ toFun := m, map_add' := _m_add, map_smul' := fun c f => by simpa using m_smul c f },
       m_pos, m_one, m_D⟩
   /- 5. y ∉ N では Riesz–Markov–Kakutani の表現定理で λ_y，y ∈ N では λ_y := δ_{x₀} -/
@@ -588,21 +595,23 @@ theorem disintegration_compact {K Y : Type*} [MetricSpace K] [CompactSpace K] [N
       (bounded_convergence (π.restrict (univ ×ˢ B)) (fun n z => u n z.1) _
         (fun n => (hcont n).measurable.comp measurable_fst) (fun z => hlim z.1) 1
         fun n z => hu n z.1).2
-    have heq := tendsto_nhds_unique hL (hR.congr fun n => ((h6 (_uc n)).2 B hB).symm)
+    have _heq := tendsto_nhds_unique hL (hR.congr fun n => ((h6 (_uc n)).2 B hB).symm)
     -- 左辺と右辺の計算
-    have hind : ∫ z in univ ×ˢ B, indicatorOne A z.1 ∂π = (π (A ×ˢ B)).toReal := by
+    have _hind : ∫ z in univ ×ˢ B, indicatorOne A z.1 ∂π = (π (A ×ˢ B)).toReal := by
       have e : (fun z : K × Y => indicatorOne A z.1) = (A ×ˢ (univ : Set Y)).indicator 1 := by
         funext z
         by_cases hz : z.1 ∈ A <;> simp [indicatorOne, Set.indicator, hz]
       rw [e, integral_indicator_one (hA.measurableSet.prod MeasurableSet.univ), Measure.real,
         Measure.restrict_apply (hA.measurableSet.prod MeasurableSet.univ), prod_inter_prod]
       simp
+    have chain := And.intro _heq _hind
     have hfin : ∫⁻ y in B, lam y A ∂ν ≠ ∞ := by
       refine ((lintegral_mono fun y => prob_le_one).trans_lt ?_).ne
       simp [measure_lt_top]
     have hlint : ∫ y in B, (lam y A).toReal ∂ν = (∫⁻ y in B, lam y A ∂ν).toReal :=
       integral_toReal hm.aemeasurable (Filter.Eventually.of_forall fun y => measure_lt_top _ _)
-    rw [hlint, hind] at heq
+    have heq := chain.1.trans chain.2
+    rw [hlint] at heq
     exact ((ENNReal.toReal_eq_toReal_iff' hfin (measure_ne_top _ _)).1 heq).symm
   have borel_case : ∀ A : Set K, MeasurableSet A → Measurable (fun y => lam y A) ∧
       ∀ B, MeasurableSet B → π (A ×ˢ B) = ∫⁻ y in B, lam y A ∂ν := by
@@ -965,7 +974,7 @@ theorem disintegration_exists {X Y : Type*}
     have _hmeas : ∀ n, AEMeasurable (fun y => lamn n y A * ENNReal.ofReal (h n y)) (ν.restrict B) :=
       fun n => ((hlamnm n A hA).mul (hhm n).ennreal_ofReal).aemeasurable
     -- `ν(N) = 0` と単調収束定理
-    have sum_eq : ∫⁻ y in B, lam y A ∂ν = ∑' n, ∫⁻ y in B, lamn n y A * ENNReal.ofReal (h n y) ∂ν := by
+    have _sum_eq : ∫⁻ y in B, lam y A ∂ν = ∑' n, ∫⁻ y in B, lamn n y A * ENNReal.ofReal (h n y) ∂ν := by
       rw [lintegral_congr_ae _hae, lintegral_tsum _hmeas]
     -- 系 rn-density-integral
     have dens_eq : ∀ n, ∫⁻ y in B, lamn n y A * ENNReal.ofReal (h n y) ∂ν =
@@ -981,8 +990,13 @@ theorem disintegration_exists {X Y : Type*}
     -- 9 と 8 の分割
     have piece_eq : ∀ n, ∫⁻ y in B, lamn n y A ∂(νs n) = π ((A ∩ E n) ×ˢ B) :=
       fun n => (hlamnf n A B hA hB).symm
-    rw [sum_eq, hsplit A B hA hB]
-    exact tsum_congr fun n => by rw [dens_eq n, piece_eq n]
+    have chain : ∫⁻ y in B, lam y A ∂ν = ∑' n, ∫⁻ y in B, lamn n y A * ENNReal.ofReal (h n y) ∂ν ∧
+        ∑' n, ∫⁻ y in B, lamn n y A * ENNReal.ofReal (h n y) ∂ν =
+          ∑' n, ∫⁻ y in B, lamn n y A ∂(νs n) ∧
+        ∑' n, ∫⁻ y in B, lamn n y A ∂(νs n) = ∑' n, π ((A ∩ E n) ×ˢ B) ∧
+        ∑' n, π ((A ∩ E n) ×ˢ B) = π (A ×ˢ B) :=
+      ⟨_sum_eq, tsum_congr dens_eq, tsum_congr piece_eq, (hsplit A B hA hB).symm⟩
+    exact (chain.1.trans (chain.2.1.trans (chain.2.2.1.trans chain.2.2.2))).symm
   exact ⟨lam, lam_prob, lam_meas, lam_formula⟩
 
 /-- **[tex: thm:meas-disintegration] 一意性の証明** -/

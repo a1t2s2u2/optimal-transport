@@ -825,14 +825,16 @@ $C(K)$，$\norm{f}_\infty$，$f^\pm$ の記法は注意~\ref{rem:meas-compact-co
   % lean:begin Wasserstein.disintegration_compact/l_int
   任意の $f\in C(K)$ に対して，$l_{f}$ は $\nu$-可積分である．
   % lean:end
-  $B\in\Borel(\mathcal{Y})$ を固定する．$f$ は正部分と負部分の差であり，それぞれ $K\times B$ 上で可積分なので
-  % lean:begin Wasserstein.disintegration_compact/l_formula/pos_neg
+  $B\in\Borel(\mathcal{Y})$ を固定する．$l_f$ の定義と積分の線形性，$l_{f^{+}}$，$l_{f^{-}}$ の積分表示，$f$ が $f^{+}$ と $f^{-}$ の差であることを順に用いれば
+  % lean:begin Wasserstein.disintegration_compact/l_formula/chain
   \[
-    \int_{K\times B}f(x)\,\d \pi(x,y)=\int_{K\times B}f^{+}(x)\,\d \pi(x,y)-\int_{K\times B}f^{-}(x)\,\d \pi(x,y)
+    \begin{aligned}\int_{B}l_{f}(y)\,\d \nu(y)&=\int_{B}l_{f^{+}}(y)\,\d \nu(y)-\int_{B}l_{f^{-}}(y)\,\d \nu(y)\\
+    &=\int_{K\times B}f^{+}(x)\,\d \pi(x,y)-\int_{K\times B}f^{-}(x)\,\d \pi(x,y)\\
+    &=\int_{K\times B}f(x)\,\d \pi(x,y)\end{aligned}
   \]
   が成り立つ．
   % lean:end
-  右辺の二項に $l_{f^{+}}$，$l_{f^{-}}$ の積分表示を用いれば
+  したがって
   % lean:begin Wasserstein.disintegration_compact/l_formula
   任意の $f\in C(K)$，$B\in \Borel(\mathcal{Y})$ に対して，
   \[
@@ -846,23 +848,18 @@ $C(K)$，$\norm{f}_\infty$，$f^\pm$ の記法は注意~\ref{rem:meas-compact-co
   戻す段階では，等式なら補題~\ref{lem:rn-ae-unique}を，不等式なら補題~\ref{lem:rn-pointwise-bound}を用いる．
   これらの補題が要求する $\nu$ の有限性と，$l_f$ の Borel 可測性・$\nu$-可積分性は Step 1 で確かめた．
 
-  (a) 線形性．$f,g\in C(K)$，$a,b\in\R$ を固定する．積分の線形性より
-  % lean:begin Wasserstein.disintegration_compact/l_linear/int_linear
+  (a) 線形性．$f,g\in C(K)$，$a,b\in\R$ を固定する．Step 1 の積分公式，積分の線形性，Step 1 の積分公式，積分の線形性を順に用いれば
+  % lean:begin Wasserstein.disintegration_compact/l_linear/chain
   任意の $B\in \Borel(\mathcal{Y})$ に対して，
   \[
-    \int_{K\times B}(a\,f+b\,g)(x)\,\d \pi(x,y)=a\,\int_{K\times B}f(x)\,\d \pi(x,y)+b\,\int_{K\times B}g(x)\,\d \pi(x,y)
+    \begin{aligned}\int_{B}l_{a\,f+b\,g}(y)\,\d \nu(y)&=\int_{K\times B}(a\,f+b\,g)(x)\,\d \pi(x,y)\\
+    &=a\,\int_{K\times B}f(x)\,\d \pi(x,y)+b\,\int_{K\times B}g(x)\,\d \pi(x,y)\\
+    &=a\,\int_{B}l_{f}(y)\,\d \nu(y)+b\,\int_{B}l_{g}(y)\,\d \nu(y)\\
+    &=\int_{B}(a\,l_{f}(y)+b\,l_{g}(y))\,\d \nu(y)\end{aligned}
   \]
   が成り立つ．
   % lean:end
-  Step 1 の積分公式を左辺と右辺の各項に用いれば
-  % lean:begin Wasserstein.disintegration_compact/l_linear/set_eq
-  任意の $B\in \Borel(\mathcal{Y})$ に対して，
-  \[
-    \int_{B}l_{a\,f+b\,g}(y)\,\d \nu(y)=\int_{B}(a\,l_{f}(y)+b\,l_{g}(y))\,\d \nu(y)
-  \]
-  が成り立つ．
-  % lean:end
-  両辺の被積分関数はともに Borel 可測で $\nu$-可積分であり，任意の $B\in\Borel(\mathcal{Y})$ の上で積分が等しいので，補題~\ref{lem:rn-ae-unique}より
+  最左辺と最右辺の被積分関数はともに Borel 可測で $\nu$-可積分であり，任意の $B\in\Borel(\mathcal{Y})$ の上で積分が等しいので，補題~\ref{lem:rn-ae-unique}より
   % lean:begin Wasserstein.disintegration_compact/l_linear
   任意の $f,g\in C(K)$，$a,b\in \R$ に対して，$\nu$-a.e. $y\in \mathcal{Y}$ に対して
   \[
@@ -871,23 +868,15 @@ $C(K)$，$\norm{f}_\infty$，$f^\pm$ の記法は注意~\ref{rem:meas-compact-co
   が成り立つ．
   % lean:end
 
-  (b) 定数関数の値．$K\times B$ の上での定数関数 $1$ の積分は $K\times B$ の $\pi$-測度だから
-  % lean:begin Wasserstein.disintegration_compact/l_one/int_one
+  (b) 定数関数の値．Step 1 の積分公式を用い，$K\times B$ の上での定数関数 $1$ の積分が $K\times B$ の $\pi$-測度 $\nu(B)$ であることを使えば
+  % lean:begin Wasserstein.disintegration_compact/l_one/chain
   任意の $B\in \Borel(\mathcal{Y})$ に対して，
   \[
-    \int_{K\times B}1(x)\,\d \pi(x,y)=\nu(B)
+    \int_{B}l_{1}(y)\,\d \nu(y)=\int_{K\times B}1(x)\,\d \pi(x,y)=\nu(B)=\int_{B}1\,\d \nu(y)
   \]
   が成り立つ．
   % lean:end
-  Step 1 の積分公式と合わせて
-  % lean:begin Wasserstein.disintegration_compact/l_one/set_eq
-  任意の $B\in \Borel(\mathcal{Y})$ に対して，
-  \[
-    \int_{B}l_{1}(y)\,\d \nu(y)=\int_{B}1\,\d \nu(y)
-  \]
-  が成り立つ．
-  % lean:end
-  両辺の被積分関数はともに Borel 可測で $\nu$-可積分であり，任意の $B\in\Borel(\mathcal{Y})$ の上で積分が等しいので，補題~\ref{lem:rn-ae-unique}より
+  最左辺と最右辺の被積分関数はともに Borel 可測で $\nu$-可積分であり，任意の $B\in\Borel(\mathcal{Y})$ の上で積分が等しいので，補題~\ref{lem:rn-ae-unique}より
   % lean:begin Wasserstein.disintegration_compact/l_one
   $\nu$-a.e. $y\in \mathcal{Y}$ に対して
   \[
@@ -1115,21 +1104,14 @@ $C(K)$，$\norm{f}_\infty$，$f^\pm$ の記法は注意~\ref{rem:meas-compact-co
   \]
   が成り立つ．
   % lean:end
-  実線形性と $m(1)$ の値より
-  % lean:begin Wasserstein.disintegration_compact/m_ext/m_pos/m_eq
+  この評価，$m$ の値の絶対値が一様ノルム以下であること，実線形性と $1$ での値を順に用いれば
+  % lean:begin Wasserstein.disintegration_compact/m_ext/m_pos/chain
   \[
-    m(f)=\norm{f}_\infty-m(\norm{f}_\infty\,1-f)
+    0\leq \norm{f}_\infty-\norm{\norm{f}_\infty\,1-f}_\infty\leq \norm{f}_\infty-m(\norm{f}_\infty\,1-f)=m(f)
   \]
   が成り立つ．
   % lean:end
-  右辺の第2項を一様ノルムで評価して
-  % lean:begin Wasserstein.disintegration_compact/m_ext/m_pos/m_ge
-  \[
-    \norm{f}_\infty-\norm{\norm{f}_\infty\,1-f}_\infty\leq m(f)
-  \]
-  が成り立つ．
-  % lean:end
-  左辺は非負である．この議論では $D$ が最大・最小について閉じている必要はない．
+  この議論では $D$ が最大・最小について閉じている必要はない．
   以上をまとめて
   % lean:begin Wasserstein.disintegration_compact/m_ext
   任意の $y\notin N$ に対して，次をみたす線形写像 $m\colon C(K)\to \R$ が存在する．
@@ -1280,17 +1262,10 @@ $C(K)$，$\norm{f}_\infty$，$f^\pm$ の記法は注意~\ref{rem:meas-compact-co
   \]
   が成り立つ．
   % lean:end
-  Step 6 より両辺の列は等しいので，極限の一意性より
-  % lean:begin Wasserstein.disintegration_compact/closed_case/heq
+  Step 6 より両辺の列は等しいので，極限の一意性と，右辺が指示関数の積分であることから
+  % lean:begin Wasserstein.disintegration_compact/closed_case/chain
   \[
-    \int_{B}\lambda_{y}(A)\,\d \nu(y)=\int_{K\times B}\mathbf{1}_{A}(x)\,\d \pi(x,y)
-  \]
-  が成り立つ．
-  % lean:end
-  右辺は指示関数の積分なので
-  % lean:begin Wasserstein.disintegration_compact/closed_case/hind
-  \[
-    \int_{K\times B}\mathbf{1}_{A}(x)\,\d \pi(x,y)=\pi(A\times B)
+    \int_{B}\lambda_{y}(A)\,\d \nu(y)=\int_{K\times B}\mathbf{1}_{A}(x)\,\d \pi(x,y)=\pi(A\times B)
   \]
   が成り立つ．
   % lean:end
@@ -1697,13 +1672,7 @@ $C(K)$，$\norm{f}_\infty$，$f^\pm$ の記法は注意~\ref{rem:meas-compact-co
   % lean:begin Wasserstein.disintegration_exists/lam_meas
   任意の $A\in \Borel(\mathcal{X})$ に対して，$y\mapsto \lambda_{y}(A)$ は Borel 可測である．
   % lean:end
-  $A\in\Borel(\mathcal{X})$，$B\in\Borel(\mathcal{Y})$ を固定する．$\nu(N)$ は $0$ なので，$B$ 上の積分では $N$ の外の値だけを考えればよく，単調収束定理で和と積分を交換して
-  % lean:begin Wasserstein.disintegration_exists/lam_formula/sum_eq
-  \[
-    \int_{B}\lambda_{y}(A)\,\d \nu(y)=\sum_{n\in \N}\int_{B}\lambda^{(n)}_{y}(A)\,h_{n}(y)\,\d \nu(y)
-  \]
-  が成り立つ．
-  % lean:end
+  $A\in\Borel(\mathcal{X})$，$B\in\Borel(\mathcal{Y})$ を固定する．
   系~\ref{cor:rn-density-integral}を，密度を $h_n$，非負可測関数を $B$ の指示関数と $\lambda^{(n)}_y(A)$ の積として適用すれば
   % lean:begin Wasserstein.disintegration_exists/lam_formula/dens_eq
   任意の $n\in \N$ に対して，
@@ -1720,7 +1689,18 @@ $C(K)$，$\norm{f}_\infty$，$f^\pm$ の記法は注意~\ref{rem:meas-compact-co
   \]
   が成り立つ．
   % lean:end
-  これらを Step 8 の分割と合わせれば
+  $\nu(N)$ は $0$ なので，$B$ 上の積分では $N$ の外の値だけを考えればよい．
+  単調収束定理で和と積分を交換し，上の二つの等式と Step 8 の分割を順に用いれば
+  % lean:begin Wasserstein.disintegration_exists/lam_formula/chain
+  \[
+    \begin{aligned}\int_{B}\lambda_{y}(A)\,\d \nu(y)&=\sum_{n\in \N}\int_{B}\lambda^{(n)}_{y}(A)\,h_{n}(y)\,\d \nu(y)\\
+    &=\sum_{n\in \N}\int_{B}\lambda^{(n)}_{y}(A)\,\d \nu_{n}(y)\\
+    &=\sum_{n\in \N}\pi((A\cap E_{n})\times B)\\
+    &=\pi(A\times B)\end{aligned}
+  \]
+  が成り立つ．
+  % lean:end
+  したがって
   % lean:begin Wasserstein.disintegration_exists/lam_formula
   任意の $A\in \Borel(\mathcal{X})$，$B\in \Borel(\mathcal{Y})$ に対して，
   \[
