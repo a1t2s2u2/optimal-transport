@@ -9,7 +9,7 @@
 SITE := node tools/site
 LINT := node tools/notation/lint.mjs
 
-.PHONY: help sites cuturi-site wasserstein-site wasserstein-lint wasserstein-lean quantum-ot-site clean-sites ot-viz
+.PHONY: help sites cuturi-site wasserstein-site wasserstein-lint wasserstein-lean wasserstein-lean-accept wasserstein-texgen quantum-ot-site clean-sites ot-viz
 
 help:
 	@echo "make sites             すべてのセミナーのサイトを生成"
@@ -17,6 +17,8 @@ help:
 	@echo "make wasserstein-site  Wasserstein 距離のサイトを生成"
 	@echo "make wasserstein-lint  Wasserstein 距離の tex の記法と構成を検査"
 	@echo "make wasserstein-lean  Wasserstein 距離の Lean 形式化と tex の対応を検査"
+	@echo "make wasserstein-lean-accept LABELS=a,b  対応を確認したブロックの記録を更新"
+	@echo "make wasserstein-texgen tex の % lean:begin … % lean:end を Lean の主張から再生成"
 	@echo "make quantum-ot-site   量子最適輸送のサイトを生成"
 	@echo "make clean-sites       生成したサイトを削除"
 	@echo "make ot-viz            最適輸送 3D ビューアをローカルで開く"
@@ -40,6 +42,15 @@ wasserstein-lint:
 
 wasserstein-lean:
 	node tools/lean-audit/audit.mjs seminar/wasserstein
+
+# tex と Lean の対応を人が確認した後に，そのブロックの記録（lean/correspondence.lock.json）を更新する
+wasserstein-lean-accept:
+	@test -n "$(LABELS)" || (echo "LABELS=ラベル,… を指定する（例 LABELS=lem:wp-plans-tight）"; exit 2)
+	node tools/lean-audit/audit.mjs seminar/wasserstein --accept $(LABELS)
+
+# tex の生成部分（% lean:begin 名前 … % lean:end）を Lean の主張から書き直す
+wasserstein-texgen:
+	node tools/lean-audit/texgen.mjs seminar/wasserstein --write
 
 # --- Quantum Optimal Transport ---
 quantum-ot-site:

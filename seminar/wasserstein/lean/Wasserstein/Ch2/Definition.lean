@@ -38,7 +38,6 @@ private lemma measurable_ofReal_dist_rpow (p : ℝ) (x₀ : X) :
   ENNReal.measurable_ofReal.comp
     ((continuous_id.dist continuous_const).measurable.pow_const p)
 
-omit [BorelSpace X] in
 -- 基点の変更：∫ d(x,x₀')^p dμ ≤ 2^{p-1}(∫ d(x,x₀)^p dμ + d(x₀,x₀')^p)
 private lemma moment_le {p : ℝ} (hp : 1 ≤ p) (x₀ x₀' : X) (μ : Measure X)
     [IsProbabilityMeasure μ] :
@@ -58,13 +57,21 @@ private lemma moment_le {p : ℝ} (hp : 1 ≤ p) (x₀ x₀' : X) (μ : Measure 
 theorem moment_finite_iff {p : ℝ} (hp : 1 ≤ p) (x₀ x₀' : X) (μ : Measure X)
     [IsProbabilityMeasure μ] :
     moment p x₀ μ < ∞ ↔ moment p x₀' μ < ∞ := by
-  -- 2^{p-1} は有限
-  have h2 : (2 : ℝ≥0∞) ^ (p - 1) ≠ ∞ :=
+  -- tex: 三角不等式と凸性から従う評価 (a+b)^p ≤ 2^{p-1}(a^p + b^p)
+  have pointwise : ∀ x a b : X, ENNReal.ofReal (dist x b ^ p) ≤
+      2 ^ (p - 1) * (ENNReal.ofReal (dist x a ^ p) + ENNReal.ofReal (dist a b ^ p)) :=
+    fun x a b => ofReal_dist_rpow_le hp x a b
+  -- tex: 積分すると
+  have bound : ∀ a b : X, ∫⁻ x, ENNReal.ofReal (dist x b ^ p) ∂μ ≤
+      2 ^ (p - 1) * (∫⁻ x, ENNReal.ofReal (dist x a ^ p) ∂μ + ENNReal.ofReal (dist a b ^ p)) :=
+    fun a b => moment_le hp a b μ
+  have : (2 : ℝ≥0∞) ^ (p - 1) ≠ ∞ :=
     ENNReal.rpow_ne_top_of_nonneg (by linarith) ENNReal.ofNat_ne_top
-  -- x₀ を基点とする積分が有限なら x₀' を基点とする積分も有限
-  have key : ∀ a b : X, moment p a μ < ∞ → moment p b μ < ∞ := fun a b ha =>
-    lt_of_le_of_lt (moment_le hp a b μ)
-      (ENNReal.mul_lt_top h2.lt_top (ENNReal.add_lt_top.2 ⟨ha, ENNReal.ofReal_lt_top⟩))
+  -- tex: x₀ を基点とする積分が有限なら x₀' を基点とする積分も有限
+  have key : ∀ a b : X, ∫⁻ x, ENNReal.ofReal (dist x a ^ p) ∂μ < ∞ →
+      ∫⁻ x, ENNReal.ofReal (dist x b ^ p) ∂μ < ∞ := fun a b ha =>
+    lt_of_le_of_lt (bound a b)
+      (ENNReal.mul_lt_top this.lt_top (ENNReal.add_lt_top.2 ⟨ha, ENNReal.ofReal_lt_top⟩))
   -- x₀, x₀' を入れ替えれば逆も従う
   exact ⟨key x₀ x₀', key x₀' x₀⟩
 
@@ -74,15 +81,21 @@ theorem dist_spec [TopologicalSpace.SeparableSpace X] :
     (∀ x y x' y' : X, |dist x y - dist x' y'| ≤ dist x x' + dist y y') ∧
     Continuous (fun z : X × X => dist z.1 z.2) ∧
     Measurable (fun z : X × X => dist z.1 z.2) := by
-  -- 三角不等式から従う評価
-  have hlip : ∀ x y x' y' : X, |dist x y - dist x' y'| ≤ dist x x' + dist y y' :=
-    fun x y x' y' => by
-      rw [← Real.dist_eq]
-      exact dist_dist_dist_le x y x' y'
-  -- 連続性
+  -- tex: 三角不等式
+  have triangle : ∀ x y x' y' : X, dist x y ≤ dist x x' + dist x' y' + dist y' y :=
+    fun x y x' y' => (dist_triangle x y' y).trans (by linarith [dist_triangle x x' y'])
+  -- tex: x, y と x', y' を入れ替える
+  have hlip : ∀ x y x' y' : X, |dist x y - dist x' y'| ≤ dist x x' + dist y y' := by
+    intro x y x' y'
+    rw [abs_sub_le_iff]
+    constructor
+    · linarith [triangle x y x' y', dist_comm y' y]
+    · linarith [triangle x' y' x y, dist_comm x' x]
+  -- tex: 2 は 1 から
   have hcont : Continuous (fun z : X × X => dist z.1 z.2) := continuous_fst.dist continuous_snd
-  -- 連続関数は Borel 可測
-  exact ⟨hlip, hcont, hcont.measurable⟩
+  -- tex: 3 は 2 から（連続関数は Borel 可測）
+  have hmeas : Measurable (fun z : X × X => dist z.1 z.2) := hcont.measurable
+  exact ⟨hlip, hcont, hmeas⟩
 
 /-- **[tex: lem:wp-finite]** `W_p` の有限性。 -/
 theorem Wp_lt_top [TopologicalSpace.SeparableSpace X] {p : ℝ} (hp : 1 ≤ p) (x₀ : X)
@@ -90,39 +103,43 @@ theorem Wp_lt_top [TopologicalSpace.SeparableSpace X] {p : ℝ} (hp : 1 ≤ p) (
     Wp p μ ν < ∞ := by
   obtain ⟨hμp, hμm⟩ := hμ
   obtain ⟨hνp, hνm⟩ := hν
-  have hp0 : 0 < p := by linarith
-  -- 直積確率測度 π₀ := μ ⊗ ν
+  have _hp0 : 0 < p := by linarith
+  -- tex: 三角不等式と凸性の評価
+  have pointwise : ∀ x y : X, ENNReal.ofReal (dist x y ^ p) ≤
+      2 ^ (p - 1) * (ENNReal.ofReal (dist x x₀ ^ p) + ENNReal.ofReal (dist x₀ y ^ p)) :=
+    fun x y => ofReal_dist_rpow_le hp x x₀ y
+  -- tex: 直積確率測度 μ ⊗ ν は μ, ν の coupling
   obtain ⟨-, hprob, hrect, -⟩ := product_tonelli μ ν
-  -- π₀ は μ, ν の coupling
   have hfst : ∀ A : Set X, MeasurableSet A → μ.prod ν (A ×ˢ univ) = μ A := fun A hA => by
     rw [hrect A univ hA MeasurableSet.univ, measure_univ, mul_one]
   have hsnd : ∀ B : Set X, MeasurableSet B → μ.prod ν (univ ×ˢ B) = ν B := fun B hB => by
     rw [hrect univ B MeasurableSet.univ hB, measure_univ, one_mul]
-  have hcpl : μ.prod ν ∈ Couplings μ ν := ⟨hprob, hfst, hsnd⟩
-  -- d(x,y)^p ≤ 2^{p-1}(d(x,x₀)^p + d(x₀,y)^p) と周辺積分公式
-  have hcost : cost p (μ.prod ν) ≤ 2 ^ (p - 1) * (moment p x₀ μ + moment p x₀ ν) := by
-    have hm1 := (marginal_integral_fst (μ.prod ν) μ hfst).1 _ (measurable_ofReal_dist_rpow p x₀)
-    have hm2 := (marginal_integral_snd (μ.prod ν) ν hsnd).1 _ (measurable_ofReal_dist_rpow p x₀)
-    unfold cost moment
-    calc ∫⁻ z, ENNReal.ofReal (dist z.1 z.2 ^ p) ∂(μ.prod ν)
-        ≤ ∫⁻ z, 2 ^ (p - 1) * (ENNReal.ofReal (dist z.1 x₀ ^ p) +
-            ENNReal.ofReal (dist z.2 x₀ ^ p)) ∂(μ.prod ν) :=
-          lintegral_mono fun z => by
-            rw [dist_comm z.2 x₀]
-            exact ofReal_dist_rpow_le hp z.1 x₀ z.2
-      _ = 2 ^ (p - 1) * (∫⁻ z, ENNReal.ofReal (dist z.1 x₀ ^ p) ∂(μ.prod ν) +
-            ∫⁻ z, ENNReal.ofReal (dist z.2 x₀ ^ p) ∂(μ.prod ν)) := by
-          rw [lintegral_const_mul' _ _
-              (ENNReal.rpow_ne_top_of_nonneg (by linarith) ENNReal.ofNat_ne_top),
-            lintegral_add_left (f := fun z : X × X => ENNReal.ofReal (dist z.1 x₀ ^ p))
-              ((measurable_ofReal_dist_rpow p x₀).comp measurable_fst)]
-      _ = _ := by rw [hm1, hm2]
-  -- 最後の不等式は μ, ν ∈ 𝒫_p による
-  have hfin : cost p (μ.prod ν) < ∞ := lt_of_le_of_lt hcost
-    (ENNReal.mul_lt_top (ENNReal.rpow_ne_top_of_nonneg (by linarith) ENNReal.ofNat_ne_top).lt_top
-      (ENNReal.add_lt_top.2 ⟨hμm, hνm⟩))
-  -- 有限のコストをもつ coupling があるので下限も有限
-  calc Wp p μ ν ≤ cost p (μ.prod ν) ^ (1 / p) := iInf₂_le (μ.prod ν) hcpl
-    _ < ∞ := ENNReal.rpow_lt_top_of_nonneg (by positivity) hfin.ne
+  have coupling : μ.prod ν ∈ Couplings μ ν := ⟨hprob, hfst, hsnd⟩
+  -- tex: 周辺積分公式
+  have marginal_μ : ∫⁻ z, ENNReal.ofReal (dist z.1 x₀ ^ p) ∂(μ.prod ν) = ∫⁻ x, ENNReal.ofReal (dist x x₀ ^ p) ∂μ :=
+    (marginal_integral_fst (μ.prod ν) μ hfst).1 _ (measurable_ofReal_dist_rpow p x₀)
+  have marginal_ν : ∫⁻ z, ENNReal.ofReal (dist x₀ z.2 ^ p) ∂(μ.prod ν) = ∫⁻ y, ENNReal.ofReal (dist x₀ y ^ p) ∂ν := by
+    simp_rw [dist_comm x₀]
+    exact (marginal_integral_snd (μ.prod ν) ν hsnd).1 _ (measurable_ofReal_dist_rpow p x₀)
+  have _h2 : (2 : ℝ≥0∞) ^ (p - 1) ≠ ∞ := ENNReal.rpow_ne_top_of_nonneg (by linarith) ENNReal.ofNat_ne_top
+  -- tex: 最後の不等式は μ, ν ∈ 𝒫_p による
+  have estimate : ∫⁻ z, ENNReal.ofReal (dist z.1 z.2 ^ p) ∂(μ.prod ν) ≤
+        2 ^ (p - 1) * (∫⁻ x, ENNReal.ofReal (dist x x₀ ^ p) ∂μ + ∫⁻ y, ENNReal.ofReal (dist x₀ y ^ p) ∂ν) ∧
+      2 ^ (p - 1) * (∫⁻ x, ENNReal.ofReal (dist x x₀ ^ p) ∂μ + ∫⁻ y, ENNReal.ofReal (dist x₀ y ^ p) ∂ν) < ∞ := by
+    refine ⟨?_, ENNReal.mul_lt_top _h2.lt_top (ENNReal.add_lt_top.2 ⟨hμm, ?_⟩)⟩
+    · calc ∫⁻ z, ENNReal.ofReal (dist z.1 z.2 ^ p) ∂(μ.prod ν)
+          ≤ ∫⁻ z, 2 ^ (p - 1) * (ENNReal.ofReal (dist z.1 x₀ ^ p) +
+              ENNReal.ofReal (dist x₀ z.2 ^ p)) ∂(μ.prod ν) := lintegral_mono fun z => pointwise z.1 z.2
+        _ = 2 ^ (p - 1) * (∫⁻ z, ENNReal.ofReal (dist z.1 x₀ ^ p) ∂(μ.prod ν) +
+              ∫⁻ z, ENNReal.ofReal (dist x₀ z.2 ^ p) ∂(μ.prod ν)) := by
+            rw [lintegral_const_mul' _ _ _h2,
+              lintegral_add_left (f := fun z : X × X => ENNReal.ofReal (dist z.1 x₀ ^ p))
+                ((measurable_ofReal_dist_rpow p x₀).comp measurable_fst)]
+        _ = _ := by rw [marginal_μ, marginal_ν]
+    · simpa [moment, dist_comm x₀] using hνm
+  -- tex: 有限のコストをもつ coupling があるので下限も有限
+  have inf_le : Wp p μ ν ≤ cost p (μ.prod ν) ^ (1 / p) := iInf₂_le (μ.prod ν) coupling
+  exact lt_of_le_of_lt inf_le (ENNReal.rpow_lt_top_of_nonneg (by positivity)
+    (lt_of_le_of_lt estimate.1 estimate.2).ne)
 
 end Wasserstein

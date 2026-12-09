@@ -18,113 +18,149 @@ Borel $\sigma$-代数 $\Borel(\mathcal{X})$ 上の確率測度全体を
 とおく．
 
 \begin{definition}{有限 $p$ 次モーメントをもつ確率測度（Villani Def 6.4）}{wp-p-space}
-  任意に点 $x_0\in \mathcal{X}$ を一つ固定する．$1\leq p<\infty$ に対し
+  $\mathcal{X}$ を距離空間，$1\leq p$，$x_0\in \mathcal{X}$ とする．
   \[
-    \Pp{p}(\mathcal{X})
-    :=
-    \left\{
-      \mu\in\Prob(\mathcal{X})
-      \;\middle|\;
-      \int_\mathcal{X} d(x,x_0)^p\,\d\mu(x)<\infty
-    \right\}
+    \Pp{p}(\mathcal{X};x_0):=\left\{\mu\in\Prob(\mathcal{X})\;\middle|\;\int_{\mathcal{X}}d(x,x_0)^{p}\,\d \mu(x)<\infty\right\}
   \]
-  と定める．積分 $\int_{\mathcal{X}}d(x,x_0)^p\,\d\mu(x)$ を
+  と定める．
+  積分 $\int_{\mathcal{X}}d(x,x_0)^{p}\,\d \mu(x)$ を
   $\mu$ の（$x_0$ を基点とする）\textbf{$p$ 次モーメント}という．
 \end{definition}
 
 \begin{lemma}{$\Pp{p}(\mathcal{X})$ の $x_0$ 非依存性（Villani Def 6.4）}{wp-p-indep}
-  $1\leq p<\infty$ のとき，$\Pp{p}(\mathcal{X})$ は点 $x_0$ の選び方によらない．
-  すなわち，任意の $x_0,x_0'\in \mathcal{X}$ と $\mu\in\Prob(\mathcal{X})$ に対して
+  $\mathcal{X}$ を距離空間，$1\leq p$，$x_0,x_0'\in \mathcal{X}$，$\mu\in \Prob(\mathcal{X})$ とする．このとき，
   \[
-    \int_\mathcal{X} d(x,x_0)^p\,\d\mu(x)<\infty
-    \iff
-    \int_\mathcal{X} d(x,x_0')^p\,\d\mu(x)<\infty
+    \int_{\mathcal{X}}d(x,x_0)^{p}\,\d \mu(x)<\infty\iff \int_{\mathcal{X}}d(x,x_0')^{p}\,\d \mu(x)<\infty
   \]
   が成り立つ．
 \end{lemma}
 
 \begin{proof}
-  基点を $x_0$ から $x_0'$ に変えても，距離は高々 $d(x_0,x_0')$ しか増えない．
-  三角不等式と，凸性から従う評価
-  $(a+b)^p\leq2^{p-1}(a^p+b^p)$（$a,b\geq0$；注意~\ref{rem:meas-real-facts}）により，
+  三角不等式と，凸性から従う評価（注意~\ref{rem:meas-real-facts}）により
+  任意の $x,a,b\in \mathcal{X}$ に対して，
   \[
-    \int_\mathcal{X}d(x,x_0')^p\,\d\mu(x)
-    \leq
-    2^{p-1}\left(\int_\mathcal{X}d(x,x_0)^p\,\d\mu(x)+d(x_0,x_0')^p\right).
+    d(x,b)^{p}\leq 2^{p-1}\,(d(x,a)^{p}+d(a,b)^{p})
   \]
-  したがって，$x_0$ を基点とする積分が有限なら，$x_0'$ を基点とする積分も有限である．
-  $x_0,x_0'$ を入れ替えれば逆も従う．
+  が成り立つ．
+  両辺を $\mu$ で積分すれば
+  任意の $a,b\in \mathcal{X}$ に対して，
+  \[
+    \int_{\mathcal{X}}d(x,b)^{p}\,\d \mu(x)\leq 2^{p-1}\,\biggl(\int_{\mathcal{X}}d(x,a)^{p}\,\d \mu(x)+d(a,b)^{p}\biggr)
+  \]
+  が成り立つ．
+  したがって
+  任意の $a,b\in \mathcal{X}$ に対して，
+  \[
+    \int_{\mathcal{X}}d(x,a)^{p}\,\d \mu(x)<\infty
+  \]
+  が成り立つならば，
+  \[
+    \int_{\mathcal{X}}d(x,b)^{p}\,\d \mu(x)<\infty
+  \]
+  が成り立つ．
+  $a:=x_0$，$b:=x_0'$ とし，また $x_0,x_0'$ を入れ替えれば主張を得る．
 \end{proof}
 
+補題~\ref{lem:wp-p-indep}より，$p$ 次モーメントが有限であるという条件は基点 $x_0$ の選び方によらない．
+そこで以下では，$\Pp{p}(\mathcal{X};x_0)$ を単に $\Pp{p}(\mathcal{X})$ とも書く．
+
 \begin{definition}{Coupling（Villani Def 1.1）}{wp-coupling}
-  距離空間 $\mathcal{X},\mathcal{Y}$ 上の確率測度
-  $\mu\in\Prob(\mathcal{X})$，$\nu\in\Prob(\mathcal{Y})$ に対し
-  \[
-    \Couplings(\mu,\nu)
-    :=
-    \left\{
-      \pi\in\Prob(\mathcal{X}\times\mathcal{Y})
-      \;\middle|\;
-      \begin{aligned}
-        \pi(A\times\mathcal{Y})&=\mu(A) &&(\forall A\in\Borel(\mathcal{X})),\\
-        \pi(\mathcal{X}\times B)&=\nu(B) &&(\forall B\in\Borel(\mathcal{Y}))
-      \end{aligned}
-    \right\}
-  \]
-  と定め，$\pi\in\Couplings(\mu,\nu)$ を $\mu$ と $\nu$ の
+  $\mathcal{X},\mathcal{Y}$ を距離空間，$\mu\in \Prob(\mathcal{X})$，$\nu\in \Prob(\mathcal{Y})$ とする．$\Couplings(\mu,\nu)$ を，次をみたす $\pi\in\Prob(\mathcal{X}\times \mathcal{Y})$ の全体と定める．
+  \begin{enumerate}
+    \item 任意の $A\in \Borel(\mathcal{X})$ に対して，$\pi(A\times \mathcal{Y})=\mu(A)$
+    \item 任意の $B\in \Borel(\mathcal{Y})$ に対して，$\pi(\mathcal{X}\times B)=\nu(B)$
+  \end{enumerate}
+  $\pi\in\Couplings(\mu,\nu)$ を $\mu$ と $\nu$ の
   \textbf{coupling} という．
   二つの条件は，送り元の分布が $\mu$，送り先の分布が $\nu$ であることを表す．
 \end{definition}
 
 \begin{definition}{Wasserstein 距離（Villani Def 6.1）}{wp-wasserstein}
-  $1\leq p<\infty$ と $\mu,\nu\in\Pp{p}(\mathcal{X})$ に対し
+  $\mathcal{X}$ を距離空間，$1\leq p$，$x_0\in \mathcal{X}$，$\mu,\nu\in \Pp{p}(\mathcal{X};x_0)$ とする．
   \[
-    \Wass_p(\mu,\nu)
-    :=
-    \inf_{\pi\in\Couplings(\mu,\nu)}
-    \left(
-      \int_{\mathcal{X}\times \mathcal{X}}d(x,y)^p\,\d\pi(x,y)
-    \right)^{1/p}
+    \Wass_{p}(\mu,\nu):=\inf_{\pi\in \Couplings(\mu,\nu)}\biggl(\int_{\mathcal{X}\times \mathcal{X}}d(x,y)^{p}\,\d \pi(x,y)\biggr)^{1/p}
   \]
-  を $\mu,\nu$ の\textbf{Wasserstein 距離}と定める．
+  と定める．
+  $\Wass_{p}(\mu,\nu)$ を $\mu,\nu$ の\textbf{Wasserstein 距離}という．
 \end{definition}
 
 \begin{remark}{距離関数の可測性}{wp-welldef}
-  距離関数 $d\colon \mathcal{X}\times \mathcal{X}\to[0,\infty)$ は，三角不等式から従う評価
+  $\mathcal{X}$ を可分距離空間とする．このとき，
+  \begin{enumerate}
+    \item 任意の $x,y,x',y'\in \mathcal{X}$ に対して，$\abs{d(x,y)-d(x',y')}\leq d(x,x')+d(y,y')$
+    \item $d$ は連続
+    \item $d$ は Borel 可測
+  \end{enumerate}
+\end{remark}
+
+\begin{proof}
+  三角不等式より
+  任意の $x,y,x',y'\in \mathcal{X}$ に対して，
+  \[
+    d(x,y)\leq d(x,x')+d(x',y')+d(y',y)
+  \]
+  が成り立つ．
+  $x,y$ と $x',y'$ の役割を入れ替えれば 1 を得る．
+  任意の $x,y,x',y'\in \mathcal{X}$ に対して，
   \[
     \abs{d(x,y)-d(x',y')}\leq d(x,x')+d(y,y')
   \]
-  により連続，したがって Borel 可測である
-  （注意~\ref{rem:meas-measurable-ops}）．
-\end{remark}
+  が成り立つ．
+  2 は 1 から従う．
+  $d$ は連続である．
+  連続関数は Borel 可測なので（注意~\ref{rem:meas-measurable-ops}），3 を得る．
+  $d$ は Borel 可測である．
+\end{proof}
 
 \begin{lemma}{$\Wass_p$ の有限性（Villani Def 6.4）}{wp-finite}
-  $1\leq p<\infty$，$\mu,\nu\in\Pp{p}(\mathcal{X})$ とすると，
-  $\Wass_p(\mu,\nu)<\infty$ である．
+  $\mathcal{X}$ を可分距離空間，$1\leq p$，$x_0\in \mathcal{X}$，$\mu,\nu\in \Pp{p}(\mathcal{X};x_0)$ とする．このとき，$\Wass_{p}(\mu,\nu)<\infty$．
 \end{lemma}
 
 \begin{proof}
   輸送コストを，送り元と送り先から基点 $x_0$ までの距離で抑える．
-  三角不等式と補題~\ref{lem:wp-p-indep}の証明で用いた凸性の評価から，
+  三角不等式と補題~\ref{lem:wp-p-indep}の証明で用いた凸性の評価から
+  任意の $x,y\in \mathcal{X}$ に対して，
   \[
-    d(x,y)^p\leq2^{p-1}\bigl(d(x,x_0)^p+d(x_0,y)^p\bigr).
+    d(x,y)^{p}\leq 2^{p-1}\,(d(x,x_0)^{p}+d(x_0,y)^{p})
   \]
-  直積確率測度 $\pi_0:=\mu\otimes\nu$ は $\mu,\nu$ の coupling である
-  （定理~\ref{thm:meas-product}）．その周辺分布は $\mu,\nu$ なので，
-  周辺積分公式（補題~\ref{lem:meas-marginal-integral}）より
+  が成り立つ．
+  直積確率測度 $\mu\otimes\nu$（定理~\ref{thm:meas-product}）について
+  任意の $A\in \Borel(\mathcal{X})$ に対して，
   \[
-    \begin{aligned}
-      \int_{\mathcal{X}\times\mathcal{X}}d(x,y)^p\,\d\pi_0(x,y)
-      &\leq2^{p-1}\left(
-        \int_\mathcal{X}d(x,x_0)^p\,\d\mu(x)
-        +\int_\mathcal{X}d(x_0,y)^p\,\d\nu(y)
-      \right)\\
-      &<\infty.
-    \end{aligned}
+    (\mu\otimes \nu)(A\times \mathcal{X})=\mu(A)
   \]
-  最後の不等式は $\mu,\nu\in\Pp{p}(\mathcal{X})$ による．
-  こうして有限のコストをもつ coupling が一つ得られたので，
-  その下限から定まる $\Wass_p(\mu,\nu)$ も有限である．
+  が成り立つ．
+  任意の $B\in \Borel(\mathcal{X})$ に対して，
+  \[
+    (\mu\otimes \nu)(\mathcal{X}\times B)=\nu(B)
+  \]
+  が成り立つ．
+  すなわち
+  \[
+    \mu\otimes \nu\in \Couplings(\mu,\nu)
+  \]
+  が成り立つ．
+  その周辺分布は $\mu,\nu$ なので，周辺積分公式（補題~\ref{lem:meas-marginal-integral}）より
+  \[
+    \int_{\mathcal{X}\times \mathcal{X}}d(x,x_0)^{p}\,\d (\mu\otimes \nu)(x,y)=\int_{\mathcal{X}}d(x,x_0)^{p}\,\d \mu(x)
+  \]
+  が成り立つ．
+  \[
+    \int_{\mathcal{X}\times \mathcal{X}}d(x_0,y)^{p}\,\d (\mu\otimes \nu)(x,y)=\int_{\mathcal{X}}d(x_0,y)^{p}\,\d \nu(y)
+  \]
+  が成り立つ．
+  したがって，$\mu,\nu\in\Pp{p}(\mathcal{X})$ とあわせて
+  \[
+    \begin{aligned}\int_{\mathcal{X}\times \mathcal{X}}d(x,y)^{p}\,\d (\mu\otimes \nu)(x,y)&\leq 2^{p-1}\,\biggl(\int_{\mathcal{X}}d(x,x_0)^{p}\,\d \mu(x)+\int_{\mathcal{X}}d(x_0,y)^{p}\,\d \nu(y)\biggr)\\
+    &<\infty\end{aligned}
+  \]
+  が成り立つ．
+  有限のコストをもつ coupling が一つ得られたので，下限の定義より
+  \[
+    \Wass_{p}(\mu,\nu)\leq \biggl(\int_{\mathcal{X}\times \mathcal{X}}d(x,y)^{p}\,\d (\mu\otimes \nu)(x,y)\biggr)^{1/p}
+  \]
+  が成り立つ．
+  右辺は有限なので，$\Wass_p(\mu,\nu)$ も有限である．
 \end{proof}
 
 \section{最適 coupling の存在}
@@ -154,40 +190,42 @@ $\int d^p\,\d\pi$ と略記する．また，弱収束の定義
 \]
 
 \begin{lemma}{$p$ 次輸送コストの下半連続性（Villani Lem 4.3）}{wp-cost-lsc}
-  $1\leq p<\infty$ とする．
-  $\Prob(\mathcal{X}\times\mathcal{X})$ の列 $(\pi_k)$ が
-  $\pi\in\Prob(\mathcal{X}\times\mathcal{X})$ に弱収束，すなわち
-  $\pi_k\weakto\pi$ とする．このとき
+  $\mathcal{X}$ を可分距離空間，$1\leq p$，$\pi\in \Prob(\mathcal{X}\times \mathcal{X})$，$\Prob(\mathcal{X}\times \mathcal{X})$ の列 $(\pi_k)_{k\in\N}$，$\pi_k\weakto \pi$ とする．このとき，
   \[
-    \int_{\mathcal{X}\times\mathcal{X}}d(x,y)^p\,\d\pi(x,y)
-    \leq
-    \liminf_{k\to\infty}
-    \int_{\mathcal{X}\times\mathcal{X}}d(x,y)^p\,\d\pi_k(x,y).
+    \int_{\mathcal{X}\times \mathcal{X}}d(x,y)^{p}\,\d \pi(x,y)\leq \liminf_{k\to\infty}\int_{\mathcal{X}\times \mathcal{X}}d(x,y)^{p}\,\d \pi_{k}(x,y)
   \]
+  が成り立つ．
 \end{lemma}
 
 \begin{proof}
-  弱収束で積分の収束が分かるのは有界連続関数なので，
-  まず $d^p$ の大きい値を $m\in\N$ で切り捨て，
+  弱収束で積分の収束が分かるのは有界連続関数なので，まず $d^p$ の大きい値を $m\in\N$ で切り捨てる．
   \[
-    c_m(x,y):=\min\{d(x,y)^p,m\}
+    c_{m}(x,y):=\min\{d(x,y)^{p},m\}\qquad(m\in \N,(x,y)\in \mathcal{X}\times \mathcal{X})
   \]
-  とおく．$d$ は連続（注意~\ref{rem:wp-welldef}）だから $c_m$ は有界連続である．
-  各 $m$ について，弱収束の定義（定義~\ref{def:meas-weak-convergence}）と
-  $c_m\leq d^p$ より
+  と定める．
+  $d$ は連続（注意~\ref{rem:wp-welldef}）だから
+  任意の $m\in \N$ に対して，
   \[
-    \int c_m\,\d\pi
-    =\lim_{k\to\infty}\int c_m\,\d\pi_k
-    \leq\liminf_{k\to\infty}\int d^p\,\d\pi_k.
+    c_{m}\in C_b(\mathcal{X}\times \mathcal{X})
   \]
-  $m$ を増やすと $c_m$ は単調に増加して $d^p$ に近づく．
-  右辺は $m$ によらないので，単調収束定理（定理~\ref{thm:meas-mct}）から
+  が成り立つ．
+  各 $m$ について，弱収束の定義（定義~\ref{def:meas-weak-convergence}）より
   \[
-    \int d^p\,\d\pi
-    =\lim_{m\to\infty}\int c_m\,\d\pi
-    \leq\liminf_{k\to\infty}\int d^p\,\d\pi_k
+    \int_{\mathcal{X}\times \mathcal{X}}c_{m}(x,y)\,\d \pi_{k}(x,y)\to \int_{\mathcal{X}\times \mathcal{X}}c_{m}(x,y)\,\d \pi(x,y)\ (k\to\infty)
   \]
-  を得る．
+  が成り立つ．
+  また，$c_m$ は $d^p$ 以下なので
+  任意の $m\in \N$ に対して，
+  \[
+    \int_{\mathcal{X}\times \mathcal{X}}c_{m}(x,y)\,\d \pi(x,y)\leq \liminf_{k\to\infty}\int_{\mathcal{X}\times \mathcal{X}}d(x,y)^{p}\,\d \pi_{k}(x,y)
+  \]
+  が成り立つ．
+  $m$ を増やすと $c_m$ は単調に増加して $d^p$ に近づくので，単調収束定理（定理~\ref{thm:meas-mct}）より
+  \[
+    \int_{\mathcal{X}\times \mathcal{X}}c_{m}(x,y)\,\d \pi(x,y)\to \int_{\mathcal{X}\times \mathcal{X}}d(x,y)^{p}\,\d \pi(x,y)\ (m\to\infty)
+  \]
+  が成り立つ．
+  右辺の下極限は $m$ によらないので，主張の不等式を得る．
 \end{proof}
 
 \begin{remark}{記法：測度の族}{wp-family-symbol}
@@ -197,55 +235,42 @@ $\int d^p\,\d\pi$ と略記する．また，弱収束の定義
 \end{remark}
 
 \begin{lemma}{輸送計画の tightness（Villani Lem 4.4）}{wp-plans-tight}
-  $\mathcal{X},\mathcal{Y}$ を Polish 空間とし，
-  $A\subset\Prob(\mathcal{X})$，$B\subset\Prob(\mathcal{Y})$ を
-  tight（定義~\ref{def:meas-tight}）な確率測度の族とする．
+  $\mathcal{X},\mathcal{Y}$ を Polish 空間，$A\subset \Prob(\mathcal{X})$，$B\subset \Prob(\mathcal{Y})$，$A$ は tight，$B$ は tight とする．このとき，$\bigcup_{\mu\in A,\nu\in B}\Couplings(\mu,\nu)$ は tight である．
   周辺分布がそれぞれ $A$，$B$ に属する coupling の全体を
-  \[
-    \Couplings(A,B)
-    :=\bigcup_{\mu\in A,\,\nu\in B}\Couplings(\mu,\nu)
-  \]
-  と定めると，$\Couplings(A,B)$ は $\Prob(\mathcal{X}\times\mathcal{Y})$
-  で tight である．
+  $\Couplings(A,B):=\bigcup_{\mu\in A,\nu\in B}\Couplings(\mu,\nu)$ と書く．
 \end{lemma}
 
 \begin{proof}
-  $\varepsilon>0$ とする．$A,B$ の tightness より，compact 集合
-  $K\subset\mathcal{X}$，$L\subset\mathcal{Y}$ を
+  正の数 $\varepsilon$ をとる．$A,B$ の tightness より，compact 集合 $K$，$L$ を次のように選ぶ．
+  任意の $\eta\in A$ に対して，
   \[
-    \eta(\mathcal{X}\setminus K)\leq\frac{\varepsilon}{2}
-    \quad(\forall\eta\in A),
-    \qquad
-    \rho(\mathcal{Y}\setminus L)\leq\frac{\varepsilon}{2}
-    \quad(\forall\rho\in B)
+    \eta(\mathcal{X}\setminus K)\leq \varepsilon/2
   \]
-  となるように選ぶ．
-  任意の $\pi\in\Couplings(A,B)$ を取り，その二つの周辺分布を
-  $\eta\in A$，$\rho\in B$ とする．
-  $(x,y)$ が $K\times L$ の外にあるなら，$x$ が $K$ の外にあるか，
-  $y$ が $L$ の外にある．したがって
+  が成り立つ．
+  任意の $\eta\in B$ に対して，
   \[
-    \begin{aligned}
-      \pi\bigl((\mathcal{X}\times\mathcal{Y})\setminus(K\times L)\bigr)
-      &\leq\eta(\mathcal{X}\setminus K)+\rho(\mathcal{Y}\setminus L)\\
-      &\leq\varepsilon.
-    \end{aligned}
+    \eta(\mathcal{Y}\setminus L)\leq \varepsilon/2
   \]
-  同じ compact 集合 $K\times L$ で，すべての $\pi\in\Couplings(A,B)$ に
-  対してこの評価が成り立つので，$\Couplings(A,B)$ は tight である．
+  が成り立つ．
+  任意の $\pi\in\Couplings(A,B)$ をとり，その二つの周辺分布を $\eta\in A$，$\rho\in B$ とする．
+  $K\times L$ の外の点は，第1成分が $K$ の外にあるか，第2成分が $L$ の外にある．
+  \[
+    (\mathcal{X}\times \mathcal{Y})\setminus (K\times L)\subset ((\mathcal{X}\setminus K)\times \mathcal{Y})\cup (\mathcal{X}\times (\mathcal{Y}\setminus L))
+  \]
+  が成り立つ．
+  したがって，周辺分布の条件より
+  \[
+    \pi((\mathcal{X}\times \mathcal{Y})\setminus (K\times L))\leq \pi((\mathcal{X}\setminus K)\times \mathcal{Y})+\pi(\mathcal{X}\times (\mathcal{Y}\setminus L))=\eta(\mathcal{X}\setminus K)+\rho(\mathcal{Y}\setminus L)\leq \varepsilon/2+\varepsilon/2=\varepsilon
+  \]
+  が成り立つ．
+  同じ compact 集合 $K\times L$ で，すべての $\pi\in\Couplings(A,B)$ に対してこの評価が成り立つので，
+  $\Couplings(A,B)$ は tight である．
 \end{proof}
 
 \begin{theorem}{$\Wass_p$ の最適 coupling の存在（Villani Thm 4.1；pp.~43--45）}{wp-optimal-coupling-existence}
-  $\mathcal{X}$ を Polish 空間，$1\leq p<\infty$ とする．
-  任意の $\mu,\nu\in\Pp{p}(\mathcal{X})$ に対して，
-  ある $\pi^*\in\Couplings(\mu,\nu)$ が存在し，
+  $\mathcal{X}$ を Polish 空間，$1\leq p$，$x_0\in \mathcal{X}$，$\mu,\nu\in \Pp{p}(\mathcal{X};x_0)$ とする．このとき，ある $\pi^*\in \Couplings(\mu,\nu)$ が存在して，
   \[
-    \Wass_p(\mu,\nu)
-    =
-    \left(
-      \int_{\mathcal{X}\times\mathcal{X}}
-      d(x,y)^p\,\d\pi^*(x,y)
-    \right)^{1/p}
+    \Wass_{p}(\mu,\nu)=\biggl(\int_{\mathcal{X}\times \mathcal{X}}d(x,y)^{p}\,\d \pi^*(x,y)\biggr)^{1/p}
   \]
   が成り立つ．
   すなわち，$\Wass_p$ の定義に現れる下限は最小値として達成される．
@@ -253,61 +278,82 @@ $\int d^p\,\d\pi$ と略記する．また，弱収束の定義
 \end{theorem}
 
 \begin{proof}
-  輸送コストとその下限を
+  輸送コストの下限を
   \[
-    J(\pi):=\int_{\mathcal{X}\times\mathcal{X}}d(x,y)^p\,\d\pi(x,y),
-    \qquad
-    I:=\inf_{\pi\in\Couplings(\mu,\nu)}J(\pi)
+    I:=\inf_{\pi\in \Couplings(\mu,\nu)}\int_{\mathcal{X}\times \mathcal{X}}d(x,y)^{p}\,\d \pi(x,y)
   \]
-  とおく．補題~\ref{lem:wp-finite}の証明より，coupling は存在し，$I<\infty$ である．
-  $t\mapsto t^{1/p}$ は連続かつ単調増加なので，$I=\Wass_p(\mu,\nu)^p$ である．
-
-  \textbf{1. コストを下限に近づける．}
-  下限の定義より，各 $k\in\N$ に対して
+  と定める．
+  $1/p$ 乗は連続かつ単調増加なので
   \[
-    \pi_k\in\Couplings(\mu,\nu),
-    \qquad
-    I\leq J(\pi_k)<I+\frac1k
+    \Wass_{p}(\mu,\nu)=I^{1/p}
   \]
-  となる $\pi_k$ を取る．これで $J(\pi_k)\to I$ となる．
+  が成り立つ．
+  また，補題~\ref{lem:wp-finite}より
+  \[
+    I<\infty
+  \]
+  が成り立つ．
 
-  \textbf{2. 収束する部分列を取る．}
-  $\{\mu\}$ の列は定数列なので，Prokhorov の定理
-  （定理~\ref{thm:meas-prokhorov}）より $\{\mu\}$ は tight である．
-  $\{\nu\}$ も同様であり，補題~\ref{lem:wp-plans-tight}から
+  \textbf{Step 1. コストを下限に近づける．}
+  下限の定義より
+  任意の $k\in \N$ に対して，ある $\pi\in \Couplings(\mu,\nu)$ が存在して，
+  \[
+    \int_{\mathcal{X}\times \mathcal{X}}d(x,y)^{p}\,\d \pi(x,y)<I+1/(k+1)
+  \]
+  が成り立つ．
+  このような coupling を各 $k$ について一つ選び，$\pi_k$ とする．下限の定義より
+  任意の $\pi\in \Couplings(\mu,\nu)$ に対して，
+  \[
+    I\leq \int_{\mathcal{X}\times \mathcal{X}}d(x,y)^{p}\,\d \pi(x,y)
+  \]
+  が成り立つ．
+  したがって，はさみうちにより
+  \[
+    \int_{\mathcal{X}\times \mathcal{X}}d(x,y)^{p}\,\d \pi_{k}(x,y)\to I\ (k\to\infty)
+  \]
+  が成り立つ．
+
+  \textbf{Step 2. 収束する部分列を取る．}
+  一点からなる集合の列は定数列なので，Prokhorov の定理（定理~\ref{thm:meas-prokhorov}）より
+  任意の $\rho\in \Prob(\mathcal{X})$ に対して，$\{\rho\}$ は tight である．
+  これと補題~\ref{lem:wp-plans-tight}から
   $\Couplings(\mu,\nu)$ は tight である．
-  $\mathcal{X}\times\mathcal{X}$ は Polish 空間なので，再び Prokhorov の定理により，
-  ある部分列と $\pi^*\in\Prob(\mathcal{X}\times\mathcal{X})$ に対して
+  直積空間も Polish 空間なので，再び Prokhorov の定理により，ある部分列 $\pi_{\varphi(j)}$ と $\pi^*\in\Prob(\mathcal{X}\times\mathcal{X})$ に対して
   \[
-    \pi_{k_j}\weakto\pi^*
+    \pi_{\varphi(j)}\weakto \pi^*
   \]
-  となる．
+  が成り立つ．
 
-  \textbf{3. 極限でも送り元と送り先の分布は変わらない．}
-  $\pi^*$ の第1周辺分布を $\mu^*(A):=\pi^*(A\times\mathcal{X})$ とおく．
-  任意の有界連続関数 $\varphi\in C_b(\mathcal{X})$ に対し，
-  $(x,y)\mapsto\varphi(x)$ も有界連続である．
-  周辺積分公式（補題~\ref{lem:meas-marginal-integral}）を $\pi^*$ と $\pi_{k_j}$ に用い，弱収束から
+  \textbf{Step 3. 極限でも送り元と送り先の分布は変わらない．}
+  任意の有界連続関数に対し，それを第1成分に施した関数も有界連続である．
+  周辺積分公式（補題~\ref{lem:meas-marginal-integral}）を $\pi^*$ と各 $\pi_{\varphi(j)}$ に用い，弱収束で極限をとれば，
+  $\pi^*$ の第1周辺分布と $\mu$ は有界連続関数の積分が一致する．
+  有界連続関数による測度の判定（定理~\ref{thm:meas-cb-determines}）より
+  任意の $A\in \Borel(\mathcal{X})$ に対して，
   \[
-    \begin{aligned}
-      \int_{\mathcal{X}}\varphi\,\d\mu^*
-      =\int_{\mathcal{X}\times\mathcal{X}}\varphi(x)\,\d\pi^*(x,y)
-      &=\lim_{j\to\infty}
-        \int_{\mathcal{X}\times\mathcal{X}}\varphi(x)\,\d\pi_{k_j}(x,y)\\
-      &=\int_\mathcal{X}\varphi(x)\,\d\mu(x).
-    \end{aligned}
+    \pi^*(A\times \mathcal{X})=\mu(A)
   \]
-  有界連続関数による測度の判定（定理~\ref{thm:meas-cb-determines}）より，
-  $\mu^*=\mu$ である．$y$ だけの関数で同様に調べれば，
-  第2周辺分布は $\nu$ である．したがって $\pi^*\in\Couplings(\mu,\nu)$ である．
+  が成り立つ．
+  第2成分だけの関数で同様に調べれば
+  任意の $B\in \Borel(\mathcal{X})$ に対して，
+  \[
+    \pi^*(\mathcal{X}\times B)=\nu(B)
+  \]
+  が成り立つ．
+  したがって
+  \[
+    \pi^*\in \Couplings(\mu,\nu)
+  \]
+  が成り立つ．
 
-  \textbf{4. 極限のコストが下限に一致する．}
-  $\pi^*$ も coupling なので $I\leq J(\pi^*)$ である．
-  一方，コストの下半連続性（補題~\ref{lem:wp-cost-lsc}）と $J(\pi_{k_j})\to I$ より
+  \textbf{Step 4. 極限のコストが下限に一致する．}
+  コストの下半連続性（補題~\ref{lem:wp-cost-lsc}）と部分列の収束より
   \[
-    I\leq J(\pi^*)\leq\liminf_{j\to\infty}J(\pi_{k_j})=I.
+    \int_{\mathcal{X}\times \mathcal{X}}d(x,y)^{p}\,\d \pi^*(x,y)\leq \liminf_{j\to\infty}\int_{\mathcal{X}\times \mathcal{X}}d(x,y)^{p}\,\d \pi_{\varphi(j)}(x,y)=I
   \]
-  よって $J(\pi^*)=I=\Wass_p(\mu,\nu)^p$ となり，$\pi^*$ が最適 coupling である．
+  が成り立つ．
+  一方，$\pi^*$ も coupling なので，そのコストは $I$ 以上である．
+  よって $\pi^*$ のコストは $I$ に等しく，$\pi^*$ が最適 coupling である．
 \end{proof}
 
 \section{Wasserstein 距離の距離性}
@@ -323,20 +369,7 @@ $\int d^p\,\d\pi$ と略記する．また，弱収束の定義
 \subsection{接着補題}
 
 \begin{lemma}{接着補題（gluing lemma；Villani (2009) pp.~11--12）}{wp-gluing}
-  $\mathcal{X},\mathcal{Y},\mathcal{Z}$ を Polish 空間とする．
-  $\mu\in\Prob(\mathcal{X})$，$\nu\in\Prob(\mathcal{Y})$，
-  $\xi\in\Prob(\mathcal{Z})$，$\pi\in\Couplings(\mu,\nu)$，
-  $\sigma\in\Couplings(\nu,\xi)$ とする．
-  このとき $\gamma\in\Prob(\mathcal{X}\times\mathcal{Y}\times\mathcal{Z})$ で，任意の
-  $A\in\Borel(\mathcal{X})$，$B\in\Borel(\mathcal{Y})$，
-  $C\in\Borel(\mathcal{Z})$ に対し
-  \[
-    \begin{aligned}
-      \gamma(A\times B\times\mathcal{Z})&=\pi(A\times B),\\
-      \gamma(\mathcal{X}\times B\times C)&=\sigma(B\times C)
-    \end{aligned}
-  \]
-  をみたすものが存在する．
+  $\mathcal{X},\mathcal{Y},\mathcal{Z}$ を Polish 空間，$\mu\in \Prob(\mathcal{X})$，$\nu\in \Prob(\mathcal{Y})$，$\xi\in \Prob(\mathcal{Z})$，$\pi\in \Couplings(\mu,\nu)$，$\sigma\in \Couplings(\nu,\xi)$ とする．このとき，ある $\gamma\in\Prob(\mathcal{X}\times \mathcal{Y}\times \mathcal{Z})$ が存在して，任意の $A\in \Borel(\mathcal{X})$，$B\in \Borel(\mathcal{Y})$，$C\in \Borel(\mathcal{Z})$ に対して，$\gamma(A\times B\times \mathcal{Z})=\pi(A\times B)$，かつ $\gamma(\mathcal{X}\times B\times C)=\sigma(B\times C)$．
   すなわち，$\gamma$ の第 $1,2$ 成分の周辺分布が $\pi$ に，
   第 $2,3$ 成分の周辺分布が $\sigma$ に一致する．
 
@@ -345,230 +378,298 @@ $\int d^p\,\d\pi$ と略記する．また，弱収束の定義
 
 \begin{proof}
   共通の変数 $y$ に沿って二つの測度を分解し，得られた分布を直積にしてから $\nu$ で平均する．
-  定理~\ref{thm:meas-disintegration}を $\pi$ と，$\sigma$ の写像 $(y,z)\mapsto(z,y)$ による
-  像測度 $\widetilde{\sigma}\in\Prob(\mathcal{Z}\times\mathcal{Y})$ に適用する．
-  $\pi\in\Couplings(\mu,\nu)$ より $\pi(\mathcal{X}\times B)=\nu(B)$，
-  $\sigma\in\Couplings(\nu,\xi)$ より $\widetilde{\sigma}(\mathcal{Z}\times B)=\sigma(B\times\mathcal{Z})=\nu(B)$ なので，
-  定理の第2周辺分布はどちらも $\nu$ である．
-  $\sigma(B\times C)=\widetilde{\sigma}(C\times B)$ にも注意すると，確率測度の族
-  $\lambda_y\in\Prob(\mathcal{X})$，$\sigma_y\in\Prob(\mathcal{Z})$ で
+  $\pi\in\Couplings(\mu,\nu)$ より
+  任意の $B\in \Borel(\mathcal{Y})$ に対して，
   \[
-    \pi(A\times B)=\int_B\lambda_y(A)\,\d\nu(y),\qquad
-    \sigma(B\times C)=\int_B\sigma_y(C)\,\d\nu(y)
+    \pi(\mathcal{X}\times B)=\nu(B)
   \]
-  をみたし，$y\mapsto\lambda_y(A)$，$y\mapsto\sigma_y(C)$ が Borel 可測となるものを得る．
-
-  そこで，$\gamma\in\Prob(\mathcal{X}\times\mathcal{Y}\times\mathcal{Z})$ を
+  が成り立つ．
+  次に，成分を入れ替える写像による $\sigma$ の像測度を考える．
   \[
-    \gamma(A\times B\times C):=\int_B\lambda_y(A)\,\sigma_y(C)\,\d\nu(y)
+    S(x,y):=(y,x)\qquad((x,y)\in \mathcal{Y}\times \mathcal{Z})
   \]
-  と定める．このような確率測度がただ一つ存在することは
-  定理~\ref{thm:meas-kernel-composition}による．
-  $\sigma_y(\mathcal{Z})=1$ より，$C=\mathcal{Z}$ とすると
+  と定める．
+  $S$ は Borel 可測である．
   \[
-    \gamma(A\times B\times\mathcal{Z})=\int_B\lambda_y(A)\,\d\nu(y)=\pi(A\times B)
+    \sigma':=\sigma\circ S^{-1}
   \]
-  である．同様に $\lambda_y(\mathcal{X})=1$ より，$A=\mathcal{X}$ とすると
+  と定める．
+  任意の $C\in \Borel(\mathcal{Z})$，$B\in \Borel(\mathcal{Y})$ に対して，
   \[
-    \gamma(\mathcal{X}\times B\times C)=\int_B\sigma_y(C)\,\d\nu(y)=\sigma(B\times C)
+    \sigma'(C\times B)=\sigma(B\times C)
   \]
-  である．
+  が成り立つ．
+  $\sigma\in\Couplings(\nu,\xi)$ とあわせて
+  任意の $B\in \Borel(\mathcal{Y})$ に対して，
+  \[
+    \sigma'(\mathcal{Z}\times B)=\nu(B)
+  \]
+  が成り立つ．
+  したがって，定理~\ref{thm:meas-disintegration}を $\pi$ と $\sigma'$ に適用でき，第2周辺分布はどちらも $\nu$ である．
+  得られた確率測度の族を $\lambda_y$，$\sigma_y$ とすると
+  任意の $A\in \Borel(\mathcal{X})$，$B\in \Borel(\mathcal{Y})$ に対して，
+  \[
+    \pi(A\times B)=\int_{B}\lambda_{y}(A)\,\d \nu(y)
+  \]
+  が成り立つ．
+  任意の $A\in \Borel(\mathcal{Z})$，$B\in \Borel(\mathcal{Y})$ に対して，
+  \[
+    \sigma'(A\times B)=\int_{B}\sigma_{y}(A)\,\d \nu(y)
+  \]
+  が成り立つ．
+  後者から
+  任意の $B\in \Borel(\mathcal{Y})$，$C\in \Borel(\mathcal{Z})$ に対して，
+  \[
+    \sigma(B\times C)=\int_{B}\sigma_{y}(C)\,\d \nu(y)
+  \]
+  が成り立つ．
+  定理~\ref{thm:meas-kernel-composition}より，次をみたす確率測度 $\gamma$ がただ一つ存在する．
+  任意の $A\in \Borel(\mathcal{X})$，$B\in \Borel(\mathcal{Y})$，$C\in \Borel(\mathcal{Z})$ に対して，
+  \[
+    \gamma(A\times B\times C)=\int_{B}\lambda_{y}(A)\,\sigma_{y}(C)\,\d \nu(y)
+  \]
+  が成り立つ．
+  $\sigma_y$ は確率測度なので，$C$ を全体にとると
+  任意の $A\in \Borel(\mathcal{X})$，$B\in \Borel(\mathcal{Y})$ に対して，
+  \[
+    \gamma(A\times B\times \mathcal{Z})=\int_{B}\lambda_{y}(A)\,\d \nu(y)=\pi(A\times B)
+  \]
+  が成り立つ．
+  同様に，$\lambda_y$ は確率測度なので，$A$ を全体にとると
+  任意の $B\in \Borel(\mathcal{Y})$，$C\in \Borel(\mathcal{Z})$ に対して，
+  \[
+    \gamma(\mathcal{X}\times B\times C)=\int_{B}\sigma_{y}(C)\,\d \nu(y)=\sigma(B\times C)
+  \]
+  が成り立つ．
 \end{proof}
 
 \subsection{距離の公理の確認}
 
 \begin{proposition}{対角集合に集中する coupling}{wp-diagonal-coupling}
-  $\mathcal{X}$ を Polish 空間，$\mu\in\Prob(\mathcal{X})$ とし，
-  対角集合を $\Delta:=\{(x,x)\mid x\in\mathcal{X}\}$ とおく．
-  このとき，$\pi(\Delta)=1$ をみたす $\pi\in\Couplings(\mu,\mu)$ が存在する．
+  $\mathcal{X}$ を Polish 空間，$\mu\in \Prob(\mathcal{X})$ とする．このとき，ある $\pi\in \Couplings(\mu,\mu)$ が存在して，$\pi(\{(x,x)\mid x\in \mathcal{X}\})=1$．
+  以下，この集合を対角集合とよび，$\Delta:=\{(x,x)\mid x\in \mathcal{X}\}$ と書く．
 \end{proposition}
 
 \begin{proof}
-  $\Delta=\{(x,y)\in\mathcal{X}\times\mathcal{X}\mid d(x,y)=0\}$ であり，
-  $d$ は連続なので（注意~\ref{rem:wp-welldef}），$\Delta$ は閉集合，特に Borel 集合である．
-  $E\in\Borel(\mathcal{X}\times\mathcal{X})$ に対して
+  距離関数は連続なので（注意~\ref{rem:wp-welldef}），対角集合は閉集合，特に Borel 集合である．
   \[
-    \pi(E):=\mu\bigl(\{x\in\mathcal{X}\mid(x,x)\in E\}\bigr)
+    \{(x,x)\mid x\in \mathcal{X}\}\in \Borel(\mathcal{X}\times \mathcal{X})
   \]
-  と定める．これは連続写像 $T(x):=(x,x)$ による像測度 $\mu\circ T^{-1}$
-  （定義~\ref{def:meas-pushforward}）であり，
-  $\pi(\mathcal{X}\times\mathcal{X})=\mu(\mathcal{X})=1$ より確率測度である．
+  が成り立つ．
+  \[
+    T(x):=(x,x)\qquad(x\in \mathcal{X})
+  \]
+  と定める．
+  $T$ は Borel 可測である．
+  像測度 $\mu\circ T^{-1}$（定義~\ref{def:meas-pushforward}）を考える．
+  $\mu\circ T^{-1}$ は確率測度である．
 
   \textbf{coupling であること．}
-  $A,B\in\Borel(\mathcal{X})$ に対し
+  任意の $A,B\in \Borel(\mathcal{X})$ に対して，
   \[
-    \pi(A\times B)
-    =\mu\bigl(\{x\in\mathcal{X}\mid x\in A,\ x\in B\}\bigr)
-    =\mu(A\cap B).
+    (\mu\circ T^{-1})(A\times B)=\mu(A\cap B)
   \]
-  $B=\mathcal{X}$ とすれば $\pi(A\times\mathcal{X})=\mu(A)$，
-  $A=\mathcal{X}$ とすれば $\pi(\mathcal{X}\times B)=\mu(B)$ であるから，
-  $\pi\in\Couplings(\mu,\mu)$ である．
+  が成り立つ．
+  $B$ または $A$ を全体にとれば
+  任意の $A\in \Borel(\mathcal{X})$ に対して，
+  \[
+    (\mu\circ T^{-1})(A\times \mathcal{X})=\mu(A)
+  \]
+  が成り立つ．
+  任意の $B\in \Borel(\mathcal{X})$ に対して，
+  \[
+    (\mu\circ T^{-1})(\mathcal{X}\times B)=\mu(B)
+  \]
+  が成り立つ．
+  よって $\mu\circ T^{-1}$ は $\mu$ と $\mu$ の coupling である．
 
-  \textbf{$\pi(\Delta)=1$ であること．}
-  $A:=\{x\in\mathcal{X}\mid(x,x)\in\Delta\}$ とおくと $\pi(\Delta)=\mu(A)$ である．
-  $A\subset\mathcal{X}$ より $\mu(A)\leq\mu(\mathcal{X})$．
-  逆に，任意の $a\in\mathcal{X}$ について $(a,a)\in\Delta$ だから $a\in A$，
-  すなわち $\mathcal{X}\subset A$ であり，$\mu(\mathcal{X})\leq\mu(A)$．
+  \textbf{対角集合の測度が $1$ であること．}
+  任意の点 $x$ について $(x,x)$ は対角集合に属するので
+  \[
+    T^{-1}(\{(x,x)\mid x\in \mathcal{X}\})=\mathcal{X}
+  \]
+  が成り立つ．
   したがって
   \[
-    \mu(\mathcal{X})\leq\pi(\Delta)\leq\mu(\mathcal{X})
+    (\mu\circ T^{-1})(\{(x,x)\mid x\in \mathcal{X}\})=\mu(T^{-1}(\{(x,x)\mid x\in \mathcal{X}\}))=\mu(\mathcal{X})=1
   \]
-  であり，$\mu(\mathcal{X})=1$ より $\pi(\Delta)=1$ である．
+  が成り立つ．
 \end{proof}
 
 \begin{proposition}{Wasserstein 距離は距離である（Villani Def 6.4）}{wp-metric}
-  $1\leq p<\infty$ に対し，
-  $\Wass_p$ は $\Pp{p}(\mathcal{X})$ 上の距離である．
+  $\mathcal{X}$ を Polish 空間，$1\leq p$，$x_0\in \mathcal{X}$，$\mu,\nu,\xi\in \Pp{p}(\mathcal{X};x_0)$ とする．このとき，
+  \begin{enumerate}
+    \item $\Wass_{p}(\mu,\nu)\geq 0$，かつ $\Wass_{p}(\mu,\nu)<\infty$
+    \item $\Wass_{p}(\mu,\nu)=0\iff \mu=\nu$
+    \item $\Wass_{p}(\mu,\nu)=\Wass_{p}(\nu,\mu)$
+    \item $\Wass_{p}(\mu,\xi)\leq \Wass_{p}(\mu,\nu)+\Wass_{p}(\nu,\xi)$
+  \end{enumerate}
+  すなわち，$\Wass_{p}$ は $\Pp{p}(\mathcal{X};x_0)$ 上の距離である
+  （定義~\ref{def:meas-metric-space}）．
 \end{proposition}
 
 \begin{proof}
-  $\mu,\nu\in\Pp{p}(\mathcal{X})$ を任意に取る．
-  距離の公理（定義~\ref{def:meas-metric-space}）を順に確かめる．
+  $\mu,\nu,\xi\in\Pp{p}(\mathcal{X})$ を任意に取り，距離の公理（定義~\ref{def:meas-metric-space}）を順に確かめる．
 
-  \textbf{1. 非負性．}
-  すべての $x,y\in\mathcal{X}$ で $d(x,y)\geq0$ なので，
-  任意の $\pi\in\Couplings(\mu,\nu)$ に対し
-  $\int_{\mathcal{X}\times\mathcal{X}}d(x,y)^p\,\d\pi(x,y)\geq0$ であり，
-  $\Wass_p(\mu,\nu)\geq0$ である．
-  なお，$\pi$ として直積測度 $\mu\otimes\nu$ を用いれば
-  $\Wass_p(\mu,\nu)<\infty$ も従う（補題~\ref{lem:wp-finite}）．
+  \textbf{Step 1. 非負性と有限性．}
+  $\Wass_p(\mu,\nu)$ は非負の数の下限なので非負であり，有限性は補題~\ref{lem:wp-finite}による．
 
-  \textbf{2. 一致の公理．}
-  $\Wass_p(\mu,\nu)=0\iff\mu=\nu$ を示す．
-  対角集合を $\Delta:=\{(x,x)\mid x\in\mathcal{X}\}$ とおく．
+  \textbf{Step 2. 一致の公理．}
+  まず $\mu$ と $\mu$ の距離を調べる．
+  命題~\ref{prop:wp-diagonal-coupling}の coupling $\pi\in\Couplings(\mu,\mu)$ は対角集合の外に質量をもたない．
+  \[
+    \pi((\mathcal{X}\times \mathcal{X})\setminus \{(x,x)\mid x\in \mathcal{X}\})=0
+  \]
+  が成り立つ．
+  $\pi$-a.e. $z\in \mathcal{X}\times \mathcal{X}$ に対して
+  \[
+    z\in \{(x,x)\mid x\in \mathcal{X}\}
+  \]
+  が成り立つ．
+  対角集合の上では距離が消えるので
+  \[
+    \int_{\mathcal{X}\times \mathcal{X}}d(x,y)^{p}\,\d \pi(x,y)=0
+  \]
+  が成り立つ．
+  したがって，下限の定義より
+  \[
+    \Wass_{p}(\mu,\mu)\leq \biggl(\int_{\mathcal{X}\times \mathcal{X}}d(x,y)^{p}\,\d \pi(x,y)\biggr)^{1/p}=0
+  \]
+  が成り立つ．
+  逆に，$\Wass_p(\mu,\nu)$ が消えるとする．
+  定理~\ref{thm:wp-optimal-coupling-existence}の最適 coupling を $\pi\in\Couplings(\mu,\nu)$ とすると
+  \[
+    \int_{\mathcal{X}\times \mathcal{X}}d(x,y)^{p}\,\d \pi(x,y)=0
+  \]
+  が成り立つ．
+  被積分関数は非負なので，距離が消える，すなわち
+  $\pi$-a.e. $(x,y)\in \mathcal{X}\times \mathcal{X}$ に対して
+  \[
+    x=y
+  \]
+  が成り立つ．
+  任意の Borel 集合 $A$ をとる．
+  $A$ と補集合の直積は対角集合と交わらないので，周辺分布の条件より
+  \[
+    \mu(A)=\pi(A\times \mathcal{X})=\pi(A\times A)
+  \]
+  が成り立つ．
+  \[
+    \nu(A)=\pi(\mathcal{X}\times A)=\pi(A\times A)
+  \]
+  が成り立つ．
+  $A$ は任意なので $\mu$ と $\nu$ は一致する．
 
-  ($\Leftarrow$) $\mu=\nu$ とする．
-  命題~\ref{prop:wp-diagonal-coupling}より，$\pi(\Delta)=1$ をみたす
-  $\pi\in\Couplings(\mu,\mu)$ を取る．
-  $\pi$ は $\Delta$ の外に質量をもたず，$\Delta$ 上では $d(x,x)=0$ なので
+  \textbf{Step 3. 対称性．}
+  成分を入れ替える写像を考える．
   \[
-    \Wass_p(\mu,\mu)^p
-    \leq\int_{\mathcal{X}\times\mathcal{X}}d(x,y)^p\,\d\pi(x,y)
-    =\int_{\Delta}d(x,y)^p\,\d\pi(x,y)=0.
+    S(x,y):=(y,x)\qquad((x,y)\in \mathcal{X}\times \mathcal{X})
   \]
-  1 の非負性とあわせて $\Wass_p(\mu,\mu)=0$ である．
+  と定める．
+  任意の $\pi\in\Couplings(\mu,\nu)$ をとると，周辺分布が入れ替わるので
+  \[
+    \pi\circ S^{-1}\in \Couplings(\nu,\mu)
+  \]
+  が成り立つ．
+  変数変換公式（補題~\ref{lem:meas-change-of-variables}）と距離の対称性より
+  \[
+    \int_{\mathcal{X}\times \mathcal{X}}d(x,y)^{p}\,\d (\pi\circ S^{-1})(x,y)=\int_{\mathcal{X}\times \mathcal{X}}d(x,y)^{p}\,\d \pi(x,y)
+  \]
+  が成り立つ．
+  したがって，下限の定義より
+  \[
+    \begin{aligned}\Wass_{p}(\nu,\mu)&\leq \biggl(\int_{\mathcal{X}\times \mathcal{X}}d(x,y)^{p}\,\d (\pi\circ S^{-1})(x,y)\biggr)^{1/p}\\
+    &=\biggl(\int_{\mathcal{X}\times \mathcal{X}}d(x,y)^{p}\,\d \pi(x,y)\biggr)^{1/p}\end{aligned}
+  \]
+  が成り立つ．
+  $\pi$ は任意なので，下限をとって $\Wass_p(\nu,\mu)$ は $\Wass_p(\mu,\nu)$ 以下である．
+  $\mu$ と $\nu$ の役割を入れ替えれば逆向きの不等式も得られ，両者は等しい．
 
-  ($\Rightarrow$) $\Wass_p(\mu,\nu)=0$ とする．
-  最適 coupling の存在（定理~\ref{thm:wp-optimal-coupling-existence}）より，
-  ある $\pi^*\in\Couplings(\mu,\nu)$ が存在して
+  \textbf{Step 4. 三角不等式．}
+  定理~\ref{thm:wp-optimal-coupling-existence}より，最適 coupling $\pi\in\Couplings(\mu,\nu)$，$\sigma\in\Couplings(\nu,\xi)$ をとる．
+  接着補題（補題~\ref{lem:wp-gluing}）の確率測度を $\gamma$ とする．
+  二つの成分を取り出す写像を
   \[
-    \int_{\mathcal{X}\times\mathcal{X}}d(x,y)^p\,\d\pi^*(x,y)=0
+    T_{13}(x,y,z):=(x,z)\qquad((x,y,z)\in \mathcal{X}\times \mathcal{X}\times \mathcal{X})
   \]
-  となる．被積分関数は非負なので，$d(x,y)=0$ が $\pi^*$-a.e. で成り立つ．
-  よって $x=y$ が $\pi^*$-a.e. で成り立ち，$\pi^*(\Delta)=1$ である．
-  任意の $A\in\Borel(\mathcal{X})$ に対し，
-  $A\times(\mathcal{X}\setminus A)$ と $(\mathcal{X}\setminus A)\times A$ は
-  $\Delta$ と交わらないので，周辺分布の条件と有限加法性より
+  と定める．
   \[
-    \begin{aligned}
-      \mu(A)&=\pi^*(A\times\mathcal{X})
-      =\pi^*(A\times A)+\pi^*\bigl(A\times(\mathcal{X}\setminus A)\bigr)
-      =\pi^*(A\times A),\\
-      \nu(A)&=\pi^*(\mathcal{X}\times A)
-      =\pi^*(A\times A)+\pi^*\bigl((\mathcal{X}\setminus A)\times A\bigr)
-      =\pi^*(A\times A).
-    \end{aligned}
+    T_{12}(x,y,z):=(x,y)\qquad((x,y,z)\in \mathcal{X}\times \mathcal{X}\times \mathcal{X})
   \]
-  $A$ は任意なので $\mu=\nu$ である．
+  と定める．
+  \[
+    T_{23}(x,y,z):=(y,z)\qquad((x,y,z)\in \mathcal{X}\times \mathcal{X}\times \mathcal{X})
+  \]
+  と定める．
+  また，$\gamma$ の第1成分と第3成分の分布を
+  \[
+    \rho:=\gamma\circ T_{13}^{-1}
+  \]
+  と定める．
+  接着補題の等式から周辺分布を計算すると
+  \[
+    \rho\in \Couplings(\mu,\xi)
+  \]
+  が成り立つ．
+  また，接着補題の等式は，像測度が矩形集合の上で $\pi$，$\sigma$ と一致することを意味する．
+  矩形集合の全体は直積の Borel 集合族を生成する $\pi$-系なので（注意~\ref{rem:meas-borel-product}），
+  一致定理（定理~\ref{thm:meas-uniqueness}）より
+  \[
+    \gamma\circ T_{12}^{-1}=\pi
+  \]
+  が成り立つ．
+  \[
+    \gamma\circ T_{23}^{-1}=\sigma
+  \]
+  が成り立つ．
+  変数変換公式（補題~\ref{lem:meas-change-of-variables}）より
+  \[
+    \int_{\mathcal{X}\times \mathcal{X}}d(x,y)^{p}\,\d \pi(x,y)=\int_{\mathcal{X}\times \mathcal{X}\times \mathcal{X}}\abs{d(x,y)}^{p}\,\d \gamma(x,y,z)
+  \]
+  が成り立つ．
+  \[
+    \int_{\mathcal{X}\times \mathcal{X}}d(x,y)^{p}\,\d \sigma(x,y)=\int_{\mathcal{X}\times \mathcal{X}\times \mathcal{X}}\abs{d(y,z)}^{p}\,\d \gamma(x,y,z)
+  \]
+  が成り立つ．
+  \[
+    \int_{\mathcal{X}\times \mathcal{X}}d(x,y)^{p}\,\d \rho(x,y)=\int_{\mathcal{X}\times \mathcal{X}\times \mathcal{X}}d(x,z)^{p}\,\d \gamma(x,y,z)
+  \]
+  が成り立つ．
+  補題~\ref{lem:wp-finite}と最適性より
+  \[
+    \int_{\mathcal{X}\times \mathcal{X}}d(x,y)^{p}\,\d \pi(x,y)<\infty
+  \]
+  が成り立つ．
+  \[
+    \int_{\mathcal{X}\times \mathcal{X}}d(x,y)^{p}\,\d \sigma(x,y)<\infty
+  \]
+  が成り立つ．
+  したがって Minkowski の不等式（定理~\ref{thm:meas-minkowski}）の仮定がみたされ
+  \[
+    \biggl(\int_{\mathcal{X}\times \mathcal{X}\times \mathcal{X}}\abs{d(x,y)+d(y,z)}^{p}\,\d \gamma(x,y,z)\biggr)^{1/p}\leq \biggl(\int_{\mathcal{X}\times \mathcal{X}\times \mathcal{X}}\abs{d(x,y)}^{p}\,\d \gamma(x,y,z)\biggr)^{1/p}+\biggl(\int_{\mathcal{X}\times \mathcal{X}\times \mathcal{X}}\abs{d(y,z)}^{p}\,\d \gamma(x,y,z)\biggr)^{1/p}
+  \]
+  が成り立つ．
+  距離の三角不等式より
+  \[
+    \int_{\mathcal{X}\times \mathcal{X}}d(x,y)^{p}\,\d \rho(x,y)\leq \int_{\mathcal{X}\times \mathcal{X}\times \mathcal{X}}\abs{d(x,y)+d(y,z)}^{p}\,\d \gamma(x,y,z)
+  \]
+  が成り立つ．
+  以上と下限の定義，最適性をあわせて
+  \[
+    \begin{aligned}\Wass_{p}(\mu,\xi)&\leq \biggl(\int_{\mathcal{X}\times \mathcal{X}}d(x,y)^{p}\,\d \rho(x,y)\biggr)^{1/p}\\
+    &\leq \biggl(\int_{\mathcal{X}\times \mathcal{X}\times \mathcal{X}}\abs{d(x,y)+d(y,z)}^{p}\,\d \gamma(x,y,z)\biggr)^{1/p}\\
+    &\leq \biggl(\int_{\mathcal{X}\times \mathcal{X}\times \mathcal{X}}\abs{d(x,y)}^{p}\,\d \gamma(x,y,z)\biggr)^{1/p}+\biggl(\int_{\mathcal{X}\times \mathcal{X}\times \mathcal{X}}\abs{d(y,z)}^{p}\,\d \gamma(x,y,z)\biggr)^{1/p}\\
+    &=\Wass_{p}(\mu,\nu)+\Wass_{p}(\nu,\xi)\end{aligned}
+  \]
+  が成り立つ．
 
-  \textbf{3. 対称性．}
-  $S(x,y):=(y,x)$ とし，$\pi\in\Couplings(\mu,\nu)$ に対し
-  $\pi^\top:=\pi\circ S^{-1}$ と定める．
-  $\pi^\top(A\times B)=\pi(B\times A)$ より
-  \[
-    \pi^\top(A\times\mathcal{X})=\pi(\mathcal{X}\times A)=\nu(A),\qquad
-    \pi^\top(\mathcal{X}\times B)=\pi(B\times\mathcal{X})=\mu(B)
-  \]
-  なので $\pi^\top\in\Couplings(\nu,\mu)$ である．
-  $(\pi^\top)^\top=\pi$ より，$\pi\mapsto\pi^\top$ は
-  $\Couplings(\mu,\nu)$ から $\Couplings(\nu,\mu)$ への全単射である．
-  変数変換公式（補題~\ref{lem:meas-change-of-variables}）と $d$ の対称性より
-  \[
-    \int_{\mathcal{X}\times\mathcal{X}}d(x,y)^p\,\d\pi^\top(x,y)
-    =\int_{\mathcal{X}\times\mathcal{X}}d(y,x)^p\,\d\pi(x,y)
-    =\int_{\mathcal{X}\times\mathcal{X}}d(x,y)^p\,\d\pi(x,y)
-  \]
-  であるから，
-  \[
-    \begin{aligned}
-      \Wass_p(\mu,\nu)^p
-      &=\inf_{\pi\in\Couplings(\mu,\nu)}
-        \int_{\mathcal{X}\times\mathcal{X}}d(x,y)^p\,\d\pi^\top(x,y)\\
-      &=\inf_{\pi'\in\Couplings(\nu,\mu)}
-        \int_{\mathcal{X}\times\mathcal{X}}d(x,y)^p\,\d\pi'(x,y)
-      =\Wass_p(\nu,\mu)^p.
-    \end{aligned}
-  \]
-  よって $\Wass_p(\mu,\nu)=\Wass_p(\nu,\mu)$ である．
-
-  \textbf{4. 三角不等式．}
-  $\xi\in\Pp{p}(\mathcal{X})$ を取り，
-  $\Wass_p(\mu,\xi)\leq\Wass_p(\mu,\nu)+\Wass_p(\nu,\xi)$ を示す．
-  最適 coupling の存在（定理~\ref{thm:wp-optimal-coupling-existence}）より，
-  最適 coupling $\pi\in\Couplings(\mu,\nu)$，$\sigma\in\Couplings(\nu,\xi)$ を取る．
-  接着補題（補題~\ref{lem:wp-gluing}）より，ある $\gamma\in\Prob(\mathcal{X}^3)$ が存在して
-  \[
-    \gamma(A\times B\times\mathcal{X})=\pi(A\times B),\qquad
-    \gamma(\mathcal{X}\times B\times C)=\sigma(B\times C)
-    \qquad(A,B,C\in\Borel(\mathcal{X}))
-  \]
-  をみたす．ここで，$\gamma$ の第1成分と第3成分を取り出した確率測度 $\rho$ を
-  \[
-    \rho(E):=\gamma\bigl(\{(x,y,z)\in\mathcal{X}^3\mid(x,z)\in E\}\bigr)
-    \qquad(E\in\Borel(\mathcal{X}\times\mathcal{X}))
-  \]
-  と定める．このとき $\rho(A\times C)=\gamma(A\times\mathcal{X}\times C)$ であり，
-  \[
-    \rho(A\times\mathcal{X})=\gamma(A\times\mathcal{X}\times\mathcal{X})
-    =\pi(A\times\mathcal{X})=\mu(A),\qquad
-    \rho(\mathcal{X}\times C)=\gamma(\mathcal{X}\times\mathcal{X}\times C)
-    =\sigma(\mathcal{X}\times C)=\xi(C)
-  \]
-  より $\rho\in\Couplings(\mu,\xi)$ である．
-
-  次に，$T_{12}(x,y,z):=(x,y)$，$T_{23}(x,y,z):=(y,z)$ とおき，
-  像測度 $\gamma\circ T_{12}^{-1},\gamma\circ T_{23}^{-1}\in\Prob(\mathcal{X}\times\mathcal{X})$ を考える．
-  接着補題の等式は，これらが矩形集合上でそれぞれ $\pi,\sigma$ と一致することを意味する．
-  矩形集合の全体は $\Borel(\mathcal{X}\times\mathcal{X})$ を生成する $\pi$-系なので
-  （注意~\ref{rem:meas-borel-product}），一致定理（定理~\ref{thm:meas-uniqueness}）より
-  $\gamma\circ T_{12}^{-1}=\pi$，$\gamma\circ T_{23}^{-1}=\sigma$ である．
-  よって変数変換公式（補題~\ref{lem:meas-change-of-variables}）と $\pi,\sigma$ の最適性から
-  \[
-    \int_{\mathcal{X}^3}d(x,y)^p\,\d\gamma=\int_{\mathcal{X}^2}d^p\,\d\pi=\Wass_p(\mu,\nu)^p<\infty,\qquad
-    \int_{\mathcal{X}^3}d(y,z)^p\,\d\gamma=\int_{\mathcal{X}^2}d^p\,\d\sigma=\Wass_p(\nu,\xi)^p<\infty
-  \]
-  であり（有限性は補題~\ref{lem:wp-finite}），特に Minkowski の不等式の仮定がみたされる．したがって
-  \[
-    \begin{aligned}
-      \Wass_p(\mu,\xi)
-      &\leq\left(\int_{\mathcal{X}^2}d(x,z)^p\,\d\rho(x,z)\right)^{1/p}\\
-      &=\left(\int_{\mathcal{X}^3}d(x,z)^p\,\d\gamma(x,y,z)\right)^{1/p}\\
-      &\leq\left(\int_{\mathcal{X}^3}\bigl(d(x,y)+d(y,z)\bigr)^p\,\d\gamma(x,y,z)\right)^{1/p}\\
-      &\leq
-      \left(\int_{\mathcal{X}^3}d(x,y)^p\,\d\gamma(x,y,z)\right)^{1/p}
-      +\left(\int_{\mathcal{X}^3}d(y,z)^p\,\d\gamma(x,y,z)\right)^{1/p}\\
-      &=\left(\int_{\mathcal{X}^2}d(x,y)^p\,\d\pi(x,y)\right)^{1/p}
-      +\left(\int_{\mathcal{X}^2}d(y,z)^p\,\d\sigma(y,z)\right)^{1/p}\\
-      &=\Wass_p(\mu,\nu)+\Wass_p(\nu,\xi).
-    \end{aligned}
-  \]
-  順に，下限の定義（$\rho\in\Couplings(\mu,\xi)$），
-  $\rho$ の定義と変数変換公式（補題~\ref{lem:meas-change-of-variables}），
-  $d$ の三角不等式，Minkowski の不等式（定理~\ref{thm:meas-minkowski}），
-  直前に示した $\gamma\circ T_{12}^{-1}=\pi$，$\gamma\circ T_{23}^{-1}=\sigma$ と変数変換公式，
-  $\pi,\sigma$ の最適性を用いた．
-
-  1--4 より，$(\Pp{p}(\mathcal{X}),\Wass_p)$ は距離空間である．
+  Step 1--4 より，$\Wass_p$ は $\Pp{p}(\mathcal{X})$ 上の距離である．
 \end{proof}
 
 \begin{definition}{Wasserstein 空間（Villani Def 6.4）}{wp-wasserstein-space}
-  $1\leq p<\infty$ に対し，距離 $\Wass_p$ を備えた
-  $\Pp{p}(\mathcal{X})$ を $p$ 次の \textbf{Wasserstein 空間}といい，
-  \[
-    (\Pp{p}(\mathcal{X}),\Wass_p)
-  \]
-  と書く．
+  命題~\ref{prop:wp-metric}より，$\Wass_p$ は $\Pp{p}(\mathcal{X})$ 上の距離である．
+  この距離を備えた $\Pp{p}(\mathcal{X})$ を $p$ 次の \textbf{Wasserstein 空間}といい，
+  $(\Pp{p}(\mathcal{X}),\Wass_p)$ と書く．
 \end{definition}
 
 \begin{remark}{文献との対応}{wp-metric-references}

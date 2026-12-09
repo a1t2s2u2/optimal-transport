@@ -63,111 +63,6 @@ private lemma nuPos_finite (π : Measure (K × Y)) [IsFiniteMeasure π] (f : C(K
         rw [lintegral_const]
         exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top (measure_lt_top _ _)
 
-/-- (1) より `ν(B) = 0` ならば `ν_{f⁺}(B) = 0`，すなわち `ν_{f⁺} ≪ ν`。 -/
-private lemma nuPos_absCont (π : Measure (K × Y)) (f : C(K, ℝ)) :
-    AbsCont (nuPos π f) (Measure.map Prod.snd π) := by
-  intro B hB h0
-  rw [map_snd_apply π hB] at h0
-  rw [nuPos_apply π f hB]
-  exact setLIntegral_measure_zero _ _ h0
-
-/-- 1：Radon–Nikodym の定理による密度 `l_{f⁺} = dν_{f⁺}/dν` の存在（零関数には `l_0 = 0` を選ぶ）。 -/
-private lemma exists_lPos (π : Measure (K × Y)) [IsFiniteMeasure π] (f : C(K, ℝ)) :
-    ∃ g : Y → ℝ, Measurable g ∧ (∀ y, 0 ≤ g y) ∧ Integrable g (Measure.map Prod.snd π) ∧
-      ∀ B, MeasurableSet B → nuPos π f B = ∫⁻ y in B, ENNReal.ofReal (g y) ∂(Measure.map Prod.snd π) := by
-  by_cases hf : f = 0
-  · -- `l_0 = 0`
-    refine ⟨fun _ => 0, measurable_const, fun _ => le_rfl, integrable_zero _ _ _, fun B hB => ?_⟩
-    rw [nuPos_apply π f hB, hf]
-    simp
-  · have := nuPos_finite π f
-    obtain ⟨g, hg, hg0, hgi, hgB, -⟩ :=
-      radon_nikodym (Measure.map Prod.snd π) (nuPos π f) (nuPos_absCont π f)
-    exact ⟨g, hg, hg0, hgi, hgB⟩
-
-/-- `l_{f⁺}`。 -/
-private noncomputable def lPos (π : Measure (K × Y)) [IsFiniteMeasure π] (f : C(K, ℝ)) : Y → ℝ :=
-  Classical.choose (exists_lPos π f)
-
-private lemma lPos_spec (π : Measure (K × Y)) [IsFiniteMeasure π] (f : C(K, ℝ)) :
-    Measurable (lPos π f) ∧ (∀ y, 0 ≤ lPos π f y) ∧ Integrable (lPos π f) (Measure.map Prod.snd π) ∧
-      ∀ B, MeasurableSet B →
-        nuPos π f B = ∫⁻ y in B, ENNReal.ofReal (lPos π f y) ∂(Measure.map Prod.snd π) :=
-  Classical.choose_spec (exists_lPos π f)
-
-/-- 1：`l_f := l_{f⁺} - l_{f⁻}`（`f⁻ = (-f)⁺`）。 -/
-private noncomputable def lFun (π : Measure (K × Y)) [IsFiniteMeasure π] (f : C(K, ℝ)) : Y → ℝ :=
-  fun y => lPos π f y - lPos π (-f) y
-
-private lemma lFun_measurable (π : Measure (K × Y)) [IsFiniteMeasure π] (f : C(K, ℝ)) :
-    Measurable (lFun π f) :=
-  (lPos_spec π f).1.sub (lPos_spec π (-f)).1
-
-private lemma lFun_integrable (π : Measure (K × Y)) [IsFiniteMeasure π] (f : C(K, ℝ)) :
-    Integrable (lFun π f) (Measure.map Prod.snd π) :=
-  (lPos_spec π f).2.2.1.sub (lPos_spec π (-f)).2.2.1
-
-/-- `∫_B l_{f⁺} dν = ν_{f⁺}(B)`（実数値）。 -/
-private lemma setIntegral_lPos (π : Measure (K × Y)) [IsFiniteMeasure π] (f : C(K, ℝ))
-    {B : Set Y} (hB : MeasurableSet B) :
-    ∫ y in B, lPos π f y ∂(Measure.map Prod.snd π) =
-      (∫⁻ z in univ ×ˢ B, ENNReal.ofReal (f z.1) ∂π).toReal := by
-  rw [integral_eq_lintegral_of_nonneg_ae (Filter.Eventually.of_forall (lPos_spec π f).2.1)
-    (lPos_spec π f).1.aestronglyMeasurable, ← (lPos_spec π f).2.2.2 B hB, nuPos_apply π f hB]
-
-/-- (2)：`ν_f(B) = ∫_B l_f dν`。 -/
-private lemma setIntegral_lFun (π : Measure (K × Y)) [IsFiniteMeasure π] (f : C(K, ℝ))
-    {B : Set Y} (hB : MeasurableSet B) :
-    ∫ y in B, lFun π f y ∂(Measure.map Prod.snd π) = ∫ z in univ ×ˢ B, f z.1 ∂π := by
-  unfold lFun
-  rw [integral_sub (lPos_spec π f).2.2.1.integrableOn (lPos_spec π (-f)).2.2.1.integrableOn,
-    setIntegral_lPos π f hB, setIntegral_lPos π (-f) hB,
-    integral_eq_lintegral_pos_part_sub_lintegral_neg_part (integrable_comp_fst _ f)]
-  simp
-
-/-! #### 2. `f ↦ l_f` の性質 -/
-
-/-- (a) 線形性：`l_{af+bg} = a l_f + b l_g`（`ν`-a.e.）。 -/
-private lemma lFun_linear (π : Measure (K × Y)) [IsFiniteMeasure π] (f g : C(K, ℝ)) (a b : ℝ) :
-    lFun π (a • f + b • g) =ᵐ[Measure.map Prod.snd π] fun y => a * lFun π f y + b * lFun π g y := by
-  refine ae_eq_of_setIntegral_eq _ _ _ (lFun_measurable π _)
-    (((lFun_measurable π f).const_mul a).add ((lFun_measurable π g).const_mul b))
-    (lFun_integrable π _) (((lFun_integrable π f).const_mul a).add ((lFun_integrable π g).const_mul b))
-    (fun B hB => ?_)
-  rw [setIntegral_lFun π _ hB, integral_add ((lFun_integrable π f).const_mul a).integrableOn
-    ((lFun_integrable π g).const_mul b).integrableOn, integral_const_mul, integral_const_mul,
-    setIntegral_lFun π f hB, setIntegral_lFun π g hB, ← integral_const_mul, ← integral_const_mul,
-    ← integral_add ((integrable_comp_fst _ f).const_mul a) ((integrable_comp_fst _ g).const_mul b)]
-  simp
-
-/-- (b) 定数関数の値：`l_1 = 1`（`ν`-a.e.）。 -/
-private lemma lFun_one (π : Measure (K × Y)) [IsFiniteMeasure π] :
-    lFun π (1 : C(K, ℝ)) =ᵐ[Measure.map Prod.snd π] fun _ => (1 : ℝ) := by
-  refine ae_eq_of_setIntegral_eq _ _ _ (lFun_measurable π _) measurable_const
-    (lFun_integrable π _) (integrable_const _) (fun B hB => ?_)
-  rw [setIntegral_lFun π _ hB]
-  simp [Measure.real, Measure.restrict_apply MeasurableSet.univ, map_snd_apply π hB]
-
-/-- (1) と (2)：`|∫_B l_f dν| ≤ ‖f‖ ν(B)`。 -/
-private lemma abs_setIntegral_lFun_le (π : Measure (K × Y)) [IsFiniteMeasure π] (f : C(K, ℝ))
-    {B : Set Y} (hB : MeasurableSet B) :
-    |∫ y in B, lFun π f y ∂(Measure.map Prod.snd π)| ≤ ‖f‖ * (Measure.map Prod.snd π B).toReal := by
-  rw [setIntegral_lFun π f hB, map_snd_apply π hB, ← Real.norm_eq_abs]
-  exact norm_setIntegral_le_of_norm_le_const (measure_lt_top _ _) fun z _ => f.norm_coe_le_norm z.1
-
-/-- (c) 有界性：`|l_f| ≤ ‖f‖`（`ν`-a.e.）。補題「積分の比較による各点評価」を `u = l_f, -l_f` に用いる。 -/
-private lemma lFun_bound (π : Measure (K × Y)) [IsFiniteMeasure π] (f : C(K, ℝ)) :
-    ∀ᵐ y ∂(Measure.map Prod.snd π), |lFun π f y| ≤ ‖f‖ := by
-  have h1 := pointwise_bound (Measure.map Prod.snd π) (lFun π f) (lFun_measurable π f)
-    (lFun_integrable π f) ‖f‖ fun B hB =>
-      (le_abs_self _).trans (abs_setIntegral_lFun_le π f hB)
-  have h2 := pointwise_bound (Measure.map Prod.snd π) (fun y => -lFun π f y)
-    (lFun_measurable π f).neg (lFun_integrable π f).neg ‖f‖ fun B hB => by
-      rw [integral_neg]
-      exact (neg_le_abs _).trans (abs_setIntegral_lFun_le π f hB)
-  filter_upwards [h1, h2] with y hy1 hy2
-  exact abs_le.2 ⟨by linarith, hy1⟩
-
 end CompactCase
 
 /-! #### 4. 線形汎関数 `m_y` の構成と `C(K)` 全体への拡張 -/
@@ -229,123 +124,6 @@ private lemma cauchy (h : ExtHyp D φ) {g : ℕ → C(K, ℝ)} (hgD : ∀ k, g k
   rw [Real.dist_eq]
   exact (h.lip (hgD m) (hgD n)).trans_lt (by rw [← dist_eq_norm]; exact hN m hm n hn)
 
-/-- `m_y(f) := lim_k m_y(f_k)`。 -/
-private noncomputable def ext (h : ExtHyp D φ) (f : C(K, ℝ)) : ℝ :=
-  limUnder atTop fun k => φ (h.approx f k)
-
-/-- 極限は近似列によらない：`g_k ∈ D`，`g_k → f` ならば `m_y(g_k) → m_y(f)`。 -/
-private lemma tendsto_ext (h : ExtHyp D φ) {g : ℕ → C(K, ℝ)} (hgD : ∀ k, g k ∈ D) {f : C(K, ℝ)}
-    (hg : Tendsto g atTop (𝓝 f)) : Tendsto (fun k => φ (g k)) atTop (𝓝 (h.ext f)) := by
-  -- `ℝ` の完備性から `m_y(f_k)` は収束する
-  have h0 : Tendsto (fun k => φ (h.approx f k)) atTop (𝓝 (h.ext f)) := by
-    obtain ⟨ℓ, hℓ⟩ := cauchySeq_tendsto_of_complete
-      (h.cauchy (h.approx_mem f) (h.approx_tendsto f))
-    exact tendsto_nhds_limUnder ⟨ℓ, hℓ⟩
-  refine h0.congr_dist ?_
-  have hd : Tendsto (fun k => dist (h.approx f k) (g k)) atTop (𝓝 0) := by
-    have := (h.approx_tendsto f).dist hg
-    simpa using this
-  refine squeeze_zero (fun _ => dist_nonneg) (fun k => ?_) hd
-  rw [Real.dist_eq, dist_eq_norm]
-  exact h.lip (h.approx_mem f k) (hgD k)
-
-/-- `f ∈ D` なら定数列を取れるので，元の値と一致する。 -/
-private lemma ext_eq (h : ExtHyp D φ) {f : C(K, ℝ)} (hf : f ∈ D) : h.ext f = φ f :=
-  tendsto_nhds_unique (h.tendsto_ext (fun _ => hf) tendsto_const_nhds) tendsto_const_nhds
-
-/-- 有理係数についての線形性は極限で保たれる。 -/
-private lemma ext_lin (h : ExtHyp D φ) (f g : C(K, ℝ)) (a b : ℚ) :
-    h.ext ((a : ℝ) • f + (b : ℝ) • g) = a * h.ext f + b * h.ext g := by
-  have hs : Tendsto (fun k => (a : ℝ) • h.approx f k + (b : ℝ) • h.approx g k) atTop
-      (𝓝 ((a : ℝ) • f + (b : ℝ) • g)) :=
-    ((h.approx_tendsto f).const_smul _).add ((h.approx_tendsto g).const_smul _)
-  have h1 := h.tendsto_ext (fun k => h.lin_mem _ (h.approx_mem f k) _ (h.approx_mem g k) a b) hs
-  have h2 : Tendsto (fun k => (a : ℝ) * φ (h.approx f k) + b * φ (h.approx g k)) atTop
-      (𝓝 (a * h.ext f + b * h.ext g)) :=
-    ((h.tendsto_ext (h.approx_mem f) (h.approx_tendsto f)).const_mul _).add
-      ((h.tendsto_ext (h.approx_mem g) (h.approx_tendsto g)).const_mul _)
-  refine tendsto_nhds_unique h1 (h2.congr fun k => ?_)
-  rw [h.lin _ (h.approx_mem f k) _ (h.approx_mem g k)]
-
-/-- `|m_y(f) - m_y(g)| ≤ ‖f - g‖` は極限で保たれる。 -/
-private lemma ext_lip (h : ExtHyp D φ) (f g : C(K, ℝ)) : |h.ext f - h.ext g| ≤ ‖f - g‖ := by
-  have h1 : Tendsto (fun k => |φ (h.approx f k) - φ (h.approx g k)|) atTop
-      (𝓝 |h.ext f - h.ext g|) :=
-    ((h.tendsto_ext (h.approx_mem f) (h.approx_tendsto f)).sub
-      (h.tendsto_ext (h.approx_mem g) (h.approx_tendsto g))).abs
-  have h2 : Tendsto (fun k => ‖h.approx f k - h.approx g k‖) atTop (𝓝 ‖f - g‖) :=
-    ((h.approx_tendsto f).sub (h.approx_tendsto g)).norm
-  exact le_of_tendsto_of_tendsto' h1 h2 fun k => h.lip (h.approx_mem f k) (h.approx_mem g k)
-
-private lemma ext_add (h : ExtHyp D φ) (f g : C(K, ℝ)) : h.ext (f + g) = h.ext f + h.ext g := by
-  have := h.ext_lin f g 1 1
-  simpa using this
-
-private lemma ext_zero (h : ExtHyp D φ) : h.ext 0 = 0 := by
-  have := h.ext_lin 0 0 0 0
-  simpa using this
-
-/-- 実数 `a` に有理数列 `q_j → a` を取れば `m_y(af) = a m_y(f)`。 -/
-private lemma ext_smul (h : ExtHyp D φ) (c : ℝ) (f : C(K, ℝ)) : h.ext (c • f) = c * h.ext f := by
-  refine eq_of_forall_dist_le fun ε hε => ?_
-  set C := ‖f‖ + |h.ext f| + 1 with hC
-  have hC0 : 0 < C := by positivity
-  obtain ⟨q, hq1, hq2⟩ := exists_rat_btwn (show c - ε / C < c + ε / C by
-    have : 0 < ε / C := div_pos hε hC0; linarith)
-  have hcq : |c - q| ≤ ε / C := by rw [abs_le]; constructor <;> linarith
-  -- `m_y(q f) = q m_y(f)`
-  have hqf : h.ext ((q : ℝ) • f) = q * h.ext f := by
-    have := h.ext_lin f f q 0
-    simpa using this
-  have e1 : |h.ext (c • f) - h.ext ((q : ℝ) • f)| ≤ |c - q| * ‖f‖ := by
-    refine (h.ext_lip _ _).trans (le_of_eq ?_)
-    rw [← sub_smul, norm_smul, Real.norm_eq_abs]
-  rw [Real.dist_eq]
-  calc |h.ext (c • f) - c * h.ext f|
-      = |(h.ext (c • f) - h.ext ((q : ℝ) • f)) + (q - c) * h.ext f| := by rw [hqf]; ring_nf
-    _ ≤ |h.ext (c • f) - h.ext ((q : ℝ) • f)| + |(q - c) * h.ext f| := abs_add_le _ _
-    _ ≤ |c - q| * ‖f‖ + |c - q| * |h.ext f| := by
-        rw [abs_mul, abs_sub_comm (q : ℝ) c]; linarith
-    _ ≤ |c - q| * C := by rw [hC]; nlinarith [abs_nonneg (c - q)]
-    _ ≤ ε / C * C := mul_le_mul_of_nonneg_right hcq hC0.le
-    _ = ε := div_mul_cancel₀ ε hC0.ne'
-
-/-- `m_y : C(K) → ℝ` は実線形。 -/
-private noncomputable def extLin (h : ExtHyp D φ) : C(K, ℝ) →ₗ[ℝ] ℝ where
-  toFun := h.ext
-  map_add' := h.ext_add
-  map_smul' c f := by rw [h.ext_smul]; rfl
-
-/-- `m_y(1) = 1` と `|m_y(f)| ≤ ‖f‖` から，`m_y` は正値。 -/
-private lemma extLin_pos (h : ExtHyp D φ) (f : C(K, ℝ)) (hf : ∀ x, 0 ≤ f x) : 0 ≤ h.extLin f := by
-  set M := ‖f‖
-  have hM : 0 ≤ M := norm_nonneg _
-  -- `0 ≤ M 1 - f ≤ M 1` より `‖M 1 - f‖ ≤ M`
-  have hnorm : ‖M • (1 : C(K, ℝ)) - f‖ ≤ M := by
-    refine (ContinuousMap.norm_le _ hM).2 fun x => ?_
-    have hfx : f x ≤ M := (le_abs_self _).trans (f.norm_coe_le_norm x)
-    simp only [ContinuousMap.sub_apply, ContinuousMap.smul_apply, ContinuousMap.one_apply,
-      smul_eq_mul, mul_one, Real.norm_eq_abs]
-    rw [abs_le]; constructor <;> linarith [hf x]
-  have hbd : |h.ext (M • (1 : C(K, ℝ)) - f)| ≤ ‖M • (1 : C(K, ℝ)) - f‖ := by
-    simpa [h.ext_zero] using h.ext_lip (M • (1 : C(K, ℝ)) - f) 0
-  have h1 : h.ext 1 = 1 := by rw [h.ext_eq h.one_mem, h.one]
-  -- `m_y(f) = M - m_y(M 1 - f) ≥ M - ‖M 1 - f‖ ≥ 0`
-  have e : h.extLin f = M - h.extLin (M • (1 : C(K, ℝ)) - f) := by
-    rw [map_sub, map_smul]
-    change h.ext f = M - (M • h.ext 1 - h.ext f)
-    rw [h1]; simp
-  rw [e]
-  change 0 ≤ M - h.ext (M • (1 : C(K, ℝ)) - f)
-  linarith [(le_abs_self (h.ext (M • (1 : C(K, ℝ)) - f))).trans (hbd.trans hnorm)]
-
-/-- 4 のまとめ：`m_y` は `C(K)` 上の正の線形汎関数で `m_y(1) = 1`，`D` 上では `φ` と一致する。 -/
-private lemma exists_ext (h : ExtHyp D φ) :
-    ∃ L : C(K, ℝ) →ₗ[ℝ] ℝ, (∀ f : C(K, ℝ), (∀ x, 0 ≤ f x) → 0 ≤ L f) ∧ L 1 = 1 ∧
-      ∀ f ∈ D, L f = φ f :=
-  ⟨h.extLin, h.extLin_pos, by change h.ext 1 = 1; rw [h.ext_eq h.one_mem, h.one],
-    fun f hf => h.ext_eq hf⟩
-
 end ExtHyp
 
 end Extension
@@ -369,64 +147,36 @@ private lemma measurableSet_ne_real {u v : Y → ℝ} (hu : Measurable u) (hv : 
 
 /-- 3：例外集合の合併
 `N := ⋃ N^{(a)}_{f,g,a,b} ∪ N^{(b)} ∪ ⋃ N^{(c)}_f`（`f, g ∈ D`，`a, b ∈ ℚ`）。 -/
-private def NSet (π : Measure (K × Y)) [IsFiniteMeasure π] (D : Set C(K, ℝ)) : Set Y :=
+private def NSet (l : C(K, ℝ) → Y → ℝ) (D : Set C(K, ℝ)) : Set Y :=
   (⋃ f ∈ D, ⋃ g ∈ D, ⋃ a : ℚ, ⋃ b : ℚ,
-      {y | lFun π ((a : ℝ) • f + (b : ℝ) • g) y ≠ a * lFun π f y + b * lFun π g y}) ∪
-    {y | lFun π 1 y ≠ 1} ∪ ⋃ f ∈ D, {y | ‖f‖ < |lFun π f y|}
+      {y | l ((a : ℝ) • f + (b : ℝ) • g) y ≠ a * l f y + b * l g y}) ∪
+    {y | l 1 y ≠ 1} ∪ ⋃ f ∈ D, {y | ‖f‖ < |l f y|}
 
 /-- 3：`N` は Borel 集合。 -/
-private lemma NSet_measurable (π : Measure (K × Y)) [IsFiniteMeasure π] {D : Set C(K, ℝ)}
-    (hD : D.Countable) : MeasurableSet (NSet π D) := by
+private lemma NSet_measurable {l : C(K, ℝ) → Y → ℝ} (hl : ∀ f, Measurable (l f))
+    {D : Set C(K, ℝ)} (hD : D.Countable) : MeasurableSet (NSet l D) := by
   refine ((MeasurableSet.biUnion hD fun f _ => MeasurableSet.biUnion hD fun g _ =>
     MeasurableSet.iUnion fun a => MeasurableSet.iUnion fun b =>
-      measurableSet_ne_real (lFun_measurable π _)
-        (((lFun_measurable π f).const_mul _).add ((lFun_measurable π g).const_mul _))).union
-    (measurableSet_ne_real (lFun_measurable π _) measurable_const)).union
+      measurableSet_ne_real (hl _)
+        (((hl f).const_mul _).add ((hl g).const_mul _))).union
+    (measurableSet_ne_real (hl _) measurable_const)).union
     (MeasurableSet.biUnion hD fun f _ => ?_)
-  exact (continuous_abs.measurable.comp (lFun_measurable π f)) measurableSet_Ioi
+  exact (continuous_abs.measurable.comp (hl f)) measurableSet_Ioi
 
 /-- 3：`ν(N) = 0`（2 より各例外集合は `ν`-零集合）。 -/
-private lemma NSet_null (π : Measure (K × Y)) [IsFiniteMeasure π] {D : Set C(K, ℝ)}
-    (hD : D.Countable) : Measure.map Prod.snd π (NSet π D) = 0 := by
+private lemma NSet_null (ν : Measure Y) {l : C(K, ℝ) → Y → ℝ} {D : Set C(K, ℝ)}
+    (hD : D.Countable)
+    (ha : ∀ (f g : C(K, ℝ)) (a b : ℝ), l (a • f + b • g) =ᵐ[ν] fun y => a * l f y + b * l g y)
+    (hb : l 1 =ᵐ[ν] fun _ => (1 : ℝ)) (hc : ∀ f : C(K, ℝ), ∀ᵐ y ∂ν, |l f y| ≤ ‖f‖) :
+    ν (NSet l D) = 0 := by
   refine measure_union_null (measure_union_null ?_ ?_) ?_
   · refine (measure_biUnion_null_iff hD).2 fun f _ => (measure_biUnion_null_iff hD).2 fun g _ =>
       measure_iUnion_null fun a => measure_iUnion_null fun b => ?_
-    exact ae_iff.1 (lFun_linear π f g a b)
-  · exact ae_iff.1 (lFun_one π)
+    exact ae_iff.1 (ha f g a b)
+  · exact ae_iff.1 hb
   · refine (measure_biUnion_null_iff hD).2 fun f _ => ?_
-    have := ae_iff.1 (lFun_bound π f)
+    have := ae_iff.1 (hc f)
     simpa only [not_le] using this
-
-/-- 4, 5：`y ∉ N` では `m_y` に Riesz–Markov–Kakutani の表現定理を適用して `λ_y` を得る。
-`y ∈ N` では `λ_y := δ_{x₀}`。 -/
-private lemma exists_lam (π : Measure (K × Y)) [IsFiniteMeasure π] {D : Set C(K, ℝ)}
-    (hDd : Dense D) (hD1 : (1 : C(K, ℝ)) ∈ D)
-    (hDlin : ∀ f ∈ D, ∀ g ∈ D, ∀ a b : ℚ, (a : ℝ) • f + (b : ℝ) • g ∈ D) (x₀ : K) (y : Y) :
-    ∃ lam : Measure K, IsProbabilityMeasure lam ∧
-      (y ∉ NSet π D → ∀ f ∈ D, ∫ x, f x ∂lam = lFun π f y) ∧
-      (y ∈ NSet π D → lam = Measure.dirac x₀) := by
-  by_cases hy : y ∈ NSet π D
-  · exact ⟨Measure.dirac x₀, (dirac_spec x₀).1, fun h => absurd hy h, fun _ => rfl⟩
-  · -- `y ∉ N` では (a)–(c) が `D` 上で同時に成り立つ
-    have ha : ∀ f ∈ D, ∀ g ∈ D, ∀ a b : ℚ,
-        lFun π ((a : ℝ) • f + (b : ℝ) • g) y = a * lFun π f y + b * lFun π g y := by
-      intro f hf g hg a b
-      by_contra hne
-      exact hy (Or.inl (Or.inl (mem_biUnion hf (mem_biUnion hg
-        (mem_iUnion.2 ⟨a, mem_iUnion.2 ⟨b, hne⟩⟩)))))
-    have hb : lFun π 1 y = 1 := by
-      by_contra hne
-      exact hy (Or.inl (Or.inr hne))
-    have hc : ∀ f ∈ D, |lFun π f y| ≤ ‖f‖ := by
-      intro f hf
-      by_contra hne
-      exact hy (Or.inr (mem_biUnion hf (not_le.1 hne)))
-    -- 4：`m_y` の `C(K)` 全体への拡張
-    obtain ⟨L, hLpos, hL1, hLD⟩ :=
-      ExtHyp.exists_ext (D := D) (φ := fun f => lFun π f y) ⟨hDd, hD1, hDlin, ha, hb, hc⟩
-    -- 5：Riesz–Markov–Kakutani の表現定理
-    obtain ⟨lam, ⟨hlam, hlamL⟩, -⟩ := riesz_markov_kakutani L hLpos hL1
-    exact ⟨lam, hlam, fun _ f hf => by rw [← hlamL, hLD f hf], fun h => absurd h hy⟩
 
 end CompactCase2
 
@@ -451,135 +201,439 @@ private lemma abs_integral_le (lam : Measure K) [IsProbabilityMeasure lam] (f : 
     (Filter.Eventually.of_forall fun x => f.norm_coe_le_norm x)
   simpa using this
 
-/-- 6：`f ∈ D` での可測性と積分公式から，一様近似によりすべての `f ∈ C(K)` へ延長する。 -/
-private lemma step6 (π : Measure (K × Y)) [IsFiniteMeasure π] (lam : Y → Measure K)
-    (hlam : ∀ y, IsProbabilityMeasure (lam y)) {D : Set C(K, ℝ)} (hDd : Dense D)
-    (hD : ∀ f ∈ D, Measurable (fun y => ∫ x, f x ∂lam y) ∧ ∀ B, MeasurableSet B →
-      ∫ y in B, (∫ x, f x ∂lam y) ∂(Measure.map Prod.snd π) = ∫ z in univ ×ˢ B, f z.1 ∂π)
-    (f : C(K, ℝ)) :
-    Measurable (fun y => ∫ x, f x ∂lam y) ∧ ∀ B, MeasurableSet B →
-      ∫ y in B, (∫ x, f x ∂lam y) ∂(Measure.map Prod.snd π) = ∫ z in univ ×ˢ B, f z.1 ∂π := by
-  -- `f_k ∈ D`，`‖f_k - f‖ → 0`
-  have hex : ∀ k : ℕ, ∃ g ∈ D, dist f g < 1 / ((k : ℝ) + 1) :=
-    fun k => hDd.exists_dist_lt f Nat.one_div_pos_of_nat
-  choose s hsD hsd using hex
-  have hs : Tendsto (fun k => ‖s k - f‖) atTop (𝓝 0) := by
-    refine squeeze_zero (fun _ => norm_nonneg _) (fun k => ?_)
-      tendsto_one_div_add_atTop_nhds_zero_nat
-    rw [← dist_eq_norm, dist_comm]; exact (hsd k).le
-  -- すべての `y` で `|∫ f_k dλ_y - ∫ f dλ_y| ≤ ‖f_k - f‖`（`λ_y(K) = 1`）
-  have hbd : ∀ y k, |∫ x, s k x ∂lam y - ∫ x, f x ∂lam y| ≤ ‖s k - f‖ * 1 := by
-    intro y k
-    rw [mul_one, ← integral_sub (integrable_cont _ _) (integrable_cont _ _)]
-    exact abs_integral_le (lam y) (s k - f)
-  have hpt : ∀ y, Tendsto (fun k => ∫ x, s k x ∂lam y) atTop (𝓝 (∫ x, f x ∂lam y)) :=
-    fun y => tendsto_of_abs_sub_le hs (hbd y)
-  -- 可測関数の各点極限として Borel 可測
-  have hmeas : Measurable (fun y => ∫ x, f x ∂lam y) :=
-    measurable_of_tendsto_metrizable (fun k => (hD (s k) (hsD k)).1) (tendsto_pi_nhds.2 hpt)
-  refine ⟨hmeas, fun B hB => ?_⟩
-  set ν := Measure.map Prod.snd π
-  have hint : ∀ g : C(K, ℝ), Measurable (fun y => ∫ x, g x ∂lam y) →
-      Integrable (fun y => ∫ x, g x ∂lam y) (ν.restrict B) := fun g hg =>
-    Integrable.of_bound hg.aestronglyMeasurable ‖g‖
-      (Filter.Eventually.of_forall fun y => by rw [Real.norm_eq_abs]; exact abs_integral_le _ g)
-  -- `|∫_B (∫ (f_k - f) dλ_y) dν| ≤ ‖f_k - f‖ ν(B)`
-  have h1 : Tendsto (fun k => ∫ y in B, (∫ x, s k x ∂lam y) ∂ν) atTop
-      (𝓝 (∫ y in B, (∫ x, f x ∂lam y) ∂ν)) := by
-    refine tendsto_of_abs_sub_le (c := ν.real B) hs fun k => ?_
-    rw [← integral_sub (hint _ (hD (s k) (hsD k)).1) (hint _ hmeas), ← Real.norm_eq_abs]
-    exact norm_setIntegral_le_of_norm_le_const (measure_lt_top _ _) fun y _ => by
-      rw [Real.norm_eq_abs, ← mul_one ‖s k - f‖]; exact hbd y k
-  -- `|∫_{K×B} (f_k(x) - f(x)) dπ| ≤ ‖f_k - f‖ ν(B)`
-  have h2 : Tendsto (fun k => ∫ z in univ ×ˢ B, s k z.1 ∂π) atTop
-      (𝓝 (∫ z in univ ×ˢ B, f z.1 ∂π)) := by
-    refine tendsto_of_abs_sub_le (c := π.real (univ ×ˢ B)) hs fun k => ?_
-    rw [← integral_sub (integrable_comp_fst _ _) (integrable_comp_fst _ _), ← Real.norm_eq_abs]
-    exact norm_setIntegral_le_of_norm_le_const (measure_lt_top _ _) fun z _ => by
-      have := (s k - f).norm_coe_le_norm z.1
-      simpa using this
-  exact tendsto_nhds_unique h1 (h2.congr fun k => ((hD (s k) (hsD k)).2 B hB).symm)
+end CompactCase3
 
-/-- 7：空でない閉集合 `A` について，`u_n(x) := max{1 - n d(x,A), 0}` と有界収束定理により，
-`y ↦ λ_y(A)` の可測性と `π(A × B) = ∫_B λ_y(A) dν(y)` を得る。 -/
-private lemma step7_closed (π : Measure (K × Y)) [IsFiniteMeasure π] (lam : Y → Measure K)
-    (hlam : ∀ y, IsProbabilityMeasure (lam y))
-    (h6 : ∀ f : C(K, ℝ), Measurable (fun y => ∫ x, f x ∂lam y) ∧ ∀ B, MeasurableSet B →
-      ∫ y in B, (∫ x, f x ∂lam y) ∂(Measure.map Prod.snd π) = ∫ z in univ ×ˢ B, f z.1 ∂π)
-    {A : Set K} (hA : IsClosed A) :
-    Measurable (fun y => lam y A) ∧ ∀ B, MeasurableSet B →
-      π (A ×ˢ B) = ∫⁻ y in B, lam y A ∂(Measure.map Prod.snd π) := by
-  set ν := Measure.map Prod.snd π
-  -- `A = ∅` では明らか
-  rcases A.eq_empty_or_nonempty with rfl | hne
-  · exact ⟨by simp only [measure_empty]; exact measurable_const, fun B _ => by simp⟩
-  obtain ⟨hcont, hbd01, -, hlim⟩ := closed_approx hne hA
-  let u : ℕ → C(K, ℝ) := fun n => ⟨fun x => max (1 - n * distToSet x A) 0, hcont n⟩
-  have hu : ∀ n x, |u n x| ≤ 1 := fun n x => by
-    change |max (1 - n * distToSet x A) 0| ≤ 1
-    exact abs_le.2 ⟨by linarith [(hbd01 n x).1], (hbd01 n x).2⟩
-  -- `λ_y(K) = 1` なので有界収束定理から `∫ u_n dλ_y → λ_y(A)`
-  have hpt : ∀ y, Tendsto (fun n => ∫ x, u n x ∂lam y) atTop (𝓝 (lam y A).toReal) := by
+/-! ### 定理 meas-disintegration の証明のための準備 -/
+
+section General
+
+variable {X Y : Type*}
+  [MetricSpace X] [MeasurableSpace X] [BorelSpace X] [CompleteSpace X] [TopologicalSpace.SeparableSpace X]
+  [MetricSpace Y] [MeasurableSpace Y] [BorelSpace Y] [CompleteSpace Y] [TopologicalSpace.SeparableSpace Y]
+
+
+/-- **[tex: thm:meas-disintegration]** 証明の第1部：compact な場合の分解。
+（`K × 𝒴` 上の測度は Mathlib の直積 σ-代数上の測度として書く。`K` は第2可算なので，
+直積 σ-代数は `Borel(K × 𝒴)` と一致する。） -/
+theorem disintegration_compact {K Y : Type*} [MetricSpace K] [CompactSpace K] [Nonempty K]
+    [MeasurableSpace K] [BorelSpace K] [MetricSpace Y] [MeasurableSpace Y] [BorelSpace Y]
+    (π : Measure (K × Y)) [IsFiniteMeasure π]
+    (ν : Measure Y) (hν : ∀ B, MeasurableSet B → ν B = π (univ ×ˢ B)) :
+    ∃ lam : Y → Measure K, (∀ y, IsProbabilityMeasure (lam y)) ∧
+      (∀ A, MeasurableSet A → Measurable (fun y => lam y A)) ∧
+      ∀ A B, MeasurableSet A → MeasurableSet B →
+        π (A ×ˢ B) = ∫⁻ y in B, lam y A ∂ν := by
+  classical
+  -- tex: ν(B) = π(K × B) は第2成分への像測度に等しい
+  have _hνeq : ν = Measure.map Prod.snd π := Measure.ext fun B hB => by
+    rw [hν B hB, Measure.map_apply measurable_snd hB, univ_prod]
+  have nu_finite : IsFiniteMeasure ν := by rw [_hνeq]; infer_instance
+  /- 1. Radon–Nikodym の定理による l_f の構成 -/
+  -- (1)：`|ν_f(B)| ≤ ‖f‖ ν(B)`
+  have nu_bound : ∀ (f : C(K, ℝ)) B, MeasurableSet B →
+      |∫ z in univ ×ˢ B, f z.1 ∂π| ≤ ‖f‖ * (ν B).toReal := by
+    intro f B hB
+    rw [hν B hB, ← Real.norm_eq_abs]
+    exact norm_setIntegral_le_of_norm_le_const (measure_lt_top _ _)
+      fun z _ => f.norm_coe_le_norm z.1
+  -- 正部分 `g⁺` の積分の密度（`g⁺ = 0` なら零関数を選ぶ）
+  have pos_density : ∀ g : C(K, ℝ), ∃ h : Y → ℝ, Measurable h ∧ (∀ y, 0 ≤ h y) ∧
+      Integrable h ν ∧ (∀ B, MeasurableSet B →
+        ∫ y in B, h y ∂ν = ∫ z in univ ×ˢ B, g⁺ z.1 ∂π) ∧ (g⁺ = 0 → h = 0) := by
+    intro g
+    have hpp : ∀ x, g⁺ x = max (g x) 0 := fun x => by simp [posPart_def]
+    by_cases hg0 : g⁺ = 0
+    · refine ⟨0, measurable_const, fun _ => le_rfl, integrable_zero _ _ _, fun B _ => ?_, fun _ => rfl⟩
+      simp [hg0]
+    have pos_le : ∀ B, MeasurableSet B →
+        ∫ z in univ ×ˢ B, g⁺ z.1 ∂π ≤ ‖g‖ * (ν B).toReal := by
+      intro B hB
+      simp only [hpp]
+      rw [hν B hB]
+      refine (le_abs_self _).trans ?_
+      rw [← Real.norm_eq_abs]
+      exact norm_setIntegral_le_of_norm_le_const (measure_lt_top _ _) fun z _ => by
+        rw [Real.norm_eq_abs, abs_of_nonneg (le_max_right _ _)]
+        exact max_le ((le_abs_self _).trans (g.norm_coe_le_norm z.1)) (norm_nonneg g)
+    -- `ν_{g⁺}(B) = ∫_{K×B} g⁺ dπ`
+    have _hnu : ∀ B, MeasurableSet B →
+        nuPos π g B = ENNReal.ofReal (∫ z in univ ×ˢ B, g⁺ z.1 ∂π) := by
+      intro B hB
+      simp only [hpp]
+      rw [nuPos_apply π g hB, ofReal_integral_eq_lintegral_ofReal
+        (integrable_comp_fst π g).pos_part.integrableOn
+        (Filter.Eventually.of_forall fun z => le_max_right _ _)]
+      refine lintegral_congr fun z => ?_
+      rcases le_total (g z.1) 0 with h | h
+      · rw [max_eq_right h, ENNReal.ofReal_of_nonpos h, ENNReal.ofReal_zero]
+      · rw [max_eq_left h]
+    have := nuPos_finite π g
+    -- 評価から `ν(B) = 0` ならば `ν_{g⁺}(B) = 0`
+    have _hac : AbsCont (nuPos π g) ν := fun B hB h0 => by
+      rw [_hnu B hB]
+      have h := pos_le B hB
+      rw [h0, ENNReal.toReal_zero, mul_zero] at h
+      exact ENNReal.ofReal_eq_zero.2 h
+    obtain ⟨h, hh, hh0, hhi, hhB, -⟩ := radon_nikodym ν (nuPos π g) _hac
+    refine ⟨h, hh, hh0, hhi, fun B hB => ?_, fun h' => absurd h' hg0⟩
+    rw [integral_eq_lintegral_of_nonneg_ae (Filter.Eventually.of_forall hh0) hh.aestronglyMeasurable,
+      ← hhB B hB, _hnu B hB, ENNReal.toReal_ofReal
+        (setIntegral_nonneg (MeasurableSet.univ.prod hB) fun z _ => by
+          rw [hpp]; exact le_max_right _ _)]
+  choose lpos p_measurable _p_nonneg p_int p_formula _p_zero using pos_density
+  let l : C(K, ℝ) → Y → ℝ := fun f y => lpos f⁺ y - lpos f⁻ y
+  have l_measurable : ∀ f, Measurable (l f) := fun f => (p_measurable _).sub (p_measurable _)
+  have l_int : ∀ f, Integrable (l f) ν := fun f => (p_int _).sub (p_int _)
+  have l_formula : ∀ f B, MeasurableSet B →
+      ∫ y in B, l f y ∂ν = ∫ z in univ ×ˢ B, f z.1 ∂π := by
+    intro f B hB
+    have chain : ∫ y in B, l f y ∂ν = ∫ y in B, lpos f⁺ y ∂ν - ∫ y in B, lpos f⁻ y ∂ν ∧
+        ∫ y in B, lpos f⁺ y ∂ν - ∫ y in B, lpos f⁻ y ∂ν =
+          ∫ z in univ ×ˢ B, f⁺ z.1 ∂π - ∫ z in univ ×ˢ B, f⁻ z.1 ∂π ∧
+        ∫ z in univ ×ˢ B, f⁺ z.1 ∂π - ∫ z in univ ×ˢ B, f⁻ z.1 ∂π =
+          ∫ z in univ ×ˢ B, f z.1 ∂π := by
+      refine ⟨integral_sub (p_int _).integrableOn (p_int _).integrableOn, ?_, ?_⟩
+      · rw [p_formula _ B hB, p_formula _ B hB, posPart_eq_self.2 (posPart_nonneg f),
+          posPart_eq_self.2 (negPart_nonneg f)]
+      · rw [← integral_sub (integrable_comp_fst π f⁺).integrableOn
+          (integrable_comp_fst π f⁻).integrableOn]
+        congr 1
+        funext z
+        rw [← ContinuousMap.sub_apply, posPart_sub_negPart]
+    exact chain.1.trans (chain.2.1.trans chain.2.2)
+  /- 2. f ↦ l_f の性質 -/
+  have l_linear : ∀ (f g : C(K, ℝ)) (a b : ℝ),
+      l (a • f + b • g) =ᵐ[ν] fun y => a * l f y + b * l g y := by
+    intro f g a b
+    have chain : ∀ B, MeasurableSet B →
+        ∫ y in B, l (a • f + b • g) y ∂ν = ∫ z in univ ×ˢ B, (a • f + b • g) z.1 ∂π ∧
+        ∫ z in univ ×ˢ B, (a • f + b • g) z.1 ∂π =
+          a * ∫ z in univ ×ˢ B, f z.1 ∂π + b * ∫ z in univ ×ˢ B, g z.1 ∂π ∧
+        a * ∫ z in univ ×ˢ B, f z.1 ∂π + b * ∫ z in univ ×ˢ B, g z.1 ∂π =
+          a * ∫ y in B, l f y ∂ν + b * ∫ y in B, l g y ∂ν ∧
+        a * ∫ y in B, l f y ∂ν + b * ∫ y in B, l g y ∂ν = ∫ y in B, (a * l f y + b * l g y) ∂ν := by
+      intro B hB
+      refine ⟨l_formula _ B hB, ?_, by rw [l_formula f B hB, l_formula g B hB], ?_⟩
+      · rw [← integral_const_mul, ← integral_const_mul, ← integral_add
+          ((integrable_comp_fst π f).integrableOn.const_mul a)
+          ((integrable_comp_fst π g).integrableOn.const_mul b)]
+        simp
+      · rw [integral_add ((l_int f).const_mul a).integrableOn ((l_int g).const_mul b).integrableOn,
+          integral_const_mul, integral_const_mul]
+    exact ae_eq_of_setIntegral_eq ν _ _ (l_measurable _)
+      (((l_measurable f).const_mul a).add ((l_measurable g).const_mul b)) (l_int _)
+      (((l_int f).const_mul a).add ((l_int g).const_mul b)) fun B hB =>
+        (chain B hB).1.trans ((chain B hB).2.1.trans ((chain B hB).2.2.1.trans (chain B hB).2.2.2))
+  have l_one : l 1 =ᵐ[ν] fun _ => (1 : ℝ) := by
+    have chain : ∀ B, MeasurableSet B →
+        ∫ y in B, l 1 y ∂ν = ∫ z in univ ×ˢ B, (1 : C(K, ℝ)) z.1 ∂π ∧
+        ∫ z in univ ×ˢ B, (1 : C(K, ℝ)) z.1 ∂π = (ν B).toReal ∧
+        (ν B).toReal = ∫ y in B, (1 : ℝ) ∂ν := by
+      intro B hB
+      refine ⟨l_formula 1 B hB, ?_, ?_⟩
+      · rw [hν B hB]
+        simp [Measure.real, Measure.restrict_apply MeasurableSet.univ]
+      · simp [Measure.real, Measure.restrict_apply MeasurableSet.univ]
+    exact ae_eq_of_setIntegral_eq ν _ _ (l_measurable 1) measurable_const (l_int 1)
+      (integrable_const _) fun B hB => (chain B hB).1.trans ((chain B hB).2.1.trans (chain B hB).2.2)
+  have l_bound : ∀ f : C(K, ℝ), ∀ᵐ y ∂ν, |l f y| ≤ ‖f‖ := by
+    intro f
+    have set_bound : ∀ B, MeasurableSet B → |∫ y in B, l f y ∂ν| ≤ ‖f‖ * (ν B).toReal := by
+      intro B hB
+      rw [l_formula f B hB]
+      exact nu_bound f B hB
+    have upper : ∀ᵐ y ∂ν, l f y ≤ ‖f‖ :=
+      pointwise_bound ν (l f) (l_measurable f) (l_int f) ‖f‖
+        fun B hB => (le_abs_self _).trans (set_bound B hB)
+    have lower : ∀ᵐ y ∂ν, -l f y ≤ ‖f‖ :=
+      pointwise_bound ν (fun y => -l f y) (l_measurable f).neg (l_int f).neg ‖f‖
+        fun B hB => by rw [integral_neg]; exact (neg_le_abs _).trans (set_bound B hB)
+    filter_upwards [upper, lower] with y h1 h2
+    exact abs_le.2 ⟨by linarith, h1⟩
+  /- 3. 可算稠密集合と共通の零集合 -/
+  have D_exists : ∃ D : Set C(K, ℝ), D.Countable ∧ Dense D ∧ (1 : C(K, ℝ)) ∈ D ∧
+      ∀ f ∈ D, ∀ g ∈ D, ∀ a b : ℚ, (a : ℝ) • f + (b : ℝ) • g ∈ D := (ck_separable (K := K)).2
+  obtain ⟨D, _hDc, _hDd, _hD1, _hDlin⟩ := D_exists
+  let N : Set Y := (⋃ f ∈ D, ⋃ g ∈ D, ⋃ a : ℚ, ⋃ b : ℚ,
+      {y | l ((a : ℝ) • f + (b : ℝ) • g) y ≠ a * l f y + b * l g y}) ∪
+    {y | l 1 y ≠ 1} ∪ ⋃ f ∈ D, {y | ‖f‖ < |l f y|}
+  have N_measurable : MeasurableSet N := NSet_measurable l_measurable _hDc
+  have N_null : ν N = 0 := NSet_null ν _hDc l_linear l_one l_bound
+  /- 4. 線形汎関数 m_y の構成と C(K) 全体への拡張 -/
+  have m_ext : ∀ y, y ∉ N → ∃ m : C(K, ℝ) →ₗ[ℝ] ℝ, (∀ f : C(K, ℝ), (∀ x, 0 ≤ f x) → 0 ≤ m f) ∧
+      m 1 = 1 ∧ ∀ f ∈ D, m f = l f y := by
+    intro y hy
+    -- `y ∉ N` では (a)–(c) が `D` 上で同時に成り立つ
+    have ha : ∀ f ∈ D, ∀ g ∈ D, ∀ a b : ℚ,
+        l ((a : ℝ) • f + (b : ℝ) • g) y = a * l f y + b * l g y := by
+      intro f hf g hg a b
+      by_contra hne
+      exact hy (Or.inl (Or.inl (mem_biUnion hf (mem_biUnion hg
+        (mem_iUnion.2 ⟨a, mem_iUnion.2 ⟨b, hne⟩⟩)))))
+    have hb : l 1 y = 1 := by
+      by_contra hne
+      exact hy (Or.inl (Or.inr hne))
+    have hc : ∀ f ∈ D, |l f y| ≤ ‖f‖ := by
+      intro f hf
+      by_contra hne
+      exact hy (Or.inr (mem_biUnion hf (not_le.1 hne)))
+    have hE : ExtHyp D (fun f => l f y) := ⟨_hDd, _hD1, _hDlin, ha, hb, hc⟩
+    have lip : ∀ f ∈ D, ∀ g ∈ D, |l f y - l g y| ≤ ‖f - g‖ := fun f hf g hg => hE.lip hf hg
+    -- `D` の元による一様近似
+    have approx : ∀ f : C(K, ℝ), ∃ s : ℕ → C(K, ℝ), (∀ n, s n ∈ D) ∧
+        Tendsto (fun n => ‖s n - f‖) atTop (𝓝 0) := fun f =>
+      ⟨hE.approx f, hE.approx_mem f, tendsto_iff_norm_sub_tendsto_zero.1 (hE.approx_tendsto f)⟩
+    have cauchy : ∀ (f : C(K, ℝ)) (s : ℕ → C(K, ℝ)), (∀ k, s k ∈ D) →
+        Tendsto (fun k => ‖s k - f‖) atTop (𝓝 0) → CauchySeq fun k => l (s k) y :=
+      fun f s hsD hs => hE.cauchy hsD (tendsto_iff_norm_sub_tendsto_zero.2 hs)
+    have indep : ∀ s t : ℕ → C(K, ℝ), (∀ k, s k ∈ D) → (∀ k, t k ∈ D) →
+        Tendsto (fun k => ‖s k - t k‖) atTop (𝓝 0) →
+        Tendsto (fun k => l (s k) y - l (t k) y) atTop (𝓝 0) := by
+      intro s t hsD htD hst
+      refine squeeze_zero_norm (fun k => ?_) hst
+      rw [Real.norm_eq_abs]
+      exact lip _ (hsD k) _ (htD k)
+    -- 一様近似の極限による延長
+    have ext : ∃ m : C(K, ℝ) → ℝ, ∀ (f : C(K, ℝ)) (s : ℕ → C(K, ℝ)), (∀ k, s k ∈ D) →
+        Tendsto (fun k => ‖s k - f‖) atTop (𝓝 0) → Tendsto (fun k => l (s k) y) atTop (𝓝 (m f)) := by
+      choose ap hapD hap using approx
+      refine ⟨fun f => limUnder atTop (fun k => l (ap f k) y), fun f s hsD hs => ?_⟩
+      have h1 := (cauchy f (ap f) (hapD f) (hap f)).tendsto_limUnder
+      have hd : Tendsto (fun k => ‖s k - ap f k‖) atTop (𝓝 0) := by
+        have := (tendsto_iff_norm_sub_tendsto_zero.2 hs).sub
+          (tendsto_iff_norm_sub_tendsto_zero.2 (hap f))
+        rw [sub_self] at this
+        simpa using tendsto_iff_norm_sub_tendsto_zero.1 this
+      have h2 := indep s (ap f) hsD (hapD f) hd
+      simpa using h2.add h1
+    obtain ⟨m, hm⟩ := ext
+    have m_D : ∀ f ∈ D, m f = l f y := fun f hf =>
+      tendsto_nhds_unique (hm f (fun _ => f) (fun _ => hf) (by simp)) tendsto_const_nhds
+    have m_lip : ∀ f g : C(K, ℝ), |m f - m g| ≤ ‖f - g‖ := by
+      intro f g
+      obtain ⟨s, hsD, hs⟩ := approx f
+      obtain ⟨t, htD, ht⟩ := approx g
+      have hlim : Tendsto (fun k => |l (s k) y - l (t k) y|) atTop (𝓝 |m f - m g|) :=
+        ((hm f s hsD hs).sub (hm g t htD ht)).abs
+      have hnorm : Tendsto (fun k => ‖s k - t k‖) atTop (𝓝 ‖f - g‖) :=
+        ((tendsto_iff_norm_sub_tendsto_zero.2 hs).sub
+          (tendsto_iff_norm_sub_tendsto_zero.2 ht)).norm
+      exact le_of_tendsto_of_tendsto' hlim hnorm fun k => lip _ (hsD k) _ (htD k)
+    have m_qlin : ∀ (f g : C(K, ℝ)) (a b : ℚ),
+        m ((a : ℝ) • f + (b : ℝ) • g) = a * m f + b * m g := by
+      intro f g a b
+      obtain ⟨s, hsD, hs⟩ := approx f
+      obtain ⟨t, htD, ht⟩ := approx g
+      have hst : Tendsto (fun k => ‖((a : ℝ) • s k + (b : ℝ) • t k) - ((a : ℝ) • f + (b : ℝ) • g)‖)
+          atTop (𝓝 0) := by
+        rw [← tendsto_iff_norm_sub_tendsto_zero]
+        exact ((tendsto_iff_norm_sub_tendsto_zero.2 hs).const_smul _).add
+          ((tendsto_iff_norm_sub_tendsto_zero.2 ht).const_smul _)
+      have h1 := hm _ (fun k => (a : ℝ) • s k + (b : ℝ) • t k)
+        (fun k => _hDlin _ (hsD k) _ (htD k) a b) hst
+      have h2 : Tendsto (fun k => l ((a : ℝ) • s k + (b : ℝ) • t k) y) atTop
+          (𝓝 (a * m f + b * m g)) :=
+        (((hm f s hsD hs).const_mul (a : ℝ)).add ((hm g t htD ht).const_mul (b : ℝ))).congr
+          fun k => (ha _ (hsD k) _ (htD k) a b).symm
+      exact tendsto_nhds_unique h1 h2
+    have m_smul : ∀ (c : ℝ) (f : C(K, ℝ)), m (c • f) = c * m f := by
+      intro c f
+      -- 有理数の列 `q_n → c`
+      have hex : ∀ n : ℕ, ∃ q : ℚ, c < q ∧ (q : ℝ) < c + 1 / ((n : ℝ) + 1) := fun n =>
+        exists_rat_btwn (lt_add_of_pos_right c Nat.one_div_pos_of_nat)
+      choose q hq1 hq2 using hex
+      have hq : Tendsto (fun n => (q n : ℝ)) atTop (𝓝 c) := by
+        refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds ?_
+          (fun n => (hq1 n).le) (fun n => (hq2 n).le)
+        simpa using (tendsto_const_nhds (x := c)).add
+          (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
+      have hL : Tendsto (fun n => m ((q n : ℝ) • f)) atTop (𝓝 (m (c • f))) := by
+        refine tendsto_iff_norm_sub_tendsto_zero.2
+          (squeeze_zero (g := fun n => |(q n : ℝ) - c| * ‖f‖) (fun n => norm_nonneg _) (fun n => ?_) ?_)
+        · rw [Real.norm_eq_abs]
+          refine (m_lip _ _).trans (le_of_eq ?_)
+          rw [← sub_smul, norm_smul, Real.norm_eq_abs]
+        · have := (tendsto_iff_norm_sub_tendsto_zero.1 hq).mul_const ‖f‖
+          simpa [Real.norm_eq_abs] using this
+      have hR : Tendsto (fun n => m ((q n : ℝ) • f)) atTop (𝓝 (c * m f)) := by
+        have e : ∀ n, m ((q n : ℝ) • f) = (q n : ℝ) * m f := fun n => by
+          simpa using m_qlin f 0 (q n) 0
+        simp only [e]
+        exact hq.mul_const _
+      exact tendsto_nhds_unique hL hR
+    have _m_add : ∀ f g : C(K, ℝ), m (f + g) = m f + m g := fun f g => by
+      simpa using m_qlin f g 1 1
+    have m_rlin : ∀ (f g : C(K, ℝ)) (a b : ℝ), m (a • f + b • g) = a * m f + b * m g := by
+      intro f g a b
+      rw [_m_add, m_smul, m_smul]
+    have m_one : m 1 = 1 := by rw [m_D 1 _hD1, hb]
+    have _m_zero : m 0 = 0 := by simpa using m_smul 0 0
+    have m_bound : ∀ f : C(K, ℝ), |m f| ≤ ‖f‖ := fun f => by simpa [_m_zero] using m_lip f 0
+    have m_pos : ∀ f : C(K, ℝ), (∀ x, 0 ≤ f x) → 0 ≤ m f := by
+      intro f hf
+      have norm_le : ‖‖f‖ • (1 : C(K, ℝ)) - f‖ ≤ ‖f‖ := by
+        refine (ContinuousMap.norm_le _ (norm_nonneg f)).2 fun x => ?_
+        have hfx : f x ≤ ‖f‖ := (le_abs_self _).trans (f.norm_coe_le_norm x)
+        simp only [ContinuousMap.sub_apply, ContinuousMap.smul_apply, ContinuousMap.one_apply,
+          smul_eq_mul, mul_one, Real.norm_eq_abs]
+        rw [abs_le]; constructor <;> linarith [hf x]
+      have chain : 0 ≤ ‖f‖ - ‖‖f‖ • (1 : C(K, ℝ)) - f‖ ∧
+          ‖f‖ - ‖‖f‖ • (1 : C(K, ℝ)) - f‖ ≤ ‖f‖ - m (‖f‖ • (1 : C(K, ℝ)) - f) ∧
+          ‖f‖ - m (‖f‖ • (1 : C(K, ℝ)) - f) = m f := by
+        have hb := (le_abs_self _).trans (m_bound (‖f‖ • (1 : C(K, ℝ)) - f))
+        refine ⟨by linarith, by linarith, ?_⟩
+        have h := m_rlin 1 f ‖f‖ (-1)
+        rw [neg_one_smul, ← sub_eq_add_neg, m_one] at h
+        rw [h]; ring
+      linarith [chain.1, chain.2.1, chain.2.2]
+    exact ⟨{ toFun := m, map_add' := _m_add, map_smul' := fun c f => by simpa using m_smul c f },
+      m_pos, m_one, m_D⟩
+  /- 5. y ∉ N では Riesz–Markov–Kakutani の表現定理で λ_y，y ∈ N では λ_y := δ_{x₀} -/
+  obtain ⟨x₀⟩ : Nonempty K := inferInstance
+  have _choice : ∀ y, ∃ ρ : Measure K, IsProbabilityMeasure ρ ∧
+      (y ∉ N → ∀ f ∈ D, ∫ x, f x ∂ρ = l f y) ∧ (y ∈ N → ρ = Measure.dirac x₀) := by
     intro y
-    rw [← integral_indicatorOne (lam y) hA.measurableSet]
-    exact (bounded_convergence (lam y) (fun n x => u n x) (indicatorOne A)
-      (fun n => (u n).continuous.measurable) hlim 1 hu).2
-  have hmR : Measurable (fun y => (lam y A).toReal) :=
-    measurable_of_tendsto_metrizable (fun n => (h6 (u n)).1) (tendsto_pi_nhds.2 hpt)
-  have hm : Measurable (fun y => lam y A) := by
-    have e : (fun y => lam y A) = fun y => ENNReal.ofReal ((lam y A).toReal) :=
-      funext fun y => (ENNReal.ofReal_toReal (measure_ne_top _ _)).symm
-    rw [e]; exact hmR.ennreal_ofReal
-  refine ⟨hm, fun B hB => ?_⟩
-  -- 6 の積分公式に `f = u_n` を代入し，両辺で有界収束定理を適用する
-  have hL : Tendsto (fun n => ∫ y in B, (∫ x, u n x ∂lam y) ∂ν) atTop
-      (𝓝 (∫ y in B, (lam y A).toReal ∂ν)) :=
-    (bounded_convergence (ν.restrict B) (fun n y => ∫ x, u n x ∂lam y) _
-      (fun n => (h6 (u n)).1) hpt 1 fun n y => by
-        have := norm_integral_le_of_norm_le_const (μ := lam y) (C := 1)
-          (Filter.Eventually.of_forall fun x => by rw [Real.norm_eq_abs]; exact hu n x)
-        simpa using this).2
-  have hR : Tendsto (fun n => ∫ z in univ ×ˢ B, u n z.1 ∂π) atTop
-      (𝓝 (∫ z in univ ×ˢ B, indicatorOne A z.1 ∂π)) :=
-    (bounded_convergence (π.restrict (univ ×ˢ B)) (fun n z => u n z.1) _
-      (fun n => (u n).continuous.measurable.comp measurable_fst) (fun z => hlim z.1) 1
-      fun n z => hu n z.1).2
-  have heq := tendsto_nhds_unique hL (hR.congr fun n => ((h6 (u n)).2 B hB).symm)
-  -- 左辺と右辺の計算
-  have hind : ∫ z in univ ×ˢ B, indicatorOne A z.1 ∂π = (π (A ×ˢ B)).toReal := by
-    have e : (fun z : K × Y => indicatorOne A z.1) = (A ×ˢ (univ : Set Y)).indicator 1 := by
-      funext z
-      by_cases hz : z.1 ∈ A <;> simp [indicatorOne, Set.indicator, hz]
-    rw [e, integral_indicator_one (hA.measurableSet.prod MeasurableSet.univ), Measure.real,
-      Measure.restrict_apply (hA.measurableSet.prod MeasurableSet.univ), prod_inter_prod]
-    simp
-  have hfin : ∫⁻ y in B, lam y A ∂ν ≠ ∞ := by
-    refine ((lintegral_mono fun y => prob_le_one).trans_lt ?_).ne
-    simp [measure_lt_top]
-  have hlint : ∫ y in B, (lam y A).toReal ∂ν = (∫⁻ y in B, lam y A ∂ν).toReal :=
-    integral_toReal hm.aemeasurable (Filter.Eventually.of_forall fun y => measure_lt_top _ _)
-  rw [hlint, hind] at heq
-  exact ((ENNReal.toReal_eq_toReal_iff' hfin (measure_ne_top _ _)).1 heq).symm
-
-/-- 7：可測性と積分公式をみたす `A ∈ Borel(K)` の全体 `𝒢` は λ-系であり，閉集合の π-系を含むので，
-Dynkin の定理により `Borel(K) ⊂ 𝒢`。 -/
-private lemma step7_dynkin (π : Measure (K × Y)) [IsFiniteMeasure π] (lam : Y → Measure K)
-    (hlam : ∀ y, IsProbabilityMeasure (lam y))
-    (hcl : ∀ A : Set K, IsClosed A → Measurable (fun y => lam y A) ∧ ∀ B, MeasurableSet B →
-      π (A ×ˢ B) = ∫⁻ y in B, lam y A ∂(Measure.map Prod.snd π)) :
-    ∀ A : Set K, MeasurableSet A → Measurable (fun y => lam y A) ∧ ∀ B, MeasurableSet B →
-      π (A ×ˢ B) = ∫⁻ y in B, lam y A ∂(Measure.map Prod.snd π) := by
-  set ν := Measure.map Prod.snd π
-  let G : Set (Set K) := {A | MeasurableSet A ∧ Measurable (fun y => lam y A) ∧
-    ∀ B, MeasurableSet B → π (A ×ˢ B) = ∫⁻ y in B, lam y A ∂ν}
-  have hG : IsLambdaSystem G := by
-    refine ⟨?_, ?_, ?_⟩
-    · -- `λ_y(K) = 1` と `π(K × B) = ν(B)` より `K ∈ 𝒢`
+    by_cases hy : y ∈ N
+    · exact ⟨Measure.dirac x₀, (dirac_spec x₀).1, fun h => absurd hy h, fun _ => rfl⟩
+    · obtain ⟨L, hLpos, hL1, hLD⟩ := m_ext y hy
+      obtain ⟨m, ⟨hm, hmL⟩, -⟩ := riesz_markov_kakutani L hLpos hL1
+      exact ⟨m, hm, fun _ f hf => by rw [← hmL, hLD f hf], fun h => absurd h hy⟩
+  have choice : ∃ lam : Y → Measure K, (∀ y, IsProbabilityMeasure (lam y)) ∧
+      (∀ y, y ∉ N → ∀ f ∈ D, ∫ x, f x ∂lam y = l f y) ∧ (∀ y, y ∈ N → lam y = Measure.dirac x₀) :=
+    ⟨fun y => (_choice y).choose, fun y => (_choice y).choose_spec.1,
+      fun y => (_choice y).choose_spec.2.1, fun y => (_choice y).choose_spec.2.2⟩
+  obtain ⟨lam, hlamP, hlamD, hlamN⟩ := choice
+  /- 6. 連続関数に対する可測性と積分公式 -/
+  have h6D : ∀ f ∈ D, Measurable (fun y => ∫ x, f x ∂lam y) ∧ ∀ B, MeasurableSet B →
+      ∫ y in B, (∫ x, f x ∂lam y) ∂ν = ∫ z in univ ×ˢ B, f z.1 ∂π := by
+    intro f hf
+    have hcase : ∀ y, ∫ x, f x ∂lam y = if y ∈ N then f x₀ else l f y := by
+      intro y
+      split_ifs with hy
+      · rw [hlamN y hy, integral_dirac' _ _ f.continuous.measurable.stronglyMeasurable]
+      · exact hlamD y hy f hf
+    have hm : Measurable (fun y => ∫ x, f x ∂lam y) := by
+      simp only [hcase]
+      exact Measurable.ite N_measurable measurable_const (l_measurable f)
+    refine ⟨hm, fun B hB => ?_⟩
+    have hae : (fun y => ∫ x, f x ∂lam y) =ᵐ[ν.restrict B] l f := by
+      refine ae_restrict_of_ae ((measure_eq_zero_iff_ae_notMem.1 N_null).mono fun y hy => ?_)
+      exact hlamD y hy f hf
+    rw [integral_congr_ae hae, l_formula f B hB]
+  have h6 : ∀ f : C(K, ℝ), Measurable (fun y => ∫ x, f x ∂lam y) ∧ ∀ B, MeasurableSet B →
+      ∫ y in B, (∫ x, f x ∂lam y) ∂ν = ∫ z in univ ×ˢ B, f z.1 ∂π := by
+    intro f
+    -- `f_k ∈ D`，`‖f_k - f‖ → 0`
+    obtain ⟨s, hsD, hs⟩ : ∃ s : ℕ → C(K, ℝ), (∀ k, s k ∈ D) ∧
+        Tendsto (fun k => ‖s k - f‖) atTop (𝓝 0) := by
+      have hex : ∀ k : ℕ, ∃ g ∈ D, dist f g < 1 / ((k : ℝ) + 1) :=
+        fun k => _hDd.exists_dist_lt f Nat.one_div_pos_of_nat
+      choose s hsD hsd using hex
+      refine ⟨s, hsD, squeeze_zero (fun _ => norm_nonneg _) (fun k => ?_)
+        tendsto_one_div_add_atTop_nhds_zero_nat⟩
+      rw [← dist_eq_norm, dist_comm]; exact (hsd k).le
+    -- すべての `y` で `|∫ f_k dλ_y - ∫ f dλ_y| ≤ ‖f_k - f‖`（`λ_y(K) = 1`）
+    have hbd : ∀ y k, |∫ x, s k x ∂lam y - ∫ x, f x ∂lam y| ≤ ‖s k - f‖ := by
+      intro y k
+      rw [← integral_sub (integrable_cont _ _) (integrable_cont _ _)]
+      exact abs_integral_le (lam y) (s k - f)
+    have hpt : ∀ y, Tendsto (fun k => ∫ x, s k x ∂lam y) atTop (𝓝 (∫ x, f x ∂lam y)) :=
+      fun y => tendsto_of_abs_sub_le (c := 1) hs fun k => by rw [mul_one]; exact hbd y k
+    -- 可測関数の各点極限として Borel 可測
+    have hmeas : Measurable (fun y => ∫ x, f x ∂lam y) :=
+      measurable_of_tendsto_metrizable (fun k => (h6D (s k) (hsD k)).1) (tendsto_pi_nhds.2 hpt)
+    have _hint : ∀ (B : Set Y) (g : C(K, ℝ)), Measurable (fun y => ∫ x, g x ∂lam y) →
+        Integrable (fun y => ∫ x, g x ∂lam y) (ν.restrict B) := fun B g hg =>
+      Integrable.of_bound hg.aestronglyMeasurable ‖g‖
+        (Filter.Eventually.of_forall fun y => by rw [Real.norm_eq_abs]; exact abs_integral_le _ g)
+    -- `|∫_B (∫ (f_k - f) dλ_y) dν| ≤ ‖f_k - f‖ ν(B)`
+    have h1 : ∀ B, MeasurableSet B → Tendsto (fun k => ∫ y in B, (∫ x, s k x ∂lam y) ∂ν) atTop
+        (𝓝 (∫ y in B, (∫ x, f x ∂lam y) ∂ν)) := by
+      intro B _
+      refine tendsto_of_abs_sub_le (c := ν.real B) hs fun k => ?_
+      rw [← integral_sub (_hint B _ (h6D (s k) (hsD k)).1) (_hint B _ hmeas), ← Real.norm_eq_abs]
+      exact norm_setIntegral_le_of_norm_le_const (measure_lt_top _ _) fun y _ => by
+        rw [Real.norm_eq_abs]; exact hbd y k
+    -- `|∫_{K×B} (f_k(x) - f(x)) dπ| ≤ ‖f_k - f‖ ν(B)`
+    have h2 : ∀ B, MeasurableSet B → Tendsto (fun k => ∫ z in univ ×ˢ B, s k z.1 ∂π) atTop
+        (𝓝 (∫ z in univ ×ˢ B, f z.1 ∂π)) := by
+      intro B _
+      refine tendsto_of_abs_sub_le (c := π.real (univ ×ˢ B)) hs fun k => ?_
+      rw [← integral_sub (integrable_comp_fst _ _) (integrable_comp_fst _ _), ← Real.norm_eq_abs]
+      exact norm_setIntegral_le_of_norm_le_const (measure_lt_top _ _) fun z _ => by
+        have := (s k - f).norm_coe_le_norm z.1
+        simpa using this
+    exact ⟨hmeas, fun B hB =>
+      tendsto_nhds_unique (h1 B hB) ((h2 B hB).congr fun k => ((h6D (s k) (hsD k)).2 B hB).symm)⟩
+  /- 7. 閉集合と Borel 集合への拡張 -/
+  have closed_case : ∀ A : Set K, IsClosed A → Measurable (fun y => lam y A) ∧
+      ∀ B, MeasurableSet B → π (A ×ˢ B) = ∫⁻ y in B, lam y A ∂ν := by
+    intro A hA
+    -- `A = ∅` では明らか
+    rcases A.eq_empty_or_nonempty with rfl | hne
+    · exact ⟨by simp only [measure_empty]; exact measurable_const, fun B _ => by simp⟩
+    obtain ⟨hcont, hbd01, -, hlim⟩ := closed_approx hne hA
+    let u : ℕ → K → ℝ := fun n x => max (1 - n * distToSet x A) 0
+    let _uc : ℕ → C(K, ℝ) := fun n => ⟨u n, hcont n⟩
+    have hu : ∀ n x, |u n x| ≤ 1 := fun n x => by
+      change |max (1 - n * distToSet x A) 0| ≤ 1
+      exact abs_le.2 ⟨by linarith [(hbd01 n x).1], (hbd01 n x).2⟩
+    -- `λ_y(K) = 1` なので有界収束定理から `∫ u_n dλ_y → λ_y(A)`
+    have hpt : ∀ y, Tendsto (fun n => ∫ x, u n x ∂lam y) atTop (𝓝 (lam y A).toReal) := by
+      intro y
+      rw [← integral_indicatorOne (lam y) hA.measurableSet]
+      exact (bounded_convergence (lam y) (fun n x => u n x) (indicatorOne A)
+        (fun n => (hcont n).measurable) hlim 1 hu).2
+    have hmR : Measurable (fun y => (lam y A).toReal) :=
+      measurable_of_tendsto_metrizable (fun n => (h6 (_uc n)).1) (tendsto_pi_nhds.2 hpt)
+    have hm : Measurable (fun y => lam y A) := by
+      have e : (fun y => lam y A) = fun y => ENNReal.ofReal ((lam y A).toReal) :=
+        funext fun y => (ENNReal.ofReal_toReal (measure_ne_top _ _)).symm
+      rw [e]; exact hmR.ennreal_ofReal
+    refine ⟨hm, fun B hB => ?_⟩
+    -- 6 の積分公式に `f = u_n` を代入し，両辺で有界収束定理を適用する
+    have hL : Tendsto (fun n => ∫ y in B, (∫ x, u n x ∂lam y) ∂ν) atTop
+        (𝓝 (∫ y in B, (lam y A).toReal ∂ν)) :=
+      (bounded_convergence (ν.restrict B) (fun n y => ∫ x, u n x ∂lam y) _
+        (fun n => (h6 (_uc n)).1) hpt 1 fun n y => by
+          have := norm_integral_le_of_norm_le_const (μ := lam y) (C := 1)
+            (Filter.Eventually.of_forall fun x => by rw [Real.norm_eq_abs]; exact hu n x)
+          simpa using this).2
+    have hR : Tendsto (fun n => ∫ z in univ ×ˢ B, u n z.1 ∂π) atTop
+        (𝓝 (∫ z in univ ×ˢ B, indicatorOne A z.1 ∂π)) :=
+      (bounded_convergence (π.restrict (univ ×ˢ B)) (fun n z => u n z.1) _
+        (fun n => (hcont n).measurable.comp measurable_fst) (fun z => hlim z.1) 1
+        fun n z => hu n z.1).2
+    have _heq := tendsto_nhds_unique hL (hR.congr fun n => ((h6 (_uc n)).2 B hB).symm)
+    -- 左辺と右辺の計算
+    have _hind : ∫ z in univ ×ˢ B, indicatorOne A z.1 ∂π = (π (A ×ˢ B)).toReal := by
+      have e : (fun z : K × Y => indicatorOne A z.1) = (A ×ˢ (univ : Set Y)).indicator 1 := by
+        funext z
+        by_cases hz : z.1 ∈ A <;> simp [indicatorOne, Set.indicator, hz]
+      rw [e, integral_indicator_one (hA.measurableSet.prod MeasurableSet.univ), Measure.real,
+        Measure.restrict_apply (hA.measurableSet.prod MeasurableSet.univ), prod_inter_prod]
+      simp
+    have chain := And.intro _heq _hind
+    have hfin : ∫⁻ y in B, lam y A ∂ν ≠ ∞ := by
+      refine ((lintegral_mono fun y => prob_le_one).trans_lt ?_).ne
+      simp [measure_lt_top]
+    have hlint : ∫ y in B, (lam y A).toReal ∂ν = (∫⁻ y in B, lam y A ∂ν).toReal :=
+      integral_toReal hm.aemeasurable (Filter.Eventually.of_forall fun y => measure_lt_top _ _)
+    have heq := chain.1.trans chain.2
+    rw [hlint] at heq
+    exact ((ENNReal.toReal_eq_toReal_iff' hfin (measure_ne_top _ _)).1 heq).symm
+  have borel_case : ∀ A : Set K, MeasurableSet A → Measurable (fun y => lam y A) ∧
+      ∀ B, MeasurableSet B → π (A ×ˢ B) = ∫⁻ y in B, lam y A ∂ν := by
+    let G : Set (Set K) := {A | MeasurableSet A ∧ Measurable (fun y => lam y A) ∧
+      ∀ B, MeasurableSet B → π (A ×ˢ B) = ∫⁻ y in B, lam y A ∂ν}
+    have G_univ : univ ∈ G := by
+      -- `λ_y(K) = 1` と `π(K × B) = ν(B)` より `K ∈ 𝒢`
       refine ⟨MeasurableSet.univ, by simp only [measure_univ]; exact measurable_const,
         fun B hB => ?_⟩
       simp only [measure_univ, lintegral_const, one_mul, Measure.restrict_apply_univ]
-      rw [map_snd_apply π hB]
-    · -- `λ_y(K ∖ A) = 1 - λ_y(A)`
+      rw [hν B hB]
+    have G_compl : ∀ A ∈ G, univ \ A ∈ G := by
+      -- `λ_y(K ∖ A) = 1 - λ_y(A)`
       rintro A ⟨hA, hAm, hAf⟩
       have hc : ∀ y, lam y (univ \ A) = 1 - lam y A := fun y => by
         rw [measure_sdiff (subset_univ _) hA.nullMeasurableSet (measure_ne_top _ _), measure_univ]
@@ -592,10 +646,12 @@ private lemma step7_dynkin (π : Measure (K × Y)) [IsFiniteMeasure π] (lam : Y
         simp only [hc]
         rw [lintegral_sub hAm ?_ (Filter.Eventually.of_forall fun y => prob_le_one)]
         · simp only [lintegral_const, one_mul, Measure.restrict_apply_univ]
-          rw [map_snd_apply π hB]
+          rw [hν B hB]
         · refine ((lintegral_mono fun y => prob_le_one).trans_lt ?_).ne
           simp [measure_lt_top]
-    · -- 互いに素な `A_n ∈ 𝒢` の合併：可算加法性と単調収束定理
+    have G_union : ∀ A : ℕ → Set K, (∀ n, A n ∈ G) → Pairwise (fun m n => Disjoint (A m) (A n)) →
+        (⋃ n, A n) ∈ G := by
+      -- 互いに素な `A_n ∈ 𝒢` の合併：可算加法性と単調収束定理
       intro A hA hdisj
       have hu : ∀ y, lam y (⋃ n, A n) = ∑' n, lam y (A n) :=
         fun y => measure_iUnion hdisj fun n => (hA n).1
@@ -607,71 +663,20 @@ private lemma step7_dynkin (π : Measure (K × Y)) [IsFiniteMeasure π] (lam : Y
         simp only [hu]
         rw [lintegral_tsum fun n => (hA n).2.1.aemeasurable]
         exact tsum_congr fun n => (hA n).2.2 B hB
-  -- 閉集合の族 `ℱ` は π-系
-  have hF : IsPiSystemTex {A : Set K | IsClosed A} :=
-    ⟨⟨univ, isClosed_univ⟩, fun A hA B hB => IsClosed.inter hA hB⟩
-  have hFG : {A : Set K | IsClosed A} ⊆ G := fun A hA =>
-    ⟨IsClosed.measurableSet hA, hcl A hA⟩
-  -- `σ(ℱ) = Borel(K)`
-  have hgen : (inferInstance : MeasurableSpace K) =
-      MeasurableSpace.generateFrom {A : Set K | IsClosed A} :=
-    BorelSpace.measurable_eq.trans borel_eq_generateFrom_isClosed
-  intro A hA
-  have hAG : A ∈ G := pi_lambda _ G hF hG hFG A (by rw [← hgen]; exact hA)
-  exact hAG.2
-
-end CompactCase3
-
-/-- **[tex: lem:dis-compact]** compact な場合の分解。
-（`K × 𝒴` 上の測度は Mathlib の直積 σ-代数上の測度として書く。`K` は第2可算なので，
-直積 σ-代数は `Borel(K × 𝒴)` と一致する。） -/
-theorem disintegration_compact {K Y : Type*} [MetricSpace K] [CompactSpace K] [Nonempty K]
-    [MeasurableSpace K] [BorelSpace K] [MetricSpace Y] [MeasurableSpace Y] [BorelSpace Y]
-    (π : Measure (K × Y)) [IsFiniteMeasure π] :
-    ∃ lam : Y → Measure K, (∀ y, IsProbabilityMeasure (lam y)) ∧
-      (∀ A, MeasurableSet A → Measurable (fun y => lam y A)) ∧
-      ∀ A B, MeasurableSet A → MeasurableSet B →
-        π (A ×ˢ B) = ∫⁻ y in B, lam y A ∂(Measure.map Prod.snd π) := by
-  classical
-  set ν := Measure.map Prod.snd π with hν
-  -- 3：可算稠密集合 `D`（`1` を含み有理係数の線形結合で閉じる）と共通の零集合 `N`
-  obtain ⟨-, D, hDc, hDd, hD1, hDlin⟩ := ck_separable (K := K)
-  have hNm : MeasurableSet (NSet π D) := NSet_measurable π hDc
-  have hN0 : ν (NSet π D) = 0 := NSet_null π hDc
-  -- 4, 5：`y ∉ N` では Riesz–Markov–Kakutani の表現定理で `λ_y`，`y ∈ N` では `λ_y := δ_{x₀}`
-  have x₀ : K := Classical.arbitrary K
-  choose lam hlamP hlamD hlamN using exists_lam π hDd hD1 hDlin x₀
-  -- 6：`f ∈ D` ならば `∫ f dλ_y = l_f(y)`（`y ∉ N`），`f(x₀)`（`y ∈ N`）
-  have h6D : ∀ f ∈ D, Measurable (fun y => ∫ x, f x ∂lam y) ∧ ∀ B, MeasurableSet B →
-      ∫ y in B, (∫ x, f x ∂lam y) ∂ν = ∫ z in univ ×ˢ B, f z.1 ∂π := by
-    intro f hf
-    have hcase : ∀ y, ∫ x, f x ∂lam y = if y ∈ NSet π D then f x₀ else lFun π f y := by
-      intro y
-      split_ifs with hy
-      · rw [hlamN y hy, integral_dirac' _ _ f.continuous.measurable.stronglyMeasurable]
-      · exact hlamD y hy f hf
-    have hm : Measurable (fun y => ∫ x, f x ∂lam y) := by
-      simp only [hcase]
-      exact Measurable.ite hNm measurable_const (lFun_measurable π f)
-    refine ⟨hm, fun B hB => ?_⟩
-    -- `ν(N) = 0` と (2)
-    have hae : (fun y => ∫ x, f x ∂lam y) =ᵐ[ν.restrict B] lFun π f := by
-      refine ae_restrict_of_ae ((measure_eq_zero_iff_ae_notMem.1 hN0).mono fun y hy => ?_)
-      exact hlamD y hy f hf
-    rw [integral_congr_ae hae, setIntegral_lFun π f hB]
-  -- 6：一様近似によりすべての `f ∈ C(K)` へ
-  have h6 := step6 π lam hlamP hDd h6D
-  -- 7：閉集合，そして Dynkin の定理で Borel 集合へ
-  have hall := step7_dynkin π lam hlamP fun A hA => step7_closed π lam hlamP h6 hA
-  exact ⟨lam, hlamP, fun A hA => (hall A hA).1, fun A B hA hB => (hall A hA).2 B hB⟩
-
-/-! ### 定理 meas-disintegration の証明のための準備 -/
-
-section General
-
-variable {X Y : Type*}
-  [MetricSpace X] [MeasurableSpace X] [BorelSpace X] [CompleteSpace X] [TopologicalSpace.SeparableSpace X]
-  [MetricSpace Y] [MeasurableSpace Y] [BorelSpace Y] [CompleteSpace Y] [TopologicalSpace.SeparableSpace Y]
+    have hG : IsLambdaSystem G := ⟨G_univ, G_compl, G_union⟩
+    -- 閉集合の族 `ℱ` は π-系
+    have hF : IsPiSystemTex {A : Set K | IsClosed A} :=
+      ⟨⟨univ, isClosed_univ⟩, fun A hA B hB => IsClosed.inter hA hB⟩
+    have hFG : {A : Set K | IsClosed A} ⊆ G := fun A hA =>
+      ⟨IsClosed.measurableSet hA, closed_case A hA⟩
+    -- `σ(ℱ) = Borel(K)`
+    have hgen : (inferInstance : MeasurableSpace K) =
+        MeasurableSpace.generateFrom {A : Set K | IsClosed A} :=
+      BorelSpace.measurable_eq.trans borel_eq_generateFrom_isClosed
+    intro A hA
+    have hAG : A ∈ G := pi_lambda _ G hF hG hFG A (by rw [← hgen]; exact hA)
+    exact hAG.2
+  exact ⟨lam, hlamP, fun A hA => (borel_case A hA).1, fun A B hA hB => (borel_case A hA).2 B hB⟩
 
 /-- `[0,∞]` 値の可測関数の級数は可測（部分和の上限）。 -/
 private lemma measurable_tsum_ennreal {f : ℕ → Y → ℝ≥0∞} (hf : ∀ n, Measurable (f n)) :
@@ -683,7 +688,7 @@ private lemma measurable_tsum_ennreal {f : ℕ → Y → ℝ≥0∞} (hf : ∀ n
 `π` の `E × 𝒴` への制限を `K' × 𝒴` 上の有限測度とみて補題 dis-compact を適用し，`𝒳` 上に延長する。
 `ν_E(B) := π(E × B)` は `Measure.map Prod.snd (π.restrict (E ×ˢ univ))` で表す。 -/
 private lemma step2_piece (π : Measure (X × Y)) [IsProbabilityMeasure π] {K' E : Set X}
-    (hK : IsCompact K') (hE : MeasurableSet E) (hEK : E ⊆ K') (x₀ : X) :
+    (hK : IsCompact K') (hne : K'.Nonempty) (hE : MeasurableSet E) (hEK : E ⊆ K') :
     ∃ lamn : Y → Measure X, (∀ y, IsProbabilityMeasure (lamn y)) ∧
       (∀ A, MeasurableSet A → Measurable (fun y => lamn y A)) ∧
       ∀ A B, MeasurableSet A → MeasurableSet B →
@@ -693,26 +698,10 @@ private lemma step2_piece (π : Measure (X × Y)) [IsProbabilityMeasure π] {K' 
     rw [hνE, Measure.map_apply measurable_snd hB, Measure.restrict_apply (measurable_snd hB),
       ← univ_prod, prod_inter_prod]
     simp
-  by_cases h0 : π (E ×ˢ univ) = 0
-  · -- `ν_n = 0` の場合：`λ^{(n)}_y := δ_{x₀}` とすれば両辺 `0`
-    have hνE0 : νE = 0 := by
-      ext B hB
-      rw [hνE_apply B hB, FunLike.coe_zero, Pi.zero_apply]
-      exact measure_mono_null (prod_mono le_rfl (subset_univ _)) h0
-    refine ⟨fun _ => Measure.dirac x₀, fun _ => (dirac_spec x₀).1, fun A _ => measurable_const,
-      fun A B hA hB => ?_⟩
-    rw [hνE0]
-    simp only [Measure.restrict_zero, lintegral_zero_measure]
-    exact measure_mono_null (prod_mono inter_subset_right (subset_univ _)) h0
-  -- `ν_n ≠ 0` の場合：`E_n` は空でなく，したがって `K_n ⊇ E_n` も空でない
-  have hEne : E.Nonempty := by
-    by_contra hne
-    rw [not_nonempty_iff_eq_empty] at hne
-    exact h0 (by simp [hne])
-  obtain ⟨x₁, hx₁⟩ := hEne
+  obtain ⟨x₁, hx₁⟩ := hne
   have hKc : IsClosed K' := hK.isClosed
   have : CompactSpace K' := isCompact_iff_compactSpace.1 hK
-  have : Nonempty K' := ⟨⟨x₁, hEK hx₁⟩⟩
+  have : Nonempty K' := ⟨⟨x₁, hx₁⟩⟩
   -- `K' × 𝒴` は `𝒳 × 𝒴` の閉集合で，その Borel 集合は `𝒳 × 𝒴` の Borel 集合（注意 meas-subspace-borel）
   have hemb : MeasurableEmbedding (Subtype.val : K' → X) :=
     ⟨Subtype.val_injective, measurable_subtype_coe, fun S hS => ((subspace_borel hKc).1 S).1 hS⟩
@@ -739,7 +728,8 @@ private lemma step2_piece (π : Measure (X × Y)) [IsProbabilityMeasure π] {K' 
     rw [Measure.map_apply measurable_snd hB, ← univ_prod, ← preimage_univ (f := Subtype.val),
       hρ_rect univ B MeasurableSet.univ, hνE_apply B hB, univ_inter]
   -- 補題 dis-compact を `K = K'` として適用する
-  obtain ⟨lamt, hlamt, hlamtm, hlamtf⟩ := disintegration_compact ρ
+  obtain ⟨lamt, hlamt, hlamtm, hlamtf⟩ := disintegration_compact ρ (Measure.map Prod.snd ρ)
+    (fun B hB => by rw [Measure.map_apply measurable_snd hB, univ_prod])
   -- `λ^{(n)}_y(A) := λ̃^{(n)}_y(A ∩ K')` によって `𝒳` 上に延長する
   refine ⟨fun y => Measure.map Subtype.val (lamt y),
     fun y => (pushforward_spec measurable_subtype_coe (lamt y)).2 (hlamt y), fun A hA => ?_,
@@ -757,253 +747,345 @@ private lemma step2_piece (π : Measure (X × Y)) [IsProbabilityMeasure π] {K' 
 
 end General
 
-/-- **[tex: thm:meas-disintegration]** 測度分解定理（接着補題で用いる形）。存在と `ν`-a.e. の一意性。
-`ν(B) := π(𝒳 × B)` は `Measure.map Prod.snd π` で表す。 -/
-theorem disintegration {X Y : Type*}
+/-- **[tex: thm:meas-disintegration] 存在の証明** -/
+theorem disintegration_exists {X Y : Type*}
     [MetricSpace X] [MeasurableSpace X] [BorelSpace X] [CompleteSpace X] [TopologicalSpace.SeparableSpace X]
     [MetricSpace Y] [MeasurableSpace Y] [BorelSpace Y] [CompleteSpace Y] [TopologicalSpace.SeparableSpace Y]
-    (π : Measure (X × Y)) [IsProbabilityMeasure π] :
-    (∃ lam : Y → Measure X, (∀ y, IsProbabilityMeasure (lam y)) ∧
+    (π : Measure (X × Y)) [IsProbabilityMeasure π]
+    (ν : Measure Y) (hν : ∀ B, MeasurableSet B → ν B = π (univ ×ˢ B)) :
+    ∃ lam : Y → Measure X, (∀ y, IsProbabilityMeasure (lam y)) ∧
       (∀ A, MeasurableSet A → Measurable (fun y => lam y A)) ∧
-      ∀ A B, MeasurableSet A → MeasurableSet B →
-        π (A ×ˢ B) = ∫⁻ y in B, lam y A ∂(Measure.map Prod.snd π)) ∧
-    ∀ lam lam' : Y → Measure X,
-      (∀ y, IsProbabilityMeasure (lam y)) →
-      (∀ A, MeasurableSet A → Measurable (fun y => lam y A)) →
-      (∀ A B, MeasurableSet A → MeasurableSet B →
-        π (A ×ˢ B) = ∫⁻ y in B, lam y A ∂(Measure.map Prod.snd π)) →
-      (∀ y, IsProbabilityMeasure (lam' y)) →
-      (∀ A, MeasurableSet A → Measurable (fun y => lam' y A)) →
-      (∀ A B, MeasurableSet A → MeasurableSet B →
-        π (A ×ˢ B) = ∫⁻ y in B, lam' y A ∂(Measure.map Prod.snd π)) →
-      ∃ N : Set Y, MeasurableSet N ∧ Measure.map Prod.snd π N = 0 ∧ ∀ y ∉ N, lam y = lam' y := by
+      ∀ A B, MeasurableSet A → MeasurableSet B → π (A ×ˢ B) = ∫⁻ y in B, lam y A ∂ν := by
   classical
-  set ν := Measure.map Prod.snd π with hν
-  have hν_apply : ∀ B, MeasurableSet B → ν B = π (univ ×ˢ B) := fun B hB => by
-    rw [hν, Measure.map_apply measurable_snd hB, univ_prod]
-  have : IsProbabilityMeasure ν := (pushforward_spec measurable_snd π).2 inferInstance
-  refine ⟨?_, ?_⟩
-  · /- 存在 -/
-    -- `π(𝒳 × 𝒴) = 1` より `𝒳` は空でないので，`x₀ ∈ 𝒳` を固定する
-    obtain ⟨x₀⟩ : Nonempty X := by
-      by_contra h
-      rw [not_nonempty_iff] at h
-      have : (univ : Set (X × Y)) = ∅ := eq_empty_of_isEmpty _
-      have h1 := measure_univ (μ := π)
-      rw [this, measure_empty] at h1
-      exact zero_ne_one h1
-    -- 1. compact 集合の列による分割：`μ(A) := π(A × 𝒴)`
-    set μ := Measure.map Prod.fst π with hμ
-    have : IsProbabilityMeasure μ := (pushforward_spec measurable_fst π).2 inferInstance
-    -- `{μ}` は tight（Prokhorov の定理，1 ⇒ 2）
-    have htight : IsTight ({μ} : Set (Measure X)) := by
-      refine (prokhorov {μ} (by rintro _ rfl; exact (inferInstance : IsProbabilityMeasure μ))).1 ?_
-      intro η hη
-      refine ⟨id, strictMono_id, μ, (inferInstance : IsProbabilityMeasure μ), fun f _ => ?_⟩
-      have e : (fun j => ∫ x, f x ∂(η (id j))) = fun _ => ∫ x, f x ∂μ :=
-        funext fun j => by rw [show η (id j) = μ from hη j]
-      rw [e]; exact tendsto_const_nhds
-    have hC : ∀ n : ℕ, ∃ C : Set X, IsCompact C ∧ μ (univ \ C) ≤ ENNReal.ofReal (1 / ((n : ℝ) + 1)) :=
-      fun n => (htight _ Nat.one_div_pos_of_nat).imp fun C hC => ⟨hC.1, hC.2 μ rfl⟩
-    choose C hCc hCμ using hC
-    -- `K_0 := ∅`，`K_{n+1} := K_n ∪ C_n`
-    let Kn : ℕ → Set X := fun n => Nat.rec ∅ (fun k Kk => Kk ∪ C k) n
-    have hK0 : Kn 0 = ∅ := rfl
-    have hKs : ∀ n, Kn (n + 1) = Kn n ∪ C n := fun n => rfl
-    have hKc : ∀ n, IsCompact (Kn n) := by
-      intro n; induction n with
-      | zero => rw [hK0]; exact isCompact_empty
-      | succ n ih => rw [hKs]; exact ih.union (hCc n)
-    have hKmono : Monotone Kn := monotone_nat_of_le_succ fun n => by
-      rw [hKs]; exact subset_union_left
-    have hKμ : ∀ n, μ (univ \ Kn (n + 1)) ≤ ENNReal.ofReal (1 / ((n : ℝ) + 1)) := fun n =>
-      (measure_mono (sdiff_subset_sdiff_right (by rw [hKs]; exact subset_union_right))).trans (hCμ n)
-    -- `E_n := K_{n+1} ∖ K_n`
-    let E : ℕ → Set X := fun n => Kn (n + 1) \ Kn n
-    have hEm : ∀ n, MeasurableSet (E n) := fun n =>
-      (hKc (n + 1)).isClosed.measurableSet.diff (hKc n).isClosed.measurableSet
-    have hEdisj : Pairwise (Function.onFun Disjoint E) := by
+  have : IsProbabilityMeasure ν := ⟨by rw [hν _ MeasurableSet.univ, univ_prod_univ, measure_univ]⟩
+  -- tex: π(𝒳 × 𝒴) = 1 より 𝒳 は空でないので，x₀ ∈ 𝒳 を固定する
+  obtain ⟨x₀⟩ : Nonempty X := by
+    by_contra h
+    rw [not_nonempty_iff] at h
+    have : (univ : Set (X × Y)) = ∅ := eq_empty_of_isEmpty _
+    have _h1 := measure_univ (μ := π)
+    rw [this, measure_empty] at _h1
+    exact zero_ne_one _h1
+  /- 1. compact 集合の列による分割 -/
+  obtain ⟨μ, hμ⟩ : ∃ μ : Measure X, ∀ A, MeasurableSet A → μ A = π (A ×ˢ univ) :=
+    ⟨Measure.map Prod.fst π, fun A hA => by rw [Measure.map_apply measurable_fst hA, prod_univ]⟩
+  have : IsProbabilityMeasure μ := ⟨by rw [hμ _ MeasurableSet.univ, univ_prod_univ, measure_univ]⟩
+  have htight : IsTight ({μ} : Set (Measure X)) := by
+    refine (prokhorov {μ} (fun η hη => by
+      rw [mem_singleton_iff.1 hη]; exact (inferInstance : IsProbabilityMeasure μ))).1 ?_
+    intro η hη
+    refine ⟨id, strictMono_id, μ, (inferInstance : IsProbabilityMeasure μ), fun f _ => ?_⟩
+    have e : (fun j => ∫ x, f x ∂(η (id j))) = fun _ => ∫ x, f x ∂μ :=
+      funext fun j => by rw [show η (id j) = μ from hη j]
+    rw [e]; exact tendsto_const_nhds
+  have hC : ∀ n : ℕ, ∃ C : Set X, IsCompact C ∧ μ (univ \ C) ≤ ENNReal.ofReal (1 / ((n : ℝ) + 1)) :=
+    fun n => (htight _ Nat.one_div_pos_of_nat).imp fun C hC => ⟨hC.1, hC.2 μ rfl⟩
+  choose C hCc hCμ using hC
+  obtain ⟨K, hK0, hKs⟩ : ∃ K : ℕ → Set X, K 0 = ∅ ∧ ∀ n, K (n + 1) = K n ∪ C n :=
+    ⟨fun n => Nat.rec ∅ (fun k Kk => Kk ∪ C k) n, rfl, fun _ => rfl⟩
+  have hKc : ∀ n, IsCompact (K n) := by
+    intro n; induction n with
+    | zero => rw [hK0]; exact isCompact_empty
+    | succ n ih => rw [hKs]; exact ih.union (hCc n)
+  have _hKmono : Monotone K := monotone_nat_of_le_succ fun n => by
+    rw [hKs]; exact subset_union_left
+  have hKμ : ∀ n, μ (univ \ K (n + 1)) ≤ ENNReal.ofReal (1 / ((n : ℝ) + 1)) := fun n =>
+    (measure_mono (sdiff_subset_sdiff_right (by rw [hKs]; exact subset_union_right))).trans (hCμ n)
+  let E : ℕ → Set X := fun n => K (n + 1) \ K n
+  have hEm : ∀ n, MeasurableSet (E n) := fun n =>
+    (hKc (n + 1)).isClosed.measurableSet.diff (hKc n).isClosed.measurableSet
+  have hEdisj : ∀ m n, m ≠ n → Disjoint (E m) (E n) := by
+    have h : Pairwise (Function.onFun Disjoint E) := by
       rw [pairwise_disjoint_on]
       intro m n hmn
       refine Set.disjoint_left.2 fun x hxm hxn => hxn.2 ?_
-      exact hKmono (Nat.succ_le_of_lt hmn) hxm.1
-    -- `K := ⋃ K_n` について `μ(𝒳 ∖ K) = 0`
-    have hKnull : μ (⋃ n, Kn n)ᶜ = 0 := by
-      have ht : Tendsto (fun n : ℕ => ENNReal.ofReal (1 / ((n : ℝ) + 1))) atTop (𝓝 0) := by
-        have := ENNReal.tendsto_ofReal (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
-        rwa [ENNReal.ofReal_zero] at this
-      refine le_antisymm (ge_of_tendsto' ht fun n => ?_) bot_le
-      · refine (measure_mono ?_).trans (hKμ n)
-        intro x hx
-        exact ⟨mem_univ _, fun h => hx (mem_iUnion.2 ⟨n + 1, h⟩)⟩
-    have hEU : (⋃ n, E n) = ⋃ n, Kn n := by
-      ext x
-      simp only [mem_iUnion]
+      exact _hKmono (Nat.succ_le_of_lt hmn) hxm.1
+    exact fun m n hmn => h hmn
+  have hKnull : μ (⋃ n, K n)ᶜ = 0 := by
+    have ht : Tendsto (fun n : ℕ => ENNReal.ofReal (1 / ((n : ℝ) + 1))) atTop (𝓝 0) := by
+      have := ENNReal.tendsto_ofReal (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
+      rwa [ENNReal.ofReal_zero] at this
+    refine le_antisymm (ge_of_tendsto' ht fun n => ?_) bot_le
+    · refine (measure_mono ?_).trans (hKμ n)
+      intro x hx
+      exact ⟨mem_univ _, fun h => hx (mem_iUnion.2 ⟨n + 1, h⟩)⟩
+  have hEU : (⋃ n, E n) = ⋃ n, K n := by
+    ext x
+    simp only [mem_iUnion]
+    constructor
+    · rintro ⟨n, hn⟩; exact ⟨n + 1, hn.1⟩
+    · rintro ⟨m, hm⟩
+      induction m with
+      | zero => rw [hK0] at hm; exact absurd hm (notMem_empty x)
+      | succ m ih =>
+        rcases Classical.em (x ∈ K m) with hxm | hxm
+        · exact ih hxm
+        · exact ⟨m, hm, hxm⟩
+  have hsplit : ∀ A B, MeasurableSet A → MeasurableSet B →
+      π (A ×ˢ B) = ∑' n, π ((A ∩ E n) ×ˢ B) := by
+    intro A B hA hB
+    -- 覆われない部分を第1成分にもつ点の集合は `π`-零集合
+    have hnull : π ((univ \ ⋃ n, K n) ×ˢ univ) = 0 := by
+      rw [← hμ _ (MeasurableSet.univ.diff
+        (MeasurableSet.iUnion fun n => (hKc n).isClosed.measurableSet))]
+      rw [← compl_eq_univ_diff]; exact hKnull
+    have _hnull' : π (Prod.fst ⁻¹' (⋃ n, K n))ᶜ = 0 := by
+      rw [← preimage_compl, ← prod_univ, compl_eq_univ_diff]; exact hnull
+    rw [← measure_inter_conull _hnull', ← measure_iUnion]
+    · congr 1
+      rw [← hEU]
+      ext ⟨x, y⟩
+      simp only [mem_inter_iff, mem_prod, mem_preimage, mem_iUnion]
       constructor
-      · rintro ⟨n, hn⟩; exact ⟨n + 1, hn.1⟩
-      · rintro ⟨m, hm⟩
-        induction m with
-        | zero => rw [hK0] at hm; exact absurd hm (notMem_empty x)
-        | succ m ih =>
-          rcases Classical.em (x ∈ Kn m) with hxm | hxm
-          · exact ih hxm
-          · exact ⟨m, hm, hxm⟩
-    -- `π(A × B) = Σ_n π((A ∩ E_n) × B)`
-    have hsplit : ∀ A B, MeasurableSet A → MeasurableSet B →
-        π (A ×ˢ B) = ∑' n, π ((A ∩ E n) ×ˢ B) := by
-      intro A B hA hB
-      have hnull : π (Prod.fst ⁻¹' (⋃ n, Kn n))ᶜ = 0 := by
-        rw [← preimage_compl, ← Measure.map_apply measurable_fst
-          (MeasurableSet.iUnion fun n => (hKc n).isClosed.measurableSet).compl]
-        exact hKnull
-      rw [← measure_inter_conull hnull, ← measure_iUnion]
-      · congr 1
-        rw [← hEU]
-        ext ⟨x, y⟩
-        simp only [mem_inter_iff, mem_prod, mem_preimage, mem_iUnion]
-        constructor
-        · rintro ⟨⟨hx, hy⟩, n, hn⟩; exact ⟨n, ⟨hx, hn⟩, hy⟩
-        · rintro ⟨n, ⟨hx, hn⟩, hy⟩; exact ⟨⟨hx, hy⟩, n, hn⟩
-      · intro m n hmn
-        exact Set.disjoint_prod.2 (Or.inl ((hEdisj hmn).mono inter_subset_right inter_subset_right))
-      · exact fun n => (hA.inter (hEm n)).prod hB
-    -- 2. 各部分での分解
-    have hpiece := fun n => step2_piece π (hKc (n + 1)) (hEm n) sdiff_subset x₀
-    choose lamn hlamn hlamnm hlamnf using hpiece
-    set νn : ℕ → Measure Y := fun n => Measure.map Prod.snd (π.restrict (E n ×ˢ univ)) with hνn
-    have hνn_apply : ∀ n B, MeasurableSet B → νn n B = π (E n ×ˢ B) := fun n B hB => by
-      rw [hνn, Measure.map_apply measurable_snd hB, Measure.restrict_apply (measurable_snd hB),
-        ← univ_prod, prod_inter_prod]
+      · rintro ⟨⟨hx, hy⟩, n, hn⟩; exact ⟨n, ⟨hx, hn⟩, hy⟩
+      · rintro ⟨n, ⟨hx, hn⟩, hy⟩; exact ⟨⟨hx, hy⟩, n, hn⟩
+    · intro m n hmn
+      exact Set.disjoint_prod.2 (Or.inl ((hEdisj m n hmn).mono inter_subset_right inter_subset_right))
+    · exact fun n => (hA.inter (hEm n)).prod hB
+  /- 2. 各部分での分解 -/
+  obtain ⟨νs, _hνs⟩ : ∃ νs : ℕ → Measure Y,
+      νs = fun n => Measure.map Prod.snd (π.restrict (E n ×ˢ univ)) := ⟨_, rfl⟩
+  have hνs_apply : ∀ n B, MeasurableSet B → νs n B = π (E n ×ˢ B) := fun n B hB => by
+    rw [_hνs, Measure.map_apply measurable_snd hB, Measure.restrict_apply (measurable_snd hB),
+      ← univ_prod, prod_inter_prod]
+    simp
+  have pieces : ∀ n, ∃ lam : Y → Measure X, (∀ y, IsProbabilityMeasure (lam y)) ∧
+      (∀ A, MeasurableSet A → Measurable (fun y => lam y A)) ∧
+      ∀ A B, MeasurableSet A → MeasurableSet B → π ((A ∩ E n) ×ˢ B) = ∫⁻ y in B, lam y A ∂(νs n) := by
+    intro n
+    by_cases h0 : νs n univ = 0
+    · -- `ν_n = 0` の場合：`δ_{x₀}` を用いれば両辺 `0`
+      have hzero : ∀ A B, MeasurableSet A → MeasurableSet B → π ((A ∩ E n) ×ˢ B) = 0 := by
+        intro A B _ _
+        rw [hνs_apply n univ MeasurableSet.univ] at h0
+        exact measure_mono_null (prod_mono inter_subset_right (subset_univ _)) h0
+      have _hν0 : νs n = 0 := Measure.ext fun B hB => by
+        rw [hνs_apply n B hB]
+        simpa using hzero univ B MeasurableSet.univ hB
+      refine ⟨fun _ => Measure.dirac x₀, fun _ => (dirac_spec x₀).1, fun A _ => measurable_const,
+        fun A B hA hB => ?_⟩
+      rw [hzero A B hA hB, _hν0]
       simp
-    -- 3. 重みを付けて足し合わせる：`h_n := dν_n/dν`（Radon–Nikodym の定理）
-    have hdens : ∀ n, ∃ h : Y → ℝ, Measurable h ∧ (∀ y, 0 ≤ h y) ∧ Integrable h ν ∧
-        ∀ B, MeasurableSet B → νn n B = ∫⁻ y in B, ENNReal.ofReal (h y) ∂ν := by
+    · -- `ν_n ≠ 0` の場合：`E_n ⊂ K_{n+1}` は空でない
+      have hne : (K (n + 1)).Nonempty := by
+        by_contra hK
+        rw [not_nonempty_iff_eq_empty] at hK
+        apply h0
+        have hE0 : E n = ∅ := by
+          show K (n + 1) \ K n = ∅
+          rw [hK, empty_diff]
+        rw [hνs_apply n univ MeasurableSet.univ, hE0, empty_prod, measure_empty]
+      have _hEK : E n ⊆ K (n + 1) := sdiff_subset
+      subst _hνs
+      exact step2_piece π (hKc (n + 1)) hne (hEm n) _hEK
+  obtain ⟨lamn, hlamn, hlamnm, hlamnf⟩ : ∃ lamn : ℕ → Y → Measure X,
+      (∀ n y, IsProbabilityMeasure (lamn n y)) ∧
+      (∀ n A, MeasurableSet A → Measurable (fun y => lamn n y A)) ∧
+      ∀ n A B, MeasurableSet A → MeasurableSet B →
+        π ((A ∩ E n) ×ˢ B) = ∫⁻ y in B, lamn n y A ∂(νs n) :=
+    ⟨fun n => (pieces n).choose, fun n => (pieces n).choose_spec.1,
+      fun n => (pieces n).choose_spec.2.1, fun n => (pieces n).choose_spec.2.2⟩
+  /- 3. 重みを付けて足し合わせる -/
+  have hνs_le : ∀ n B, MeasurableSet B → νs n B ≤ ν B := fun n B hB => by
+    rw [hνs_apply n B hB, hν B hB]
+    exact measure_mono (prod_mono (subset_univ _) le_rfl)
+  have hνs_fin : ∀ n, IsFiniteMeasure (νs n) := fun n => ⟨by
+    rw [hνs_apply n univ MeasurableSet.univ]; exact measure_lt_top _ _⟩
+  have hνs_ac : ∀ n, AbsCont (νs n) ν := fun n B hB hB0 =>
+    le_antisymm ((hνs_le n B hB).trans hB0.le) bot_le
+  have hdens : ∀ n, ∃ g : Y → ℝ, Measurable g ∧ (∀ y, 0 ≤ g y) ∧
+      ∀ B, MeasurableSet B → νs n B = ∫⁻ y in B, ENNReal.ofReal (g y) ∂ν := by
+    intro n
+    have := hνs_fin n
+    obtain ⟨g, hm, h0, -, hB, -⟩ := radon_nikodym ν (νs n) (hνs_ac n)
+    exact ⟨g, hm, h0, hB⟩
+  obtain ⟨h, hhm, hh0, hhB⟩ : ∃ h : ℕ → Y → ℝ, (∀ n, Measurable (h n)) ∧ (∀ n y, 0 ≤ h n y) ∧
+      ∀ n B, MeasurableSet B → νs n B = ∫⁻ y in B, ENNReal.ofReal (h n y) ∂ν :=
+    ⟨fun n => (hdens n).choose, fun n => (hdens n).choose_spec.1,
+      fun n => (hdens n).choose_spec.2.1, fun n => (hdens n).choose_spec.2.2⟩
+  let s : Y → ℝ≥0∞ := fun y => ∑' n, ENNReal.ofReal (h n y)
+  have hsm : Measurable s := measurable_tsum_ennreal fun n => (hhm n).ennreal_ofReal
+  have hsB : ∀ B, MeasurableSet B → ∫⁻ y in B, s y ∂ν = ν B := by
+    intro B hB
+    rw [lintegral_tsum fun n => (hhm n).ennreal_ofReal.aemeasurable]
+    have hsp := hsplit univ B MeasurableSet.univ hB
+    simp only [univ_inter] at hsp
+    rw [hν B hB, hsp]
+    refine tsum_congr fun n => ?_
+    rw [← hhB n B hB, hνs_apply n B hB]
+  have hsfin : ∀ᵐ y ∂ν, s y < ∞ := by
+    refine ae_lt_top hsm ?_
+    have := hsB univ MeasurableSet.univ
+    rw [Measure.restrict_univ] at this
+    rw [this]; exact measure_ne_top _ _
+  -- `s` の値が有限な点では実数に直し，`∞` の点では `0` とする
+  let t : Y → ℝ := fun y => if s y < ∞ then (s y).toReal else 0
+  have _ht_eq : ∀ y, t y = (s y).toReal := fun y => by
+    simp only [t]
+    split_ifs with hy
+    · rfl
+    · rw [not_lt_top_iff.1 hy, ENNReal.toReal_top]
+  have ht_meas : Measurable t := by
+    have e : t = fun y => (s y).toReal := funext _ht_eq
+    rw [e]; exact hsm.ennreal_toReal
+  have ht_int : Integrable t ν := by
+    have e : t = fun y => (s y).toReal := funext _ht_eq
+    rw [e]
+    refine integrable_toReal_of_lintegral_ne_top hsm.aemeasurable ?_
+    have := hsB univ MeasurableSet.univ
+    rw [Measure.restrict_univ] at this
+    rw [this]; exact measure_ne_top _ _
+  have ht_B : ∀ B, MeasurableSet B → ∫ y in B, t y ∂ν = ∫ y in B, (1 : ℝ) ∂ν := by
+    intro B hB
+    have e : t = fun y => (s y).toReal := funext _ht_eq
+    rw [e, integral_toReal hsm.aemeasurable (ae_restrict_of_ae hsfin), hsB B hB]
+    simp [Measure.real]
+  have ht1 : t =ᵐ[ν] fun _ => (1 : ℝ) :=
+    ae_eq_of_setIntegral_eq ν _ _ ht_meas measurable_const ht_int (integrable_const _) ht_B
+  have hs1 : ∀ᵐ y ∂ν, s y = 1 := by
+    filter_upwards [hsfin, ht1] with y hy1 hy2
+    rw [_ht_eq] at hy2
+    rw [← ENNReal.ofReal_toReal hy1.ne, hy2, ENNReal.ofReal_one]
+  let N : Set Y := {y | s y ≠ 1}
+  have hNm : MeasurableSet N := (hsm (measurableSet_singleton 1)).compl
+  have hN0 : ν N = 0 := ae_iff.1 hs1
+  let lam : Y → Measure X := fun y =>
+    if y ∈ N then Measure.dirac x₀ else Measure.sum fun n => ENNReal.ofReal (h n y) • lamn n y
+  have hlam_apply : ∀ y, y ∉ N → ∀ A, MeasurableSet A →
+      lam y A = ∑' n, ENNReal.ofReal (h n y) * lamn n y A := fun y hy A hA => by
+    simp only [lam, hy, ↓reduceIte, Measure.sum_apply _ hA, FunLike.coe_smul, Pi.smul_apply, smul_eq_mul]
+  have lam_univ : ∀ y, y ∉ N → lam y univ = s y := fun y hy => by
+    rw [hlam_apply y hy univ MeasurableSet.univ]
+    simp only [measure_univ, mul_one, s]
+  have lam_prob : ∀ y, IsProbabilityMeasure (lam y) := fun y => by
+    by_cases hy : y ∈ N
+    · simp only [lam, hy, ↓reduceIte]; exact (dirac_spec x₀).1
+    · refine ⟨?_⟩
+      rw [lam_univ y hy]
+      exact not_not.1 hy
+  have lam_meas : ∀ A, MeasurableSet A → Measurable (fun y => lam y A) := fun A hA => by
+    have e : (fun y => lam y A) = fun y =>
+        if y ∈ N then Measure.dirac x₀ A else ∑' n, ENNReal.ofReal (h n y) * lamn n y A :=
+      funext fun y => by
+        by_cases hy : y ∈ N
+        · simp only [lam, hy, ↓reduceIte]
+        · rw [hlam_apply y hy A hA]; simp only [hy, ↓reduceIte]
+    rw [e]
+    exact Measurable.ite hNm measurable_const
+      (measurable_tsum_ennreal fun n => (hhm n).ennreal_ofReal.mul (hlamnm n A hA))
+  have lam_formula : ∀ A B, MeasurableSet A → MeasurableSet B →
+      π (A ×ˢ B) = ∫⁻ y in B, lam y A ∂ν := by
+    intro A B hA hB
+    have _hae : ∀ᵐ y ∂ν.restrict B, lam y A = ∑' n, lamn n y A * ENNReal.ofReal (h n y) := by
+      refine ae_restrict_of_ae ((measure_eq_zero_iff_ae_notMem.1 hN0).mono fun y hy => ?_)
+      rw [hlam_apply y hy A hA]
+      exact tsum_congr fun n => mul_comm _ _
+    have _hmeas : ∀ n, AEMeasurable (fun y => lamn n y A * ENNReal.ofReal (h n y)) (ν.restrict B) :=
+      fun n => ((hlamnm n A hA).mul (hhm n).ennreal_ofReal).aemeasurable
+    -- `ν(N) = 0` と単調収束定理
+    have _sum_eq : ∫⁻ y in B, lam y A ∂ν = ∑' n, ∫⁻ y in B, lamn n y A * ENNReal.ofReal (h n y) ∂ν := by
+      rw [lintegral_congr_ae _hae, lintegral_tsum _hmeas]
+    -- 系 rn-density-integral
+    have dens_eq : ∀ n, ∫⁻ y in B, lamn n y A * ENNReal.ofReal (h n y) ∂ν =
+        ∫⁻ y in B, lamn n y A ∂(νs n) := by
       intro n
-      have : IsFiniteMeasure (νn n) := ⟨by
-        rw [hνn_apply n univ MeasurableSet.univ]; exact measure_lt_top _ _⟩
-      obtain ⟨h, hm, h0, hi, hB, -⟩ := radon_nikodym ν (νn n) fun B hB hB0 => by
-        rw [hνn_apply n B hB]
-        rw [hν_apply B hB] at hB0
-        exact measure_mono_null (prod_mono (subset_univ _) le_rfl) hB0
-      exact ⟨h, hm, h0, hi, hB⟩
-    choose h hhm hh0 hhi hhB using hdens
-    -- `s := Σ_n h_n`
-    set s : Y → ℝ≥0∞ := fun y => ∑' n, ENNReal.ofReal (h n y) with hs
-    have hsm : Measurable s := measurable_tsum_ennreal fun n => (hhm n).ennreal_ofReal
-    -- 単調収束定理より `∫_B s dν = Σ_n ν_n(B) = ν(B)`
-    have hsB : ∀ B, MeasurableSet B → ∫⁻ y in B, s y ∂ν = ν B := by
-      intro B hB
-      rw [hs, lintegral_tsum fun n => (hhm n).ennreal_ofReal.aemeasurable]
-      have hsp := hsplit univ B MeasurableSet.univ hB
-      simp only [univ_inter] at hsp
-      rw [hν_apply B hB, hsp]
-      refine tsum_congr fun n => ?_
-      rw [← hhB n B hB, hνn_apply n B hB]
-    -- `N_∞ := {s = ∞}` は零集合
-    have hsfin : ∀ᵐ y ∂ν, s y < ∞ := by
-      refine ae_lt_top hsm ?_
-      have := hsB univ MeasurableSet.univ
-      rw [Measure.restrict_univ] at this
-      rw [this]; exact measure_ne_top _ _
-    -- `s̃ := s.toReal`（`N_∞` 上だけ値を `0` にした有限値関数）について `∫_B s̃ dν = ν(B) = ∫_B 1 dν`
-    have hst : (fun y => (s y).toReal) =ᵐ[ν] fun _ => (1 : ℝ) := by
-      refine ae_eq_of_setIntegral_eq ν _ _ hsm.ennreal_toReal measurable_const ?_
-        (integrable_const _) fun B hB => ?_
-      · refine integrable_toReal_of_lintegral_ne_top hsm.aemeasurable ?_
-        have := hsB univ MeasurableSet.univ
-        rw [Measure.restrict_univ] at this
-        rw [this]; exact measure_ne_top _ _
-      · rw [integral_toReal hsm.aemeasurable (ae_restrict_of_ae hsfin), hsB B hB]
-        simp [Measure.real]
-    -- したがって `s = 1` が `ν`-a.e.
-    have hs1 : ∀ᵐ y ∂ν, s y = 1 := by
-      filter_upwards [hsfin, hst] with y hy1 hy2
-      rw [← ENNReal.ofReal_toReal hy1.ne, hy2, ENNReal.ofReal_one]
-    -- `N_0 := {s ≠ 1}`
-    set N0 : Set Y := {y | s y ≠ 1} with hN0
-    have hN0m : MeasurableSet N0 := (hsm (measurableSet_singleton 1)).compl
-    have hN00 : ν N0 = 0 := ae_iff.1 hs1
-    -- `λ_y := Σ_n h_n(y) λ^{(n)}_y`（`y ∉ N_0`），`δ_{x₀}`（`y ∈ N_0`）
-    let lam : Y → Measure X := fun y =>
-      if y ∈ N0 then Measure.dirac x₀ else Measure.sum fun n => ENNReal.ofReal (h n y) • lamn n y
-    have hlam_apply : ∀ y, y ∉ N0 → ∀ A, MeasurableSet A →
-        lam y A = ∑' n, ENNReal.ofReal (h n y) * lamn n y A := fun y hy A hA => by
-      simp only [lam, hy, ↓reduceIte, Measure.sum_apply _ hA, FunLike.coe_smul, Pi.smul_apply, smul_eq_mul]
-    refine ⟨lam, fun y => ?_, fun A hA => ?_, fun A B hA hB => ?_⟩
-    · -- 確率測度を和が `1` の非負の重みで足し合わせている
-      by_cases hy : y ∈ N0
-      · simp only [lam, hy, ↓reduceIte]; exact (dirac_spec x₀).1
-      · refine ⟨?_⟩
-        rw [hlam_apply y hy univ MeasurableSet.univ]
-        simp only [measure_univ, mul_one]
-        exact not_not.1 hy
-    · -- 各項と `N_0` の可測性から条件 1
-      have e : (fun y => lam y A) = fun y =>
-          if y ∈ N0 then Measure.dirac x₀ A else ∑' n, ENNReal.ofReal (h n y) * lamn n y A :=
-        funext fun y => by
-          by_cases hy : y ∈ N0
-          · simp only [lam, hy, ↓reduceIte]
-          · rw [hlam_apply y hy A hA]; simp only [hy, ↓reduceIte]
-      rw [e]
-      exact Measurable.ite hN0m measurable_const
-        (measurable_tsum_ennreal fun n => (hhm n).ennreal_ofReal.mul (hlamnm n A hA))
-    · -- `ν(N_0) = 0`，系 rn-density-integral と単調収束定理
-      have hae : ∀ᵐ y ∂ν.restrict B, lam y A = ∑' n, lamn n y A * ENNReal.ofReal (h n y) := by
-        refine ae_restrict_of_ae ((measure_eq_zero_iff_ae_notMem.1 hN00).mono fun y hy => ?_)
-        rw [hlam_apply y hy A hA]
-        exact tsum_congr fun n => mul_comm _ _
-      have hmeas : ∀ n, AEMeasurable (fun y => lamn n y A * ENNReal.ofReal (h n y)) (ν.restrict B) :=
-        fun n => ((hlamnm n A hA).mul (hhm n).ennreal_ofReal).aemeasurable
-      rw [lintegral_congr_ae hae, lintegral_tsum hmeas, hsplit A B hA hB]
-      refine tsum_congr fun n => ?_
-      rw [hlamnf n A B hA hB]
-      have hdi := density_integral ν (νn n) (h n) (hhm n) (hhB n)
+      have hdi := density_integral ν (νs n) (h n) (hhm n) (hh0 n) (hhB n)
         (B.indicator fun y => lamn n y A) ((hlamnm n A hA).indicator hB)
       rw [lintegral_indicator hB] at hdi
       rw [hdi, ← lintegral_indicator hB]
       congr 1
       funext y
       by_cases hy : y ∈ B <;> simp [hy]
-  · /- 一意性 -/
-    intro lam lam' hlam hlamm hlamf hlam' hlamm' hlamf'
-    -- `A` を固定すると `N_A := {y ∣ λ_y(A) ≠ λ'_y(A)}` は Borel 零集合
-    have hNA : ∀ A, MeasurableSet A → MeasurableSet {y | lam y A ≠ lam' y A} ∧
-        ν {y | lam y A ≠ lam' y A} = 0 := by
-      intro A hA
-      have hae : (fun y => (lam y A).toReal) =ᵐ[ν] fun y => (lam' y A).toReal := by
-        refine ae_eq_of_setIntegral_eq ν _ _ (hlamm A hA).ennreal_toReal
-          (hlamm' A hA).ennreal_toReal ?_ ?_ fun B hB => ?_
-        · refine Integrable.of_bound (hlamm A hA).ennreal_toReal.aestronglyMeasurable 1
-            (Filter.Eventually.of_forall fun y => ?_)
-          rw [Real.norm_eq_abs, abs_of_nonneg ENNReal.toReal_nonneg]
-          exact ENNReal.toReal_le_of_le_ofReal zero_le_one (by simpa using prob_le_one)
-        · refine Integrable.of_bound (hlamm' A hA).ennreal_toReal.aestronglyMeasurable 1
-            (Filter.Eventually.of_forall fun y => ?_)
-          rw [Real.norm_eq_abs, abs_of_nonneg ENNReal.toReal_nonneg]
-          exact ENNReal.toReal_le_of_le_ofReal zero_le_one (by simpa using prob_le_one)
-        rw [integral_toReal (hlamm A hA).aemeasurable
-            (Filter.Eventually.of_forall fun y => measure_lt_top _ _),
-          integral_toReal (hlamm' A hA).aemeasurable
-            (Filter.Eventually.of_forall fun y => measure_lt_top _ _),
-          ← hlamf A B hA hB, ← hlamf' A B hA hB]
-      have e : {y | lam y A ≠ lam' y A} = {y | (lam y A).toReal ≠ (lam' y A).toReal} := by
-        ext y
-        simp only [mem_ofPred_eq, ne_eq]
-        rw [ENNReal.toReal_eq_toReal_iff' (measure_ne_top _ _) (measure_ne_top _ _)]
-      rw [e]
-      exact ⟨measurableSet_ne_real (hlamm A hA).ennreal_toReal (hlamm' A hA).ennreal_toReal,
-        ae_iff.1 hae⟩
-    -- `Borel(𝒳)` を生成する可算な π-系 `ℰ`
-    obtain ⟨ℰ, hℰc, hℰpi, hℰgen⟩ := countable_generator (X := X)
-    have hℰm : ∀ A ∈ ℰ, MeasurableSet A := fun A hA => by
-      have h := MeasurableSpace.measurableSet_generateFrom hA
-      rwa [← hℰgen] at h
-    refine ⟨⋃ A ∈ ℰ, {y | lam y A ≠ lam' y A},
-      MeasurableSet.biUnion hℰc fun A hA => (hNA A (hℰm A hA)).1,
-      (measure_biUnion_null_iff hℰc).2 fun A hA => (hNA A (hℰm A hA)).2, fun y hy => ?_⟩
-    -- `y ∉ N` では `λ_y, λ'_y` は `ℰ` 上で一致する確率測度なので，一致定理より `λ_y = λ'_y`
+    -- 9 と 8 の分割
+    have piece_eq : ∀ n, ∫⁻ y in B, lamn n y A ∂(νs n) = π ((A ∩ E n) ×ˢ B) :=
+      fun n => (hlamnf n A B hA hB).symm
+    have chain : ∫⁻ y in B, lam y A ∂ν = ∑' n, ∫⁻ y in B, lamn n y A * ENNReal.ofReal (h n y) ∂ν ∧
+        ∑' n, ∫⁻ y in B, lamn n y A * ENNReal.ofReal (h n y) ∂ν =
+          ∑' n, ∫⁻ y in B, lamn n y A ∂(νs n) ∧
+        ∑' n, ∫⁻ y in B, lamn n y A ∂(νs n) = ∑' n, π ((A ∩ E n) ×ˢ B) ∧
+        ∑' n, π ((A ∩ E n) ×ˢ B) = π (A ×ˢ B) :=
+      ⟨_sum_eq, tsum_congr dens_eq, tsum_congr piece_eq, (hsplit A B hA hB).symm⟩
+    exact (chain.1.trans (chain.2.1.trans (chain.2.2.1.trans chain.2.2.2))).symm
+  exact ⟨lam, lam_prob, lam_meas, lam_formula⟩
+
+/-- **[tex: thm:meas-disintegration] 一意性の証明** -/
+theorem disintegration_unique {X Y : Type*}
+    [MetricSpace X] [MeasurableSpace X] [BorelSpace X] [CompleteSpace X] [TopologicalSpace.SeparableSpace X]
+    [MetricSpace Y] [MeasurableSpace Y] [BorelSpace Y] [CompleteSpace Y] [TopologicalSpace.SeparableSpace Y]
+    (π : Measure (X × Y)) [IsProbabilityMeasure π]
+    (ν : Measure Y) (hν : ∀ B, MeasurableSet B → ν B = π (univ ×ˢ B)) :
+    ∀ lam lam' : Y → Measure X,
+      (∀ y, IsProbabilityMeasure (lam y)) →
+      (∀ A, MeasurableSet A → Measurable (fun y => lam y A)) →
+      (∀ A B, MeasurableSet A → MeasurableSet B → π (A ×ˢ B) = ∫⁻ y in B, lam y A ∂ν) →
+      (∀ y, IsProbabilityMeasure (lam' y)) →
+      (∀ A, MeasurableSet A → Measurable (fun y => lam' y A)) →
+      (∀ A B, MeasurableSet A → MeasurableSet B → π (A ×ˢ B) = ∫⁻ y in B, lam' y A ∂ν) →
+      ∃ N : Set Y, MeasurableSet N ∧ ν N = 0 ∧ ∀ y ∉ N, lam y = lam' y := by
+  classical
+  have : IsProbabilityMeasure ν := ⟨by rw [hν _ MeasurableSet.univ, univ_prod_univ, measure_univ]⟩
+  intro lam lam' hlam hlamm hlamf hlam' hlamm' hlamf'
+  -- `A` を固定すると `N_A := {y ∣ λ_y(A) ≠ λ'_y(A)}` は Borel 零集合
+  have hNA : ∀ A, MeasurableSet A → MeasurableSet {y | lam y A ≠ lam' y A} ∧
+      ν {y | lam y A ≠ lam' y A} = 0 := by
+    intro A hA
+    have hae : (fun y => (lam y A).toReal) =ᵐ[ν] fun y => (lam' y A).toReal := by
+      refine ae_eq_of_setIntegral_eq ν _ _ (hlamm A hA).ennreal_toReal
+        (hlamm' A hA).ennreal_toReal ?_ ?_ fun B hB => ?_
+      · refine Integrable.of_bound (hlamm A hA).ennreal_toReal.aestronglyMeasurable 1
+          (Filter.Eventually.of_forall fun y => ?_)
+        rw [Real.norm_eq_abs, abs_of_nonneg ENNReal.toReal_nonneg]
+        exact ENNReal.toReal_le_of_le_ofReal zero_le_one (by simpa using prob_le_one)
+      · refine Integrable.of_bound (hlamm' A hA).ennreal_toReal.aestronglyMeasurable 1
+          (Filter.Eventually.of_forall fun y => ?_)
+        rw [Real.norm_eq_abs, abs_of_nonneg ENNReal.toReal_nonneg]
+        exact ENNReal.toReal_le_of_le_ofReal zero_le_one (by simpa using prob_le_one)
+      rw [integral_toReal (hlamm A hA).aemeasurable
+          (Filter.Eventually.of_forall fun y => measure_lt_top _ _),
+        integral_toReal (hlamm' A hA).aemeasurable
+          (Filter.Eventually.of_forall fun y => measure_lt_top _ _),
+        ← hlamf A B hA hB, ← hlamf' A B hA hB]
+    have e : {y | lam y A ≠ lam' y A} = {y | (lam y A).toReal ≠ (lam' y A).toReal} := by
+      ext y
+      simp only [mem_ofPred_eq, ne_eq]
+      rw [ENNReal.toReal_eq_toReal_iff' (measure_ne_top _ _) (measure_ne_top _ _)]
+    rw [e]
+    exact ⟨measurableSet_ne_real (hlamm A hA).ennreal_toReal (hlamm' A hA).ennreal_toReal,
+      ae_iff.1 hae⟩
+  -- `Borel(𝒳)` を生成する可算な π-系 `ℰ`
+  obtain ⟨ℰ, hℰc, hℰpi, hℰgen⟩ := countable_generator (X := X)
+  have hℰm : ∀ A ∈ ℰ, MeasurableSet A := fun A hA => by
+    have h := MeasurableSpace.measurableSet_generateFrom hA
+    rwa [← hℰgen] at h
+  -- tex: N := ⋃_{A ∈ ℰ} N_A
+  let N : Set Y := ⋃ A ∈ ℰ, {y | lam y A ≠ lam' y A}
+  have N_measurable : MeasurableSet N := MeasurableSet.biUnion hℰc fun A hA => (hNA A (hℰm A hA)).1
+  have N_null : ν N = 0 := (measure_biUnion_null_iff hℰc).2 fun A hA => (hNA A (hℰm A hA)).2
+  -- tex: y ∉ N では λ_y, λ'_y は ℰ 上で一致する確率測度なので，一致定理より λ_y = λ'_y
+  have agree : ∀ y, y ∉ N → lam y = lam' y := fun y hy => by
     refine measure_eq_of_piSystem ℰ hℰgen hℰpi (lam y) (lam' y) (by simp) fun A hA => ?_
     by_contra hne
     exact hy (mem_biUnion hA hne)
+  exact ⟨N, N_measurable, N_null, agree⟩
+
+/-- **[tex: thm:meas-disintegration]** 測度分解定理（接着補題で用いる形）。存在と `ν`-a.e. の一意性。
+第2周辺分布 `ν` は tex どおり `ν(B) := π(𝒳 × B)`（`B ∈ 𝓑(𝒴)`）で定める。 -/
+theorem disintegration {X Y : Type*}
+    [MetricSpace X] [MeasurableSpace X] [BorelSpace X] [CompleteSpace X] [TopologicalSpace.SeparableSpace X]
+    [MetricSpace Y] [MeasurableSpace Y] [BorelSpace Y] [CompleteSpace Y] [TopologicalSpace.SeparableSpace Y]
+    (π : Measure (X × Y)) [IsProbabilityMeasure π]
+    (ν : Measure Y) (hν : ∀ B, MeasurableSet B → ν B = π (univ ×ˢ B)) :
+    (∃ lam : Y → Measure X, (∀ y, IsProbabilityMeasure (lam y)) ∧
+      (∀ A, MeasurableSet A → Measurable (fun y => lam y A)) ∧
+      ∀ A B, MeasurableSet A → MeasurableSet B → π (A ×ˢ B) = ∫⁻ y in B, lam y A ∂ν) ∧
+    ∀ lam lam' : Y → Measure X,
+      (∀ y, IsProbabilityMeasure (lam y)) →
+      (∀ A, MeasurableSet A → Measurable (fun y => lam y A)) →
+      (∀ A B, MeasurableSet A → MeasurableSet B → π (A ×ˢ B) = ∫⁻ y in B, lam y A ∂ν) →
+      (∀ y, IsProbabilityMeasure (lam' y)) →
+      (∀ A, MeasurableSet A → Measurable (fun y => lam' y A)) →
+      (∀ A B, MeasurableSet A → MeasurableSet B → π (A ×ˢ B) = ∫⁻ y in B, lam' y A ∂ν) →
+      ∃ N : Set Y, MeasurableSet N ∧ ν N = 0 ∧ ∀ y ∉ N, lam y = lam' y := by
+  exact ⟨disintegration_exists π ν hν, disintegration_unique π ν hν⟩
 
 end Wasserstein

@@ -8,6 +8,9 @@ import Lean
 * `axioms`：依存する公理（`sorryAx` や独自の `axiom` を検出する）
 * `forbidden`：本リポジトリの宣言を辿って直接使われている Mathlib の定数のうち，
   禁止パターンに当たるもの。`known`（tex で証明なしに認める定理の橋渡し）に指定した宣言の中身は辿らない。
+* `type`，`value`：宣言の型（主張）と，定義なら本体を整形したもの（証明項は省略）。
+  tex との対応の固定（`correspondence.lock.json`）に使う。
+* `module`，`line`，`endLine`：宣言のあるモジュールと行（サイトにソースを表示するのに使う）。
 -/
 
 open Lean Elab Command
@@ -31,6 +34,11 @@ def isOurs (env : Environment) (n : Name) : Bool :=
 
 def jsonStrArr (xs : Array String) : String :=
   "[" ++ ", ".intercalate (xs.toList.map fun s => (Json.str s).compress) ++ "]"
+
+/-- 式を整形する（証明項は `⋯` に省略し，幅を固定して改行位置を安定させる）。 -/
+def ppStable (e : Expr) : CommandElabM String :=
+  liftTermElabM <| withOptions (fun o => (o.setBool `pp.proofs false).set `format.width (100 : Nat)) do
+    return toString (← Meta.ppExpr e)
 
 def audit (known proof : List Name) (forbidden : List String) : CommandElabM Unit := do
   let env ← getEnv
@@ -62,6 +70,22 @@ def audit (known proof : List Name) (forbidden : List String) : CommandElabM Uni
       else #[]
     let badStr := bad.map (·.toString) |>.qsort (· < ·)
     let doc := (← findDocString? env root).getD ""
-    IO.println s!"\{\"name\": {(Json.str root.toString).compress}, \"axioms\": {jsonStrArr (axs.map (·.toString))}, \"forbidden\": {jsonStrArr badStr}, \"doc\": {(Json.str doc).compress}}"
+    let some ci := env.find? root | continue
+    let type ← ppStable ci.type
+    let value ← match ci with
+      | .defnInfo v => ppStable v.value
+      | _ => pure ""
+    let module := match env.getModuleIdxFor? root with
+      | some idx => (env.header.moduleNames[idx.toNat]!).toString
+      | none => ""
+    let (line, endLine) := match ← findDeclarationRanges? root with
+      | some r => (r.range.pos.line, r.range.endPos.line)
+      | none => (0, 0)
+    let j := Json.mkObj [
+      ("name", Json.str root.toString), ("axioms", toJson (axs.map (·.toString))),
+      ("forbidden", toJson badStr), ("doc", Json.str doc), ("type", Json.str type),
+      ("value", Json.str value), ("module", Json.str module), ("line", toJson line),
+      ("endLine", toJson endLine)]
+    IO.println j.compress
 
 end Audit
