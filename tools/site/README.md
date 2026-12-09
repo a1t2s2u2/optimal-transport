@@ -37,8 +37,17 @@ export default {
   ],
   macroOverrides: {},
   demos: {},
+  // 任意：Lean 形式化の主張を各ブロックの下に表示する
+  lean: {
+    statements: "lean/statements.json", // tools/lean-audit が書き出す
+    sourceUrl: "https://github.com/…/blob/main/", // 宣言名からソースへのリンク（任意）
+  },
 };
 ```
+
+`lean` を設定すると，tex2md はラベル付きの各ブロックに `:::lean ラベル` を出し，
+build はその位置に kind の印と Lean の主張（折りたたみ）を描画する。
+対応のないラベルがあるとビルドは失敗する。
 
 ## 対応する原稿
 

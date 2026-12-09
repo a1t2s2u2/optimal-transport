@@ -312,6 +312,11 @@ class Converter {
         continue;
       } else {
         flushText();
+        // 項目が別行立ての数式などで始まるときも，ラベル（番号）を先に出す
+        if (firstText) {
+          output.push(/^\d+\. $/.test(prefix) ? `${prefix}\u00a0` : prefix.replace(/\s+$/, ""));
+          firstText = false;
+        }
         for (const bl of this.renderNodes([n])) output.push(bl);
       }
     }
@@ -382,6 +387,11 @@ class Converter {
           output.push("");
           output.push(bodyText);
         }
+        if (this.config.lean && label) {
+          // Lean 形式化の主張（markdown.mjs が statements.json から描画する）
+          output.push("");
+          output.push(`:::lean ${envToPrefix[envName]}:${label}`);
+        }
         if (proofNodes !== null && proofNodes !== undefined) {
           output.push("");
           output.push(":::details-embedded 証明");
@@ -395,7 +405,10 @@ class Converter {
       }
 
       if (kind === "standalone_proof") {
-        output.push(":::details-embedded 証明");
+        const proofTitle = node[2] ? this.applyInline(node[2]) : "証明";
+        // 参照先のラベルの接頭辞（thm: など）でブロックの色を決める
+        const refPrefix = node[2]?.match(/\\ref\{(\w+):/)?.[1] ?? "none";
+        output.push(`:::standalone-proof ${refPrefix} ${proofTitle}`);
         const proofText = this.renderNodes(node[1]).join("\n").trim();
         if (proofText) output.push(proofText);
         output.push(":::");
@@ -687,10 +700,12 @@ class TexParser {
 
       // ブロックに続かない単独の証明。\begin{proof}[...] も受け付ける。
       if (/^\\begin\{proof\}/.test(stripped)) {
+        // 見出し \begin{proof}[定理~\ref{…}の証明] があれば，それをそのまま見出しにする
+        const titleMatch = stripped.match(/^\\begin\{proof\}\[(.*)\]\s*$/);
         this.advance();
         const proofNodes = [];
         this.parseBody(proofNodes, "proof");
-        nodes.push(["standalone_proof", proofNodes]);
+        nodes.push(["standalone_proof", proofNodes, titleMatch ? titleMatch[1] : null]);
         continue;
       }
 
