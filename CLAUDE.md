@@ -23,7 +23,7 @@
 - セミナー固有の設定は `seminar/<名前>/site.config.mjs` に書く
 - MathJax のマクロは `tex/preamble.tex` から自動抽出される。設定に書き写さない
 - 記法の検査は `make wasserstein-lint`。セミナー固有の禁止記法は `site.config.mjs` の `notation` に書く
-- wasserstein の tex を変更したら，`seminar/wasserstein/lean/` の Lean 形式化も同じ構成で更新し，`make wasserstein-lean` が通ることを確認する
+- wasserstein の Lean 形式化は現在 tex との紐付けを解除している（`seminar/wasserstein/CLAUDE.md`）。tex の変更に `make wasserstein-lean` は要求しない
 
 ## Git 運用
 

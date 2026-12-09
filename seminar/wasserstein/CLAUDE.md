@@ -44,16 +44,12 @@ Villani の該当ページのスキャンは `reference/old_and_new/pNNN.jpg` �
 
 - 発表ノートの検証範囲と補足点は `reference/note-review-2026-11-11.md`（旧版）と `reference/note-review-2026-11-18.md`（準備定理と旧版の測度分解）、`reference/note-review-2026-11-25.md`（新版の測度分解）に記録する。`note/` の画像はコミットしない。
 
-## Lean による検証
+## Lean による検証（現在は紐付けを解除している）
 
-- `lean/` に tex の Lean 4 + Mathlib による形式化を置く（方針と対応の規約は `lean/README.md`）。**tex の変更は `make wasserstein-lean` が通ることを条件とする**
-- tex のブロック（ラベル）と Lean の宣言の対応は `lean/blueprint.mjs` に書く。ブロックを追加・削除・改名したら対応表も更新する
-- tex の主張・証明と Lean の主張のハッシュを `lean/correspondence.lock.json` で固定している。片方だけ変えると `make wasserstein-lean` が `[要確認]` で失敗する。対応（証明なら構成）を確認して両方を揃えてから，`make wasserstein-lean-accept LABELS=…` でそのブロックだけ記録を更新する。確認せずに `--accept-all` で通さない
-- `% lean:begin 宣言名` … `% lean:end` の区間は Lean の主張から生成する。手で編集せず，Lean を直して `make wasserstein-texgen` で更新する。区間の外には命名・言い換えだけを書き，数学の主張を書かない（`lean/README.md`）
-- 主張は tex の文面どおりに写し，Lean の都合で変えない。tex で証明した主張は tex と同じ構成で証明し，`forbidden` に当たる Mathlib の定理で代用しない
-- tex で証明なしに認める定理（Prokhorov など）は Mathlib の証明から導く。`axiom` と `sorry` は置かない
-- Lean で主張の誤りや論理の抜けが見つかったら，Lean 側で回避せず tex を直す
-- Mathlib は `lean/lake-manifest.json` で版を固定する
+- `lean/` に tex の旧版の Lean 4 + Mathlib による形式化が残っている（規約は `lean/README.md`）。2026-12-09 に tex との紐付けを解除した
+- tex には `% lean:begin` … `% lean:end` の区間を置かず，数学の主張も証明も人が読みやすい文章で直接書く。区間の外に関係式を書かない旧規則は適用しない
+- サイトに Lean の主張は表示しない（`site.config.mjs` に `lean` を設定しない）。`make wasserstein-lean` は tex の変更の条件にしない
+- 紐付けを戻すときは，tex の各ブロックと Lean の宣言の対応（`lean/blueprint.mjs`，`lean/correspondence.lock.json`）を作り直す
 
 ## サイト
 

@@ -59,12 +59,6 @@ export default {
     gluing: gluingDiagram,
   },
 
-  // --- Lean 形式化（make wasserstein-lean が書き出す主張を各ブロックの下に表示する）---
-  lean: {
-    statements: "lean/statements.json",
-    sourceUrl: "https://github.com/a1t2s2u2/optimal-transport/blob/main/",
-  },
-
   // --- 記法の検査（tools/notation）。禁止する書き方と、その代わり ---
   notation: {
     forbidden: [
