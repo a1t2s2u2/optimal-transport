@@ -31,7 +31,7 @@ $\R^n$ の内積を $(u,v):=\sum_{i=1}^n u_iv_i$ と書く．
     \int_{\R}z\,e^{-z^2/2}\,\d z=0,\qquad
     \int_{\R}z^2e^{-z^2/2}\,\d z=\sqrt{2\pi}
   \]
-  を用いる．第1式は Folland (1999) Proposition 2.53，第2式は被積分関数が奇関数であること，
+  を用いる．第1式は Folland (1999) Proposition 2.53，第2式は被積分関数が絶対可積分な奇関数であること（$\abs{z}\leq1+z^2$ と第1・第3式による），
   第3式は第1式と部分積分から従う．
   さらに，$a\in\R$，$b>0$ と Borel 可測関数 $g\colon\R\to[0,\infty]$ に対する変数変換
   \[
@@ -66,7 +66,7 @@ $\mathcal{N}(m,\sigma^2)(\R)=1$ は，注意~\ref{rem:gw-lebesgue}の変数変�
 \end{definition}
 
 対角 Gaussian 分布は，各成分が独立に $\mathcal{N}(m_i,\sigma_i^2)$ に従う分布であり，
-$\R^n$ の Lebesgue 測度に関して密度 $\prod_{i=1}^n(2\pi\sigma_i^2)^{-1/2}\exp(-(x_i-m_i)^2/(2\sigma_i^2))$ をもつ（Folland (1999) §2.6）．
+$\R^n$ の Lebesgue 測度に関して密度 $\prod_{i=1}^n\bigl[(2\pi\sigma_i^2)^{-1/2}\exp(-(x_i-m_i)^2/(2\sigma_i^2))\bigr]$ をもつ（Folland (1999) §2.5 の Fubini--Tonelli の定理と §2.6）．
 本資料では $\R^n$ 上の密度の表示は用いず，直積の定義だけを使う．
 
 注意~\ref{rem:gw-lebesgue}の積分から，$z=(z_1,\dots,z_n)$ の座標について
@@ -75,7 +75,7 @@ $\R^n$ の Lebesgue 測度に関して密度 $\prod_{i=1}^n(2\pi\sigma_i^2)^{-1/
   \int_{\R^n}z_iz_j\,\d\gamma^{(n)}(z)=\begin{cases}1&(i=j)\\0&(i\neq j)\end{cases}
   \tag{1}
 \]
-が成り立つ．実際，Tonelli の定理（定理~\ref{thm:meas-product}）を被積分関数の正部分と負部分に適用して座標ごとの積分に分ければ，
+が成り立つ．実際，Tonelli の定理より各座標の二次の積分は有限であり，$\abs{z_i}\leq1+z_i^2$，$\abs{z_iz_j}\leq\frac12(z_i^2+z_j^2)$ より左辺の被積分関数は可積分である．Tonelli の定理（定理~\ref{thm:meas-product}）を被積分関数の正部分と負部分に適用して座標ごとの積分に分ければ，
 $i=j$ の場合は第3の積分，それ以外は第2の積分に帰着する．
 
 以降の計算では，対角 Gaussian 分布を標準 Gaussian 測度の像として表す．
