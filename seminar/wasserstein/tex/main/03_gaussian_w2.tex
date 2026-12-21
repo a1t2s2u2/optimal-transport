@@ -277,6 +277,7 @@ $\mathcal{G}_n\subset\Pp{2}(\R^n)$ は補題~\ref{lem:gw-gaussian-basic}の 1 �
     \item $\pi\in\Couplings(\mu,\nu)$ が $\int_{\R^n\times\R^n}\norm{x-y}^2\,\d\pi(x,y)=\Wass_2(\mu,\nu)^2$ をみたすならば，$\pi=\mu\circ(\mathrm{id},T)^{-1}$
   \end{enumerate}
   すなわち，$\mu$ から $\nu$ への最適 coupling は唯一つであり，写像 $T$ のグラフに集中する．
+  1 をみたす可測写像 $T$ を $\mu$ から $\nu$ への\textbf{最適輸送写像}という．
 \end{proposition}
 
 \begin{proof}
@@ -321,7 +322,7 @@ $\mathcal{G}_n\subset\Pp{2}(\R^n)$ は補題~\ref{lem:gw-gaussian-basic}の 1 �
 最後に，$\mathcal{G}_n$ の中の測地線を求める．
 
 \begin{definition}{定速測地線}{gw-geodesic}
-  $(X,d)$ を距離空間とする．曲線 $(x_t)_{t\in[0,1]}$ が
+  $(\mathcal{X},d)$ を距離空間とする．曲線 $(x_t)_{t\in[0,1]}$ が
   \[
     d(x_s,x_t)=\abs{s-t}\,d(x_0,x_1)\qquad(s,t\in[0,1])
   \]
@@ -349,4 +350,5 @@ $\mathcal{G}_n\subset\Pp{2}(\R^n)$ は補題~\ref{lem:gw-gaussian-basic}の 1 �
 
 後半の表示は，最適輸送写像に沿って各点を直線的に動かす変位補間（Villani (2009) Chapter 7）である．
 系~\ref{cor:gw-geodesic-gaussian}の測地線は，パラメータ空間 $\R^{2n}$ の線分にほかならない．
-次章では decoder の像が $\R^{2n}$ の中で曲がっているため，像の中にとどまる曲線の長さは線分の長さと一致せず，その差から曲率が現れる．
+次章では，decoder の像の中にとどまる曲線の長さから潜在空間に計量を定め，その計量の曲率を計算する．
+線分（弦）との長さの違いがあるだけでは曲率は生じない．曲率は像の曲がり方から Gauss 方程式によって計算する．

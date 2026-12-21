@@ -89,19 +89,19 @@ $F$ が immersion のとき，各点で $G(z)$ は $\R^d$ の内積
 定理~\ref{thm:lc-local-expansion}は，$G$ が「潜在空間での微小な変位 $h$ に，
 decoder 分布の $\Wass_2$ の意味での長さを割り当てる」二次形式であることを表す．
 この意味で $G$ は，decoder 分布の族に $\Wass_2$ が定める計量を潜在空間へ引き戻したものである．
+本章ではこの計量の曲率を計算する．
 
 \begin{remark}{文献との対応：Optimal Latent Transport}{lc-olt}
-  Roy--Hauberg（Optimal Latent Transport, NeurIPS 2022 Workshop NeurReps）は，
-  decoder 分布上の Wasserstein 計量を潜在空間へ引き戻すことを提案し，その効率的な実現を与えた．
-  同論文は一般の decoder を対象とし，対角 Gaussian に限った閉形式を主題とはしていない．
-  定理~\ref{thm:lc-local-expansion}は，対角 Gaussian decoder に限れば，その引き戻しが
-  閉形式 $G=J_m^{\mathsf T}J_m+J_\sigma^{\mathsf T}J_\sigma$ で与えられることを，前章の結果から直接示したものである．
+  Roy--Hauberg（Optimal Latent Transport, NeurIPS 2022 Workshop NeurReps，Extended Abstract）は，
+  decoder 分布上の Wasserstein 計量を潜在空間へ引き戻すことを提案した．
+  同論文が具体的に扱うのは，画素ごとに独立な離散化 logistic 分布を出力する decoder であり，
+  1次元の離散分布の間の $\Wass_1$ の閉形式を用いて，分割した曲線の $\Wass_1$ の和として曲線の長さを近似し，潜在空間の測地線を計算している．
+  計量そのものを明示的に与えることは，同論文の §5 で今後の課題とされている．
+  本章は対角 Gaussian decoder と $\Wass_2$ に限ることで，計量 $G=J_m^{\mathsf T}J_m+J_\sigma^{\mathsf T}J_\sigma$ を閉形式で与え，その曲率まで計算する．
   同じ形の計量は Arvanitidis--Hansen--Hauberg（Latent space oddity, ICLR 2018）でも，
   decoder を確率的な写像とみたときの期待計量として現れる．
   一般の $\Pp{2}$ 上で $\Wass_2$ を分布の微小な変化の長さの積分として表す見方は，
-  Villani (2009) Chapter 15（Otto calculus）の冒頭にある．
-  定理~\ref{thm:lc-local-expansion}は，対角 Gaussian の族ではこの微小な長さが $G$ で与えられることを，閉形式から直接示している．
-  本章ではこの計量の曲率を計算する．
+  Villani (2009) Chapter 15 の冒頭にある（確率測度の空間を形式的に Riemann 多様体のように扱う計算法で，Otto calculus とよばれる）．
 \end{remark}
 
 \section{弦長と曲線の長さ}
@@ -112,6 +112,8 @@ decoder 分布の $\Wass_2$ の意味での長さを割り当てる」二次形�
 そこで，潜在空間の曲線 $c$ を通じて，像の中の曲線 $F\circ c$ の長さで測る距離を考え，曲率はこの距離について定める．
 
 \begin{definition}{曲線の長さと内在距離}{lc-curve-length}
+  連続な曲線 $c\colon[0,1]\to\mathcal{Z}$ が\textbf{区分的に $C^1$ 級}であるとは，ある分割 $0=s_0<s_1<\cdots<s_M=1$ があって，
+  各閉区間 $[s_{j-1},s_j]$ への $c$ の制限が（端点での片側微分も込めて）$C^1$ 級であることをいう．
   区分的に $C^1$ 級の曲線 $c\colon[0,1]\to\mathcal{Z}$ に対して
   \[
     L_G(c):=\int_0^1\sqrt{\dot c(t)^{\mathsf T}G(c(t))\,\dot c(t)}\,\d t
@@ -168,12 +170,7 @@ $F$ が immersion であることは，各点で $G$ が正定値になること
 $d_G$ は，潜在空間の中の曲線の長さで測る距離である．
 
 $L_G(c)$ は，第\ref{ch:wasserstein-metrics}章の $\Wass_2$ だけから定まる量でもある．
-距離空間の連続曲線の\textbf{長さ}は，曲線を細かく分割したときの隣り合う点の間の距離の和の上限で定める（Villani (2009) Chapter 7）．
-$(\Pp{2}(\R^n),\Wass_2)$ の曲線 $(\nu_t)_{t\in[0,1]}$ では
-\[
-  \sup\Bigl\{\sum_{k=1}^N\Wass_2(\nu_{t_{k-1}},\nu_{t_k})\Bigm| N\in\N,\ 0=t_0<t_1<\cdots<t_N=1\Bigr\}
-\]
-である．
+距離空間の連続曲線の\textbf{長さ}は，$[0,1]$ の有限分割ごとに隣り合う分点の像の間の距離の和をとり，分割についての上限で定める（Villani (2009) Chapter 7）．
 
 \begin{proposition}{曲線の長さは $\Wass_2$ の分割和の上限}{lc-length-sup}
   任意の区分的 $C^1$ 級の曲線 $c\colon[0,1]\to\mathcal{Z}$ に対して
@@ -192,7 +189,7 @@ $(\Pp{2}(\R^n),\Wass_2)$ の曲線 $(\nu_t)_{t\in[0,1]}$ では
   $k$ について和をとると右辺の和は命題~\ref{prop:lc-chord-intrinsic}の第1式より $L_G(c)$ になる．
 
   \textbf{Step 2. $S\geq L_G(c)$．}
-  $c$ が $C^1$ 級でない点を分点に含む分割だけを考えれば，各小区間で $\dot\gamma$ は閉区間上の連続関数に延長でき，一様連続である．
+  定義~\ref{def:lc-curve-length}の分点 $s_0,\dots,s_M$ を含む分割だけを考えれば，各小区間で $\dot\gamma$ は閉区間上の連続関数（端点では片側微分）であり，一様連続である．
   $\varepsilon>0$ をとり，各小区間の幅を十分小さくして，同じ小区間の $s,t$ について $\norm{\dot\gamma(s)-\dot\gamma(t)}\leq\varepsilon$ とする．
   このとき各 $k$ で
   \begin{align*}
@@ -204,11 +201,11 @@ $(\Pp{2}(\R^n),\Wass_2)$ の曲線 $(\nu_t)_{t\in[0,1]}$ では
     &\geq\int_{t_{k-1}}^{t_k}\norm{\dot\gamma(t)}\,\d t-2\varepsilon(t_k-t_{k-1})
     &&(\norm{\dot\gamma(t_k)}\geq\norm{\dot\gamma(t)}-\varepsilon)
   \end{align*}
-  である（$\dot\gamma(t_k)$ は小区間 $[t_{k-1},t_k]$ 上の延長の値）．$k$ について和をとると $S\geq L_G(c)-2\varepsilon$ であり，$\varepsilon\to0$ として結論を得る．
+  である（$\dot\gamma(t_k)$ は小区間 $[t_{k-1},t_k]$ での左微分）．$k$ について和をとると $S\geq L_G(c)-2\varepsilon$ であり，$\varepsilon\to0$ として結論を得る．
 \end{proof}
 
-したがって $d_G(z_0,z_1)$ は，decoder 分布の族の中を通って $\mu_{z_0}$ から $\mu_{z_1}$ へ動く曲線の $\Wass_2$ に関する長さの下限である．
-弦長 $\Wass_2(\mu_{z_0},\mu_{z_1})$ は族の外も通ってよい場合の値であり，系~\ref{cor:gw-geodesic-gaussian}の測地線は一般に decoder 分布の族の外を通る．
+したがって $d_G(z_0,z_1)$ は，$c\in\mathcal{C}(z_0,z_1)$ によって $t\mapsto\mu_{c(t)}$ と表される曲線の，$\Wass_2$ に関する長さの下限である．
+一方，弦長 $\Wass_2(\mu_{z_0},\mu_{z_1})$ は系~\ref{cor:gw-geodesic-gaussian}の測地線の長さであり，その測地線は一般に decoder 分布の族の外を通る．
 
 \section{計量から曲率を計算する}
 \label{sec:lc-curvature}
@@ -348,8 +345,8 @@ Gauss 方程式より，曲率は $m,\sigma$ の二階微分までで決まる�
 学習済みの decoder では，自動微分で $J_F$ と $\partial_i\partial_jF$ を求め，
 $G=J_F^{\mathsf T}J_F$ と $B_{ij}=(I-P)\,\partial_i\partial_jF$ から断面曲率を計算できる．
 $G$ の最小固有値が $0$ に近い点では，曲率の値は数値的に不安定になる．
-また，ReLU を活性化関数とするネットワークは活性化が切り替わる点で微分可能でなく，一般に $C^3$ 級ではない．
-その場合，本章の公式は切り替わりの点の外でしか使えないので，曲率を調べるには softplus などの滑らかな活性化関数を用いる．
+また，活性化関数に $\operatorname{ReLU}(x):=\max\{0,x\}$ を用いると，活性化が切り替わる点で decoder の微分可能性は一般には保証されず，$C^3$ 級の仮定が成り立たないことがある．
+曲率を調べるには $\operatorname{softplus}(x):=\log(1+e^x)$ などの滑らかな活性化関数を用いるのが安全である．
 
 \section{例：正・零・負の曲率}
 \label{sec:lc-example}
@@ -429,10 +426,11 @@ $G$ の最小固有値が $0$ に近い点では，曲率の値は数値的に�
 
 \begin{remark}{他の曲率の概念との違い}{lc-other-curvatures}
   最適輸送と曲率が結びつく話題として，ほかに次の二つがある．
-  一つは Lott--Villani（\emph{Ann. of Math.} 169 (2009)）と Sturm（\emph{Acta Math.} 196 (2006)）の\textbf{曲率次元条件}であり，
-  土台の空間 $\mathcal{X}$ の Ricci 曲率の下界を，$\Pp{2}(\mathcal{X})$ の測地線に沿ったエントロピーの凸性によって定める
-  （Villani (2009) Part III）．
-  もう一つは Wasserstein 空間 $\Pp{2}(\R^n)$ そのものの曲率であり，Otto calculus によって調べられる（Villani (2009) Chapter 15）．
+  ここでは文献の案内に留め，用語は引用先に従う．
+  一つは Lott--Villani（\emph{Ann. of Math.} 169 (2009) 903--991）と Sturm（\emph{Acta Math.} 196 (2006) 65--131，133--177）の\textbf{曲率次元条件}である．
+  これは距離と参照測度をもつ空間 $\mathcal{X}$ について，Ricci 曲率の下界と次元の上界にあたる条件を，
+  $\Pp{2}(\mathcal{X})$ の測地線に沿った，参照測度に関するエントロピーの凸性の不等式で定める（Villani (2009) Part III）．
+  もう一つは Wasserstein 空間 $\Pp{2}(\R^n)$ そのものの曲率であり，注意~\ref{rem:lc-olt}の Otto calculus によって調べられる（Villani (2009) Chapter 15）．
   本章で計算したのはどちらでもなく，decoder を通じて $\Wass_2$ を引き戻した潜在空間 $(\mathcal{Z},G)$ の断面曲率である．
   曲率次元条件には参照測度とエントロピーが必要であるが，本章の曲率は計量 $G$ だけから定まる．
 \end{remark}

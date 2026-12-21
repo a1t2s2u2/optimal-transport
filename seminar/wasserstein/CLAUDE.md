@@ -9,7 +9,7 @@ Wasserstein 距離の定義と距離性を扱う。Villani (2009) を主たる�
 - [Optimal Transport: Old and New, C. Villani (2009)](https://doi.org/10.1007/978-3-540-71050-9) — **主たる文献**。定義・記法・証明はこれに従う
 - [Introduction to Riemannian Manifolds, J. M. Lee (2nd ed., GTM 176, 2018)](https://doi.org/10.1007/978-3-319-91755-9) — 第5章の Christoffel 記号・曲率テンソル（Ch.7）・Gauss 方程式（Ch.8）の定義と符号規約
 - [Computational Optimal Transport, G. Peyré and M. Cuturi (Foundations and Trends in Machine Learning, 2019)](https://doi.org/10.1561/2200000073) — 第4章の Gaussian の $W_2$ の出典（§2.6 の注意 "Distance between Gaussians"。対角の場合に Bures 距離が $\norm{\sigma-\sigma'}$ になる）。翻訳は `seminar/cuturi/reference/translation/02_theoretical_foundations.tex`。注意の番号は未確認なので節と表題で引く
-- Optimal Latent Transport, H. Roy and S. Hauberg (NeurIPS 2022 Workshop NeurReps) — decoder 分布上の Wasserstein 計量を潜在空間へ引き戻すという第5章の動機。原文で確認したのは要旨のみ（本文 PDF は未入手。実験の decoder の種類などは本文で確認するまで書かない）
+- Optimal Latent Transport, H. Roy and S. Hauberg (NeurIPS 2022 Workshop NeurReps) — decoder 分布上の Wasserstein 計量を潜在空間へ引き戻すという第5章の動機。著者公開の本文（https://www2.compute.dtu.dk/~sohau/papers/optimal2022/optimal_latent_transport2022.pdf，Extended Abstract）で確認済み。具体的に扱うのは画素ごとに独立な離散化 logistic decoder と 1 次元離散分布の $W_1$ の閉形式で，曲線長を分割和で近似して測地線を計算する。計量の明示は §5 で今後の課題とされている。対角 Gaussian を mean と std の積空間の多様体とみる見方は Eklund–Hauberg (2019) にあると同論文 §1 が述べる（未確認）
 - [最適輸送理論とリッチ曲率, 桑江ほか (Encounter with Mathematics 第63回, 2015)](https://www.math.chuo-u.ac.jp/ENCwMATH/EwM63resume.pdf) — 日本語の解説、定義の補完（§1.4 が Wasserstein 距離）
 
 参照 PDF は `reference/` にある（kuwae-etal-2015.pdf、Billingsley-2eme-edition.pdf［Prokhorov の出典 Th 5.1。著作権のため git 追跡対象外］）。
