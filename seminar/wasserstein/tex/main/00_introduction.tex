@@ -25,6 +25,11 @@ Polish 空間 $\mathcal{X}$ 上で
 提供資料に沿って補い，そこで用いる Radon--Nikodym の定理と
 Riesz--Markov--Kakutani の表現定理にも証明を付けた．
 
+距離性を示した後は，$\Wass_2$ を変分オートエンコーダの decoder が出力する
+対角 Gaussian 分布の族に制限し，潜在空間に計量を引き戻して，その曲率を計算する．
+decoder 分布上の Wasserstein 計量を潜在空間へ引き戻すという考え方は
+Roy--Hauberg（Optimal Latent Transport, 2022）による．
+
 \section*{本資料の構成}
 
 \begin{itemize}
@@ -38,6 +43,11 @@ Riesz--Markov--Kakutani の表現定理にも証明を付けた．
     Riesz--Markov--Kakutani の表現定理を証明する．
     Radon--Nikodym の準備として Riesz--Fréchet の表現定理も述べる．
     その後，変数ごとの確率測度への分解とその本質的一意性を証明する．
+  \item 第\ref{ch:gaussian-w2}章：
+    対角 Gaussian 分布の間の $\Wass_2$ の閉形式を証明する．
+  \item 第\ref{ch:latent-curvature}章：
+    Gaussian decoder の分布の間の $\Wass_2$ から潜在空間の計量を取り出し，
+    Gauss 方程式によってその曲率を計算する．
   \item 付録A：
     既知として用いる定理の主張と，補助結果の証明をまとめる．
     発表中の質問や復習に備え，必要な箇所を本文から参照する．
@@ -64,4 +74,6 @@ Riesz--Markov--Kakutani の表現定理にも証明を付けた．
     （注意~\ref{rem:rn-l2-notation}）．
   \item $C(K)$，$\norm{f}_\infty$：compact 空間上の連続関数と一様ノルム
     （注意~\ref{rem:meas-compact-continuous}）．
+  \item $\mathcal{N}(m,\operatorname{diag}(\sigma^2))$：対角 Gaussian 分布（定義~\ref{def:gw-diagonal-gaussian}）．
+  \item $G$，$(u,v)_G$：decoder の引き戻し計量とその内積（定義~\ref{def:lc-pullback-metric}）．
 \end{itemize}
