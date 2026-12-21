@@ -118,6 +118,7 @@ export async function loadConfig(seminarDir) {
     preamblePath: path.join(texDir, "preamble.tex"),
     contentDir: path.join(siteDir, "content"),
     distDir: path.join(siteDir, "dist"),
+    staticDir: path.join(dir, "static"),
     texSubdirs: ["main", "foundations"],
 
     // --- 表示 ---
@@ -127,6 +128,7 @@ export async function loadConfig(seminarDir) {
     landingTitle: raw.landingTitle ?? raw.title,
     landingSubtitle: raw.landingSubtitle ?? "",
     landingFooter: raw.landingFooter ?? "",
+    landingLinks: raw.landingLinks ?? [],
     appendixHeading: raw.appendixHeading ?? "付録：前提知識",
     appendixSubheading:
       raw.appendixSubheading ?? "本編から参照される数学的前提をまとめたもの．",

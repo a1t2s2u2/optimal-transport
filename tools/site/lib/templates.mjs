@@ -199,6 +199,20 @@ ${renderCards(appendixSecs)}
       </nav>`
     : "";
 
+  const links = config.landingLinks.length
+    ? `
+      <div class="landing__group">
+        <h2 class="landing__group-title">可視化</h2>
+      </div>
+      <nav class="landing__links">
+${config.landingLinks
+  .map(
+    (l) => `        <a class="landing__link" href="${escapeHtml(l.href)}"><strong>${escapeHtml(l.title)}</strong><span>${escapeHtml(l.description ?? "")}</span></a>`
+  )
+  .join("\n")}
+      </nav>`
+    : "";
+
   const footer = config.landingFooter
     ? `
       <footer class="landing__footer">
@@ -229,7 +243,7 @@ ${renderCards(appendixSecs)}
       </div>
       <nav class="landing__toc">
 ${renderCards(mainSecs)}
-      </nav>${appendixBlock}${footer}
+      </nav>${appendixBlock}${links}${footer}
     </main>
   </body>
 </html>

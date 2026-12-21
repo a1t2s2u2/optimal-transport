@@ -59,6 +59,7 @@ build はその位置に kind の印と Lean の主張（折りたたみ）を�
 - `\textbf`、`\textit`、`\emph`、`\paragraph`
 - `\ref` による章横断参照
 - `\demohint{名前}` による文書固有のHTML図
+- `seminar/<名前>/static/` のファイルは dist にそのままコピーする（対話的な可視化のページなど）。トップページからのリンクは `site.config.mjs` の `landingLinks: [{ href, title, description }]` に書く
 
 `figure`、`tikzpicture`、`center` はサイトでは省略する。引用、脚注、verbなど
 未対応の命令はlintで検出する。

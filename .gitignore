@@ -12,3 +12,6 @@ seminar/*/site/
 
 # LaTeX の中間生成物
 卒業研究/**/out/
+
+# Python
+__pycache__/
