@@ -1,0 +1,338 @@
+\chapter{Gaussian decoder が定める潜在空間の曲率}
+\label{ch:latent-curvature}
+
+変分オートエンコーダ（Kingma--Welling, ICLR 2014）の decoder は，
+潜在空間の各点 $z$ にデータ空間上の確率分布を対応させる．
+本章では，前章の閉形式を用いて，近い二点 $z,z+h$ の decoder 分布の間の $\Wass_2$ から
+潜在空間の計量を取り出し，その計量の曲率を計算する．
+
+\section{Gaussian decoder と引き戻し計量}
+\label{sec:lc-pullback-metric}
+
+以下，$\mathcal{Z}\subset\R^d$ を開集合とし，潜在空間とよぶ．
+
+\begin{remark}{記法：座標と行列}{lc-notation}
+  潜在空間の座標を上付きの添字で $z=(z^1,\dots,z^d)$ と書き，偏微分を $\partial_i:=\partial/\partial z^i$ と書く．
+  行列とベクトルの転置を ${}^{\mathsf T}$ で表し，$\R^d$ のベクトルは列ベクトルとみなす．
+  $\delta_{ij}$ は $i=j$ のとき $1$，それ以外は $0$ を表す．
+  $h\to0$ のとき $q(h)/\norm{h}^2\to0$ となることを $q(h)=o(\norm{h}^2)$ と書く．
+\end{remark}
+
+\begin{definition}{対角 Gaussian decoder}{lc-gaussian-decoder}
+  $C^3$ 級の写像 $m\colon\mathcal{Z}\to\R^n$，$\sigma\colon\mathcal{Z}\to(0,\infty)^n$ に対して，
+  \[
+    \mu_z:=\mathcal{N}\bigl(m(z),\operatorname{diag}(\sigma(z)^2)\bigr)\in\Pp{2}(\R^n)\qquad(z\in\mathcal{Z})
+  \]
+  を潜在点 $z$ の \textbf{decoder 分布}という．また
+  \[
+    F\colon\mathcal{Z}\to\R^{2n},\qquad F(z):=(m(z),\sigma(z))
+  \]
+  を decoder の\textbf{パラメータ写像}という．
+\end{definition}
+
+$\mu_z\in\Pp{2}(\R^n)$ は補題~\ref{lem:gw-gaussian-basic}による．
+定理~\ref{thm:gw-w2-diagonal}より，任意の $z,z'\in\mathcal{Z}$ に対して
+\[
+  \Wass_2(\mu_z,\mu_{z'})=\norm{F(z)-F(z')}
+  \tag{1}
+\]
+が成り立つ．すなわち，decoder 分布の間の $\Wass_2$ は，パラメータ写像の像の間の Euclid 距離である．
+
+\begin{definition}{Jacobi 行列と引き戻し計量}{lc-pullback-metric}
+  $z\in\mathcal{Z}$ における $F$ の Jacobi 行列を
+  \[
+    J_F(z):=\bigl(\partial_iF^\alpha(z)\bigr)_{1\leq\alpha\leq2n,\ 1\leq i\leq d}\in\R^{2n\times d}
+  \]
+  とし，$J_m(z)\in\R^{n\times d}$，$J_\sigma(z)\in\R^{n\times d}$ も同様に定める．
+  \[
+    G(z):=J_F(z)^{\mathsf T}J_F(z)=J_m(z)^{\mathsf T}J_m(z)+J_\sigma(z)^{\mathsf T}J_\sigma(z)
+  \]
+  を decoder の\textbf{引き戻し計量}という．成分は $G_{ij}=(\partial_iF,\partial_jF)$ である．
+  すべての $z\in\mathcal{Z}$ で $\operatorname{rank}J_F(z)=d$ のとき，$F$ を \textbf{immersion} という．
+\end{definition}
+
+$a\in\R^d$ に対して $a^{\mathsf T}G(z)a=\norm{J_F(z)a}^2$ なので，
+$G(z)$ が正定値であることと $\operatorname{rank}J_F(z)=d$ であることは同値である．
+したがって $F$ が immersion のとき，各点で $G(z)$ は $\R^d$ の内積
+\[
+  (u,v)_G:=u^{\mathsf T}G(z)v
+\]
+を定める．以下 $F$ は immersion とし，$G^{-1}$ の成分を $G^{ij}$ と書く．
+
+\begin{theorem}{微小な $\Wass_2$ 距離の二次展開}{lc-local-expansion}
+  $z\in\mathcal{Z}$ を固定する．$h\to0$（$z+h\in\mathcal{Z}$）のとき，
+  \[
+    \Wass_2(\mu_z,\mu_{z+h})^2=h^{\mathsf T}G(z)h+o(\norm{h}^2)
+  \]
+  が成り立つ．
+\end{theorem}
+
+\begin{proof}
+  $F$ は微分可能なので，$r(h):=F(z+h)-F(z)-J_F(z)h$ とおくと $\norm{r(h)}/\norm{h}\to0$ である．
+  \begin{align*}
+    \Wass_2(\mu_z,\mu_{z+h})^2
+    &=\norm{J_F(z)h+r(h)}^2
+    &&(\text{式 }(1))\\
+    &=h^{\mathsf T}G(z)h+2\,(J_F(z)h,r(h))+\norm{r(h)}^2
+    &&(G\text{ の定義})
+  \end{align*}
+  であり，$\abs{(J_F(z)h,r(h))}\leq\norm{J_F(z)h}\,\norm{r(h)}\leq c\norm{h}\,\norm{r(h)}$
+  （$c$ は $h$ によらない定数）より，残りの二項は $o(\norm{h}^2)$ である．
+\end{proof}
+
+定理~\ref{thm:lc-local-expansion}は，$G$ が「潜在空間での微小な変位 $h$ に，
+decoder 分布の $\Wass_2$ の意味での長さを割り当てる」二次形式であることを表す．
+この意味で $G$ は，decoder 分布の族に $\Wass_2$ が定める計量を潜在空間へ引き戻したものである．
+
+\begin{remark}{文献との対応：Optimal Latent Transport}{lc-olt}
+  Roy--Hauberg（Optimal Latent Transport, NeurIPS 2022 Workshop NeurReps）は，
+  潜在空間の計量を，decoder 分布上の Wasserstein 計量の引き戻しで定めることを提案した．
+  定理~\ref{thm:lc-local-expansion}は，対角 Gaussian decoder の場合にその引き戻しが
+  閉形式 $G=J_m^{\mathsf T}J_m+J_\sigma^{\mathsf T}J_\sigma$ で与えられることを示している．
+  同じ形の計量は Arvanitidis--Hansen--Hauberg（Latent space oddity, ICLR 2018）でも，
+  decoder を確率的な写像とみたときの期待計量として現れる．
+  一般の $\Pp{2}$ 上で $\Wass_2$ を分布の微小な変化の長さの積分として表す見方は，
+  Villani (2009) Chapter 15（Otto calculus）の冒頭にある．
+  定理~\ref{thm:lc-local-expansion}は，対角 Gaussian の族ではこの微小な長さが $G$ で与えられることを，閉形式から直接示している．
+  本章ではこの計量の曲率を計算する．
+\end{remark}
+
+\section{弦長と曲線の長さ}
+\label{sec:lc-length}
+
+式 (1) の $\Wass_2(\mu_z,\mu_{z'})$ は，$\R^{2n}$ の中で $F(z)$ と $F(z')$ を結ぶ線分の長さ（弦長）であり，
+線分は一般に像 $F(\mathcal{Z})$ の外を通る．
+そこで，潜在空間の曲線 $c$ を通じて，像の中の曲線 $F\circ c$ の長さで測る距離を考え，曲率はこの距離について定める．
+$F$ は単射とは限らないので，この距離は像 $F(\mathcal{Z})$ 上の距離とは一般に一致しないことに注意する．
+
+\begin{definition}{曲線の長さと内在距離}{lc-curve-length}
+  区分的に $C^1$ 級の曲線 $c\colon[0,1]\to\mathcal{Z}$ に対して
+  \[
+    L_G(c):=\int_0^1\sqrt{\dot c(t)^{\mathsf T}G(c(t))\,\dot c(t)}\,\d t
+  \]
+  を $c$ の\textbf{長さ}という．$z_0,z_1\in\mathcal{Z}$ を結ぶ区分的 $C^1$ 級の曲線全体を $\mathcal{C}(z_0,z_1)$ とし，
+  \[
+    d_G(z_0,z_1):=\inf_{c\in\mathcal{C}(z_0,z_1)}L_G(c)
+  \]
+  を $G$ の\textbf{内在距離}という（$\mathcal{C}(z_0,z_1)=\emptyset$ のときは $+\infty$ とする）．
+\end{definition}
+
+\begin{proposition}{弦長は内在距離以下}{lc-chord-intrinsic}
+  任意の区分的 $C^1$ 級の曲線 $c\colon[0,1]\to\mathcal{Z}$ に対して
+  \[
+    L_G(c)=\int_0^1\Bigl\|\frac{\d}{\d t}F(c(t))\Bigr\|\,\d t,
+    \qquad
+    \Wass_2(\mu_{c(0)},\mu_{c(1)})\leq L_G(c)
+  \]
+  が成り立つ．特に，任意の $z_0,z_1\in\mathcal{Z}$ に対して $\Wass_2(\mu_{z_0},\mu_{z_1})\leq d_G(z_0,z_1)$ である．
+\end{proposition}
+
+\begin{proof}
+  連鎖律より $\frac{\d}{\d t}F(c(t))=J_F(c(t))\,\dot c(t)$ なので，
+  その長さの二乗は $\dot c(t)^{\mathsf T}G(c(t))\,\dot c(t)$ であり，第1式を得る．また
+  \begin{align*}
+    \Wass_2(\mu_{c(0)},\mu_{c(1)})
+    &=\norm{F(c(1))-F(c(0))}
+    &&(\text{式 }(1))\\
+    &=\Bigl\|\int_0^1\frac{\d}{\d t}F(c(t))\,\d t\Bigr\|
+    &&(\text{微積分学の基本定理})\\
+    &\leq\int_0^1\Bigl\|\frac{\d}{\d t}F(c(t))\Bigr\|\,\d t=L_G(c)
+    &&(\text{積分の三角不等式})
+  \end{align*}
+  である．$c\in\mathcal{C}(z_0,z_1)$ について下限をとれば最後の主張を得る．
+\end{proof}
+
+\section{計量から曲率を計算する}
+\label{sec:lc-curvature}
+
+曲率の定義は Lee \emph{Introduction to Riemannian Manifolds} (2nd ed., GTM 176, 2018) の第5章，第7章，第8章に従う．
+多様体論を経由しないよう，$\mathcal{Z}$ の座標で直接定義する．
+
+\begin{definition}{Christoffel 記号}{lc-christoffel}
+  $1\leq i,j,k\leq d$ に対して
+  \[
+    \Gamma^k_{ij}:=\frac12\sum_{\ell=1}^dG^{k\ell}\bigl(\partial_iG_{j\ell}+\partial_jG_{i\ell}-\partial_\ell G_{ij}\bigr)
+  \]
+  と定め，$G$ の \textbf{Christoffel 記号}という．
+\end{definition}
+
+曲線 $c$ が $G$ の\textbf{測地線}であるとは，
+$\ddot c^k+\sum_{i,j}\Gamma^k_{ij}(c)\,\dot c^i\dot c^j=0$（$k=1,\dots,d$）をみたすことをいう．
+測地線は局所的に内在距離 $d_G$ を実現する曲線である（Lee (2018) 第6章）．
+
+\begin{definition}{Riemann 曲率テンソルと断面曲率}{lc-riemann}
+  $1\leq i,j,k,\ell\leq d$ に対して
+  \[
+    R_{ijk}{}^{\ell}:=\partial_i\Gamma^\ell_{jk}-\partial_j\Gamma^\ell_{ik}
+    +\sum_{r=1}^d\bigl(\Gamma^r_{jk}\Gamma^\ell_{ir}-\Gamma^r_{ik}\Gamma^\ell_{jr}\bigr),
+    \qquad
+    R_{ijk\ell}:=\sum_{r=1}^dR_{ijk}{}^{r}G_{r\ell}
+  \]
+  と定め，$G$ の \textbf{Riemann 曲率テンソル}という．
+  $z\in\mathcal{Z}$ と1次独立な $u,v\in\R^d$ に対して
+  \[
+    \operatorname{sec}_z(u,v):=\frac{\sum_{i,j,k,\ell}R_{ijk\ell}(z)\,u^iv^jv^ku^\ell}{(u,u)_G(v,v)_G-(u,v)_G^2}
+  \]
+  を $u,v$ が張る平面の\textbf{断面曲率}という．
+  $d=2$ のとき，断面曲率は平面の選び方によらない一つの値
+  \[
+    \mathcal{K}(z):=\operatorname{sec}_z(e_1,e_2)=\frac{R_{1221}(z)}{\det G(z)}
+  \]
+  になり，これを \textbf{Gauss 曲率}という（$e_1,e_2$ は $\R^2$ の標準基底）．
+\end{definition}
+
+添字の順序と符号の規約は Lee (2018) 第7章に従う．
+$R$ の符号を逆にとる文献（例えば Villani (2009) Chapter 14）では断面曲率の分子の添字の並びも合わせて変えるので，
+断面曲率の値は規約によらない．
+$d=1$ では $R_{1111}=0$ なので，曲率を調べるには $d\geq2$ が必要である．
+
+Christoffel 記号を微分する定義では $F$ の三階微分が現れるが，
+$G$ が $F$ の引き戻しであることを使うと，曲率は $F$ の二階微分だけで書ける．
+
+\begin{lemma}{二階微分の接方向と法方向への分解}{lc-second-fundamental}
+  $1\leq i,j\leq d$ に対して
+  \[
+    B_{ij}:=\partial_i\partial_jF-\sum_{k=1}^d\Gamma^k_{ij}\,\partial_kF\in\R^{2n}
+  \]
+  とおく．このとき，
+  \begin{enumerate}
+    \item 任意の $\ell$ に対して $(B_{ij},\partial_\ell F)=0$
+    \item $t\in\R^{2n}$ が $\partial_1F,\dots,\partial_dF$ の線形結合で，$\partial_i\partial_jF-t$ がすべての $\partial_\ell F$ と直交するならば，$\partial_i\partial_jF-t=B_{ij}$
+  \end{enumerate}
+  $B=(B_{ij})$ を $F$ の\textbf{第二基本形式}という．
+\end{lemma}
+
+\begin{proof}
+  1 を示す．$e_k:=\partial_kF$ と書く．$G_{j\ell}=(e_j,e_\ell)$ を微分すると
+  $\partial_iG_{j\ell}=(\partial_ie_j,e_\ell)+(e_j,\partial_ie_\ell)$ である．
+  $F$ は $C^2$ 級なので $\partial_ie_j=\partial_je_i$ であり，
+  \begin{align*}
+    \partial_iG_{j\ell}+\partial_jG_{i\ell}-\partial_\ell G_{ij}
+    &=(\partial_ie_j,e_\ell)+(e_j,\partial_ie_\ell)+(\partial_je_i,e_\ell)+(e_i,\partial_je_\ell)
+      -(\partial_\ell e_i,e_j)-(e_i,\partial_\ell e_j)\\
+    &=2\,(\partial_ie_j,e_\ell)
+    &&(\partial_ie_\ell=\partial_\ell e_i,\ \partial_je_\ell=\partial_\ell e_j)
+  \end{align*}
+  である．したがって
+  \begin{align*}
+    (B_{ij},e_\ell)
+    &=(\partial_ie_j,e_\ell)-\sum_{k=1}^d\Gamma^k_{ij}G_{k\ell}
+    &&(B_{ij}\text{ の定義})\\
+    &=(\partial_ie_j,e_\ell)-\frac12\bigl(\partial_iG_{j\ell}+\partial_jG_{i\ell}-\partial_\ell G_{ij}\bigr)
+    &&(\textstyle\sum_kG^{rk}G_{k\ell}=\delta_{r\ell})\\
+    &=0
+  \end{align*}
+  である．
+
+  2 を示す．$B_{ij}-(\partial_i\partial_jF-t)=t-\sum_k\Gamma^k_{ij}e_k$ は $e_1,\dots,e_d$ の線形結合であり，
+  1 と仮定よりすべての $e_\ell$ と直交する．したがって自分自身とも直交し，$0$ である．
+\end{proof}
+
+2 は，$\partial_i\partial_jF$ を「$F$ の像の接方向」と「それに直交する方向」に分けたとき，
+接方向の係数が $\Gamma^k_{ij}$，直交する成分が $B_{ij}$ であることを表す．
+実際の計算では，この分解を一つ見つければ $\Gamma^k_{ij}$ と $B_{ij}$ が同時に得られる．
+
+\begin{theorem}{Gauss 方程式}{lc-gauss-equation}
+  任意の $1\leq i,j,k,\ell\leq d$ に対して
+  \[
+    R_{ijk\ell}=(B_{i\ell},B_{jk})-(B_{ik},B_{j\ell})
+  \]
+  が成り立つ．特に，1次独立な $u,v\in\R^d$ に対して $B(u,v):=\sum_{i,j}u^iv^jB_{ij}$ とおくと，
+  \[
+    \operatorname{sec}_z(u,v)=\frac{(B(u,u),B(v,v))-\norm{B(u,v)}^2}{(u,u)_G(v,v)_G-(u,v)_G^2}
+  \]
+  である．
+\end{theorem}
+
+\begin{proof}
+  $e_k:=\partial_kF$ と書く．補題~\ref{lem:lc-second-fundamental}の定義より $\partial_je_k=\sum_r\Gamma^r_{jk}e_r+B_{jk}$ であり，
+  これを $z^i$ で微分して $e_\ell$ との内積をとる．
+  補題~\ref{lem:lc-second-fundamental}の 1 を微分した $0=\partial_i(B_{jk},e_\ell)=(\partial_iB_{jk},e_\ell)+(B_{jk},\partial_ie_\ell)$ と，
+  $\partial_ie_\ell$ の分解の接方向の成分が $B_{jk}$ と直交することから，$(\partial_iB_{jk},e_\ell)=-(B_{jk},B_{i\ell})$ である．よって
+  \begin{align*}
+    (\partial_i\partial_je_k,e_\ell)
+    &=\sum_r\partial_i\Gamma^r_{jk}\,G_{r\ell}+\sum_r\Gamma^r_{jk}\,(\partial_ie_r,e_\ell)+(\partial_iB_{jk},e_\ell)
+    &&(\text{積の微分})\\
+    &=\sum_r\Bigl(\partial_i\Gamma^r_{jk}+\sum_s\Gamma^s_{jk}\Gamma^r_{is}\Bigr)G_{r\ell}-(B_{jk},B_{i\ell})
+    &&(\partial_ie_s=\textstyle\sum_r\Gamma^r_{is}e_r+B_{is})
+  \end{align*}
+  である．$F$ は $C^3$ 級なので $\partial_i\partial_je_k=\partial_j\partial_ie_k$ である．
+  上式から $i,j$ を入れ替えた式を引くと，左辺は $0$ になり，
+  \[
+    0=\sum_rR_{ijk}{}^{r}G_{r\ell}-(B_{jk},B_{i\ell})+(B_{ik},B_{j\ell})
+  \]
+  を得る．これが第1の主張である．第2の主張は，第1の主張を $u,v$ について多重線形に展開すると
+  $\sum R_{ijk\ell}u^iv^jv^ku^\ell=(B(u,u),B(v,v))-(B(u,v),B(v,u))$ となり，
+  $B_{ij}=B_{ji}$ より $B(v,u)=B(u,v)$ であることから従う．
+\end{proof}
+
+Gauss 方程式より，曲率は $m,\sigma$ の二階微分までで決まる．
+学習済みの decoder では，自動微分で $J_F$ と $\partial_i\partial_jF$ を求め，
+$G=J_F^{\mathsf T}J_F$ と $B_{ij}=\partial_i\partial_jF-J_FG^{-1}J_F^{\mathsf T}\partial_i\partial_jF$ から断面曲率を計算できる
+（$J_FG^{-1}J_F^{\mathsf T}$ は $J_F$ の列が張る空間への直交射影であり，補題~\ref{lem:lc-second-fundamental}の 2 を満たす）．
+$G$ の最小固有値が $0$ に近い点では，曲率の値は数値的に不安定になる．
+
+\section{例：標準偏差が放物面状に変化する decoder}
+\label{sec:lc-example}
+
+\begin{example}{放物面状の標準偏差}{lc-paraboloid}
+  $d=n=2$，$\mathcal{Z}=\R^2$ とし，定数 $c,\kappa>0$ に対して
+  \[
+    m(z)=(z^1,z^2),\qquad
+    \sigma(z)=\Bigl(c+\frac{\kappa}{2}\abs{z}^2,\ c\Bigr),\qquad
+    \abs{z}^2:=(z^1)^2+(z^2)^2
+  \]
+  とおく．このとき，
+  \[
+    \mathcal{K}(z)=\frac{\kappa^2}{(1+\kappa^2\abs{z}^2)^2}
+  \]
+  である．特に Gauss 曲率は原点で最大値 $\kappa^2$ をとり，原点から離れると $0$ に近づく．
+\end{example}
+
+\begin{proof}
+  $F(z)=(z^1,z^2,c+\frac{\kappa}{2}\abs{z}^2,c)$ なので，
+  \[
+    \partial_1F=(1,0,\kappa z^1,0),\qquad
+    \partial_2F=(0,1,\kappa z^2,0),\qquad
+    \partial_i\partial_jF=\kappa\,\delta_{ij}\,(0,0,1,0)
+  \]
+  である．$D:=1+\kappa^2\abs{z}^2$ とおく．
+
+  \textbf{Step 1. 計量．}
+  $G_{ij}=(\partial_iF,\partial_jF)=\delta_{ij}+\kappa^2z^iz^j$ であり，
+  $\det G=(1+\kappa^2(z^1)^2)(1+\kappa^2(z^2)^2)-\kappa^4(z^1z^2)^2=D>0$ である．
+  よって $G$ は正定値で，$F$ は immersion である．
+
+  \textbf{Step 2. 二階微分の分解．}
+  $N:=D^{-1/2}(-\kappa z^1,-\kappa z^2,1,0)$ とおくと，$(N,\partial_1F)=(N,\partial_2F)=0$ である．
+  $(0,0,1,0)$ を接方向と $N$ 方向に分けると
+  \[
+    (0,0,1,0)=\frac{\kappa}{D}\bigl(z^1\partial_1F+z^2\partial_2F\bigr)+\frac{1}{\sqrt D}\,N
+  \]
+  である．実際，右辺の第1項は $\frac{\kappa}{D}(z^1,z^2,\kappa\abs{z}^2,0)$，
+  第2項は $\frac{1}{D}(-\kappa z^1,-\kappa z^2,1,0)$ であり，和の第3成分は $(\kappa^2\abs{z}^2+1)/D=1$ である．
+  補題~\ref{lem:lc-second-fundamental}の 2 より
+  \[
+    \Gamma^k_{ij}=\frac{\kappa^2z^k}{D}\,\delta_{ij},\qquad
+    B_{ij}=\frac{\kappa\,\delta_{ij}}{\sqrt D}\,N
+  \]
+  を得る．
+
+  \textbf{Step 3. Gauss 曲率．}
+  $\norm{N}=1$ に注意すると，
+  \begin{align*}
+    \mathcal{K}(z)
+    &=\frac{R_{1221}}{\det G}
+    &&(\text{定義~\ref{def:lc-riemann}})\\
+    &=\frac{(B_{11},B_{22})-(B_{12},B_{21})}{D}
+    &&(\text{Gauss 方程式，Step 1})\\
+    &=\frac{\kappa^2/D-0}{D}=\frac{\kappa^2}{D^2}
+    &&(\text{Step 2})
+  \end{align*}
+  である．
+\end{proof}
+
+平均 $m$ と標準偏差 $\sigma$ がともに $z$ のアフィン関数なら，$\partial_i\partial_jF=0$ より $B=0$ であり，曲率は $0$ である．
+上の例では，平均だけを見れば潜在空間は平坦であるが，標準偏差の二次の変化が decoder 分布の族を放物面状に曲げ，
+正の曲率を生んでいる．
+平均だけを用いる引き戻し $J_m^{\mathsf T}J_m$ では見えない曲がりを，$\Wass_2$ は分布の幅の変化として捉える．

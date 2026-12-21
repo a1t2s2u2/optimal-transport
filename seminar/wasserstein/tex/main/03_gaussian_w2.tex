@@ -1,0 +1,236 @@
+\chapter{Gaussian 分布の間の \texorpdfstring{$\Wass_2$}{W2}}
+\label{ch:gaussian-w2}
+
+第\ref{ch:wasserstein-metrics}章では，一般の Polish 空間上で $\Wass_p$ が距離であることを示した．
+以降の二章では，この距離を変分オートエンコーダの decoder が出力する分布族に制限し，
+潜在空間に計量と曲率を定める．
+曲率を計算するには，二点間の距離だけでなく，微小な変位に対する二次形式が必要になる．
+そこで以下では
+\[
+  p=2,\qquad \mathcal{X}=\R^n
+\]
+とし，さらに分布を対角 Gaussian に限る．
+この場合は $\Wass_2$ が閉形式をもつため，Wasserstein 空間の一般の微分構造を準備せずに，
+潜在空間の計量まで直接進むことができる．
+本章ではその閉形式を証明する．
+
+$\R^n$ には Euclid 距離 $d(x,y):=\norm{x-y}$ を入れる．
+有理点全体 $\mathbb{Q}^n$ は可算かつ稠密であり，Euclid 距離に関する Cauchy 列は各座標で収束するので，
+$\R^n$ は Polish 空間（定義~\ref{def:meas-polish}）であり，第\ref{ch:wasserstein-metrics}章の結果を適用できる．
+$\R^n$ の内積を $(u,v):=\sum_{i=1}^n u_iv_i$ と書く．
+
+\section{対角 Gaussian 分布}
+\label{sec:gw-gaussian}
+
+\begin{remark}{前提とする事実：Lebesgue 測度と Gaussian 積分}{gw-lebesgue}
+  $\R$ 上の Lebesgue 測度の存在と，それに関する積分の基本性質は既知とする
+  （Folland \emph{Real Analysis} (2nd ed., 1999) §1.5，§2.3）．
+  $\d z$ で Lebesgue 測度に関する積分を表す．また，微積分の計算として
+  \[
+    \int_{\R}e^{-z^2/2}\,\d z=\sqrt{2\pi},\qquad
+    \int_{\R}z\,e^{-z^2/2}\,\d z=0,\qquad
+    \int_{\R}z^2e^{-z^2/2}\,\d z=\sqrt{2\pi}
+  \]
+  を用いる．第1式は Folland (1999) Proposition 2.53，第2式は被積分関数が奇関数であること，
+  第3式は第1式と部分積分から従う．
+\end{remark}
+
+\begin{definition}{標準 Gaussian 測度}{gw-standard-gaussian}
+  $\R$ 上の確率測度 $\gamma$ を
+  \[
+    \gamma(A):=\frac{1}{\sqrt{2\pi}}\int_A e^{-z^2/2}\,\d z\qquad(A\in\Borel(\R))
+  \]
+  と定め，\textbf{1次元標準 Gaussian 測度}という．
+  $n\in\N$ に対して，$n$ 個の直積（定理~\ref{thm:meas-product}）
+  \[
+    \gamma^{(n)}:=\gamma\otimes\cdots\otimes\gamma\in\Prob(\R^n)
+  \]
+  を \textbf{$n$ 次元標準 Gaussian 測度}という．
+\end{definition}
+
+注意~\ref{rem:gw-lebesgue}の積分から，$z=(z_1,\dots,z_n)$ の座標について
+\[
+  \int_{\R^n}z_i\,\d\gamma^{(n)}(z)=0,\qquad
+  \int_{\R^n}z_iz_j\,\d\gamma^{(n)}(z)=\begin{cases}1&(i=j)\\0&(i\neq j)\end{cases}
+  \tag{1}
+\]
+が成り立つ．実際，Tonelli の定理（定理~\ref{thm:meas-product}）を被積分関数の正部分と負部分に適用して座標ごとの積分に分ければ，
+$i=j$ の場合は第3の積分，それ以外は第2の積分に帰着する．
+
+\begin{definition}{対角 Gaussian 分布}{gw-diagonal-gaussian}
+  $m=(m_1,\dots,m_n)\in\R^n$，$\sigma=(\sigma_1,\dots,\sigma_n)\in(0,\infty)^n$ とし，
+  \[
+    A_{m,\sigma}(z):=(m_1+\sigma_1z_1,\dots,m_n+\sigma_nz_n)\qquad(z\in\R^n)
+  \]
+  とおく．像測度（定義~\ref{def:meas-pushforward}）
+  \[
+    \mathcal{N}\bigl(m,\operatorname{diag}(\sigma^2)\bigr):=\gamma^{(n)}\circ A_{m,\sigma}^{-1}
+  \]
+  を\textbf{対角 Gaussian 分布}という．
+  $n=1$ のときは $\mathcal{N}(m,\sigma^2)$ と書く．
+\end{definition}
+
+\begin{remark}{記法：パラメータの組}{gw-parameter-notation}
+  $\mathcal{N}(m,\operatorname{diag}(\sigma^2))$ は $(m,\sigma)\in\R^n\times(0,\infty)^n$ で定まる．
+  以下，$\sigma$ も $m$ と同じく $\R^n$ のベクトルとして扱い，
+  $\norm{\sigma-\sigma'}$ などと書く．
+\end{remark}
+
+\begin{lemma}{対角 Gaussian の性質}{gw-gaussian-basic}
+  $m\in\R^n$，$\sigma\in(0,\infty)^n$，$\mu:=\mathcal{N}(m,\operatorname{diag}(\sigma^2))$ とする．このとき，
+  \begin{enumerate}
+    \item $\mu\in\Pp{2}(\R^n)$
+    \item 各 $i=1,\dots,n$ について，写像 $x\mapsto x_i$ による $\mu$ の像測度は $\mathcal{N}(m_i,\sigma_i^2)$
+    \item 各 $i,j=1,\dots,n$ について，
+    \[
+      \int_{\R^n}(x_i-m_i)\,\d\mu(x)=0,\qquad
+      \int_{\R^n}(x_i-m_i)(x_j-m_j)\,\d\mu(x)=\begin{cases}\sigma_i^2&(i=j)\\0&(i\neq j)\end{cases}
+    \]
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  1 を示す．基点を $0$ とする．変数変換公式（補題~\ref{lem:meas-change-of-variables}）と式 (1) より
+  \begin{align*}
+    \int_{\R^n}\norm{x}^2\,\d\mu(x)
+    &=\int_{\R^n}\sum_{i=1}^n(m_i+\sigma_iz_i)^2\,\d\gamma^{(n)}(z)
+    &&(\text{変数変換公式})\\
+    &=\sum_{i=1}^n\bigl(m_i^2+\sigma_i^2\bigr)
+    &&(\text{式 }(1))\\
+    &=\norm{m}^2+\norm{\sigma}^2<\infty
+  \end{align*}
+  である．
+
+  2 を示す．$B\in\Borel(\R)$ とする．$x=A_{m,\sigma}(z)$ の第 $i$ 座標は $m_i+\sigma_iz_i$ なので，
+  直積測度の矩形上の値（定理~\ref{thm:meas-product}）より
+  \begin{align*}
+    \mu(\{x\mid x_i\in B\})
+    &=\gamma^{(n)}(\{z\mid m_i+\sigma_iz_i\in B\})
+    &&(\text{像測度の定義})\\
+    &=\gamma(\{t\in\R\mid m_i+\sigma_it\in B\})
+    &&(\text{第 $i$ 因子以外は全体 $\R$})\\
+    &=\mathcal{N}(m_i,\sigma_i^2)(B)
+    &&(\text{定義~\ref{def:gw-diagonal-gaussian}，$n=1$})
+  \end{align*}
+  である．
+
+  3 を示す．1 と同様に変数変換公式と式 (1) から
+  $\int_{\R^n}(x_i-m_i)\,\d\mu(x)=\sigma_i\int_{\R^n}z_i\,\d\gamma^{(n)}(z)=0$，
+  $\int_{\R^n}(x_i-m_i)(x_j-m_j)\,\d\mu(x)=\sigma_i\sigma_j\int_{\R^n}z_iz_j\,\d\gamma^{(n)}(z)$ であり，式 (1) より結論を得る．
+\end{proof}
+
+3 より，$m$ は $\mu$ の平均 $\int_{\R^n}x\,\d\mu(x)$ であり，
+$\operatorname{diag}(\sigma_1^2,\dots,\sigma_n^2)$ は $\mu$ の共分散行列
+$\bigl(\int_{\R^n}(x_i-m_i)(x_j-m_j)\,\d\mu(x)\bigr)_{i,j}$ である．
+$\sigma_i$ を第 $i$ 成分の\textbf{標準偏差}という．
+
+\section{\texorpdfstring{$\Wass_2$}{W2} の閉形式}
+\label{sec:gw-formula}
+
+最初に1次元で計算する．任意の coupling に対する下界を示し，それを達成する coupling を構成する．
+
+\begin{theorem}{1次元 Gaussian の間の $\Wass_2$}{gw-w2-one-dimensional}
+  $a,b\in\R$，$s,t>0$ とし，$\mu:=\mathcal{N}(a,s^2)$，$\nu:=\mathcal{N}(b,t^2)$ とおく．このとき，
+  \[
+    \Wass_2(\mu,\nu)^2=(a-b)^2+(s-t)^2
+  \]
+  であり，写像 $C(z):=(a+sz,\,b+tz)$ による像測度 $\gamma\circ C^{-1}$ は最適 coupling である．
+\end{theorem}
+
+\begin{proof}
+  \textbf{Step 1. 下界．}
+  $\pi\in\Couplings(\mu,\nu)$ を任意にとる．
+  周辺積分公式（補題~\ref{lem:meas-marginal-integral}）と補題~\ref{lem:gw-gaussian-basic}の 3 より
+  \[
+    \begin{gathered}
+    \int_{\R\times\R}(x-a)\,\d\pi(x,y)=\int_{\R\times\R}(y-b)\,\d\pi(x,y)=0,\\
+    \int_{\R\times\R}(x-a)^2\,\d\pi(x,y)=s^2,\qquad
+    \int_{\R\times\R}(y-b)^2\,\d\pi(x,y)=t^2
+    \end{gathered}
+  \]
+  である．
+  Hölder の不等式（定理~\ref{thm:meas-holder}，$r=r'=2$）より
+  \[
+    \int_{\R\times\R}(x-a)(y-b)\,\d\pi(x,y)
+    \leq\biggl(\int_{\R\times\R}(x-a)^2\,\d\pi(x,y)\biggr)^{1/2}\biggl(\int_{\R\times\R}(y-b)^2\,\d\pi(x,y)\biggr)^{1/2}
+    =st
+  \]
+  である．$x-y=(x-a)-(y-b)+(a-b)$ を展開して積分すると，
+  \begin{align*}
+    \int_{\R\times\R}(x-y)^2\,\d\pi(x,y)
+    &=s^2+t^2+(a-b)^2-2\int_{\R\times\R}(x-a)(y-b)\,\d\pi(x,y)
+    &&(\text{一次の項の積分は }0)\\
+    &\geq s^2+t^2+(a-b)^2-2st
+    &&(\text{Hölder の不等式})\\
+    &=(a-b)^2+(s-t)^2
+  \end{align*}
+  を得る．
+
+  \textbf{Step 2. 下界の達成．}
+  $\pi^*:=\gamma\circ C^{-1}$ とおく．
+  $C$ の第1成分による $\gamma$ の像は $\mu$，第2成分による像は $\nu$ なので（定義~\ref{def:gw-diagonal-gaussian}），
+  $\pi^*\in\Couplings(\mu,\nu)$ である．変数変換公式と式 (1) より
+  \begin{align*}
+    \int_{\R\times\R}(x-y)^2\,\d\pi^*(x,y)
+    &=\int_{\R}\bigl((a-b)+(s-t)z\bigr)^2\,\d\gamma(z)
+    &&(\text{変数変換公式})\\
+    &=(a-b)^2+(s-t)^2
+    &&(\text{式 }(1))
+  \end{align*}
+  である．Step 1 と合わせて，$\pi^*$ は最適であり主張の等式が成り立つ．
+\end{proof}
+
+最適 coupling $\pi^*$ は，同じ標準 Gaussian 変数 $z$ から $x=a+sz$ と $y=b+tz$ を同時に作る．
+これは Villani (2009) Chapter 1 の例 increasing rearrangement（分布関数 $F_\mu(x):=\mu((-\infty,x])$，$F_\nu$ に対する写像 $F_\nu^{-1}\circ F_\mu$）を
+Gaussian に適用したものにあたる．実際，$F_\mu(a+sz)=F_\nu(b+tz)$ なので，$a+sz$ は $b+tz$ に写る．
+
+\begin{theorem}{対角 Gaussian の間の $\Wass_2$}{gw-w2-diagonal}
+  $m,m'\in\R^n$，$\sigma,\sigma'\in(0,\infty)^n$ とし，
+  $\mu:=\mathcal{N}(m,\operatorname{diag}(\sigma^2))$，$\nu:=\mathcal{N}(m',\operatorname{diag}(\sigma'^2))$ とおく．このとき，
+  \[
+    \Wass_2(\mu,\nu)^2=\norm{m-m'}^2+\norm{\sigma-\sigma'}^2
+  \]
+  が成り立つ．
+\end{theorem}
+
+\begin{proof}
+  \textbf{Step 1. 下界．}
+  $\pi\in\Couplings(\mu,\nu)$ を任意にとり，$i=1,\dots,n$ について，
+  写像 $(x,y)\mapsto(x_i,y_i)$ による $\pi$ の像測度を $\pi_i$ とする．
+  $\pi_i$ の第1周辺分布は $x\mapsto x_i$ による $\mu$ の像なので，補題~\ref{lem:gw-gaussian-basic}の 2 より $\mathcal{N}(m_i,\sigma_i^2)$ であり，
+  同様に第2周辺分布は $\mathcal{N}(m'_i,\sigma_i'^2)$ である．よって
+  \begin{align*}
+    \int_{\R^n\times\R^n}\norm{x-y}^2\,\d\pi(x,y)
+    &=\sum_{i=1}^n\int_{\R\times\R}(u-v)^2\,\d\pi_i(u,v)
+    &&(\text{変数変換公式})\\
+    &\geq\sum_{i=1}^n\bigl((m_i-m'_i)^2+(\sigma_i-\sigma'_i)^2\bigr)
+    &&(\text{定理~\ref{thm:gw-w2-one-dimensional}，$\pi_i$ は coupling})\\
+    &=\norm{m-m'}^2+\norm{\sigma-\sigma'}^2
+  \end{align*}
+  である．
+
+  \textbf{Step 2. 下界の達成．}
+  $C(z):=(A_{m,\sigma}(z),A_{m',\sigma'}(z))$ とし，$\pi^*:=\gamma^{(n)}\circ C^{-1}$ とおく．
+  定義~\ref{def:gw-diagonal-gaussian}より $\pi^*\in\Couplings(\mu,\nu)$ であり，
+  \begin{align*}
+    \int_{\R^n\times\R^n}\norm{x-y}^2\,\d\pi^*(x,y)
+    &=\int_{\R^n}\sum_{i=1}^n\bigl((m_i-m'_i)+(\sigma_i-\sigma'_i)z_i\bigr)^2\,\d\gamma^{(n)}(z)
+    &&(\text{変数変換公式})\\
+    &=\norm{m-m'}^2+\norm{\sigma-\sigma'}^2
+    &&(\text{式 }(1))
+  \end{align*}
+  である．Step 1 と合わせて結論を得る．
+\end{proof}
+
+定理~\ref{thm:gw-w2-diagonal}は，対角 Gaussian の族の上では $\Wass_2$ が
+パラメータ $(m,\sigma)\in\R^{2n}$ の Euclid 距離に一致することを表す．
+次章では，この事実を用いて decoder の分布族を潜在空間へ引き戻す．
+
+\begin{remark}{一般の Gaussian の場合}{gw-full-covariance}
+  一般の Gaussian の間の $\Wass_2^2$ は，平均の差の二乗と，共分散行列の間の Bures 距離の二乗の和で表される
+  （Peyré--Cuturi \emph{Computational Optimal Transport} (2019) §2.6 の注意 ``Distance between Gaussians''，
+  Givens--Shortt, \emph{Michigan Math. J.} 31 (1984)）．
+  共分散行列が対角のとき Bures 距離は $\norm{\sigma-\sigma'}$ になり，定理~\ref{thm:gw-w2-diagonal}はその特別な場合である．
+  共分散行列が正定値な Gaussian 分布の全体は，一般に平坦でない Riemann 多様体になる（Takatsu, \emph{Osaka J. Math.} 48 (2011)）．
+  本資料では，標準偏差を Euclid ベクトルとして扱える対角の場合に限る．
+\end{remark}
