@@ -7,6 +7,7 @@
 - `seminar/quantum-ot/` — 有限次元の量子最適輸送と量子 $W_1$ の距離性（詳細は `seminar/quantum-ot/CLAUDE.md`）
 - `tools/site/` — tex から Web サイトを生成するエンジン（全セミナー共通。詳細は `tools/site/README.md`）
 - `tools/notation/` — tex の記法と文章構成の検査（全セミナー共通。詳細は `tools/notation/README.md`）
+- `tools/lean-audit/` — tex と Lean 形式化の対応の検査（詳細は `seminar/wasserstein/lean/README.md`）
 
 ## セミナー方針（共通）
 
@@ -22,6 +23,7 @@
 - セミナー固有の設定は `seminar/<名前>/site.config.mjs` に書く
 - MathJax のマクロは `tex/preamble.tex` から自動抽出される。設定に書き写さない
 - 記法の検査は `make wasserstein-lint`。セミナー固有の禁止記法は `site.config.mjs` の `notation` に書く
+- wasserstein の Lean 形式化は現在 tex との紐付けを解除している（`seminar/wasserstein/CLAUDE.md`）。tex の変更に `make wasserstein-lean` は要求しない
 
 ## Git 運用
 

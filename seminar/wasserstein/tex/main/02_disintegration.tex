@@ -7,15 +7,16 @@
 北別府悠『最適輸送理論入門〜兼非標準的関数解析入門〜』Theorem 5.3.1 の
 構成をもとに，接着補題で使う積空間上の形を示す．
 原資料は一般の Borel 可測写像に沿う分解を扱うが，本章では第2変数に沿う分解に限定する．
-記号と証明の流れは発表ノート（2026年11月25日版）に合わせ，
-分解測度を $\lambda_y$，その構成に用いる汎関数を $m_y$ と書く（原資料と同じ記号）．
+記号と証明の流れは発表ノート（2026年12月9日版）に合わせ，
+分解測度を $\lambda_y$，その構成に用いる汎関数を $\widetilde{m}_y$ と書く．
 本章では，まず測度分解定理を述べ，その準備となる二つの定理を証明してから，測度分解の証明に進む．
 Radon--Nikodym の定理は有限測度，Riesz--Markov--Kakutani の表現定理は compact 距離空間の場合に限る．
 測度分解の証明に用いるのは，この二つの形である．
 積分の基本性質・単調収束定理・Dynkin の定理と距離空間の基本事項は既知とする．
 Radon--Nikodym の準備として Riesz--Fréchet の表現定理を述べ，その証明は付録に置く．
-Riesz--Markov--Kakutani の証明と一般の Polish 空間への拡張では，
+Riesz--Markov--Kakutani の証明では，
 第\ref{ch:wasserstein-metrics}章で用いた Prokhorov の定理を再利用する．
+測度分解の存在は第1の空間が compact な場合に証明し，一般の Polish 空間への拡張は原資料に譲る．
 
 発表では，二つの定理の証明から測度分解の構成・一意性へ進む流れを軸とする．
 $L^2$ の完備性と Riesz--Fréchet の表現定理，
@@ -25,41 +26,42 @@ $C(K)$ の可分性や Borel 集合に関する補助結果には付録で証明
 \section{測度分解定理の主張}
 
 \begin{theorem}{測度分解定理（接着補題で用いる形）}{meas-disintegration}
-  $\mathcal{X},\mathcal{Y}$ を Polish 空間，$\pi\in\Prob(\mathcal{X}\times\mathcal{Y})$ とし，
-  第2周辺分布 $\nu\in\Prob(\mathcal{Y})$ を
+  $\mathcal{X},\mathcal{Y}$ を Polish 空間，$\pi\in \Prob(\mathcal{X}\times \mathcal{Y})$，$\nu$ を
   \[
-    \nu(B):=\pi(\mathcal{X}\times B)\qquad(B\in\Borel(\mathcal{Y}))
+    \nu(B)=\pi(\mathcal{X}\times B)\qquad(B\in \Borel(\mathcal{Y}))
   \]
-  で定める．
-  このとき，確率測度の族 $(\lambda_y)_{y\in\mathcal{Y}}$，$\lambda_y\in\Prob(\mathcal{X})$ で，
-  次をみたすものが存在する．
+  で定まる $\mathcal{Y}$ 上の測度とする．このとき，
   \begin{enumerate}
-    \item 各 Borel 集合 $A\in\Borel(\mathcal{X})$ に対して $y\mapsto\lambda_y(A)$ は Borel 可測である．
-    \item 任意の Borel 集合 $A\in\Borel(\mathcal{X})$，$B\in\Borel(\mathcal{Y})$ に対して
-      \[
-        \pi(A\times B)=\int_B\lambda_y(A)\,\d\nu(y).
-      \]
+    \item 次をみたす確率測度の族 $(\lambda_y)_{y\in \mathcal{Y}}$（$\lambda_y\in\Prob(\mathcal{X})$）が存在する．
+  \begin{enumerate}
+    \item[(a)] 任意の $A\in \Borel(\mathcal{X})$ に対して，$y\mapsto \lambda_{y}(A)$ は Borel 可測
+    \item[(b)] 任意の $A\in \Borel(\mathcal{X})$，$B\in \Borel(\mathcal{Y})$ に対して，
+  \[
+    \pi(A\times B)=\int_{B}\lambda_{y}(A)\,\d \nu(y)
+  \]
+  が成り立つ
   \end{enumerate}
-  さらに，この族は $\nu$-a.e. の意味で一意である．すなわち，別の族 $(\lambda'_y)$ も
-  条件 1，2 をみたすならば，ある Borel 集合 $N$ が存在して，
-  $\nu(N)=0$ かつすべての $y\notin N$ で $\lambda_y=\lambda'_y$ となる．
+    \item 任意の確率測度の族 $(\lambda_y)_{y\in \mathcal{Y}}$，$(\lambda'_y)_{y\in \mathcal{Y}}$（$\lambda_y,\lambda'_y\in\Prob(\mathcal{X})$）に対して，$\lambda$ と $\lambda'$ がともに 1 の条件 (a)，(b) をみたすならば，ある $N\in \Borel(\mathcal{Y})$ が存在して，$\nu(N)=0$，かつ任意の $y\notin N$ に対して，$\lambda_{y}=\lambda'_{y}$
+  \end{enumerate}
+  $\nu$ は $\pi$ の第2周辺分布である．
+  2 は，1 の条件 (a)，(b) をみたす族が $\nu$-a.e. の意味で一意であることを表す．
 \end{theorem}
 
-条件 1，2 をみたす族 $(\lambda_y)$ を $\pi$ の $\nu$ に関する\textbf{分解}という．
+1 の条件 (a)，(b) をみたす族 $(\lambda_y)$ を $\pi$ の $\nu$ に関する\textbf{分解}という．
 一意性では，一つの $\nu$-零集合の外で測度として一致することを要求する．
 まず $\mathcal{X}$ が compact な場合を考える．連続関数 $f$ に対して
-$\nu_f(B):=\int_{\mathcal{X}\times B}f(x)\,\d\pi(x,y)$ とおくと，証明の流れは
+$V_f(B):=\int_{\mathcal{X}\times B}f(x)\,\d\pi(x,y)$ とおくと，証明の流れは
 \[
-  \nu_f(B)=\int_B l_f(y)\,\d\nu(y)
+  V_f(B)=\int_B l_f(y)\,\d\nu(y)
   \quad\longrightarrow\quad
-  m_y(f)=\int_{\mathcal{X}} f\,\d\lambda_y
+  \widetilde{m}_y(f)=\int_{\mathcal{X}} f\,\d\lambda_y
 \]
 となる．左の密度 $l_f$ を Radon--Nikodym の定理で作り，
 可算稠密な関数族上で共通の零集合を除き，$f\mapsto l_f(y)$ を
-$C(\mathcal{X})$ 上の正の線形汎関数 $m_y$ に延長する．
+$C(\mathcal{X})$ 上の正の線形汎関数 $\widetilde{m}_y$ に延長する．
 右の確率測度 $\lambda_y$ を与えるのが Riesz--Markov--Kakutani の表現定理である．
 本原稿の Radon--Nikodym の定理は非負の測度についての定理なので，
-$\nu_f$ には $f$ の正部分・負部分に分けて適用する．
+$V_f$ には $f$ の正部分・負部分に分けて適用する．
 
 \section{Radon--Nikodym の定理}
 \label{sec:dis-radon-nikodym}
@@ -79,12 +81,7 @@ Corollary 4.6.2（p.~57）に対応する．原資料では，$L^2$ を用いて
 実 Hilbert 空間・有界線形汎関数の定義は定義~\ref{def:rn-hilbert-space}による．
 
 \begin{theorem}{Riesz--Fréchet の表現定理（実 Hilbert 空間）}{rn-hilbert-riesz}
-  $\mathcal{H}$ を実 Hilbert 空間，$L\colon\mathcal{H}\to\R$ を有界線形汎関数とする．
-  このとき，ただ一つの $h\in\mathcal{H}$ が存在して
-  \[
-    L(g)=(h,g)\qquad(g\in\mathcal{H})
-  \]
-  が成り立つ．
+  $\mathcal{H}$ を実 Hilbert 空間，$L\colon \mathcal{H}\to \R$ を有界線形汎関数とする．このとき，ただ一つの $h\in \mathcal{H}$ が存在して，任意の $g\in \mathcal{H}$ に対して，$L(g)=(h,g)$．
 \end{theorem}
 
 この定理は Hilbert 空間版 Riesz の表現定理ともよばれる．証明は付録に記す．
@@ -92,33 +89,29 @@ Corollary 4.6.2（p.~57）に対応する．原資料では，$L^2$ を用いて
 \subsection{絶対連続性と定理の主張}
 
 \begin{definition}{測度の絶対連続性}{meas-absolute-continuity}
-  $(X,\Sigma)$ 上の有限測度 $\mu,\nu$ を考える．
-  $\nu$ が $\mu$ に\textbf{絶対連続}であるとは，
-  \[
-    \mu(A)=0\quad\Longrightarrow\quad\nu(A)=0
-    \qquad(A\in\Sigma)
-  \]
-  が成り立つことをいう．このとき $\nu\ll\mu$ と書く．
-  この定義は Folland (1999) §3.2 に従う．北別府 p.~57 の $\varepsilon$--$\delta$ による定義との
-  同値性は，注意~\ref{rem:rn-null-characterization}で確認する．
+  $(X,\Sigma)$ を可測空間，$\nu,\mu$ を $X$ 上の測度とする．$\nu\ll \mu$ であるとは，任意の $A\in \Sigma$ に対して，$\mu(A)=0$ ならば，$\nu(A)=0$ が成り立つことをいう．
+  $\nu$ は $\mu$ に\textbf{絶対連続}であるという．
 \end{definition}
 
+この定義は Folland (1999) §3.2 に従う．北別府 p.~57 の $\varepsilon$--$\delta$ による定義との
+同値性は，注意~\ref{rem:rn-null-characterization}で確認する．
+
 \begin{theorem}{Radon--Nikodym の定理（有限測度の場合；北別府 Cor 4.6.2）}{meas-radon-nikodym}
-  $(X,\Sigma)$ を可測空間とし，測度 $\mu,\nu\colon\Sigma\to[0,\infty]$ が
+  $(X,\Sigma)$ を可測空間，$\mu,\nu$ を $X$ 上の有限測度，$\nu\ll \mu$ とする．このとき，次をみたす $f\colon X\to \R$ が存在する．
+  \begin{enumerate}
+    \item[(a)] $f$ は可測
+    \item[(b)] $f\geq 0$
+    \item[(c)] $f$ は $\mu$-可積分
+    \item[(d)] 任意の $A\in \Sigma$ に対して，
   \[
-    \mu(X)<\infty,\qquad\nu(X)<\infty,\qquad\nu\ll\mu
+    \nu(A)=\int_{A}f(x)\,\d \mu(x)
   \]
-  をみたすとする．
-  このとき，非負の $\mu$-可積分な可測関数 $f\colon X\to[0,\infty)$ が存在して，
-  \[
-    \nu(A)=\int_Af\,\d\mu\qquad(A\in\Sigma)
-  \]
-  が成り立つ．$f$ は $\mu$-a.e. の意味で一意である．この密度を
-  \textbf{Radon--Nikodym 微分}とよび，
-  \[
-    f=\frac{\d\nu}{\d\mu}
-  \]
-  と書く．
+  が成り立つ
+    \item[(e)] 任意の $g\colon X\to \R$ に対して，$g$ が条件 (a)，(b)，(c)，(d) をみたすならば，$f=g$ が $\mu$-a.e. に成り立つ
+  \end{enumerate}
+  (e) より，$f$ は $\mu$-a.e. の意味で一意である．
+  この $f$ を $\nu$ の $\mu$ に関する\textbf{Radon--Nikodym 微分}とよび，
+  $\d\nu/\d\mu:=f$ と書く．
 \end{theorem}
 
 証明の要点は，和の測度 $\pi:=\mu+\nu$ を基準にして，まず
@@ -137,99 +130,274 @@ $\pi$-a.e. に等しいもの同士で同一視した空間である．
 $\norm{g}_{L^2(\pi)}=(\int_X\abs{g}^2\,\d\pi)^{1/2}$ により Hilbert 空間となる
 （補題~\ref{lem:rn-l2-complete}）．
 
-証明の第2段では，集合上の積分表示を一般の非負関数の積分に書き換える次の補題を使う．
+証明の Step 2 では，集合上の積分表示を一般の非負関数の積分に書き換える次の補題を使う．
 
 \begin{lemma}{密度による積分公式}{rn-integral-formula}
-  $(X,\Sigma)$ 上の測度 $\mu,\pi$ と非負可測関数 $w\colon X\to[0,\infty]$ が
+  $(X,\Sigma)$ を可測空間，$\pi$ を $X$ 上の測度，$w\colon X\to [0,\infty]$ を可測関数，$\mu$ を
   \[
-    \mu(A)=\int_Aw\,\d\pi\qquad(A\in\Sigma)
+    \mu(A)=\int_{A}w(x)\,\d \pi(x)\qquad(A\in \Sigma)
   \]
-  をみたすとする．このとき，任意の非負可測関数 $u\colon X\to[0,\infty]$ に対して
+  で定まる $X$ 上の測度，$u\colon X\to [0,\infty]$ を可測関数とする．このとき，
   \[
-    \int_Xu\,\d\mu=\int_Xuw\,\d\pi
+    \int_{X}u(x)\,\d \mu(x)=\int_{X}u(x)\,w(x)\,\d \pi(x)
   \]
   が成り立つ．
 \end{lemma}
 
 \begin{proof}
-  $u=\mathbf{1}_A$ のときは仮定そのものである．
-  積分の線形性から非負単関数について成り立つ．
-  一般の $u$ に対しては非負単関数の列 $s_n\uparrow u$（注意~\ref{rem:meas-measurable-ops}）を取る．
-  $s_nw\uparrow uw$ なので，両辺に単調収束定理（定理~\ref{thm:meas-mct}）を用いればよい．
+  $u$ の形について段階的に示す．
+  $u$ が定数 $c\in[0,\infty]$ と $s\in\Sigma$ による $c\,\mathbf{1}_s$ のとき，仮定より
+  \[
+    \int_{X}c\,\mathbf{1}_{s}(x)\,\d \mu(x)=c\,\mu(s)=c\,\int_{s}w(x)\,\d \pi(x)=\int_{X}c\,\mathbf{1}_{s}(x)\,w(x)\,\d \pi(x)
+  \]
+  が成り立つ．
+  $f,g$ について等式が成り立てば，積分の線形性より
+  \[
+    \begin{aligned}\int_{X}(f(x)+g(x))\,\d \mu(x)&=\int_{X}f(x)\,\d \mu(x)+\int_{X}g(x)\,\d \mu(x)\\
+    &=\int_{X}f(x)\,w(x)\,\d \pi(x)+\int_{X}g(x)\,w(x)\,\d \pi(x)\\
+    &=\int_{X}(f(x)+g(x))\,w(x)\,\d \pi(x)\end{aligned}
+  \]
+  が成り立つ．
+  したがって非負単関数について等式が成り立つ．
+  一般の $u$ に対しては，$u$ に各点で単調増加に収束する非負単関数の列 $(s_n)$ をとる（注意~\ref{rem:meas-measurable-ops}）．
+  単調収束定理（定理~\ref{thm:meas-mct}）を両辺に用いて
+  \[
+    \int_{X}s_{n}(x)\,\d \mu(x)\to \int_{X}\sup_{n\in \N}s_{n}(x)\,\d \mu(x)\ (n\to\infty)
+  \]
+  が成り立つ．
+  \[
+    \int_{X}s_{n}(x)\,w(x)\,\d \pi(x)\to \int_{X}\sup_{n\in \N}s_{n}(x)\,w(x)\,\d \pi(x)\ (n\to\infty)
+  \]
+  が成り立つ．
+  左辺の積分は各 $n$ で一致するので，極限も一致する．
   この証明は Radon--Nikodym の定理を用いない．
 \end{proof}
 
+Radon--Nikodym の定理の証明と測度分解では，集合上の積分の不等式から各点の不等式を導く次の補題を使う．
+
+\begin{lemma}{積分の比較による各点評価}{rn-pointwise-bound}
+  $(X,\Sigma)$ を可測空間，$\mu$ を $X$ 上の有限測度，$u\colon X\to \R$ を $\mu$-可積分な可測関数，$c\in \R$ とし，
+  \[
+    \int_{A}u(x)\,\d \mu(x)\leq c\,\mu(A)\qquad(A\in \Sigma)
+  \]
+  が成り立つとする．このとき，$\mu$-a.e. $x\in X$ に対して $u(x)\leq c$．
+\end{lemma}
+
+\begin{proof}
+  \[
+    E_{n}:=\{x\in X\mid c+1/(n+1)\leq u(x)\}\qquad(n\in \N)
+  \]
+  と定める．
+  $u$ は可測なので
+  任意の $n\in \N$ に対して，
+  \[
+    E_{n}\in \Sigma
+  \]
+  が成り立つ．
+  したがって，仮定を $E_n$ に用いることができる．
+  $E_n$ の上では $u$ は $c+1/(n+1)$ 以上なので，$E_n$ 上の積分は $(c+1/(n+1))\,\mu(E_n)$ 以上であり，仮定とあわせると $\mu(E_n)/(n+1)$ は正でない．
+  $\mu$ は有限測度なので
+  任意の $n\in \N$ に対して，
+  \[
+    \mu(E_{n})=0
+  \]
+  が成り立つ．
+  また
+  \[
+    \{x\in X\mid c<u(x)\}\subset \bigcup_{n\in \N}E_{n}
+  \]
+  が成り立つ．
+  右辺は可算個の零集合の合併なので $\mu$-零集合である．
+\end{proof}
+
+この補題を両向きに用いると，集合上の積分がすべて一致する関数は a.e. に一致する．
+Radon--Nikodym の定理の一意性と測度分解では，この形で用いる．
+
+\begin{lemma}{積分の一致による a.e. 一意性}{rn-ae-unique}
+  $(X,\Sigma)$ を可測空間，$\mu$ を $X$ 上の有限測度，$u,v\colon X\to \R$ を $\mu$-可積分な可測関数とし，
+  \[
+    \int_{A}u(x)\,\d \mu(x)=\int_{A}v(x)\,\d \mu(x)\qquad(A\in \Sigma)
+  \]
+  が成り立つとする．このとき，$u=v$ が $\mu$-a.e. に成り立つ．
+\end{lemma}
+
+\begin{proof}
+  差の積分が $0$ なので，補題~\ref{lem:rn-pointwise-bound}を $u-v$ と定数 $0$ について適用して
+  $\mu$-a.e. $x\in X$ に対して
+  \[
+    u(x)-v(x)\leq 0
+  \]
+  が成り立つ．
+  $u,v$ を入れ替えれば
+  $\mu$-a.e. $x\in X$ に対して
+  \[
+    v(x)-u(x)\leq 0
+  \]
+  が成り立つ．
+  二つを合わせて，$u$ と $v$ は $\mu$-a.e. に一致する．
+\end{proof}
+
 \begin{proof}[定理~\ref{thm:meas-radon-nikodym}の証明]
-  \textbf{1. $\pi=\mu+\nu$ に関する表示を作る．}
-  $\pi$ は有限測度である．$L^2(\pi)$ 上の線形汎関数を
+  \textbf{Step 1. 和の測度に関する表示を作る．}
   \[
-    L(g):=\int_Xg\,\d\nu
+    \pi:=\mu+\nu
   \]
-  で定める．$\nu\leq\pi$ なので代表元によらず，Cauchy--Schwarz の不等式
-  （定理~\ref{thm:meas-holder}の $r=r'=2$ の場合）より
+  と定める．
+  このとき $\pi$ は有限測度であり
   \[
-    \abs{L(g)}\leq\int_X\abs{g}\,\d\nu
-    \leq\nu(X)^{1/2}\left(\int_X\abs{g}^2\,\d\nu\right)^{1/2}
-    \leq\nu(X)^{1/2}\norm{g}_{L^2(\pi)}.
+    \nu\leq \pi
   \]
-  したがって $L$ は有界であり，Riesz--Fréchet の表現定理
-  （定理~\ref{thm:rn-hilbert-riesz}）から，ある $h\in L^2(\pi)$ について
+  が成り立つ．
+  $L^2(\pi)$ の元 $g$ に $\nu$ に関する積分を対応させる線形汎関数を $L$ とする．
+  $\nu$ は $\pi$ 以下なので，これは代表元によらず
+  任意の $g\in L^{2}(\pi)$ に対して，
   \[
-    \int_Xg\,\d\nu=(h,g)_\pi=\int_Xgh\,\d\pi\qquad(g\in L^2(\pi))
+    L(g)=\int_{X}g(x)\,\d \nu(x)
   \]
-  と表される．$\pi$ が有限なので，任意の $A\in\Sigma$ について $\mathbf{1}_A\in L^2(\pi)$ であり，
+  が成り立つ．
+  Cauchy--Schwarz の不等式（定理~\ref{thm:meas-holder}で指数を 2 とした場合）より
+  $L$ は有界である．
+  $L^2(\pi)$ は完備なので（補題~\ref{lem:rn-l2-complete}），Riesz--Fréchet の表現定理（定理~\ref{thm:rn-hilbert-riesz}）から，ある $h\in L^2(\pi)$ について
+  任意の $g\in L^{2}(\pi)$ に対して，
   \[
-    \nu(A)=\int_Ah\,\d\pi,\qquad
-    \mu(A)=\pi(A)-\nu(A)=\int_A(1-h)\,\d\pi.
+    L(g)=(h,g)_{\pi}
   \]
-  前者に $A=\{h<0\}$，後者に $A=\{h>1\}$ を代入すると，左辺の非負性から
-  $0\leq h\leq1$ が $\pi$-a.e. に成り立つ．
-  この可測な例外集合上で $h=0$ と定め直し，以下では各点で $0\leq h\leq1$ とする．
+  が成り立つ．
+  $\pi$ が有限なので，任意の $A\in\Sigma$ の指示関数は $L^2(\pi)$ に属し，これを代入して
+  任意の $A\in \Sigma$ に対して，
+  \[
+    \nu(A)=\int_{A}h(x)\,\d \pi(x)
+  \]
+  が成り立つ．
+  $h$ の可測な代表元を $k$ とする．
+  $h=k$ が $\pi$-a.e. に成り立つ．
+  $\pi$ が有限なので，Cauchy--Schwarz の不等式より
+  $k$ は $\pi$-可積分である．
+  また
+  任意の $A\in \Sigma$ に対して，
+  \[
+    \nu(A)=\int_{A}k(x)\,\d \pi(x)
+  \]
+  が成り立つ．
+  $\pi$ は $\mu$ と $\nu$ の和なので
+  任意の $A\in \Sigma$ に対して，
+  \[
+    \mu(A)=\int_{A}(1-k(x))\,\d \pi(x)
+  \]
+  が成り立つ．
+  左辺の非負性から，補題~\ref{lem:rn-pointwise-bound}を定数 $0$ について適用すると
+  $\pi$-a.e. $x\in X$ に対して
+  \[
+    -k(x)\leq 0
+  \]
+  が成り立つ．
+  $\pi$-a.e. $x\in X$ に対して
+  \[
+    k(x)-1\leq 0
+  \]
+  が成り立つ．
+  この例外集合の上で値を $0$ に定め直す．
+  \[
+    h_1(x):=\begin{cases}k(x),&0\leq k(x)\leq 1,\\0,&\text{それ以外}\end{cases}\qquad(x\in X)
+  \]
+  と定める．
+  $h_1$ は可測である．
+  $k=h_1$ が $\pi$-a.e. に成り立つ．
+  \[
+    h_1\geq 0
+  \]
+  が成り立つ．
+  任意の $x\in X$ に対して，
+  \[
+    h_1(x)\leq 1
+  \]
+  が成り立つ．
+  したがって，前の表示は $h_1$ についても成り立つ．
+  任意の $A\in \Sigma$ に対して，
+  \[
+    \nu(A)=\int_{A}h_1(x)\,\d \pi(x)
+  \]
+  が成り立つ．
+  任意の $A\in \Sigma$ に対して，
+  \[
+    \mu(A)=\int_{A}(1-h_1(x))\,\d \pi(x)
+  \]
+  が成り立つ．
 
-  \textbf{2. $\mu$ に関する密度 $f$ を取り出す．}
-  $B:=\{h=1\}$ とおくと，前段の表示から $\mu(B)=0$ であり，
-  $\nu\ll\mu$ により $\nu(B)=0$，したがって $\pi(B)=0$ でもある．そこで
+  \textbf{Step 2. $\mu$ に関する密度 $f$ を取り出す．}
   \[
-    f(x):=\begin{cases}
-      \dfrac{h(x)}{1-h(x)},&h(x)<1,\\
-      0,&h(x)=1
-    \end{cases}
+    B:=\{x\in X\mid h_1(x)=1\}
   \]
-  と定める．これは非負の有限値可測関数である．
-  前段の表示 $\mu(A)=\int_A(1-h)\,\d\pi$ と，各点で $1-h\geq0$ であることから，
-  補題~\ref{lem:rn-integral-formula}を $w=1-h$ として使える．
-  $f(1-h)=h$ は $X\setminus B$ 上で成り立ち，$\pi(B)=0$ である．
-  したがって，補題を $u=\mathbf{1}_A f$ に適用すると
+  と定める．
   \[
-    \int_Af\,\d\mu=\int_Af(1-h)\,\d\pi=\int_Ah\,\d\pi=\nu(A)
-    \qquad(A\in\Sigma)
+    B\in \Sigma
   \]
-  を得る．
-  特に $\int_Xf\,\d\mu=\nu(X)<\infty$ であり，$f$ は $\mu$-可積分である．
+  が成り立つ．
+  前段の表示から
+  \[
+    \mu(B)=0
+  \]
+  が成り立つ．
+  絶対連続性により
+  \[
+    \nu(B)=0
+  \]
+  が成り立つ．
+  したがって
+  \[
+    \pi(B)=0
+  \]
+  が成り立つ．
+  そこで
+  \[
+    f(x):=\begin{cases}h_1(x)/(1-h_1(x)),&h_1(x)<1,\\0,&\text{それ以外}\end{cases}\qquad(x\in X)
+  \]
+  と定める．
+  $f$ は可測である．
+  \[
+    f\geq 0
+  \]
+  が成り立つ．
+  前段の表示と補題~\ref{lem:rn-integral-formula}を，重みを $1-h_1$，被積分関数を $A$ 上の $f$ として用いる．
+  $B$ の外では $f\,(1-h_1)$ は $h_1$ に等しく，$\pi(B)$ は $0$ なので
+  任意の $A\in \Sigma$ に対して，
+  \[
+    \nu(A)=\int_{A}f(x)\,\d \mu(x)
+  \]
+  が成り立つ．
+  特に $A$ を全体にとれば $f$ の積分は $\nu(X)$ で有限であり
+  $f$ は $\mu$-可積分である．
 
-  \textbf{3. 一意性．}
-  一般に，$\mu$-可積分な可測関数 $u,v\colon X\to\R$ がすべての $A\in\Sigma$ で
+  \textbf{Step 3. 一意性．}
+  関数 $g$ が定理の条件 (a)--(d) をみたすとする．$f$ と $g$ はともに (d) により $\nu$ を表すので
+  任意の $A\in \Sigma$ に対して，
   \[
-    \int_Au\,\d\mu=\int_Av\,\d\mu
+    \int_{A}f(x)\,\d \mu(x)=\int_{A}g(x)\,\d \mu(x)
   \]
-  をみたすとする．$A:=\{u>v\}$ では $u-v>0$ である一方，
-  $\int_A(u-v)\,\d\mu=0$ なので $\mu(A)=0$ である．
-  $u,v$ を入れ替えて $\mu(\{v>u\})=0$ も得るので，$u=v$ が $\mu$-a.e. に成り立つ．
-  特に，密度 $f$ の一意性が従う．
+  が成り立つ．
+  $f$，$g$ はともに可測かつ $\mu$-可積分なので，補題~\ref{lem:rn-ae-unique}より $f$ と $g$ は $\mu$-a.e. に一致する．
 \end{proof}
 
 \begin{corollary}{密度による積分の書き換え}{rn-density-integral}
-  定理~\ref{thm:meas-radon-nikodym}の密度を $f=\d\nu/\d\mu$ とする．
-  任意の非負可測関数 $g\colon X\to[0,\infty]$ に対し
+  $(X,\Sigma)$ を可測空間，$\mu$ を $X$ 上の測度，$f\colon X\to \R$ を非負可測関数，$\nu$ を
   \[
-    \int_X g\,\d\nu=\int_X g\,f\,\d\mu
+    \nu(A)=\int_{A}f(x)\,\d \mu(x)\qquad(A\in \Sigma)
+  \]
+  で定まる $X$ 上の測度，$g\colon X\to [0,\infty]$ を可測関数とする．このとき，
+  \[
+    \int_{X}g(x)\,\d \nu(x)=\int_{X}g(x)\,f(x)\,\d \mu(x)
   \]
   が成り立つ．
+  特に，定理~\ref{thm:meas-radon-nikodym}の Radon--Nikodym 微分 $f$ について成り立つ．
 \end{corollary}
 
 \begin{proof}
-  $\nu(A)=\int_Af\,\d\mu$ $(A\in\Sigma)$ なので，
-  補題~\ref{lem:rn-integral-formula}を $\mu,\pi,w$ をそれぞれ $\nu,\mu,f$ として適用すればよい．
+  補題~\ref{lem:rn-integral-formula}を，測度を $\nu$，基準の測度を $\mu$，重みを $f$ として適用すれば
+  任意の可測関数 $g\colon X\to [0,\infty]$ に対して，
+  \[
+    \int_{X}g(x)\,\d \nu(x)=\int_{X}g(x)\,f(x)\,\d \mu(x)
+  \]
+  が成り立つ．
 \end{proof}
 
 \section{Riesz--Markov--Kakutani の表現定理}
@@ -242,18 +410,17 @@ $\norm{g}_{L^2(\pi)}=(\int_X\abs{g}^2\,\d\pi)^{1/2}$ により Hilbert 空間と
 $C(K)$ と一様ノルムの記法は注意~\ref{rem:meas-compact-continuous}による．
 
 \begin{theorem}{Riesz--Markov--Kakutani の表現定理（正の汎関数の場合；北別府 Thm 5.2.5）}{meas-riesz-representation}
-  $K$ を空でない compact 距離空間とする．
-  実線形写像 $L\colon C(K)\to\R$ が
+  $K$ を空でない compact 距離空間，$L\colon C(K)\to \R$ を線形写像とし，次をみたすとする．
+  \begin{enumerate}
+    \item[(a)] 任意の $f\in C(K)$ に対して，$f\geq 0$ ならば，$L(f)\geq 0$
+    \item[(b)] $L(1)=1$
+  \end{enumerate}
+  このとき，ただ一つの $\mu\in\Prob(K)$ が存在して，任意の $f\in C(K)$ に対して，
   \[
-    f\geq0\ \Longrightarrow\ L(f)\geq0,\qquad L(1)=1
+    L(f)=\int_{K}f(x)\,\d \mu(x)
   \]
-  をみたすならば，ある唯一の $\mu\in\Prob(K)$ により
-  \[
-    L(f)=\int_Kf\,\d\mu\qquad(f\in C(K))
-  \]
-  と表せる．
-  条件 $f\geq0\Rightarrow L(f)\geq0$ をみたす実線形写像を
-  \textbf{正の線形汎関数}という．
+  が成り立つ．
+  条件 (a) をみたす実線形写像を\textbf{正の線形汎関数}という．
 \end{theorem}
 
 正値性から $f\leq g$ ならば $L(f)\leq L(g)$ である．特に $L(1)=1$ より
@@ -264,55 +431,154 @@ $C(K)$ と一様ノルムの記法は注意~\ref{rem:meas-compact-continuous}に
 となる．この評価から $L$ の一様収束に関する連続性も従うため，連続性を別に仮定する必要はない．
 
 \begin{proof}[定理~\ref{thm:meas-riesz-representation}の証明]
-  \textbf{1. 近似する確率測度を作る．}
-  $n\in\N$ に対し $r_n:=1/(4n)$ とおく．compact 性により，有限個の点 $x_{n,1},\dots,x_{n,m_n}\in K$ で
+  まず，正値性と，定数関数 $1$ での値が $1$ であることから，次の二つの評価が従う．
+  任意の $f,g\in C(K)$ に対して，任意の $x\in K$ に対して $f(x)\leq g(x)$ が成り立つならば，
   \[
-    K=\bigcup_{i=1}^{m_n}B_{r_n}(x_{n,i})
+    L(f)\leq L(g)
   \]
-  となるものを選べる．次のように連続関数を作り，和が $1$ になるように正規化する：
+  が成り立つ．
+  任意の $f\in C(K)$，$\varepsilon\in \R$ に対して，任意の $x\in K$ に対して $\abs{f(x)}\leq \varepsilon$ が成り立つならば，
   \[
-    \psi_{n,i}(x):=\max\{r_n-d(x,x_{n,i}),0\},\qquad
-    \varphi_{n,i}(x):=\frac{\psi_{n,i}(x)}{\sum_{j=1}^{m_n}\psi_{n,j}(x)}.
+    \abs{L(f)}\leq \varepsilon
   \]
-  開球による被覆から分母は各点で正であり，$\varphi_{n,i}\in C(K)$，$\varphi_{n,i}\geq0$，
-  $\sum_i\varphi_{n,i}=1$ である．また，$\varphi_{n,i}(x)>0$ ならば $d(x,x_{n,i})<r_n$ である．
-  Dirac 測度（注意~\ref{rem:meas-dirac}）を用いて
-  \[
-    \mu_n:=\sum_{i=1}^{m_n}L(\varphi_{n,i})\,\delta_{x_{n,i}}
-  \]
-  とおく．各係数は非負で，その和は $L(\sum_i\varphi_{n,i})=L(1)=1$ なので，$\mu_n\in\Prob(K)$ である．
+  が成り立つ．
 
-  \textbf{2. 積分が $L(f)$ に近づくことを示す．}
-  $f\in C(K)$ を固定し，
+  \textbf{Step 1. 近似する確率測度を作る．}
   \[
-    M_n:=\sup\{\abs{f(x)-f(z)}\mid x,z\in K,\ d(x,z)\leq r_n\}
+    r_{n}:=1/(4\,(n+1))\qquad(n\in \N)
   \]
-  とおく．$f$ は一様連続なので $M_n\to0$ である．
-  $\varphi_{n,i}(x)>0$ となる項だけを見れば，すべての $x\in K$ で
+  と定める．
+  任意の $n\in \N$ に対して，
   \[
-    \left|f(x)-\sum_{i=1}^{m_n}f(x_{n,i})\varphi_{n,i}(x)\right|
-    \leq\sum_{i=1}^{m_n}M_n\varphi_{n,i}(x)=M_n.
+    r_{n}>0
   \]
-  線形性と冒頭の評価より
+  が成り立つ．
+  compact 性により
+  任意の $n\in \N$ に対して，ある有限集合 $t\subset K$ が存在して，
   \[
-    \left|L(f)-\int_Kf\,\d\mu_n\right|
-    =\left|L\left(f-\sum_{i=1}^{m_n}f(x_{n,i})\varphi_{n,i}\right)\right|
-    \leq M_n\longrightarrow0.
+    K\subset \bigcup_{x\in t}B_{r_{n}}(x)
   \]
+  が成り立つ．
+  このような有限集合を各 $n$ について一つ選び，$t_n$ とする．
+  任意の $n\in \N$ に対して，
+  \[
+    K\subset \bigcup_{x\in t_{n}}B_{r_{n}}(x)
+  \]
+  が成り立つ．
+  次のように連続関数を作り，和が $1$ になるように正規化する．
+  任意の $n\in \N$，$x,y\in K$ に対して，
+  \[
+    \psi_{n,x}(y)=\max\{r_{n}-d(y,x),0\}
+  \]
+  が成り立つ．
+  任意の $n\in \N$，$x,y\in K$ に対して，
+  \[
+    \psi_{n,x}(y)\geq 0
+  \]
+  が成り立つ．
+  開球による被覆から分母は各点で正である．
+  任意の $n\in \N$，$y\in K$ に対して，
+  \[
+    \sum_{x\in t_{n}}\psi_{n,x}(y)>0
+  \]
+  が成り立つ．
+  任意の $n\in \N$，$x,y\in K$ に対して，
+  \[
+    \varphi_{n,x}(y)=\psi_{n,x}(y)/(\sum_{i\in t_{n}}\psi_{n,i}(y))
+  \]
+  が成り立つ．
+  任意の $n\in \N$，$x,y\in K$ に対して，
+  \[
+    \varphi_{n,x}(y)\geq 0
+  \]
+  が成り立つ．
+  任意の $n\in \N$，$y\in K$ に対して，
+  \[
+    \sum_{x\in t_{n}}\varphi_{n,x}(y)=1
+  \]
+  が成り立つ．
+  任意の $n\in \N$ に対して，
+  \[
+    \sum_{x\in t_{n}}\varphi_{n,x}=1
+  \]
+  が成り立つ．
+  また，値が正となる点は中心に近い．
+  任意の $n\in \N$，$x,y\in K$ に対して，$\varphi_{n,x}(y)\neq 0$ ならば，
+  \[
+    d(y,x)<r_{n}
+  \]
+  が成り立つ．
+  Dirac 測度（注意~\ref{rem:meas-dirac}）を用いて，測度 $\mu_n$ を次のようにとる．
+  任意の $n\in \N$ に対して，
+  \[
+    \mu_{n}=\sum_{x\in t_{n}}L(\varphi_{n,x})\,\delta_{x}
+  \]
+  が成り立つ．
+  各係数は非負で，その和は $L(1)$ すなわち $1$ なので
+  任意の $n\in \N$ に対して，$\mu_{n}$ は確率測度である．
+  Dirac 測度に関する積分は点での値なので
+  任意の $n\in \N$，$f\in C(K)$ に対して，
+  \[
+    \int_{K}f(y)\,\d \mu_{n}(y)=\sum_{x\in t_{n}}L(\varphi_{n,x})\,f(x)
+  \]
+  が成り立つ．
 
-  \textbf{3. Prokhorov の定理で極限を取る．}
+  \textbf{Step 2. 積分が $L(f)$ に近づくことを示す．}
+  $f\in C(K)$ と正の数 $\varepsilon$ を固定する．$f$ は一様連続なので，正の数 $\delta$ を，距離が $\delta$ 未満の2点での $f$ の値の差が $\varepsilon/2$ 未満となるようにとる．
+  $n$ が十分大きければ
+  \[
+    r_{n}<\delta
+  \]
+  が成り立つ．
+  また，$\varphi_{n,x}(y)$ が正となる項だけを見れば
+  任意の $y\in K$ に対して，
+  \[
+    \abs{f(y)-\sum_{x\in t_{n}}f(x)\,\varphi_{n,x}(y)}\leq \varepsilon/2
+  \]
+  が成り立つ．
+  線形性より
+  \[
+    L(f)-\int_{K}f(y)\,\d \mu_{n}(y)=L(f-\sum_{x\in t_{n}}f(x)\,\varphi_{n,x})
+  \]
+  が成り立つ．
+  冒頭の評価から右辺の絶対値は $\varepsilon/2$ 以下である．$\varepsilon$ は任意なので
+  任意の $f\in C(K)$ に対して，
+  \[
+    \int_{K}f(y)\,\d \mu_{n}(y)\to L(f)\ (n\to\infty)
+  \]
+  が成り立つ．
+
+  \textbf{Step 3. Prokhorov の定理で極限を取る．}
   compact 距離空間 $K$ は Polish 空間である（注意~\ref{rem:meas-compact-facts}）．
-  さらに，$K$ 自身が compact で $\mu_n(K)=1$ なので，族 $\{\mu_n\mid n\in\N\}$ は tight である．
-  Prokhorov の定理（定理~\ref{thm:meas-prokhorov}）より，ある部分列 $(\mu_{n_j})$ と
-  $\mu\in\Prob(K)$ が存在して $\mu_{n_j}\weakto\mu$ となる．この部分列は $f$ に依存せずに選ぶ．
-  任意の $f\in C(K)=C_b(K)$ に対して，前段の収束と弱収束の定義から
+  さらに，$K$ 自身が compact で各 $\mu_n$ は確率測度なので
+  $\{\mu_{n}\mid n\in \N\}$ は tight である．
+  Prokhorov の定理（定理~\ref{thm:meas-prokhorov}）より，ある部分列と $\mu\in\Prob(K)$ が存在して
   \[
-    L(f)=\lim_j\int_Kf\,\d\mu_{n_j}=\int_Kf\,\d\mu.
+    \mu_{k(j)}\weakto \mu
   \]
+  が成り立つ．
+  この部分列は $f$ に依存せずに選ぶ．
+  compact 空間上の連続関数は有界なので
+  任意の $f\in C(K)$ に対して，
+  \[
+    f\in C_b(K)
+  \]
+  が成り立つ．
+  前段の収束と弱収束の定義から
+  任意の $f\in C(K)$ に対して，
+  \[
+    L(f)=\int_{K}f(x)\,\d \mu(x)
+  \]
+  が成り立つ．
 
-  \textbf{4. 一意性．}
-  $\mu'\in\Prob(K)$ も同じ表示をみたすなら，すべての $f\in C(K)=C_b(K)$ の積分が一致する．
-  定理~\ref{thm:meas-cb-determines}より $\mu=\mu'$ である．
+  \textbf{Step 4. 一意性．}
+  $\mu'\in\Prob(K)$ も同じ表示をみたすなら
+  任意の $g\in C_b(K)$ に対して，
+  \[
+    \int_{K}g(x)\,\d \mu'(x)=\int_{K}g(x)\,\d \mu(x)
+  \]
+  が成り立つ．
+  定理~\ref{thm:meas-cb-determines}より，$\mu'$ と $\mu$ は一致する．
 \end{proof}
 
 北別府 Theorem 5.2.5 は表現する測度の正則性も主張する．
@@ -322,312 +588,385 @@ $C(K)$ と一様ノルムの記法は注意~\ref{rem:meas-compact-continuous}に
 
 \section{測度分解定理の証明}
 
-まず第1の空間が compact な場合に分解を構成し，tightness によって一般の場合へ拡張した後，一意性を示す．
+本資料では，存在を第1の空間が compact な場合に証明し，一意性は一般の場合に証明する．
+一般の Polish 空間での存在は，第1周辺分布の tightness を使って
+$\mathcal{X}$ を compact 集合の列で分割し，各部分に compact な場合を適用して足し合わせれば得られる．
+この拡張は本資料では省略する（北別府 Theorem 5.3.1 の証明を参照）．
 
-\subsection{第1の空間が compact な場合}
+以下，存在の証明では $\mathcal{X}=K$ を空でない compact 距離空間とする．
+$C(K)$，一様ノルム $\norm{f}_\infty$，正部分 $f^+$，負部分 $f^-$ の記法は注意~\ref{rem:meas-compact-continuous}による．
+有界な関数 $f\colon K\to\R$ に対しても $\norm{f}_\infty:=\sup_{x\in K}\abs{f(x)}$ と書く．
+$\pi$ は確率測度なので，$\nu(\mathcal{Y})=\pi(K\times\mathcal{Y})=1$ であり，$\nu$ も確率測度である．
 
-構成は二段階である．Radon--Nikodym の定理で連続関数の積分を $y$ の関数として表し，
-各 $y$ で得られる正の線形汎関数に Riesz--Markov--Kakutani の表現定理を適用する．
-一般の場合への拡張に備え，ここでは有限測度を扱う．
+証明は次の5段階からなる．
+\begin{enumerate}
+  \item[Step 1.] Radon--Nikodym の定理で，各 $f\in C(K)$ に $\mathcal{Y}$ 上の関数 $l_f$ を対応させる．
+  \item[Step 2.] $f\mapsto l_f$ が $\nu$-a.e. に線形・正規化・有界であることを示す．
+  \item[Step 3.] 共通の零集合 $N$ の外の各 $y$ で，$C(K)$ 上の正の線形汎関数 $\widetilde{m}_y$ を作る．
+  \item[Step 4.] Riesz--Markov--Kakutani の表現定理で，$\widetilde{m}_y$ を表す確率測度 $\lambda_y$ を得る．
+  \item[Step 5.] $\lambda_y$ の可測性と分解公式を，連続関数，閉集合，Borel 集合の順に示す．
+\end{enumerate}
 
-$C(K)$，$\norm{f}_\infty$，$f^\pm$ の記法は注意~\ref{rem:meas-compact-continuous}による．
+\begin{proof}[定理~\ref{thm:meas-disintegration}の証明]
+  \textbf{Step 1. Radon--Nikodym の定理による関数 $l_f$ の構成．}
 
-\begin{lemma}{compact な場合の分解}{dis-compact}
-  $K$ を空でない compact 距離空間，$\mathcal{Y}$ を距離空間とし，
-  $\pi$ を $K\times\mathcal{Y}$ 上の零でない有限 Borel 測度，
-  $\nu(B):=\pi(K\times B)$ とする．
-  このとき，$\lambda_y\in\Prob(K)$ の族で，各 $A\in\Borel(K)$ に対し $y\mapsto\lambda_y(A)$ が Borel 可測となり，
+  $f\in C(K)$ に対して，$\mathcal{Y}$ 上の集合関数 $V_f$ を
   \[
-    \pi(A\times B)=\int_B\lambda_y(A)\,\d\nu(y)
-    \qquad(A\in\Borel(K),\ B\in\Borel(\mathcal{Y}))
+    V_f(B):=\int_{K\times B}f(x)\,\d\pi(x,y)\qquad(B\in\Borel(\mathcal{Y}))
   \]
-  をみたすものが存在する．
-\end{lemma}
+  と定める．$f$ は compact 集合 $K$ 上の連続関数なので有界であり，この積分は有限である．
+  $\abs{f(x)}\leq\norm{f}_\infty$ と $\nu$ の定義より，任意の $B\in\Borel(\mathcal{Y})$ に対して
+  \[
+    \abs{V_f(B)}
+    \leq\int_{K\times B}\abs{f(x)}\,\d\pi(x,y)
+    \leq\norm{f}_\infty\,\pi(K\times B)
+    =\norm{f}_\infty\,\nu(B)
+    \tag{1.1}
+  \]
+  が成り立つ．特に $\nu(B)=0$ ならば $V_f(B)=0$ である．
 
-\begin{proof}
-  \textbf{1. Radon--Nikodym の定理による $l_f$ の構成．}
-  $f\in C(K)$ に対し
-  \[
-    \nu_f(B):=\int_{K\times B}f(x)\,\d\pi(x,y)
-    \qquad(B\in\Borel(\mathcal{Y}))
-  \]
-  とおく．$f$ は有界で $\pi$ は有限測度なので，$\nu_f(B)$ は有限値である．
-  $-\norm{f}_\infty\leq f\leq\norm{f}_\infty$ と $\pi(K\times B)=\nu(B)$ より
-  \[
-    -\norm{f}_\infty\,\nu(B)\leq\nu_f(B)\leq\norm{f}_\infty\,\nu(B)
-    \qquad(B\in\Borel(\mathcal{Y})).\tag{1}
-  \]
-  $f\geq0$ ならば，単調収束定理より $\nu_f$ は有限測度であり，
-  (1) から $\nu(B)=0$ ならば $\nu_f(B)=0$，すなわち $\nu_f\ll\nu$ である．
-  Radon--Nikodym の定理（定理~\ref{thm:meas-radon-nikodym}）を，
-  基準測度 $\mu$ を $\nu$ として適用し，非負で $\nu$-可積分な
-  有限値 Borel 可測関数 $l_f=\d\nu_f/\d\nu$ を一つずつ選ぶ．
-  特に零関数に対しては $l_0=0$ を選ぶ．
-  一般の $f\in C(K)$ では $\nu_f=\nu_{f^+}-\nu_{f^-}$ なので，$l_f:=l_{f^+}-l_{f^-}$ とおけば
-  \[
-    \nu_f(B)=\int_Bl_f(y)\,\d\nu(y)\qquad(B\in\Borel(\mathcal{Y}))\tag{2}
-  \]
-  が成り立つ．
-  (2) をみたす $\nu$-可積分関数は $\nu$-a.e. の意味で一意である
-  （定理~\ref{thm:meas-radon-nikodym}の証明の3）．
+  $V_f$ は $f$ が負の値をとると負になりうるが，本資料の Radon--Nikodym の定理（定理~\ref{thm:meas-radon-nikodym}）は
+  非負の測度についての定理である．そこで $f=f^+-f^-$ と正部分・負部分に分ける．
+  $f^+,f^-$ は非負の連続関数で，$f^\pm\leq\abs{f}$ をみたす．
 
-  \textbf{2. $f\mapsto l_f$ の性質．}
-  $f,g\in C(K)$，$a,b\in\R$ に対し，次が $\nu$-a.e. に成り立つ．
+  非負の $g\in C(K)$ に対しては，単調収束定理より $V_g$ は $\mathcal{Y}$ 上の測度であり，
+  (1.1) より $V_g(\mathcal{Y})\leq\norm{g}_\infty<\infty$ かつ $V_g\ll\nu$ である．
+  したがって Radon--Nikodym の定理より，Borel 可測かつ $\nu$-可積分な非負関数 $l_g\colon\mathcal{Y}\to\R$ で
+  \[
+    V_g(B)=\int_B l_g(y)\,\d\nu(y)\qquad(B\in\Borel(\mathcal{Y}))
+  \]
+  をみたすものが存在する．各非負の $g$ についてこのような $l_g$ を一つ選び，$g=0$ に対しては $l_0:=0$ を選ぶ．
+
+  一般の $f\in C(K)$ に対しては
+  \[
+    l_f(y):=l_{f^+}(y)-l_{f^-}(y)\qquad(y\in\mathcal{Y})
+  \]
+  と定める．$f\geq0$ のときは $f^+=f$，$f^-=0$，$l_0=0$ なので，これは先に選んだ $l_f$ と一致する．
+  $l_f$ は Borel 可測かつ $\nu$-可積分であり，任意の $B\in\Borel(\mathcal{Y})$ に対して
+  \begin{align*}
+    V_f(B)
+    &=\int_{K\times B}\bigl(f^+(x)-f^-(x)\bigr)\,\d\pi(x,y)
+    &&(f=f^+-f^-)\\
+    &=V_{f^+}(B)-V_{f^-}(B)
+    &&(\text{積分の線形性})\\
+    &=\int_B l_{f^+}(y)\,\d\nu(y)-\int_B l_{f^-}(y)\,\d\nu(y)
+    &&(l_{f^\pm}\text{ の選び方})\\
+    &=\int_B l_f(y)\,\d\nu(y)
+    &&(l_f\text{ の定義})
+  \end{align*}
+  となる．以上より，任意の $f\in C(K)$ に対して
+  \[
+    \int_{K\times B}f(x)\,\d\pi(x,y)=\int_B l_f(y)\,\d\nu(y)\qquad(B\in\Borel(\mathcal{Y}))
+    \tag{1.2}
+  \]
+  が成り立つ．(1.2) をみたす関数は，補題~\ref{lem:rn-ae-unique}より $\nu$-a.e. の意味で一意である．
+
+  \textbf{Step 2. $f\mapsto l_f$ の性質．}
+
+  任意の $g,h\in C(K)$，$a,b\in\R$ に対して，次が $\nu$-a.e. に成り立つことを示す．
   \begin{enumerate}
-    \item[(a)] 線形性：$l_{af+bg}=a\,l_f+b\,l_g$．
-    \item[(b)] 定数関数の値：$l_1=1$．
-    \item[(c)] 有界性：$\abs{l_f}\leq\norm{f}_\infty$．
-    \item[(d)] 正値性：$f\geq0$ ならば $l_f\geq0$．
+    \item[(a)] $l_{ag+bh}=a\,l_g+b\,l_h$（線形性）
+    \item[(b)] $l_1=1$（正規化）
+    \item[(c)] $\abs{l_g}\leq\norm{g}_\infty$（有界性）
   \end{enumerate}
-  (a) 積分の線形性から $\nu_{af+bg}=a\nu_f+b\nu_g$ である．
-  したがって $l_{af+bg}$ と $al_f+bl_g$ はすべての $B$ で同じ積分値をもち，
-  1 の一意性から $\nu$-a.e. に一致する．
-  (b) $\nu_1(B)=\pi(K\times B)=\nu(B)=\int_B1\,\d\nu$ なので，同じく一意性による．
-  (c) $n\in\N$ に対し $A_n:=\{y\mid l_f(y)\geq\norm{f}_\infty+1/n\}$ とおく．
-  $\nu(A_n)>0$ と仮定すると，(2) より
-  \[
-    \nu_f(A_n)=\int_{A_n}l_f\,\d\nu\geq\Bigl(\norm{f}_\infty+\frac1n\Bigr)\nu(A_n)>\norm{f}_\infty\,\nu(A_n)
-  \]
-  となり，(1) の右側に矛盾する．よって $\nu(A_n)=0$ であり，
-  $\{l_f>\norm{f}_\infty\}=\bigcup_nA_n$ は可算劣加法性から $\nu$-零集合である．
-  $A'_n:=\{y\mid l_f(y)\leq-\norm{f}_\infty-1/n\}$ について同様に (1) の左側を用いると，
-  $\{l_f<-\norm{f}_\infty\}$ も $\nu$-零集合である．
-  (d) $f\geq0$ ならばすべての $B$ で $\nu_f(B)\geq0$ である．
-  $A_n:=\{y\mid l_f(y)\leq-1/n\}$ について $\nu(A_n)>0$ と仮定すると
-  $\nu_f(A_n)=\int_{A_n}l_f\,\d\nu\leq-\nu(A_n)/n<0$ となり矛盾する．
-  よって $\{l_f<0\}=\bigcup_nA_n$ は $\nu$-零集合である．
+  例外となる零集合は $g,h,a,b$ に依存してよい．
+  いずれも，(1.2) で $K\times B$ 上の積分の関係を $l$ の $B$ 上の積分の関係に書き換え，
+  補題~\ref{lem:rn-ae-unique}，補題~\ref{lem:rn-pointwise-bound}で各点の関係に戻す．
+  これらの補題は $\nu$ が有限測度で，関数が Borel 可測かつ $\nu$-可積分であることを要求するが，それは Step 1 で確かめた．
 
-  \textbf{3. 可算稠密集合と共通の零集合．}
-  (a)--(d) の例外集合は関数に依存するので，関数を可算個に絞る．
-  定理~\ref{thm:meas-ck-separable}により，$C(K)$ の可算稠密集合 $S=\{f_i\mid i\in\N\}$ を取る．
-  $\mathbb{Q}$ を有理数全体とし，
-  \[
-    D:=\Bigl\{q_0\,1+\sum_{i=1}^nq_if_i\Bigm| n\in\N,\ q_0,\dots,q_n\in\mathbb{Q}\Bigr\}
-  \]
-  とおく．各 $n$ で係数の選び方は可算個なので $D$ は可算であり，
-  $S\subset D\subset C(K)$ より $D$ は稠密である．
-  また，$D$ は定数関数 $0,1$ を含み，有理係数の線形結合について閉じている．
+  (a) $B\in\Borel(\mathcal{Y})$ を固定する．$ag+bh\in C(K)$ なので，(1.2) と積分の線形性より
+  \begin{align*}
+    \int_B l_{ag+bh}(y)\,\d\nu(y)
+    &=\int_{K\times B}\bigl(a\,g(x)+b\,h(x)\bigr)\,\d\pi(x,y)
+    &&(\text{式 }(1.2))\\
+    &=a\int_{K\times B}g(x)\,\d\pi(x,y)+b\int_{K\times B}h(x)\,\d\pi(x,y)
+    &&(\text{積分の線形性})\\
+    &=a\int_B l_g(y)\,\d\nu(y)+b\int_B l_h(y)\,\d\nu(y)
+    &&(\text{式 }(1.2))\\
+    &=\int_B\bigl(a\,l_g(y)+b\,l_h(y)\bigr)\,\d\nu(y)
+    &&(\text{積分の線形性})
+  \end{align*}
+  である．$B$ は任意なので，補題~\ref{lem:rn-ae-unique}より $l_{ag+bh}=a\,l_g+b\,l_h$ が $\nu$-a.e. に成り立つ．
 
-  $f,g\in D$，$a,b\in\mathbb{Q}$ に対して，例外集合を
+  (b) $B\in\Borel(\mathcal{Y})$ を固定する．(1.2) と $\nu$ の定義より
   \[
-    \begin{aligned}
-      N^{(a)}_{f,g,a,b}&:=\{y\mid l_{af+bg}(y)\neq a\,l_f(y)+b\,l_g(y)\},\\
-      N^{(b)}&:=\{y\mid l_1(y)\neq1\},\\
-      N^{(c)}_f&:=\{y\mid\abs{l_f(y)}>\norm{f}_\infty\},\\
-      N^{(d)}_f&:=\{y\mid l_f(y)<0\}\qquad(f\geq0)
-    \end{aligned}
+    \int_B l_1(y)\,\d\nu(y)
+    =\int_{K\times B}1\,\d\pi(x,y)
+    =\pi(K\times B)
+    =\nu(B)
+    =\int_B 1\,\d\nu(y)
   \]
-  と定める．これらは $l_f$ の Borel 可測性から Borel 集合であり，2 より $\nu$-零集合である．
-  \[
-    N:=\bigcup_{\substack{f,g\in D\\a,b\in\mathbb{Q}}}N^{(a)}_{f,g,a,b}
-      \cup N^{(b)}\cup\bigcup_{f\in D}N^{(c)}_f
-      \cup\bigcup_{\substack{f\in D\\f\geq0}}N^{(d)}_f
-  \]
-  は可算個の Borel 零集合の合併なので，$N\in\Borel(\mathcal{Y})$，$\nu(N)=0$ である．
-  したがって，$y\notin N$ では (a)--(d) が $D$ 上で同時に成り立つ．
+  である．$B$ は任意なので，補題~\ref{lem:rn-ae-unique}より $l_1=1$ が $\nu$-a.e. に成り立つ．
 
-  \textbf{4. 線形汎関数 $m_y$ の構成と $C(K)$ 全体への拡張．}
-  $y\in\mathcal{Y}\setminus N$ を固定し，$m_y\colon D\to\R$ を $m_y(f):=l_f(y)$ で定める．
-  (a) より $m_y$ は有理係数について線形であり，(c) より
+  (c) $g\in C(K)$ を固定する．(1.1) と (1.2) より，任意の $B\in\Borel(\mathcal{Y})$ に対して
   \[
-    \abs{m_y(f)}\leq\norm{f}_\infty\qquad(f\in D).\tag{3}
+    -\norm{g}_\infty\,\nu(B)\leq\int_B l_g(y)\,\d\nu(y)\leq\norm{g}_\infty\,\nu(B)
   \]
-  $f\in C(K)$ に対し，$\norm{f_k-f}_\infty\to0$ となる $f_k\in D$ を取る．
-  $f_k-f_j\in D$ なので，(3) と三角不等式より
-  \[
-    \abs{m_y(f_k)-m_y(f_j)}=\abs{m_y(f_k-f_j)}\leq\norm{f_k-f}_\infty+\norm{f-f_j}_\infty\longrightarrow0
-  \]
-  となる．したがって $(m_y(f_k))_k$ は $\R$ の Cauchy 列であり，$\R$ の完備性から収束する．そこで
-  \[
-    m_y(f):=\lim_{k\to\infty}m_y(f_k)
-  \]
-  と定める．別の近似列 $g_k\to f$ に対しても
-  $\abs{m_y(f_k)-m_y(g_k)}\leq\norm{f_k-f}_\infty+\norm{f-g_k}_\infty\to0$ なので，
-  極限は近似列によらない．$f\in D$ なら定数列を取れるので，元の値と一致する．
-  極限を取ることで，有理係数についての線形性と
-  $\abs{m_y(f)-m_y(g)}\leq\norm{f-g}_\infty$（$f,g\in C(K)$）が保たれる．
-  実数 $a$ に有理数列 $q_j\to a$ を取れば
-  $\abs{m_y(af)-q_jm_y(f)}=\abs{m_y(af)-m_y(q_jf)}\leq\abs{a-q_j}\norm{f}_\infty\to0$ なので，
-  $m_y\colon C(K)\to\R$ は実線形である．
+  である．右の不等式に補題~\ref{lem:rn-pointwise-bound}を $u=l_g$，$c=\norm{g}_\infty$ として用いると，
+  $l_g\leq\norm{g}_\infty$ が $\nu$-a.e. に成り立つ．
+  左の不等式は $\int_B(-l_g)\,\d\nu\leq\norm{g}_\infty\,\nu(B)$ と書けるので，同じ補題を $u=-l_g$ に用いると，
+  $-l_g\leq\norm{g}_\infty$ が $\nu$-a.e. に成り立つ．
+  二つを合わせて $\abs{l_g}\leq\norm{g}_\infty$ が $\nu$-a.e. に成り立つ．
+  補題~\ref{lem:rn-pointwise-bound}の証明では，$\{y\mid l_g(y)\geq\norm{g}_\infty+1/(n+1)\}$ のような集合が
+  Borel 集合であることを $l_g$ の Borel 可測性から確かめている．
 
-  (b) より $m_y(1)=l_1(y)=1$ であり，(3) の極限から
-  $\abs{m_y(f)}\leq\norm{f}_\infty$ はすべての $f\in C(K)$ で成り立つ．
-  $f\geq0$ として $M:=\norm{f}_\infty$ とおくと，$0\leq M\,1-f\leq M\,1$ なので，
-  \[
-    m_y(f)=M-m_y(M\,1-f)\geq M-\norm{M\,1-f}_\infty\geq0.
-  \]
-  よって $m_y$ は正値である．この議論では $D$ が最大・最小について閉じている必要はない．
+  正値性（$g\geq0$ ならば $l_g\geq0$）も同様に示せるが，Step 3 では (a)--(c) から正値性を導くので用いない．
 
-  \textbf{5. Riesz--Markov--Kakutani の表現定理による測度の構成．}
-  以上より，$m_y$ は $C(K)$ 上の正の線形汎関数で $m_y(1)=1$ をみたす．
-  Riesz--Markov--Kakutani の表現定理（定理~\ref{thm:meas-riesz-representation}）により，
-  \[
-    m_y(f)=\int_{K}f\,\d\lambda_y\qquad(f\in C(K))
-  \]
-  となる $\lambda_y\in\Prob(K)$ がただ一つ存在する．
-  $y\in N$ に対しては，$x_0\in K$ を一つ固定して $\lambda_y:=\delta_{x_0}$ と定める．
+  \textbf{Step 3. 正の線形汎関数の構成．}
 
-  ここで $m_y(f)=l_f(y)$ を $y\notin N$ のすべてで使えるのは，まず $f\in D$ に限る．
-  一般の $f\in C(K)$ について，最初に選んだ $l_f$ との一致を同じ $N$ の外で仮定してはならない．
-  残りは，この族 $(\lambda_y)$ が補題の二つの条件をみたすことの確認である．
+  (a)--(c) を使って $y$ ごとに $f\mapsto l_f(y)$ を線形汎関数とみなしたいが，(a)--(c) の例外集合は関数と係数に依存する．
+  そこで関数と係数を可算個に絞り，共通の零集合を作る．
 
-  \textbf{6. 連続関数に対する可測性と積分公式．}
-  まず $f\in D$ ならば
+  \emph{① 可算稠密集合と共通の零集合．}
+  $C(K)$ は一様ノルムに関して可分である（定理~\ref{thm:meas-ck-separable}）．
+  可算稠密集合 $S=\{f_i\mid i\in\N\}$ をとり，$S$ と定数関数 $1$ の有理係数の有限線形結合全体を
   \[
-    \int_Kf\,\d\lambda_y=
-    \begin{cases}
-      l_f(y)&(y\notin N),\\
-      f(x_0)&(y\in N).
-    \end{cases}
+    D:=\Bigl\{q_0+\sum_{i=1}^n q_i f_i\Bigm| n\in\N,\ q_0,\dots,q_n\in\mathbb{Q}\Bigr\}
   \]
-  $l_f$ と $N$ の Borel 可測性から左辺は $y$ の Borel 可測関数であり，
-  $\nu(N)=0$ と (2) より
-  \[
-    \int_B\left(\int_K f\,\d\lambda_y\right)\d\nu(y)
-    =\nu_f(B)=\int_{K\times B}f(x)\,\d\pi(x,y).
-  \]
-  次に $f\in C(K)$ に対し，$f_k\in D$，$\norm{f_k-f}_\infty\to0$ を取る．
-  すべての $y$ で $\lambda_y(K)=1$ なので，
-  \[
-    \left|\int_K f_k\,\d\lambda_y-\int_Kf\,\d\lambda_y\right|
-    \leq\norm{f_k-f}_\infty.
-  \]
-  よって $y\mapsto\int_Kf\,\d\lambda_y$ は可測関数の各点極限として Borel 可測である．
-  任意の $B\in\Borel(\mathcal{Y})$ について，さらに
-  \[
-    \begin{aligned}
-      \left|\int_B\left(\int_K(f_k-f)\,\d\lambda_y\right)\d\nu(y)\right|
-      &\leq\norm{f_k-f}_\infty\,\nu(B)\longrightarrow0,\\
-      \left|\int_{K\times B}(f_k(x)-f(x))\,\d\pi(x,y)\right|
-      &\leq\norm{f_k-f}_\infty\,\nu(B)\longrightarrow0.
-    \end{aligned}
-  \]
-  ここでは $\nu(B)<\infty$ を用いた．したがって
-  \[
-    \int_B\left(\int_Kf\,\d\lambda_y\right)\d\nu(y)
-    =\int_{K\times B}f(x)\,\d\pi(x,y).
-  \]
+  とする．$n$ を固定すると，$D$ の元は係数の組 $(q_0,\dots,q_n)\in\mathbb{Q}^{n+1}$ で定まるので，$D$ は可算である．
+  $D$ は有理係数の線形結合で閉じており，$1\in D$ である．
+  また $S\subset D\subset C(K)$ より $C(K)=\overline{S}\subset\overline{D}\subset C(K)$ なので，$D$ は $C(K)$ で稠密である．
 
-  \textbf{7. 閉集合と Borel 集合への拡張．}
-  空でない閉集合 $A\subset K$ に対して
+  $g,h\in D$，$a,b\in\mathbb{Q}$ に対して，Step 2 の (a)--(c) が成り立たない点の集合を
+  \begin{align*}
+    N^{(a)}_{g,h,a,b}&:=\{y\in\mathcal{Y}\mid l_{ag+bh}(y)\neq a\,l_g(y)+b\,l_h(y)\},\\
+    N^{(b)}&:=\{y\in\mathcal{Y}\mid l_1(y)\neq1\},\\
+    N^{(c)}_g&:=\{y\in\mathcal{Y}\mid \abs{l_g(y)}>\norm{g}_\infty\}
+  \end{align*}
+  とする．各 $l_f$ は Borel 可測なので，例えば $N^{(a)}_{g,h,a,b}$ は Borel 可測関数 $l_{ag+bh}-a\,l_g-b\,l_h$ による
+  $\R\setminus\{0\}$ の逆像であり，Borel 集合である．$N^{(b)}$，$N^{(c)}_g$ も同様に Borel 集合である．
+  Step 2 より，いずれも $\nu$-零集合である．そこで
   \[
-    u_n(x):=\max\{1-n\,d(x,A),0\}
+    N:=\Bigl(\bigcup_{\substack{g,h\in D\\ a,b\in\mathbb{Q}}}N^{(a)}_{g,h,a,b}\Bigr)\cup N^{(b)}\cup\Bigl(\bigcup_{g\in D}N^{(c)}_g\Bigr)
   \]
-  とおく．補題~\ref{lem:meas-closed-approx}より $u_n\in C(K)$，
-  $0\leq u_n\leq1$，$u_n\downarrow\mathbf{1}_A$ である．
-  $\lambda_y(K)=1$ なので有界収束定理から
-  $\int_Ku_n\,\d\lambda_y\to\lambda_y(A)$ となり，$y\mapsto\lambda_y(A)$ は Borel 可測である．
-  6 の積分公式に $f=u_n$ を代入し，
-  $\pi(K\times B)=\nu(B)<\infty$ と $0\leq\int_Ku_n\,\d\lambda_y\leq1$ を用いて
-  両辺で再び有界収束定理を適用すれば
+  と定める．$D$ と $\mathbb{Q}$ は可算なので，$N$ は可算個の Borel 集合の合併であり，
   \[
-    \pi(A\times B)=\int_B\lambda_y(A)\,\d\nu(y)
+    N\in\Borel(\mathcal{Y}),\qquad
+    0\leq\nu(N)\leq\sum_{\substack{g,h\in D\\ a,b\in\mathbb{Q}}}\nu\bigl(N^{(a)}_{g,h,a,b}\bigr)+\nu\bigl(N^{(b)}\bigr)+\sum_{g\in D}\nu\bigl(N^{(c)}_g\bigr)=0
   \]
-  を得る．$A=\emptyset$ では可測性もこの等式も明らかである．
+  である．
 
-  可測性とすべての $B$ に対する積分公式をみたす $A\in\Borel(K)$ の全体を $\mathcal{D}$ とする．
-  $\lambda_y(K)=1$ と $\pi(K\times B)=\nu(B)$ より $K\in\mathcal{D}$ である．
-  $A\in\mathcal{D}$ ならば $\lambda_y(K\setminus A)=1-\lambda_y(A)$ は可測であり，
+  \emph{② 汎関数の定義と $C(K)$ 全体への延長．}
+  $y\in\mathcal{Y}\setminus N$ を固定し，写像 $m_y\colon D\to\R$ を
   \[
-    \pi((K\setminus A)\times B)
-    =\nu(B)-\pi(A\times B)=\int_B(1-\lambda_y(A))\,\d\nu(y)
+    m_y(f):=l_f(y)\qquad(f\in D)
   \]
-  より $K\setminus A\in\mathcal{D}$ である．
-  互いに素な $A_n\in\mathcal{D}$ に対し，
-  $\lambda_y(\bigcup_nA_n)=\sum_n\lambda_y(A_n)$ は可測であり，可算加法性と単調収束定理より
+  と定める．以下，Step 3 の終わりまで $y$ は固定する．$y\notin N$ なので，Step 2 の (a)--(c) より，
+  任意の $g,h\in D$，$a,b\in\mathbb{Q}$ に対して
   \[
-    \pi\left(\left(\bigcup_nA_n\right)\times B\right)
-    =\sum_n\int_B\lambda_y(A_n)\,\d\nu(y)
-    =\int_B\lambda_y\left(\bigcup_nA_n\right)\,\d\nu(y).
+    m_y(ag+bh)=a\,m_y(g)+b\,m_y(h),\qquad
+    m_y(1)=1,\qquad
+    \abs{m_y(g)}\leq\norm{g}_\infty
   \]
-  したがって $\mathcal{D}$ は $\lambda$-系（Dynkin 系）である．
-  閉集合の族 $\mathcal{F}$ は有限共通部分について閉じているので $\pi$-系であり，
-  $\sigma(\mathcal{F})=\Borel(K)$ である．前段より $\mathcal{F}\subset\mathcal{D}$ だから，
-  Dynkin の定理（定理~\ref{thm:meas-pi-lambda}）により
-  $\Borel(K)=\sigma(\mathcal{F})\subset\mathcal{D}\subset\Borel(K)$ を得る．
-\end{proof}
-
-\subsection{一般の Polish 空間の場合}
-
-\begin{proof}[定理~\ref{thm:meas-disintegration}の存在の証明]
-  $x_0\in\mathcal{X}$ を固定する．
-
-  \textbf{1. compact 集合の列による分割．}
-  第1周辺分布を $\mu(A):=\pi(A\times\mathcal{Y})$ とおく．
-  $\{\mu\}$ 内の列は定数列で $\mu$ に弱収束するので，既出の Prokhorov の定理
-  （定理~\ref{thm:meas-prokhorov}，$1\Rightarrow2$）より $\{\mu\}$ は tight である．
-  $K_0:=\emptyset$ とし，tightness で得た compact 集合と $K_{n-1}$ の合併を取って，
-  $K_{n-1}\subset K_n$，$\mu(\mathcal{X}\setminus K_n)\leq1/n$ となる compact 集合の列を作る．
-  $K:=\bigcup_nK_n$，$E_n:=K_n\setminus K_{n-1}$ とおけば，$\mu(\mathcal{X}\setminus K)=0$ であり，
-  $E_n$ は $K$ を互いに素に分割する．したがって，$\nu_n(B):=\pi(E_n\times B)$ とおくと
+  が成り立つ．$D$ は有理係数の線形結合で閉じているので $g-h\in D$ であり，
   \[
-    \pi(A\times B)=\sum_n\pi((A\cap E_n)\times B),\qquad
-    \nu(B)=\sum_n\nu_n(B).
+    \abs{m_y(g)-m_y(h)}=\abs{m_y(g-h)}\leq\norm{g-h}_\infty\qquad(g,h\in D)
+    \tag{3.1}
   \]
+  となる．
 
-  \textbf{2. 各部分での分解．}
-  $\nu_n\neq0$ の各 $n$ では，$\pi$ の $E_n\times\mathcal{Y}$ への制限
-  $C\mapsto\pi(C\cap(E_n\times\mathcal{Y}))$ を $K_n\times\mathcal{Y}$ 上の有限測度とみて，
-  補題~\ref{lem:dis-compact}を $K=K_n$ として適用する．
-  $E_n$ 自身は compact とは限らないので，測度を載せる空間には $K_n$ を使う．
-  この補題は有限測度について示したので，正規化は不要である．
-  得た $K_n$ 上の確率測度を $\widetilde{\lambda}_y^{(n)}$ とし，
-  $\lambda_y^{(n)}(A):=\widetilde{\lambda}_y^{(n)}(A\cap K_n)$ によって
-  $\mathcal{X}$ 上に延長する（注意~\ref{rem:meas-subspace-borel}）．このとき
-  $y\mapsto\lambda_y^{(n)}(A)$ は Borel 可測で，
+  (i) 延長の定義．$f\in C(K)$ とする．$D$ の稠密性より，$\norm{\varphi_n-f}_\infty\to0$ となる列 $(\varphi_n)\subset D$ がとれる．
+  (3.1) と三角不等式より
   \[
-    \pi((A\cap E_n)\times B)=\int_B\lambda_y^{(n)}(A)\,\d\nu_n(y)
-    \qquad(A\in\Borel(\mathcal{X}),\ B\in\Borel(\mathcal{Y}))
+    \abs{m_y(\varphi_n)-m_y(\varphi_k)}
+    \leq\norm{\varphi_n-\varphi_k}_\infty
+    \leq\norm{\varphi_n-f}_\infty+\norm{\varphi_k-f}_\infty
+    \to0\qquad(n,k\to\infty)
   \]
-  である．$\nu_n=0$ の $n$ では $\lambda_y^{(n)}:=\delta_{x_0}$ とすれば，上式は両辺 $0$ で成り立つ．
-
-  \textbf{3. 重みを付けて足し合わせる．}
-  $\nu_n(B)\leq\nu(B)$ なので，Radon--Nikodym の定理（定理~\ref{thm:meas-radon-nikodym}）から
-  非負の Borel 可測な密度 $h_n:=\d\nu_n/\d\nu$ を取る．
-  単調収束定理より $\int_B\sum_nh_n\,\d\nu=\sum_n\nu_n(B)=\nu(B)$ である．
-  $s:=\sum_nh_n$ とおくと，特に $\int_{\mathcal{Y}}s\,\d\nu=1$ なので
-  $N_\infty:=\{s=\infty\}$ は Borel 零集合である．
-  $N_\infty$ 上だけ値を $0$ にした有限値関数 $\widetilde{s}$ についても
-  $\int_B\widetilde{s}\,\d\nu=\nu(B)=\int_B1\,\d\nu$ である．
-  一意性の議論（定理~\ref{thm:meas-radon-nikodym}の証明の3）より $\widetilde{s}=1$ が $\nu$-a.e. に成り立つ．
-  したがって，元の和についても $s=1$ が $\nu$-a.e. に成り立つ．
-  Borel 零集合 $N_0:=\{s\neq1\}$ を用いて
+  なので，$(m_y(\varphi_n))$ は Cauchy 列であり，$\R$ の完備性より極限をもつ．
+  $\norm{\psi_n-f}_\infty\to0$ となる別の列 $(\psi_n)\subset D$ についても，同じ評価で
+  $\abs{m_y(\varphi_n)-m_y(\psi_n)}\leq\norm{\varphi_n-f}_\infty+\norm{\psi_n-f}_\infty\to0$ となるので，極限は列のとり方によらない．そこで
   \[
-    \lambda_y(A):=
-    \begin{cases}
-      \sum_nh_n(y)\,\lambda_y^{(n)}(A) & (y\notin N_0),\\
-      \delta_{x_0}(A) & (y\in N_0)
-    \end{cases}
+    \widetilde{m}_y(f):=\lim_{n\to\infty}m_y(\varphi_n)\qquad(f\in C(K))
   \]
-  と定める．$y\notin N_0$ では，確率測度を和が $1$ の非負の重みで足し合わせているので，
-  $\lambda_y$ は確率測度である（可算加法性は非負二重級数の和の交換による）．
-  各項と $N_0$ の可測性から条件 1 が成り立つ．
-  $\nu(N_0)=0$，系~\ref{cor:rn-density-integral}と単調収束定理より
+  と定める．$f\in D$ のときは $\varphi_n=f$ ととれるので，$\widetilde{m}_y(f)=m_y(f)$ である．
+
+  (ii) 連続性．$g,h\in C(K)$ とし，$\varphi_n\to g$，$\psi_n\to h$ となる列 $(\varphi_n),(\psi_n)\subset D$ をとる．
+  $\norm{(\varphi_n-\psi_n)-(g-h)}_\infty\leq\norm{\varphi_n-g}_\infty+\norm{\psi_n-h}_\infty\to0$ なので，(3.1) より
   \[
-    \begin{aligned}
-      \int_B\lambda_y(A)\,\d\nu(y)
-      &=\sum_n\int_B\lambda_y^{(n)}(A)\,h_n(y)\,\d\nu(y)
-      =\sum_n\int_B\lambda_y^{(n)}(A)\,\d\nu_n(y)\\
-      &=\sum_n\pi((A\cap E_n)\times B)=\pi(A\times B).
-    \end{aligned}
+    \abs{\widetilde{m}_y(g)-\widetilde{m}_y(h)}
+    =\lim_{n\to\infty}\abs{m_y(\varphi_n)-m_y(\psi_n)}
+    \leq\lim_{n\to\infty}\norm{\varphi_n-\psi_n}_\infty
+    =\norm{g-h}_\infty
   \]
-  よって条件 2 も成り立つ．
-\end{proof}
+  である．
 
-\subsection{一意性}
+  (iii) 実線形性．$g,h\in C(K)$，$a,b\in\R$ とし，$\varphi_n\to g$，$\psi_n\to h$ となる $(\varphi_n),(\psi_n)\subset D$ と，
+  $a_n\to a$，$b_n\to b$ となる有理数列 $(a_n),(b_n)$ をとる．$a_n\varphi_n+b_n\psi_n\in D$ であり，
+  \begin{align*}
+    \norm{(a_n\varphi_n+b_n\psi_n)-(ag+bh)}_\infty
+    &\leq\abs{a_n}\norm{\varphi_n-g}_\infty+\abs{a_n-a}\norm{g}_\infty\\
+    &\quad+\abs{b_n}\norm{\psi_n-h}_\infty+\abs{b_n-b}\norm{h}_\infty
+    \to0
+  \end{align*}
+  である（収束する実数列 $(a_n),(b_n)$ は有界）．したがって
+  \begin{align*}
+    \widetilde{m}_y(ag+bh)
+    &=\lim_{n\to\infty}m_y(a_n\varphi_n+b_n\psi_n)
+    &&(\widetilde{m}_y\text{ の定義})\\
+    &=\lim_{n\to\infty}\bigl(a_n\,m_y(\varphi_n)+b_n\,m_y(\psi_n)\bigr)
+    &&(m_y\text{ の有理係数の線形性})\\
+    &=a\,\widetilde{m}_y(g)+b\,\widetilde{m}_y(h)
+    &&(\widetilde{m}_y\text{ の定義})
+  \end{align*}
+  となり，$\widetilde{m}_y$ は実線形である．
 
-$A$ ごとに例外集合を取るだけでなく，一つの零集合の外で\emph{測度として一致する}ことを示す．
+  (iv) 有界性と正規化．$0,1\in D$ なので $\widetilde{m}_y(0)=m_y(0)=0$，$\widetilde{m}_y(1)=m_y(1)=1$ である．
+  (ii) より，任意の $f\in C(K)$ に対して
+  \[
+    \abs{\widetilde{m}_y(f)}=\abs{\widetilde{m}_y(f)-\widetilde{m}_y(0)}\leq\norm{f}_\infty
+  \]
+  である．
 
-\begin{proof}[定理~\ref{thm:meas-disintegration}の一意性の証明]
-  $(\lambda_y)$，$(\lambda'_y)$ がともに条件 1，2 をみたすとする．
-  $A\in\Borel(\mathcal{X})$ を固定すると，$\lambda_y(A)$，$\lambda'_y(A)$ は $y$ の有界可測関数であり，
-  条件 2 よりすべての $B$ で同じ積分値をもつ．
-  一意性の議論（定理~\ref{thm:meas-radon-nikodym}の証明の3）より，
-  $N_A:=\{y\mid\lambda_y(A)\neq\lambda'_y(A)\}$ は Borel 零集合である．
+  (v) 正値性．$f\in C(K)$，$f\geq0$ とする．任意の $x\in K$ で $0\leq f(x)\leq\norm{f}_\infty$ なので
+  $0\leq\norm{f}_\infty-f(x)\leq\norm{f}_\infty$ であり，$\norm{\,\norm{f}_\infty1-f\,}_\infty\leq\norm{f}_\infty$ となる．よって
+  \begin{align*}
+    \widetilde{m}_y(f)
+    &=\norm{f}_\infty\,\widetilde{m}_y(1)-\widetilde{m}_y\bigl(\norm{f}_\infty1-f\bigr)
+    &&(\text{(iii)})\\
+    &=\norm{f}_\infty-\widetilde{m}_y\bigl(\norm{f}_\infty1-f\bigr)
+    &&(\widetilde{m}_y(1)=1)\\
+    &\geq\norm{f}_\infty-\norm{\,\norm{f}_\infty1-f\,}_\infty
+    &&(\text{(iv)})\\
+    &\geq0
+  \end{align*}
+  である．
 
-  補題~\ref{lem:meas-countable-generator}により，
-  $\Borel(\mathcal{X})$ を生成する可算な $\pi$-系 $\mathcal{E}$ を取り，
-  $N:=\bigcup_{A\in\mathcal{E}}N_A$ とおく．$\mathcal{E}$ は可算なので $N$ は Borel 零集合である．
-  $y\notin N$ では $\lambda_y,\lambda'_y$ は $\mathcal{E}$ 上で一致する確率測度なので，
-  一致定理（定理~\ref{thm:meas-uniqueness}）より $\lambda_y=\lambda'_y$ である．
+  以上より，任意の $y\in\mathcal{Y}\setminus N$ に対して，$\widetilde{m}_y\colon C(K)\to\R$ は
+  $\widetilde{m}_y(1)=1$ をみたす正の線形汎関数であり，$D$ 上では $\widetilde{m}_y(f)=l_f(y)$ をみたす．
+
+  \textbf{Step 4. Riesz--Markov--Kakutani の表現定理の適用．}
+
+  $y\in\mathcal{Y}\setminus N$ のとき，Step 3 と Riesz--Markov--Kakutani の表現定理（定理~\ref{thm:meas-riesz-representation}）より，
+  ただ一つの $\lambda_y\in\Prob(K)$ が存在して
+  \[
+    \widetilde{m}_y(f)=\int_K f(x)\,\d\lambda_y(x)\qquad(f\in C(K))
+  \]
+  が成り立つ．$y\in N$ のときは，点 $x_0\in K$ を一つ固定し，$\lambda_y:=\delta_{x_0}$（注意~\ref{rem:meas-dirac}）とする．
+  これで確率測度の族 $(\lambda_y)_{y\in\mathcal{Y}}$ が定まった．
+  $N$ 上での選び方は可測性を保つためのもので，$\nu(N)=0$ なので積分には影響しない．
+
+  \textbf{Step 5. 可測性と分解公式の証明．}
+
+  \emph{① 関数族 $\mathcal{H}$．}
+  有界な Borel 可測関数 $f\colon K\to\R$ に対して
+  \[
+    F_f(y):=\int_K f(x)\,\d\lambda_y(x)\qquad(y\in\mathcal{Y})
+  \]
+  と定める．$\lambda_y$ は確率測度なので $\abs{F_f(y)}\leq\norm{f}_\infty$ である．
+  次の二つの条件をみたす有界 Borel 可測関数 $f\colon K\to\R$ 全体の集合を $\mathcal{H}$ とする．
+  \begin{enumerate}
+    \item[(a)] $F_f$ は Borel 可測
+    \item[(b)] 任意の $B\in\Borel(\mathcal{Y})$ に対して $\displaystyle\int_{K\times B}f(x)\,\d\pi(x,y)=\int_B F_f(y)\,\d\nu(y)$
+  \end{enumerate}
+  (a) と $\abs{F_f}\leq\norm{f}_\infty$ より $F_f$ は $\nu$-可積分なので，(b) の右辺は意味をもつ．
+  $F_{af+bg}=a\,F_f+b\,F_g$ と積分の線形性より，$\mathcal{H}$ は実線形空間である．
+  示すべきことは，任意の $A\in\Borel(K)$ に対して $\mathbf{1}_A\in\mathcal{H}$ となることである．
+
+  \emph{② 極限に関する補題．}
+  次を示す：$(f_n)\subset\mathcal{H}$ と $f\colon K\to\R$ が
+  \begin{enumerate}
+    \item[(i)] $\sup_{n\in\N}\norm{f_n}_\infty<\infty$（一様有界）
+    \item[(ii)] 任意の $x\in K$ で $f_n(x)\to f(x)$（各点収束）
+  \end{enumerate}
+  をみたすならば，$f\in\mathcal{H}$ である．
+  (i) より $\abs{f_n(x)}\leq M$（$n\in\N$，$x\in K$）となる $M$ がとれる．
+  $f$ は Borel 可測関数の各点極限なので Borel 可測であり，$\abs{f}\leq M$ より有界である．
+
+  (a) の確認．$y\in\mathcal{Y}$ を固定する．$\lambda_y$ は確率測度なので，有界収束定理（定理~\ref{thm:meas-bounded-convergence}）より
+  \[
+    F_f(y)=\int_K\lim_{n\to\infty}f_n(x)\,\d\lambda_y(x)=\lim_{n\to\infty}\int_K f_n(x)\,\d\lambda_y(x)=\lim_{n\to\infty}F_{f_n}(y)
+  \]
+  である．各 $F_{f_n}$ は Borel 可測なので，その各点極限 $F_f$ も Borel 可測である．
+
+  (b) の確認．$B\in\Borel(\mathcal{Y})$ を固定する．$\abs{F_{f_n}}\leq\norm{f_n}_\infty\leq M$ であり，
+  $\pi$，$\nu$ は有限測度なので，有界収束定理を $K\times B$ 上と $B$ 上で用いて
+  \begin{align*}
+    \int_{K\times B}f(x)\,\d\pi(x,y)
+    &=\lim_{n\to\infty}\int_{K\times B}f_n(x)\,\d\pi(x,y)
+    &&(\text{有界収束定理})\\
+    &=\lim_{n\to\infty}\int_B F_{f_n}(y)\,\d\nu(y)
+    &&(f_n\in\mathcal{H})\\
+    &=\int_B F_f(y)\,\d\nu(y)
+    &&(\text{有界収束定理と (a) の確認})
+  \end{align*}
+  である．よって $f\in\mathcal{H}$ である．
+
+  \emph{③ $D\subset\mathcal{H}$．}
+  $f\in D$ とする．$f$ は compact 集合上の連続関数なので，有界 Borel 可測関数である．
+  Step 3，4 より，$y\notin N$ では $F_f(y)=\widetilde{m}_y(f)=l_f(y)$，$y\in N$ では $F_f(y)=f(x_0)$ なので
+  \[
+    F_f(y)=l_f(y)\,\mathbf{1}_{\mathcal{Y}\setminus N}(y)+f(x_0)\,\mathbf{1}_N(y)\qquad(y\in\mathcal{Y})
+  \]
+  である．$l_f$ は Borel 可測，$N\in\Borel(\mathcal{Y})$ なので，右辺は Borel 可測関数の積と和であり，(a) が成り立つ．
+  また $F_f$ と $l_f$ は $N$ の外で一致し $\nu(N)=0$ なので，(1.2) より，任意の $B\in\Borel(\mathcal{Y})$ に対して
+  \[
+    \int_{K\times B}f(x)\,\d\pi(x,y)=\int_B l_f(y)\,\d\nu(y)=\int_B F_f(y)\,\d\nu(y)
+  \]
+  であり，(b) が成り立つ．よって $D\subset\mathcal{H}$ である．
+  $\nu(N)=0$ の外で $F_f=l_f$ を使えるのは $f\in D$ に限られることに注意する．
+
+  \emph{④ $C(K)\subset\mathcal{H}$．}
+  $f\in C(K)$ とし，$D$ の稠密性より $\norm{f_n-f}_\infty\to0$ となる $(f_n)\subset D$ をとる．③ より $f_n\in\mathcal{H}$ である．
+  \[
+    \sup_{n\in\N}\norm{f_n}_\infty\leq\sup_{n\in\N}\norm{f_n-f}_\infty+\norm{f}_\infty<\infty
+  \]
+  であり（収束する実数列 $(\norm{f_n-f}_\infty)$ は有界），任意の $x\in K$ で
+  $\abs{f_n(x)-f(x)}\leq\norm{f_n-f}_\infty\to0$ なので，各点で $f_n(x)\to f(x)$ である．
+  ② より $f\in\mathcal{H}$ であり，$C(K)\subset\mathcal{H}$ が成り立つ．
+
+  \emph{⑤ 閉集合の指示関数．}
+  $A\subset K$ を空でない閉集合とし，
+  \[
+    u_n(x):=\max\{1-n\,d(x,A),\,0\}\qquad(x\in K,\ n\in\N)
+  \]
+  と定める．ここで $d(x,A):=\inf_{a\in A}d(x,a)$ である．
+  補題~\ref{lem:meas-closed-approx}より，$u_n\in C(K)$，$0\leq u_n\leq1$ であり，任意の $x\in K$ で $u_n(x)\to\mathbf{1}_A(x)$ となる．
+  実際，$x\in A$ なら $d(x,A)=0$ なので $u_n(x)=1$ であり，
+  $x\notin A$ なら $A$ が閉集合なので $d(x,A)>0$ となり，$n$ が大きいと $u_n(x)=0$ である．
+  ④ より $u_n\in\mathcal{H}$ なので，② より $\mathbf{1}_A\in\mathcal{H}$ である．
+  $A=\emptyset$ のときは $\mathbf{1}_\emptyset=0\in\mathcal{H}$ である．
+
+  \emph{⑥ Borel 集合の指示関数．}
+  \[
+    \mathcal{D}:=\{A\in\Borel(K)\mid\mathbf{1}_A\in\mathcal{H}\}
+  \]
+  とおき，$\mathcal{D}$ が $\lambda$-系（定義~\ref{def:meas-pi-lambda-system}）であることを示す．
+  \begin{itemize}
+    \item $\mathbf{1}_K=1\in C(K)\subset\mathcal{H}$ なので $K\in\mathcal{D}$．
+    \item $A\in\mathcal{D}$ なら，$\mathbf{1}_{K\setminus A}=1-\mathbf{1}_A$ と $\mathcal{H}$ の線形性より $K\setminus A\in\mathcal{D}$．
+    \item 互いに素な $A_1,A_2,\ldots\in\mathcal{D}$ に対して $g_n:=\sum_{k=1}^n\mathbf{1}_{A_k}$ とおくと，
+    $\mathcal{H}$ の線形性より $g_n\in\mathcal{H}$ である．$A_k$ は互いに素なので $g_n=\mathbf{1}_{A_1\cup\dots\cup A_n}$ であり，
+    $0\leq g_n\leq1$，かつ各点で $g_n\to\mathbf{1}_{\bigcup_k A_k}$ となる．② より $\bigcup_k A_k\in\mathcal{D}$．
+  \end{itemize}
+  閉集合全体は有限個の共通部分で閉じているので $\pi$-系であり，$\Borel(K)$ を生成する．
+  ⑤ より閉集合全体は $\mathcal{D}$ に含まれるので，Dynkin の $\pi$-$\lambda$ 定理（定理~\ref{thm:meas-pi-lambda}）より
+  $\Borel(K)\subset\mathcal{D}$，すなわち任意の $A\in\Borel(K)$ に対して $\mathbf{1}_A\in\mathcal{H}$ である．
+
+  \emph{⑦ 結論．}
+  $A\in\Borel(K)$ に対して $F_{\mathbf{1}_A}(y)=\lambda_y(A)$ である．⑥ より $\mathbf{1}_A\in\mathcal{H}$ なので，
+  条件 (a) から $y\mapsto\lambda_y(A)$ は Borel 可測であり，条件 (b) から，任意の $B\in\Borel(\mathcal{Y})$ に対して
+  \[
+    \pi(A\times B)=\int_{K\times B}\mathbf{1}_A(x)\,\d\pi(x,y)=\int_B\lambda_y(A)\,\d\nu(y)
+  \]
+  が成り立つ．以上で，$\mathcal{X}$ が compact な場合の存在が示された．
+
+  \textbf{一意性．}
+  $\mathcal{X}$ は一般の Polish 空間とし，$(\lambda_y)$，$(\lambda'_y)$ がともに定理の 1 の条件 (a)，(b) をみたすとする．
+  $A\in\Borel(\mathcal{X})$ を固定すると，$y\mapsto\lambda_y(A)$，$y\mapsto\lambda'_y(A)$ は値が $[0,1]$ にある Borel 可測関数なので $\nu$-可積分であり，
+  条件 (b) より
+  \[
+    \int_B\lambda_y(A)\,\d\nu(y)=\pi(A\times B)=\int_B\lambda'_y(A)\,\d\nu(y)\qquad(B\in\Borel(\mathcal{Y}))
+  \]
+  である．補題~\ref{lem:rn-ae-unique}より，$N_A:=\{y\in\mathcal{Y}\mid\lambda_y(A)\neq\lambda'_y(A)\}$ は $\nu$-零集合である
+  （Borel 可測関数の差による $\R\setminus\{0\}$ の逆像なので Borel 集合である）．
+
+  ただし $N_A$ は $A$ に依存するので，すべての $A$ にわたる合併は零集合とは限らない．そこで集合を可算個に絞る．
+  $\mathcal{X}$ は可分なので，補題~\ref{lem:meas-countable-generator}より，可算な $\pi$-系 $\mathcal{E}$ で $\Borel(\mathcal{X})=\sigma(\mathcal{E})$ となるものがとれる．
+  \[
+    N:=\bigcup_{A\in\mathcal{E}}N_A
+  \]
+  は可算個の $\nu$-零集合の合併なので，$N\in\Borel(\mathcal{Y})$，$\nu(N)=0$ である．
+  $y\notin N$ ならば，確率測度 $\lambda_y$，$\lambda'_y$ は $\mathcal{E}$ 上で一致し，全体の測度もともに $1$ なので，
+  有限測度の一致定理（定理~\ref{thm:meas-uniqueness}）より $\lambda_y=\lambda'_y$ である．
 \end{proof}
