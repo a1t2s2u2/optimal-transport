@@ -59,6 +59,7 @@ $G(z)$ が正定値であることと $\operatorname{rank}J_F(z)=d$ であるこ
     \Wass_2(K_z,K_{z+h})^2=h^{\mathsf T}G(z)h+o(\norm{h}^2)
   \]
   が成り立つ．
+  ここで $q(h)=o(\norm{h}^2)$ は $q(h)/\norm{h}^2\to0$（$h\to0$）を意味する．
 \end{theorem}
 
 \begin{proof}
@@ -80,8 +81,7 @@ decoder 分布の $\Wass_2$ の意味での長さを割り当てる」二次形�
 
 \begin{remark}{文献との対応：Optimal Latent Transport}{lc-olt}
   Roy--Hauberg（Optimal Latent Transport, NeurIPS 2022 Workshop NeurReps）は，
-  潜在空間の Riemann 構造を，観測空間の Euclid 計量や decoder 分布の Fisher--Rao 計量ではなく，
-  decoder 分布上の Wasserstein 計量の引き戻しで定めることを提案した．
+  潜在空間の計量を，decoder 分布上の Wasserstein 計量の引き戻しで定めることを提案した．
   定理~\ref{thm:lc-local-expansion}は，対角 Gaussian decoder の場合にその引き戻しが
   閉形式 $G=J_m^{\mathsf T}J_m+J_\sigma^{\mathsf T}J_\sigma$ で与えられることを示している．
   同じ形の計量は Arvanitidis--Hansen--Hauberg（Latent space oddity, ICLR 2018）でも，
@@ -94,7 +94,8 @@ decoder 分布の $\Wass_2$ の意味での長さを割り当てる」二次形�
 
 式 (1) の $\Wass_2(K_z,K_{z'})$ は，$\R^{2n}$ の中で $F(z)$ と $F(z')$ を結ぶ線分の長さ（弦長）であり，
 線分は一般に像 $F(\mathcal{Z})$ の外を通る．
-曲率は，$F(\mathcal{Z})$ に沿う曲線だけで測る距離について定める．
+そこで，潜在空間の曲線 $c$ を通じて，像の中の曲線 $F\circ c$ の長さで測る距離を考え，曲率はこの距離について定める．
+$F$ は単射とは限らないので，この距離は像 $F(\mathcal{Z})$ 上の距離とは一般に一致しないことに注意する．
 
 \begin{definition}{曲線の長さと内在距離}{lc-curve-length}
   区分的に $C^1$ 級の曲線 $c\colon[0,1]\to\mathcal{Z}$ に対して
@@ -172,10 +173,8 @@ $\ddot c^k+\sum_{i,j}\Gamma^k_{ij}(c)\,\dot c^i\dot c^j=0$（$k=1,\dots,d$）を
   になり，これを \textbf{Gauss 曲率}という（$e_1,e_2$ は $\R^2$ の標準基底）．
 \end{definition}
 
-$R_{ijk}{}^{\ell}$ は，Levi-Civita 接続 $\nabla$ による
-$R(X,Y)Z:=\nabla_X\nabla_YZ-\nabla_Y\nabla_XZ-\nabla_{[X,Y]}Z$ の座標成分
-$R(\partial_i,\partial_j)\partial_k=\sum_\ell R_{ijk}{}^{\ell}\partial_\ell$ である（Lee (2018) 第7章）．
-文献によって符号の規約が異なるが，断面曲率はどの規約でも同じ値になる．
+添字の順序と符号の規約は Lee (2018) 第7章に従う．
+$R$ の符号を逆にとる文献では断面曲率の分子の添字の並びも合わせて変えるので，断面曲率の値は規約によらない．
 $d=1$ では $R_{1111}=0$ なので，曲率を調べるには $d\geq2$ が必要である．
 
 Christoffel 記号を微分する定義では $F$ の三階微分が現れるが，

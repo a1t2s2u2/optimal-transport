@@ -66,13 +66,13 @@ $i=j$ の場合は第3の積分，それ以外は第2の積分に帰着する．
   \[
     \mathcal{N}\bigl(m,\operatorname{diag}(\sigma^2)\bigr):=\gamma^{(n)}\circ A_{m,\sigma}^{-1}
   \]
-  を，平均 $m$，共分散行列 $\operatorname{diag}(\sigma_1^2,\dots,\sigma_n^2)$ の\textbf{対角 Gaussian 分布}という．
+  を\textbf{対角 Gaussian 分布}という．
   $n=1$ のときは $\mathcal{N}(m,\sigma^2)$ と書く．
 \end{definition}
 
 \begin{remark}{記法：パラメータの組}{gw-parameter-notation}
   $\mathcal{N}(m,\operatorname{diag}(\sigma^2))$ は $(m,\sigma)\in\R^n\times(0,\infty)^n$ で定まる．
-  以下，標準偏差 $\sigma$ も平均 $m$ と同じく $\R^n$ のベクトルとして扱い，
+  以下，$\sigma$ も $m$ と同じく $\R^n$ のベクトルとして扱い，
   $\norm{\sigma-\sigma'}$ などと書く．
 \end{remark}
 
@@ -81,10 +81,10 @@ $i=j$ の場合は第3の積分，それ以外は第2の積分に帰着する．
   \begin{enumerate}
     \item $\mu\in\Pp{2}(\R^n)$
     \item 各 $i=1,\dots,n$ について，写像 $x\mapsto x_i$ による $\mu$ の像測度は $\mathcal{N}(m_i,\sigma_i^2)$
-    \item 各 $i=1,\dots,n$ について，
+    \item 各 $i,j=1,\dots,n$ について，
     \[
       \int_{\R^n}(x_i-m_i)\,\d\mu(x)=0,\qquad
-      \int_{\R^n}(x_i-m_i)^2\,\d\mu(x)=\sigma_i^2
+      \int_{\R^n}(x_i-m_i)(x_j-m_j)\,\d\mu(x)=\begin{cases}\sigma_i^2&(i=j)\\0&(i\neq j)\end{cases}
     \]
   \end{enumerate}
 \end{lemma}
@@ -116,8 +116,13 @@ $i=j$ の場合は第3の積分，それ以外は第2の積分に帰着する．
 
   \textbf{3．}1 と同様に変数変換公式と式 (1) から
   $\int(x_i-m_i)\,\d\mu=\sigma_i\int z_i\,\d\gamma^{(n)}=0$，
-  $\int(x_i-m_i)^2\,\d\mu=\sigma_i^2\int z_i^2\,\d\gamma^{(n)}=\sigma_i^2$ である．
+  $\int(x_i-m_i)(x_j-m_j)\,\d\mu=\sigma_i\sigma_j\int z_iz_j\,\d\gamma^{(n)}$ であり，式 (1) より結論を得る．
 \end{proof}
+
+3 より，$m$ は $\mu$ の平均 $\int_{\R^n}x\,\d\mu(x)$ であり，
+$\operatorname{diag}(\sigma_1^2,\dots,\sigma_n^2)$ は $\mu$ の共分散行列
+$\bigl(\int_{\R^n}(x_i-m_i)(x_j-m_j)\,\d\mu(x)\bigr)_{i,j}$ である．
+$\sigma_i$ を第 $i$ 成分の\textbf{標準偏差}という．
 
 \section{\texorpdfstring{$W_2$}{W2} の閉形式}
 \label{sec:gw-formula}
@@ -174,7 +179,6 @@ $i=j$ の場合は第3の積分，それ以外は第2の積分に帰着する．
 \end{proof}
 
 最適 coupling $\pi^*$ は，同じ標準 Gaussian 変数 $z$ から $x=a+sz$ と $y=b+tz$ を同時に作る．
-すなわち，二つの分布の同じ分位点どうしを対応させる．
 
 \begin{theorem}{対角 Gaussian の間の $W_2$}{gw-w2-diagonal}
   $m,m'\in\R^n$，$\sigma,\sigma'\in(0,\infty)^n$ とし，
@@ -221,6 +225,6 @@ $i=j$ の場合は第3の積分，それ以外は第2の積分に帰着する．
 \begin{remark}{一般の Gaussian の場合}{gw-full-covariance}
   共分散行列が対角でない Gaussian の間の $\Wass_2$ も閉形式をもつが，
   行列の平方根を含み（Givens--Shortt, \emph{Michigan Math. J.} 31 (1984)），
-  Gaussian 分布の族は曲がった Riemann 多様体になる（Takatsu, \emph{Osaka J. Math.} 48 (2011)）．
+  共分散行列が正定値な Gaussian 分布の全体は，一般に平坦でない Riemann 多様体になる（Takatsu, \emph{Osaka J. Math.} 48 (2011)）．
   本資料では，標準偏差を Euclid ベクトルとして扱える対角の場合に限る．
 \end{remark}
