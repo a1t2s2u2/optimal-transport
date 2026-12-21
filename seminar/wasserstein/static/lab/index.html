@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>可視化：Gaussian decoder の潜在曲率 — Wasserstein 距離</title>
+    <title>可視化：学習した VAE の潜在空間の曲率 — Wasserstein 距離</title>
     <link rel="stylesheet" href="lab.css" />
     <script type="importmap">
       {
@@ -17,109 +17,75 @@
   <body>
     <header class="lab-header">
       <a href="../index.html" class="lab-back">← Wasserstein 距離セミナー</a>
-      <h1>可視化：Gaussian decoder の潜在空間の曲率</h1>
+      <h1>可視化：学習した VAE の潜在空間の曲率</h1>
       <p class="lab-lead">
-        第4章の閉形式 W₂(μ, ν)² = ‖m − m′‖² + ‖σ − σ′‖² と，第5章の引き戻し計量 G = J<sub>m</sub><sup>𝖳</sup>J<sub>m</sub> + J<sub>σ</sub><sup>𝖳</sup>J<sub>σ</sub>・Gauss 方程式を，
-        実際に数値で計算して描く．3次元の図はドラッグで回転，ピンチ（または Ctrl / ⌘ を押しながらホイール）で拡大縮小，右ドラッグで平行移動できる．
+        MNIST で，潜在次元 d = 2，対角 Gaussian decoder（n = 784）の VAE を学習し，第5章の引き戻し計量
+        G = J<sub>m</sub><sup>𝖳</sup>J<sub>m</sub> + J<sub>σ</sub><sup>𝖳</sup>J<sub>σ</sub>，Gauss 曲率，測地線を数値で計算した．
       </p>
-      <nav class="lab-toc">
-        <a href="#gaussian">1. Gaussian の間の W₂ 測地線</a>
-        <a href="#example">2. 正・零・負の曲率の例</a>
-        <a href="#vae">3. 学習した VAE の潜在空間</a>
-      </nav>
     </header>
 
     <main>
-      <!-- 1 ------------------------------------------------------------ -->
-      <section id="gaussian" class="lab-section">
-        <h2>1. Gaussian の間の W₂ 測地線（第4章）</h2>
-        <p>
-          1次元の Gaussian μ<sub>0</sub> = N(m<sub>0</sub>, σ<sub>0</sub>²) と μ<sub>1</sub> = N(m<sub>1</sub>, σ<sub>1</sub>²) を結ぶ
-          W₂ の定速測地線は，パラメータを線形に動かした μ<sub>t</sub> = N((1−t)m<sub>0</sub> + t m<sub>1</sub>, ((1−t)σ<sub>0</sub> + tσ<sub>1</sub>)²) である（系「対角 Gaussian 分布の間の測地線」）．
-          曲面は横軸 x，奥行き t ∈ [0, 1]，高さが密度 p<sub>t</sub>(x)．
-          比較として，密度を線形に混ぜる (1−t)μ<sub>0</sub> + tμ<sub>1</sub> も表示できる．こちらは途中で山が二つに割れ，Gaussian の族から外れる．
-        </p>
-        <div class="lab-grid">
-          <div class="lab-view" id="view-gauss"></div>
-          <div class="lab-panel">
-            <label>m₀ <input type="range" id="g-m0" min="-4" max="4" step="0.05" value="-2.5" /><output></output></label>
-            <label>σ₀ <input type="range" id="g-s0" min="0.2" max="2.5" step="0.05" value="0.5" /><output></output></label>
-            <label>m₁ <input type="range" id="g-m1" min="-4" max="4" step="0.05" value="2.5" /><output></output></label>
-            <label>σ₁ <input type="range" id="g-s1" min="0.2" max="2.5" step="0.05" value="1.2" /><output></output></label>
-            <fieldset>
-              <legend>補間</legend>
-              <label class="radio"><input type="radio" name="g-mode" value="w2" checked /> W₂ 測地線（変位補間）</label>
-              <label class="radio"><input type="radio" name="g-mode" value="mix" /> 密度の線形補間（混合）</label>
-            </fieldset>
-            <p class="lab-value" id="g-value"></p>
-          </div>
-        </div>
+      <section class="lab-section">
+        <h2>計算の内容</h2>
+        <ul class="lab-list">
+          <li>
+            <b>decoder</b>：平均 m(z) は softplus と sigmoid のネットワーク（C<sup>∞</sup> 級．第5章の C³ 級の仮定を満たす）．
+            標準偏差 σ(z) は RBF で表し，学習データから離れると大きくなる（Arvanitidis–Hansen–Hauberg 2018 の構成）．
+          </li>
+          <li>
+            <b>計量と曲率</b>：各点で自動微分により J<sub>F</sub> と ∂<sub>i</sub>∂<sub>j</sub>F を求め，G = J<sub>F</sub><sup>𝖳</sup>J<sub>F</sub>，
+            B<sub>ij</sub> = (I − P)∂<sub>i</sub>∂<sub>j</sub>F，𝒦 = ((B<sub>11</sub>, B<sub>22</sub>) − ‖B<sub>12</sub>‖²) / det G（Gauss 方程式）を計算した．
+            同じプログラムで第5章の例を計算すると，解析解と機械精度で一致する．
+          </li>
+          <li>
+            <b>補間しない</b>：潜在平面を <span id="grid-desc">格子</span> のセルに分け，<b>学習データの符号化が <span id="min-count">3</span> 点以上入るセルの中心だけ</b>で計算した．
+            図に描くのはその計算値だけで，セルの間を補間せず，データのないセル（decoder の外挿）は描かない．
+          </li>
+          <li>
+            <b>測地線</b>：分割した曲線の W₂ の和に対応するエネルギー Σ W₂(μ<sub>c(t<sub>k</sub>)</sub>, μ<sub>c(t<sub>k+1</sub>)</sub>)² を端点を固定して最小化した
+            （Roy–Hauberg 2022 と同じ考え方を，第4章の W₂ の閉形式で行う）．長さは分割和 Σ W₂ で測る．
+          </li>
+        </ul>
       </section>
 
-      <!-- 2 ------------------------------------------------------------ -->
-      <section id="example" class="lab-section">
-        <h2>2. 正・零・負の曲率の例（第5章）</h2>
+      <section class="lab-section">
+        <h2>3次元表示</h2>
         <p>
-          d = n = 2，m(z) = (z¹, z²)，σ(z) = (c + (κ/2)((z¹)² + ε(z²)²), c) とすると，パラメータ写像 F の像は
-          ℝ⁴ の中の曲面で，第4成分が定数なので (z¹, z², σ<sub>1</sub>) の3次元で描ける．
-          高さは σ<sub>1</sub> − c．色は Gauss 曲率 𝒦(z) = εκ² / (1 + κ²((z¹)² + ε²(z²)²))²（赤が正，青が負．差が見えるよう平方根の目盛で塗る）．
-          ε = 0 では像は曲がっているのに 𝒦 = 0 になる．
+          ドラッグで回転，ピンチ（または Ctrl / ⌘ を押しながらホイール）で拡大縮小，右ドラッグで平行移動．
+          一つの点が一つのセルの計算値である．白の実線と点が測地線，黄色の破線が潜在平面の直線．
         </p>
         <div class="lab-grid">
-          <div class="lab-view" id="view-example"></div>
-          <div class="lab-panel">
-            <fieldset>
-              <legend>ε</legend>
-              <label class="radio"><input type="radio" name="e-eps" value="1" checked /> ε = 1（放物面，𝒦 &gt; 0）</label>
-              <label class="radio"><input type="radio" name="e-eps" value="0" /> ε = 0（柱面，𝒦 = 0）</label>
-              <label class="radio"><input type="radio" name="e-eps" value="-1" /> ε = −1（鞍面，𝒦 &lt; 0）</label>
-            </fieldset>
-            <label>κ <input type="range" id="e-kappa" min="0.1" max="2" step="0.05" value="1" /><output></output></label>
-            <label>c <input type="range" id="e-c" min="1" max="3" step="0.05" value="1.6" /><output></output></label>
-            <div class="colorbar diverging"><span id="e-cmin"></span><span>0</span><span id="e-cmax"></span></div>
-            <p class="lab-value" id="e-value">曲面にカーソルを合わせると値を表示する．</p>
-          </div>
-        </div>
-      </section>
-
-      <!-- 3 ------------------------------------------------------------ -->
-      <section id="vae" class="lab-section">
-        <h2>3. 学習した VAE の潜在空間（第5章）</h2>
-        <p id="vae-intro">
-          MNIST で，潜在次元 d = 2，対角 Gaussian decoder（n = 784）の VAE を学習した．
-          平均 m(z) は softplus と sigmoid のネットワーク（C<sup>∞</sup> 級），標準偏差 σ(z) は RBF で表し，学習データから離れると大きくなる（Arvanitidis–Hansen–Hauberg 2018 の構成）．
-          各格子点で自動微分により J<sub>F</sub> と ∂<sub>i</sub>∂<sub>j</sub>F を求め，G = J<sub>F</sub><sup>𝖳</sup>J<sub>F</sub>，B<sub>ij</sub> = (I − P)∂<sub>i</sub>∂<sub>j</sub>F，
-          𝒦 = ((B<sub>11</sub>, B<sub>22</sub>) − ‖B<sub>12</sub>‖²) / det G を計算した．
-          測地線は，分割した曲線の W₂ の和に対応するエネルギー Σ W₂(μ<sub>c(t<sub>k</sub>)</sub>, μ<sub>c(t<sub>k+1</sub>)</sub>)² を端点を固定して最小化して求めた（Roy–Hauberg 2022 と同じ考え方を W₂ の閉形式で行う）．
-        </p>
-        <div class="lab-grid lab-grid--wide">
           <div class="lab-view" id="view-vae"></div>
           <div class="lab-panel">
             <fieldset>
               <legend>3次元の形</legend>
-              <label class="radio"><input type="radio" name="v-shape" value="terrain" checked /> 地形：高さ log₁₀ √det G</label>
-              <label class="radio"><input type="radio" name="v-shape" value="pca" /> 像 F(𝒵) ⊂ ℝ¹⁵⁶⁸ の主成分3次元への射影</label>
+              <label class="radio"><input type="radio" name="v-shape" value="terrain" checked /> 潜在平面 ＋ 高さ log₁₀ √det G</label>
+              <label class="radio"><input type="radio" name="v-shape" value="pca" /> 像 F(z) ∈ ℝ¹⁵⁶⁸ の主成分3次元への射影</label>
             </fieldset>
             <fieldset>
               <legend>色</legend>
               <label class="radio"><input type="radio" name="v-color" value="K" checked /> Gauss 曲率 𝒦（W₂：平均＋標準偏差）</label>
               <label class="radio"><input type="radio" name="v-color" value="Kmean" /> Gauss 曲率（平均だけの引き戻し J<sub>m</sub><sup>𝖳</sup>J<sub>m</sub>）</label>
               <label class="radio"><input type="radio" name="v-color" value="detG" /> 面積の拡大率 log₁₀ √det G</label>
+              <label class="radio"><input type="radio" name="v-color" value="label" /> 数字のラベル（セル内で最も多いもの）</label>
             </fieldset>
+            <label class="slider">点の大きさ <input type="range" id="v-size" min="1" max="8" step="0.5" value="4" /></label>
             <div class="colorbar" id="v-colorbar"><span id="v-cmin"></span><span id="v-cmid"></span><span id="v-cmax"></span></div>
             <p class="lab-note" id="v-note"></p>
           </div>
         </div>
+      </section>
 
-        <h3>潜在平面と測地線</h3>
+      <section class="lab-section">
+        <h2>潜在平面と測地線</h2>
         <p>
-          左は潜在平面に上と同じ量を色で描き，学習データの符号化（点，色は数字のラベル）と，二つの数字を結ぶ測地線（実線）と直線（破線）を重ねたもの．
-          カーソルを合わせると，その点の decoder 分布の平均 m(z) と標準偏差 σ(z) を画像で表示する．
+          データのあるセルを上と同じ量で塗り（灰色はデータのないセル），二つの数字を結ぶ測地線（実線）と直線（破線）を重ねた．
+          カーソルを合わせると，そのセルの値と，最も近い画像格子点での decoder 分布の平均 m(z)・標準偏差 σ(z) を表示する．
         </p>
-        <div class="lab-grid lab-grid--wide">
-          <div class="latent-wrap"><canvas id="latent" width="640" height="640"></canvas></div>
+        <div class="lab-grid">
+          <div class="latent-wrap"><canvas id="latent" width="720" height="720"></canvas></div>
           <div class="lab-panel">
-            <label>測地線の組
+            <label class="select">測地線の組
               <select id="v-pair"></select>
             </label>
             <table class="lab-table" id="v-lengths"></table>
@@ -132,10 +98,10 @@
         </div>
 
         <h3>測地線に沿った decoder 分布</h3>
-        <p>上段が測地線，下段が直線に沿った平均 m(z)．右は同じ点での標準偏差 σ(z)（明るいほど大きい）．</p>
+        <p>上段が測地線，下段が直線に沿った点での値（各点で直接計算した画像）．</p>
         <div class="strips">
           <div><canvas id="strip-mean"></canvas><span>平均 m(z)</span></div>
-          <div><canvas id="strip-std"></canvas><span>標準偏差 σ(z)</span></div>
+          <div><canvas id="strip-std"></canvas><span>標準偏差 σ(z)（明るいほど大きい）</span></div>
         </div>
       </section>
     </main>

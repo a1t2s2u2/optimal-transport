@@ -15,8 +15,8 @@ export default {
   landingLinks: [
     {
       href: "lab/index.html",
-      title: "可視化：Gaussian decoder の潜在空間の曲率",
-      description: "W₂ 測地線，正・零・負の曲率の例，MNIST で学習した VAE の引き戻し計量・Gauss 曲率・測地線を 3 次元で回転して見る",
+      title: "可視化：学習した VAE の潜在空間の曲率",
+      description: "MNIST で学習した対角 Gaussian decoder の VAE について，引き戻し計量・Gauss 曲率・W₂ 測地線を計算し，3 次元で回転して見る",
     },
   ],
   appendixHeading: "付録：前提知識と補足証明",
