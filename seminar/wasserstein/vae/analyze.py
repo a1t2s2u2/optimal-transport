@@ -93,7 +93,8 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--ckpt", required=True)
     p.add_argument("--out", required=True)
-    p.add_argument("--grid", type=int, default=72)
+    p.add_argument("--grid", type=int, default=120)
+    p.add_argument("--min-count", type=int, default=3)
     p.add_argument("--tiles", type=int, default=20)
     a = p.parse_args()
     os.makedirs(a.out, exist_ok=True)
@@ -112,21 +113,39 @@ def main():
     mid = (hi + lo) / 2
     lo, hi = mid - span / 2, mid + span / 2
 
+    # 格子はセルの中心で計算する．学習データの符号化が min_count 点以上入るセルだけを残し，
+    # データのない領域（decoder の外挿）は計算も表示もしない．
     g = a.grid
-    u = torch.linspace(0, 1, g)
+    u = (torch.arange(g) + 0.5) / g
     zz = torch.stack(torch.meshgrid(lo[0] + u * span, lo[1] + u * span, indexing="xy"), -1).reshape(-1, 2)
+    ij = ((z_train - lo) / span * g).floor().long()
+    inside = ((ij >= 0) & (ij < g)).all(1)
+    counts = torch.bincount(ij[inside, 1] * g + ij[inside, 0], minlength=g * g)
+    cells = torch.nonzero(counts >= a.min_count).squeeze(1)
+    lab_counts = torch.bincount(
+        (ij[inside, 1] * g + ij[inside, 0]) * 10 + y_train[inside], minlength=g * g * 10
+    ).reshape(g * g, 10)
+    cell_label = lab_counts[cells].argmax(1)
+    zs = zz[cells]
+    print(f"cells with data: {len(cells)} / {g * g}", flush=True)
 
     print("curvature (W2: mean + std) ...", flush=True)
-    det, K = curvature(F, zz)
+    det, K = curvature(F, zs)
     print("curvature (mean only) ...", flush=True)
-    det_m, K_m = curvature(Fm, zz)
+    det_m, K_m = curvature(Fm, zs)
 
     with torch.no_grad():
-        Fz = F(zz)
-    Fc = Fz - Fz.mean(0)
+        Fz = F(zs)
+    Fmean = Fz.mean(0)
+    Fc = Fz - Fmean
     _, S, V = torch.linalg.svd(Fc, full_matrices=False)
     pca = Fc @ V[:3].T
     explained = (S[:3] ** 2 / (S**2).sum()).tolist()
+    support = set(cells.tolist())
+
+    def in_support(c):
+        k = ((c - lo) / span * g).floor().long()
+        return [bool((0 <= k[m]).all() and (k[m] < g).all() and int(k[m, 1] * g + k[m, 0]) in support) for m in range(len(c))]
 
     print("geodesics ...", flush=True)
     med = {}
@@ -147,8 +166,8 @@ def main():
             for c in (path, line):
                 strip_tiles.append(model.mean(c[idx]).numpy())
                 strip_std.append(model.std(c[idx]).numpy())
-            Kpath = curvature(F, path)[1]
-            Fmean = Fz.mean(0)
+            det_path, Kpath = curvature(F, path)
+            det_line = curvature(F, line)[0]
             pca_path = (F(path) - Fmean) @ V[:3].T
             pca_line = (F(line) - Fmean) @ V[:3].T
         geos.append(
@@ -161,6 +180,10 @@ def main():
                 "lenLine": Ll,
                 "chord": chord,
                 "Kpath": r(Kpath, 4),
+                "detGpath": r(det_path, 4),
+                "detGline": r(det_line, 4),
+                "pathInData": in_support(path),
+                "lineInData": in_support(line),
                 "pathPca": r(pca_path, 4),
                 "linePca": r(pca_line, 4),
             }
@@ -183,6 +206,10 @@ def main():
     out = {
         "n": n,
         "grid": g,
+        "minCount": a.min_count,
+        "cells": cells.tolist(),
+        "counts": counts[cells].tolist(),
+        "cellLabel": cell_label.tolist(),
         "lo": lo.tolist(),
         "span": span.item(),
         "sigmaMax": smax,

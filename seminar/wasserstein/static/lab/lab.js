@@ -1,4 +1,5 @@
-// 第4・5章の可視化．3次元の描画は three.js（CDN）を使う．
+// 学習した VAE の潜在空間の可視化．3次元の描画は three.js（CDN）を使う．
+// 描くのは analyze.py が学習データのあるセルの中心で計算した値だけで，補間はしない．
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
@@ -15,13 +16,13 @@ function lerpStops(stops, t) {
   const a = stops[i], b = stops[i + 1];
   return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
 }
-const DIV = [0x2c5aa0, 0x8fb0d8, 0xf7f7f2, 0xe39a8f, 0xb2302e].map(hex);
+const DIV = [0x2c5aa0, 0x8fb0d8, 0xebebe6, 0xe39a8f, 0xb2302e].map(hex);
 const SEQ = [0xf7f4e8, 0xe9b44c, 0xb2302e, 0x4a1338].map(hex);
 const diverging = (v) => lerpStops(DIV, (v + 1) / 2); // v ∈ [-1, 1]
 const sequential = (v) => lerpStops(SEQ, v); // v ∈ [0, 1]
 const DIGIT = [
-  "#1f77b4", "#ff7f0e", "#2ca02c", "#d62728", "#9467bd",
-  "#8c564b", "#e377c2", "#7f7f7f", "#bcbd22", "#17becf",
+  0x1f77b4, 0xff7f0e, 0x2ca02c, 0xd62728, 0x9467bd,
+  0x8c564b, 0xe377c2, 0x7f7f7f, 0xbcbd22, 0x17becf,
 ];
 const fmt = (x, d = 3) => {
   if (!Number.isFinite(x)) return "—";
@@ -29,13 +30,24 @@ const fmt = (x, d = 3) => {
   if (a !== 0 && (a < 1e-3 || a >= 1e4)) return x.toExponential(2);
   return x.toFixed(d);
 };
+const rgbCss = (c) => `rgb(${(c[0] * 255) | 0},${(c[1] * 255) | 0},${(c[2] * 255) | 0})`;
+
+function radio(name, onChange) {
+  for (const el of document.querySelectorAll(`input[name="${name}"]`)) el.addEventListener("change", onChange);
+  return () => document.querySelector(`input[name="${name}"]:checked`).value;
+}
+const reshape = (flat, n) => Array.from({ length: flat.length / n }, (_, i) => flat.slice(n * i, n * i + n));
+const quant = (arr, q) => {
+  const s = Float64Array.from(arr).sort();
+  return s[Math.min(s.length - 1, Math.floor(q * s.length))];
+};
 
 // ---------------------------------------------------------------- 3次元ビュー
 
-function makeViewer(el, { cam = [4.2, 3.4, 5.2], target = [0, 0.6, 0] } = {}) {
+function makeViewer(el) {
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  renderer.setClearColor(0xf4f5f2);
+  renderer.setClearColor(0x22272e);
   el.appendChild(renderer.domElement);
   // ホイールはページのスクロールに使い，拡大縮小はピンチ（Ctrl / ⌘ + ホイール）だけにする
   renderer.domElement.addEventListener(
@@ -47,17 +59,10 @@ function makeViewer(el, { cam = [4.2, 3.4, 5.2], target = [0, 0.6, 0] } = {}) {
   );
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(40, 1, 0.01, 100);
-  camera.position.set(...cam);
+  camera.position.set(2.4, 2.9, 3.3);
   const controls = new OrbitControls(camera, renderer.domElement);
-  controls.target.set(...target);
+  controls.target.set(0, 0.4, 0);
   controls.enableDamping = true;
-  scene.add(new THREE.AmbientLight(0xffffff, 1.1));
-  const sun = new THREE.DirectionalLight(0xffffff, 1.6);
-  sun.position.set(3, 6, 4);
-  scene.add(sun);
-  const fill = new THREE.DirectionalLight(0xffffff, 0.6);
-  fill.position.set(-4, -2, -3);
-  scene.add(fill);
   const group = new THREE.Group();
   scene.add(group);
 
@@ -87,204 +92,32 @@ function makeViewer(el, { cam = [4.2, 3.4, 5.2], target = [0, 0.6, 0] } = {}) {
       o.material?.dispose();
     }
   }
-  return { scene, camera, renderer, group, clear, el };
+  return { group, clear };
 }
 
-// nx × ny の格子の曲面．pos(i, j) → [x, y, z] または null（描かない点），col(i, j) → [r, g, b]
-function surface(nx, ny, pos, col, { wire = true } = {}) {
-  const P = new Float32Array(nx * ny * 3);
-  const C = new Float32Array(nx * ny * 3);
-  const ok = new Uint8Array(nx * ny);
-  for (let j = 0; j < ny; j++)
-    for (let i = 0; i < nx; i++) {
-      const k = j * nx + i;
-      const p = pos(i, j);
-      if (!p) continue;
-      ok[k] = 1;
-      P.set(p, 3 * k);
-      C.set(col(i, j), 3 * k);
-    }
-  const idx = [];
-  const lines = [];
-  for (let j = 0; j < ny - 1; j++)
-    for (let i = 0; i < nx - 1; i++) {
-      const a = j * nx + i, b = a + 1, c = a + nx, d = c + 1;
-      if (ok[a] && ok[b] && ok[c] && ok[d]) idx.push(a, c, b, b, c, d);
-    }
-  const step = Math.max(1, Math.round(Math.max(nx, ny) / 16));
-  for (let j = 0; j < ny; j++)
-    for (let i = 0; i < nx; i++) {
-      const a = j * nx + i;
-      if (!ok[a]) continue;
-      if (j % step === 0 && i + 1 < nx && ok[a + 1]) lines.push(a, a + 1);
-      if (i % step === 0 && j + 1 < ny && ok[a + nx]) lines.push(a, a + nx);
-    }
+function points(pos, col, size) {
   const g = new THREE.BufferGeometry();
-  g.setAttribute("position", new THREE.BufferAttribute(P, 3));
-  g.setAttribute("color", new THREE.BufferAttribute(C, 3));
-  g.setIndex(idx);
-  g.computeVertexNormals();
-  const mesh = new THREE.Mesh(
-    g,
-    new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })
-  );
-  const out = [mesh];
-  if (wire) {
-    const lg = new THREE.BufferGeometry();
-    lg.setAttribute("position", new THREE.BufferAttribute(P, 3));
-    lg.setIndex(lines);
-    out.push(
-      new THREE.LineSegments(
-        lg,
-        new THREE.LineBasicMaterial({ color: 0x20262d, transparent: true, opacity: 0.18 })
-      )
-    );
-  }
-  return out;
+  g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(pos), 3));
+  g.setAttribute("color", new THREE.BufferAttribute(new Float32Array(col), 3));
+  return new THREE.Points(g, new THREE.PointsMaterial({ size, vertexColors: true, sizeAttenuation: false }));
 }
-
-function polyline(points, color, { dashed = false, width = 1 } = {}) {
-  const g = new THREE.BufferGeometry().setFromPoints(points.map((p) => new THREE.Vector3(...p)));
+function polyline(pts, color, dashed = false) {
+  const g = new THREE.BufferGeometry().setFromPoints(pts.map((p) => new THREE.Vector3(...p)));
   const m = dashed
-    ? new THREE.LineDashedMaterial({ color, dashSize: 0.08, gapSize: 0.06, linewidth: width })
-    : new THREE.LineBasicMaterial({ color, linewidth: width });
+    ? new THREE.LineDashedMaterial({ color, dashSize: 0.08, gapSize: 0.06 })
+    : new THREE.LineBasicMaterial({ color });
   const l = new THREE.Line(g, m);
   if (dashed) l.computeLineDistances();
   return l;
 }
-
-function axes(viewer, len = 2.4) {
-  const a = new THREE.AxesHelper(len);
-  a.material.transparent = true;
-  a.material.opacity = 0.35;
-  viewer.group.add(a);
+function markers(pts, color) {
+  const g = new THREE.BufferGeometry().setFromPoints(pts.map((p) => new THREE.Vector3(...p)));
+  return new THREE.Points(g, new THREE.PointsMaterial({ color, size: 3, sizeAttenuation: false }));
 }
 
-function bindRange(id, onInput) {
-  const el = document.getElementById(id);
-  const out = el.parentElement.querySelector("output");
-  const upd = () => {
-    if (out) out.textContent = Number(el.value).toFixed(2);
-    onInput();
-  };
-  el.addEventListener("input", upd);
-  if (out) out.textContent = Number(el.value).toFixed(2);
-  return () => Number(el.value);
-}
-function radio(name, onChange) {
-  for (const el of document.querySelectorAll(`input[name="${name}"]`)) el.addEventListener("change", onChange);
-  return () => document.querySelector(`input[name="${name}"]:checked`).value;
-}
+// ---------------------------------------------------------------- 本体
 
-// ---------------------------------------------------------------- 1. Gaussian の W₂ 測地線
-
-(function gaussianSection() {
-  const viewer = makeViewer(document.getElementById("view-gauss"), { cam: [4.4, 3.6, 5.4], target: [0, 0.6, 0] });
-  const nx = 161, nt = 41, X = 6;
-  const draw = () => {
-    const m0 = g.m0(), s0 = g.s0(), m1 = g.m1(), s1 = g.s1(), mode = g.mode();
-    const pdf = (x, m, s) => Math.exp(-((x - m) ** 2) / (2 * s * s)) / Math.sqrt(2 * Math.PI * s * s);
-    const p = (x, t) =>
-      mode === "w2"
-        ? pdf(x, (1 - t) * m0 + t * m1, (1 - t) * s0 + t * s1)
-        : (1 - t) * pdf(x, m0, s0) + t * pdf(x, m1, s1);
-    let pmax = 0;
-    for (let j = 0; j < nt; j++)
-      for (let i = 0; i < nx; i++) pmax = Math.max(pmax, p(-X + (2 * X * i) / (nx - 1), j / (nt - 1)));
-    const hs = 2 / pmax;
-    viewer.clear();
-    axes(viewer, 0.01);
-    const xs = (i) => -X + (2 * X * i) / (nx - 1);
-    viewer.group.add(
-      ...surface(
-        nx,
-        nt,
-        (i, j) => [xs(i) / 2, p(xs(i), j / (nt - 1)) * hs, (j / (nt - 1)) * 4 - 2],
-        (i, j) => lerpStops([hex(0x2c5aa0), hex(0x7c3d99), hex(0xb45309)], j / (nt - 1)),
-        { wire: true }
-      )
-    );
-    for (const t of [0, 0.5, 1]) {
-      const pts = [];
-      for (let i = 0; i < nx; i++) pts.push([xs(i) / 2, p(xs(i), t) * hs + 0.004, t * 4 - 2]);
-      viewer.group.add(polyline(pts, 0x111111));
-    }
-    const w2 = Math.hypot(m0 - m1, s0 - s1);
-    document.getElementById("g-value").innerHTML =
-      mode === "w2"
-        ? `W₂(μ₀, μ₁) = √((m₀−m₁)² + (σ₀−σ₁)²) = <b>${fmt(w2)}</b><br>各 t で μ<sub>t</sub> は Gaussian で，W₂(μ<sub>s</sub>, μ<sub>t</sub>) = |s − t|·${fmt(w2)}．黒線は t = 0, 1/2, 1．`
-        : `混合 (1−t)μ₀ + tμ₁ は t = 1/2 で山が二つになり，Gaussian の族から外れる．W₂ の測地線ではない．黒線は t = 0, 1/2, 1．`;
-  };
-  const g = {
-    m0: bindRange("g-m0", () => draw()),
-    s0: bindRange("g-s0", () => draw()),
-    m1: bindRange("g-m1", () => draw()),
-    s1: bindRange("g-s1", () => draw()),
-    mode: radio("g-mode", () => draw()),
-  };
-  draw();
-})();
-
-// ---------------------------------------------------------------- 2. 正・零・負の曲率の例
-
-(function exampleSection() {
-  const viewer = makeViewer(document.getElementById("view-example"), { cam: [4.6, 4.2, 5.0], target: [0, 0.7, 0] });
-  const n = 81, R = 1.6;
-  let state = {};
-  const K = (z1, z2) => {
-    const { eps, kappa } = state;
-    return (eps * kappa * kappa) / (1 + kappa * kappa * (z1 * z1 + eps * eps * z2 * z2)) ** 2;
-  };
-  const sigma1 = (z1, z2) => state.c + (state.kappa / 2) * (z1 * z1 + state.eps * z2 * z2);
-  const draw = () => {
-    state = { eps: Number(e.eps()), kappa: e.kappa(), c: e.c() };
-    const k2 = state.kappa ** 2;
-    const zs = (i) => -R + (2 * R * i) / (n - 1);
-    viewer.clear();
-    axes(viewer);
-    const [mesh, wire] = surface(
-      n,
-      n,
-      (i, j) => {
-        const s = sigma1(zs(i), zs(j));
-        return s > 0.02 ? [zs(i), s - state.c, zs(j)] : null;
-      },
-      (i, j) => {
-        const v = K(zs(i), zs(j)) / k2;
-        return diverging(Math.sign(v) * Math.sqrt(Math.abs(v)));
-      }
-    );
-    viewer.group.add(mesh, wire);
-    viewer.surface = mesh;
-    document.getElementById("e-cmin").textContent = fmt(-k2, 2);
-    document.getElementById("e-cmax").textContent = fmt(k2, 2);
-  };
-  const e = {
-    eps: radio("e-eps", () => draw()),
-    kappa: bindRange("e-kappa", () => draw()),
-    c: bindRange("e-c", () => draw()),
-  };
-  draw();
-
-  const ray = new THREE.Raycaster();
-  const mouse = new THREE.Vector2();
-  const out = document.getElementById("e-value");
-  viewer.renderer.domElement.addEventListener("pointermove", (ev) => {
-    const r = viewer.renderer.domElement.getBoundingClientRect();
-    mouse.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
-    ray.setFromCamera(mouse, viewer.camera);
-    const hit = ray.intersectObject(viewer.surface)[0];
-    if (!hit) return;
-    const p = viewer.group.worldToLocal(hit.point.clone());
-    const z1 = p.x, z2 = p.z;
-    const k = K(z1, z2);
-    out.innerHTML = `z = (${fmt(z1, 2)}, ${fmt(z2, 2)})<br>σ₁(z) = ${fmt(sigma1(z1, z2))}<br>𝒦(z) = <b>${fmt(k, 4)}</b>`;
-  });
-})();
-
-// ---------------------------------------------------------------- 3. 学習した VAE
-
-(async function vaeSection() {
+(async function main() {
   const view = document.getElementById("view-vae");
   view.insertAdjacentHTML("beforeend", '<div class="loading">データを読み込み中…</div>');
   let D;
@@ -305,50 +138,47 @@ function radio(name, onChange) {
     ["tiles-mean", "tiles-std", "geodesic-mean", "geodesic-std"].map((n) => img(`data/${n}.png`))
   );
 
-  const g = D.grid, N = g * g;
-  const logs = Float64Array.from(D.detG, (d) => 0.5 * Math.log10(Math.max(d, 1e-300)));
-  const logsMean = Float64Array.from(D.detGmean, (d) => 0.5 * Math.log10(Math.max(d, 1e-300)));
-  const quant = (arr, q) => {
-    const s = Float64Array.from(arr).sort();
-    return s[Math.min(s.length - 1, Math.floor(q * s.length))];
-  };
-  // 曲率は値の幅が大きいので対称な対数で色を付ける
-  const symlog = (arr) => {
-    const abs = arr.map(Math.abs);
-    const k0 = Math.max(quant(abs, 0.5), 1e-12);
-    const kc = Math.max(quant(abs, 0.98), k0 * 1.01);
-    const L = Math.log1p(kc / k0);
-    return { f: (k) => Math.sign(k) * Math.min(1, Math.log1p(Math.abs(k) / k0) / L), kc };
-  };
+  const g = D.grid, M = D.cells.length, cellSize = D.span / g;
+  document.getElementById("grid-desc").textContent = `${g} × ${g}`;
+  document.getElementById("min-count").textContent = D.minCount;
+  // セル番号 → データ配列の添字（データのないセルは -1）
+  const where = new Int32Array(g * g).fill(-1);
+  D.cells.forEach((c, k) => (where[c] = k));
+  const cellCenter = (c) => [D.lo[0] + ((c % g) + 0.5) * cellSize, D.lo[1] + (Math.floor(c / g) + 0.5) * cellSize];
+  const L = Float64Array.from(D.detG, (d) => 0.5 * Math.log10(d));
+  // 表示範囲：データのあるセルを囲む正方形（2セル分の余白）
+  const VB = (() => {
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    for (const c of D.cells) {
+      const [x, y] = cellCenter(c);
+      x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+    }
+    const s = Math.max(x1 - x0, y1 - y0) + 5 * cellSize;
+    return { x0: (x0 + x1) / 2 - s / 2, y0: (y0 + y1) / 2 - s / 2, s };
+  })();
+
+  // 色の目盛（データのあるセルの値だけから決める．線形で，98% 点を端とし，それを超える値は端の色）
+  const kScale = (arr) => quant(arr.map(Math.abs), 0.98);
   const scales = {
-    K: symlog(D.K),
-    Kmean: symlog(D.Kmean),
-    detG: { lo: quant(logs, 0.01), hi: quant(logs, 0.99) },
+    K: kScale(D.K),
+    Kmean: kScale(D.Kmean),
+    detG: { lo: Math.min(...L), hi: Math.max(...L) },
   };
   const colorOf = (q, k) => {
-    if (q === "detG") {
-      const s = scales.detG;
-      return sequential((logs[k] - s.lo) / (s.hi - s.lo));
-    }
-    return diverging(scales[q].f(D[q][k]));
+    if (q === "label") return hex(DIGIT[D.cellLabel[k]]);
+    if (q === "detG") return sequential((L[k] - scales.detG.lo) / (scales.detG.hi - scales.detG.lo));
+    return diverging(Math.max(-1, Math.min(1, D[q][k] / scales[q])));
   };
 
-  // 座標の正規化
-  const toUnit = (z) => [((z[0] - D.lo[0]) / D.span) * 4 - 2, ((z[1] - D.lo[1]) / D.span) * 4 - 2];
-  const hlo = quant(logs, 0.01), hhi = quant(logs, 0.995);
-  const height = (k) => (Math.min(Math.max(logs[k], hlo), hhi) - hlo) / (hhi - hlo) * 1.6;
-  const heightAt = (z) => {
-    const u = ((z[0] - D.lo[0]) / D.span) * (g - 1), v = ((z[1] - D.lo[1]) / D.span) * (g - 1);
-    const i = Math.min(g - 2, Math.max(0, Math.floor(u))), j = Math.min(g - 2, Math.max(0, Math.floor(v)));
-    const a = u - i, b = v - j;
-    const h = (ii, jj) => height(jj * g + ii);
-    return (1 - a) * (1 - b) * h(i, j) + a * (1 - b) * h(i + 1, j) + (1 - a) * b * h(i, j + 1) + a * b * h(i + 1, j + 1);
-  };
+  // 3次元の座標
+  const toUnit = (z) => [((z[0] - VB.x0) / VB.s) * 4 - 2, ((z[1] - VB.y0) / VB.s) * 4 - 2];
+  const hOf = (l) => ((l - scales.detG.lo) / (scales.detG.hi - scales.detG.lo)) * 1.4;
   let pcaScale = 0;
-  for (let k = 0; k < 3 * N; k++) pcaScale = Math.max(pcaScale, Math.abs(D.pca[k]));
-  pcaScale = 2.2 / pcaScale;
+  for (const v of D.pca) pcaScale = Math.max(pcaScale, Math.abs(v));
+  pcaScale = 2.0 / pcaScale;
+  const p3 = (v) => [v[0] * pcaScale, v[2] * pcaScale + 0.4, v[1] * pcaScale];
 
-  const viewer = makeViewer(view, { cam: [3.6, 4.2, 4.6], target: [0, 0.5, 0] });
+  const viewer = makeViewer(view);
   const pairSel = document.getElementById("v-pair");
   D.geodesics.forEach((geo, i) => pairSel.add(new Option(`${geo.from} → ${geo.to}`, i)));
   const shape = radio("v-shape", () => draw3d());
@@ -356,6 +186,8 @@ function radio(name, onChange) {
     draw3d();
     drawLatent();
   });
+  const sizeEl = document.getElementById("v-size");
+  sizeEl.addEventListener("input", () => draw3d());
   pairSel.addEventListener("change", () => {
     draw3d();
     drawLatent();
@@ -363,150 +195,153 @@ function radio(name, onChange) {
     drawLengths();
   });
 
-  const reshape = (flat, n) => Array.from({ length: flat.length / n }, (_, i) => flat.slice(n * i, n * i + n));
-
   function draw3d() {
     const q = color(), sh = shape();
     viewer.clear();
-    const pos =
-      sh === "terrain"
-        ? (i, j) => {
-            const k = j * g + i;
-            return [(i / (g - 1)) * 4 - 2, height(k), -((j / (g - 1)) * 4 - 2)];
-          }
-        : (i, j) => {
-            const k = j * g + i;
-            return [D.pca[3 * k] * pcaScale, D.pca[3 * k + 2] * pcaScale + 0.5, D.pca[3 * k + 1] * pcaScale];
-          };
-    viewer.group.add(...surface(g, g, pos, (i, j) => colorOf(q, j * g + i)));
+    const pos = [], col = [];
+    for (let k = 0; k < M; k++) {
+      let p;
+      if (sh === "terrain") {
+        const u = toUnit(cellCenter(D.cells[k]));
+        p = [u[0], hOf(L[k]), -u[1]];
+      } else p = p3(D.pca.slice(3 * k, 3 * k + 3));
+      pos.push(...p);
+      col.push(...colorOf(q, k));
+    }
+    viewer.group.add(points(pos, col, Number(sizeEl.value)));
+    // 測地線と直線：経路上の各点で直接計算した値で描く
     const geo = D.geodesics[pairSel.value];
     if (sh === "terrain") {
-      const lift = (z) => {
-        const u = toUnit(z);
-        return [u[0], heightAt(z) + 0.03, -u[1]];
-      };
-      viewer.group.add(polyline(reshape(geo.path, 2).map(lift), 0x111111));
-      viewer.group.add(polyline(reshape(geo.line, 2).map(lift), 0x111111, { dashed: true }));
+      const lift = (zs, dets) =>
+        reshape(zs, 2).map((z, m) => {
+          const u = toUnit(z);
+          return [u[0], hOf(0.5 * Math.log10(dets[m])) + 0.02, -u[1]];
+        });
+      const gp = lift(geo.path, geo.detGpath), lp = lift(geo.line, geo.detGline);
+      viewer.group.add(polyline(gp, 0xffffff), markers(gp, 0xffffff));
+      viewer.group.add(polyline(lp, 0xffd166, true));
     } else {
-      const p3 = (v) => [v[0] * pcaScale, v[2] * pcaScale + 0.5, v[1] * pcaScale];
-      viewer.group.add(polyline(reshape(geo.pathPca, 3).map(p3), 0x111111));
-      viewer.group.add(polyline(reshape(geo.linePca, 3).map(p3), 0x111111, { dashed: true }));
+      const gp = reshape(geo.pathPca, 3).map(p3), lp = reshape(geo.linePca, 3).map(p3);
+      viewer.group.add(polyline(gp, 0xffffff), markers(gp, 0xffffff));
+      viewer.group.add(polyline(lp, 0xffd166, true));
     }
     // カラーバーと注記
     const bar = document.getElementById("v-colorbar");
+    bar.style.display = q === "label" ? "none" : "";
     bar.classList.toggle("sequential", q === "detG");
     if (q === "detG") {
       document.getElementById("v-cmin").textContent = fmt(scales.detG.lo, 2);
       document.getElementById("v-cmid").textContent = "log₁₀ √det G";
       document.getElementById("v-cmax").textContent = fmt(scales.detG.hi, 2);
-    } else {
-      document.getElementById("v-cmin").textContent = fmt(-scales[q].kc);
-      document.getElementById("v-cmid").textContent = "0（対称対数目盛）";
-      document.getElementById("v-cmax").textContent = fmt(scales[q].kc);
+    } else if (q !== "label") {
+      document.getElementById("v-cmin").textContent = "≤ " + fmt(-scales[q]);
+      document.getElementById("v-cmid").textContent = "0（線形）";
+      document.getElementById("v-cmax").textContent = "≥ " + fmt(scales[q]);
     }
     const ex = D.pcaExplained.map((v) => (100 * v).toFixed(1) + "%").join("，");
     document.getElementById("v-note").innerHTML =
-      sh === "terrain"
-        ? "高さは面積の拡大率 √det G の対数．W₂ で測ると長い（decoder 分布が急に変わる）所が高い．実線が測地線，破線が潜在平面の直線．"
-        : `像 F(𝒵) を主成分の上位3方向へ射影した（寄与率 ${ex}）．射影なので長さと曲がり方は正確には保たれない．`;
+      (sh === "terrain"
+        ? "横の2方向が潜在平面の座標 z，高さが面積の拡大率 √det G の対数．"
+        : `像 F(z) を主成分の上位3方向へ射影した（寄与率 ${ex}）．射影なので長さと曲がり方は正確には保たれない．`) +
+      `点は ${M} 個（データのあるセル）．`;
   }
 
-  // --- 潜在平面 ---
+  // ---------------------------------------------------------------- 潜在平面
   const cv = document.getElementById("latent");
   const ctx = cv.getContext("2d");
-  const W = cv.width;
-  const zToPx = (z) => [((z[0] - D.lo[0]) / D.span) * W, (1 - (z[1] - D.lo[1]) / D.span) * W];
-  const pxToZ = (x, y) => [D.lo[0] + (x / W) * D.span, D.lo[1] + (1 - y / W) * D.span];
-  const heat = document.createElement("canvas");
-  heat.width = heat.height = g;
-  const scatter = reshape(D.scatter, 2);
+  const W = cv.width, px = (cellSize / VB.s) * W;
+  const zToPx = (z) => [((z[0] - VB.x0) / VB.s) * W, (1 - (z[1] - VB.y0) / VB.s) * W];
+  const pxToZ = (x, y) => [VB.x0 + (x / W) * VB.s, VB.y0 + (1 - y / W) * VB.s];
+  // セルの左上の画素位置
+  const cellPx = (c) => {
+    const [x, y] = cellCenter(c);
+    const [X, Y] = zToPx([x - cellSize / 2, y + cellSize / 2]);
+    return [X, Y];
+  };
 
-  function drawLatent(hover) {
+  function drawLatent(hoverCell) {
     const q = color();
-    const hctx = heat.getContext("2d");
-    const im = hctx.createImageData(g, g);
-    for (let j = 0; j < g; j++)
-      for (let i = 0; i < g; i++) {
-        const c = colorOf(q, j * g + i);
-        const o = 4 * ((g - 1 - j) * g + i);
-        im.data[o] = c[0] * 255;
-        im.data[o + 1] = c[1] * 255;
-        im.data[o + 2] = c[2] * 255;
-        im.data[o + 3] = 255;
-      }
-    hctx.putImageData(im, 0, 0);
-    ctx.imageSmoothingEnabled = true;
-    ctx.drawImage(heat, 0, 0, W, W);
-    for (let k = 0; k < scatter.length; k++) {
-      const [x, y] = zToPx(scatter[k]);
-      ctx.fillStyle = DIGIT[D.labels[k]];
-      ctx.globalAlpha = 0.55;
-      ctx.fillRect(x - 1.5, y - 1.5, 3, 3);
+    ctx.fillStyle = "#d9dbd6";
+    ctx.fillRect(0, 0, W, W);
+    for (let k = 0; k < M; k++) {
+      const c = D.cells[k];
+      const [X, Y] = cellPx(c);
+      ctx.fillStyle = rgbCss(colorOf(q, k));
+      ctx.fillRect(Math.floor(X), Math.floor(Y), Math.ceil(px) + 1, Math.ceil(px) + 1);
     }
-    ctx.globalAlpha = 1;
     D.geodesics.forEach((geo, gi) => {
       const sel = gi === Number(pairSel.value);
       const path = reshape(geo.path, 2).map(zToPx);
-      ctx.strokeStyle = sel ? "#111" : "rgba(17,17,17,.25)";
+      ctx.strokeStyle = sel ? "#111" : "rgba(17,17,17,.3)";
       ctx.lineWidth = sel ? 2.5 : 1.2;
       ctx.setLineDash([]);
       ctx.beginPath();
       path.forEach(([x, y], k) => (k ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
       ctx.stroke();
-      if (sel) {
-        const line = reshape(geo.line, 2).map(zToPx);
-        ctx.setLineDash([6, 5]);
-        ctx.lineWidth = 1.8;
+      if (!sel) return;
+      const line = reshape(geo.line, 2).map(zToPx);
+      ctx.setLineDash([6, 5]);
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(...line[0]);
+      ctx.lineTo(...line[line.length - 1]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      for (const [pt, lab] of [[path[0], geo.from], [path[path.length - 1], geo.to]]) {
+        ctx.fillStyle = "#fff";
+        ctx.strokeStyle = "#111";
+        ctx.lineWidth = 1.5;
         ctx.beginPath();
-        ctx.moveTo(...line[0]);
-        ctx.lineTo(...line[line.length - 1]);
+        ctx.arc(pt[0], pt[1], 11, 0, 2 * Math.PI);
+        ctx.fill();
         ctx.stroke();
-        ctx.setLineDash([]);
-        for (const [pt, lab] of [[path[0], geo.from], [path[path.length - 1], geo.to]]) {
-          ctx.fillStyle = "#fff";
-          ctx.strokeStyle = "#111";
-          ctx.lineWidth = 1.5;
-          ctx.beginPath();
-          ctx.arc(pt[0], pt[1], 11, 0, 2 * Math.PI);
-          ctx.fill();
-          ctx.stroke();
-          ctx.fillStyle = "#111";
-          ctx.font = "bold 13px system-ui";
-          ctx.textAlign = "center";
-          ctx.textBaseline = "middle";
-          ctx.fillText(String(lab), pt[0], pt[1] + 0.5);
-        }
+        ctx.fillStyle = "#111";
+        ctx.font = "bold 13px system-ui";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(String(lab), pt[0], pt[1] + 0.5);
       }
     });
-    if (hover) {
+    if (hoverCell !== undefined) {
+      const [X, Y] = cellPx(hoverCell);
       ctx.strokeStyle = "#111";
-      ctx.lineWidth = 1;
-      ctx.strokeRect(hover[0] - 6, hover[1] - 6, 12, 12);
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(X - 1, Y - 1, px + 2, px + 2);
     }
   }
 
   const hm = document.getElementById("hover-mean").getContext("2d");
   const hs = document.getElementById("hover-std").getContext("2d");
   hm.imageSmoothingEnabled = hs.imageSmoothingEnabled = false;
-  function showTile(z) {
-    const t = D.tiles;
-    const i = Math.min(t - 1, Math.max(0, Math.floor(((z[0] - D.lo[0]) / D.span) * t)));
-    const j = Math.min(t - 1, Math.max(0, Math.floor(((z[1] - D.lo[1]) / D.span) * t)));
-    hm.drawImage(tilesMean, i * 28, j * 28, 28, 28, 0, 0, 112, 112);
-    hs.drawImage(tilesStd, i * 28, j * 28, 28, 28, 0, 0, 112, 112);
-    const gi = Math.min(g - 1, Math.max(0, Math.round(((z[0] - D.lo[0]) / D.span) * (g - 1))));
-    const gj = Math.min(g - 1, Math.max(0, Math.round(((z[1] - D.lo[1]) / D.span) * (g - 1))));
-    const k = gj * g + gi;
-    document.getElementById("v-hover").innerHTML =
-      `z = (${fmt(z[0], 2)}, ${fmt(z[1], 2)})<br>` +
+  function showCell(z) {
+    const i = Math.floor(((z[0] - D.lo[0]) / D.span) * g), j = Math.floor(((z[1] - D.lo[1]) / D.span) * g);
+    if (i < 0 || j < 0 || i >= g || j >= g) return undefined;
+    const c = j * g + i, k = where[c];
+    const out = document.getElementById("v-hover");
+    if (k < 0) {
+      hm.clearRect(0, 0, 112, 112);
+      hs.clearRect(0, 0, 112, 112);
+      out.innerHTML = "学習データのないセル．decoder の外挿になるので値を示さない．";
+      return c;
+    }
+    // 画像は粗い格子（tiles × tiles）の点で計算してあるので，最も近い格子点のものを示す
+    const t = D.tiles, cz = cellCenter(c);
+    const ti = Math.min(t - 1, Math.floor(((cz[0] - D.lo[0]) / D.span) * t));
+    const tj = Math.min(t - 1, Math.floor(((cz[1] - D.lo[1]) / D.span) * t));
+    hm.drawImage(tilesMean, ti * 28, tj * 28, 28, 28, 0, 0, 112, 112);
+    hs.drawImage(tilesStd, ti * 28, tj * 28, 28, 28, 0, 0, 112, 112);
+    const tz = [D.lo[0] + ((ti + 0.5) / t) * D.span, D.lo[1] + ((tj + 0.5) / t) * D.span];
+    out.innerHTML =
+      `セルの中心 z = (${fmt(cz[0], 2)}, ${fmt(cz[1], 2)})，データ ${D.counts[k]} 点（最多は ${D.cellLabel[k]}）<br>` +
       `√det G = ${fmt(Math.sqrt(D.detG[k]))}（平均だけ：${fmt(Math.sqrt(D.detGmean[k]))}）<br>` +
-      `𝒦 = <b>${fmt(D.K[k])}</b>（平均だけ：${fmt(D.Kmean[k])}）`;
+      `𝒦 = <b>${fmt(D.K[k], 4)}</b>（平均だけ：${fmt(D.Kmean[k], 4)}）<br>` +
+      `<span class="lab-note">画像は z = (${fmt(tz[0], 2)}, ${fmt(tz[1], 2)}) で計算したもの</span>`;
+    return c;
   }
   cv.addEventListener("pointermove", (ev) => {
     const r = cv.getBoundingClientRect();
     const x = ((ev.clientX - r.left) / r.width) * W, y = ((ev.clientY - r.top) / r.height) * W;
-    drawLatent([x, y]);
-    showTile(pxToZ(x, y));
+    drawLatent(showCell(pxToZ(x, y)));
   });
   cv.addEventListener("pointerleave", () => drawLatent());
 
@@ -523,16 +358,18 @@ function radio(name, onChange) {
   }
   function drawLengths() {
     const geo = D.geodesics[pairSel.value];
+    const out = geo.pathInData.filter((b) => !b).length;
     document.getElementById("v-lengths").innerHTML =
-      `<tr><td>測地線の長さ L<sub>G</sub></td><td><b>${fmt(geo.lenGeodesic)}</b></td></tr>` +
-      `<tr><td>直線の長さ L<sub>G</sub></td><td>${fmt(geo.lenLine)}</td></tr>` +
+      `<tr><td>測地線の長さ</td><td><b>${fmt(geo.lenGeodesic)}</b></td></tr>` +
+      `<tr><td>直線の長さ</td><td>${fmt(geo.lenLine)}</td></tr>` +
       `<tr><td>弦 W₂(μ<sub>z₀</sub>, μ<sub>z₁</sub>)</td><td>${fmt(geo.chord)}</td></tr>` +
-      `<tr><td colspan="2" class="lab-note">弦 ≤ 測地線 ≤ 直線（命題「弦長は内在距離以下」）．長さは分割和 Σ W₂ で計算．</td></tr>`;
+      `<tr><td>測地線の点のうちデータのないセルにあるもの</td><td>${out} / ${geo.pathInData.length}</td></tr>` +
+      `<tr><td colspan="2" class="lab-note">弦 ≤ 測地線 ≤ 直線（命題「弦長は内在距離以下」）．長さは分割和 Σ W₂．</td></tr>`;
   }
 
   draw3d();
   drawLatent();
-  showTile(reshape(D.geodesics[0].path, 2)[0]);
+  showCell(reshape(D.geodesics[0].path, 2)[0]);
   drawStrips();
   drawLengths();
 })();
