@@ -19,7 +19,7 @@ import torch
 from PIL import Image
 from torch.func import jacfwd, vmap
 
-from model import GaussianVAE, RBFStd
+from model import GaussianVAE, NetStd, RBFStd
 
 torch.set_default_dtype(torch.float64)
 
@@ -29,7 +29,10 @@ PAIRS = [(0, 6), (1, 7), (3, 8), (4, 9), (2, 5), (0, 1)]
 def load(ckpt):
     ck = torch.load(ckpt, weights_only=False)
     model = GaussianVAE(n=ck["n"], d=2)
-    model.std = RBFStd(ck["centers"], ck["lambdas"], ck["n"], ck["zeta"])
+    if ck.get("std", "rbf") == "rbf":
+        model.std = RBFStd(ck["centers"], ck["lambdas"], ck["n"], ck["zeta"])
+    else:
+        model.std = NetStd(ck["n"], 2, ck["s_min"])
     model.load_state_dict(ck["state"])
     model = model.double().eval()
     for prm in model.parameters():
@@ -37,8 +40,11 @@ def load(ckpt):
     return model, ck
 
 
-def curvature(f, zs, batch=256):
-    """各点の det G と Gauss 曲率 K（Gauss 方程式による）．f: R^2 -> R^N."""
+def curvature(f, zs, batch=256, split=None, parts=None):
+    """各点の det G と Gauss 曲率 K（Gauss 方程式による）．f: R^2 -> R^N.
+
+    split = n を与えると，G = J_m^T J_m + J_sigma^T J_sigma の二つの項のトレースを parts に追加する．
+    """
     jac = vmap(jacfwd(f))
     hess = vmap(jacfwd(jacfwd(f)))
     dets, ks = [], []
@@ -47,6 +53,9 @@ def curvature(f, zs, batch=256):
         J = jac(z)  # (b, N, 2)
         H = hess(z)  # (b, N, 2, 2)
         G = J.transpose(1, 2) @ J
+        if split is not None:
+            parts.setdefault("trm", []).append((J[:, :split] ** 2).sum((1, 2)))
+            parts.setdefault("trs", []).append((J[:, split:] ** 2).sum((1, 2)))
         Ginv = torch.linalg.inv(G)
         # 接方向の成分 P H_ij = J G^{-1} J^T H_ij
         JtH = torch.einsum("bna,bnij->baij", J, H)
@@ -59,23 +68,38 @@ def curvature(f, zs, batch=256):
     return torch.cat(dets), torch.cat(ks)
 
 
-def geodesic(f, z0, z1, n_seg=40, steps=2500):
+def geodesic(f, z0, z1, n_seg=100, steps=3000, init=None):
+    """離散エネルギーの局所最小を求める．init を与えるとそこから，与えなければ直線から始める．"""
     t = torch.linspace(0, 1, n_seg + 1)[:, None]
     line = (1 - t) * z0 + t * z1
-    inner = line[1:-1].clone().requires_grad_(True)
+    inner = (line if init is None else init)[1:-1].clone().requires_grad_(True)
+    energy = lambda: n_seg * ((f(torch.cat([z0[None], inner, z1[None]])[1:]) - f(torch.cat([z0[None], inner, z1[None]])[:-1])) ** 2).sum()
     opt = torch.optim.Adam([inner], lr=5e-3)
     for _ in range(steps):
-        c = torch.cat([z0[None], inner, z1[None]])
-        e = n_seg * ((f(c[1:]) - f(c[:-1])) ** 2).sum()
+        e = energy()
         opt.zero_grad()
         e.backward()
         opt.step()
+    # 仕上げに L-BFGS で収束させる
+    lb = torch.optim.LBFGS([inner], lr=1, max_iter=500, tolerance_grad=1e-10, tolerance_change=1e-14, line_search_fn="strong_wolfe")
+
+    def closure():
+        lb.zero_grad()
+        e = energy()
+        e.backward()
+        return e
+
+    lb.step(closure)
     return torch.cat([z0[None], inner.detach(), z1[None]]), line
 
 
-def length(f, c):
-    """分割和 Σ W_2(mu_{c_k}, mu_{c_{k+1}})（式 (1) より Σ |F(c_{k+1}) - F(c_k)|）．"""
-    return (f(c[1:]) - f(c[:-1])).norm(dim=1).sum().item()
+def length(f, c, refine=20):
+    """潜在平面の折れ線 c の長さ．各区間を refine 等分した分割和 Σ W_2(mu_{c_k}, mu_{c_{k+1}})
+    （式 (1) より Σ |F(c_{k+1}) - F(c_k)|）で測る．分割を細かくすると曲線の長さに増加しながら近づく．"""
+    s = torch.linspace(0, 1, refine + 1)[:-1, None, None]
+    fine = (c[:-1][None] * (1 - s) + c[1:][None] * s).transpose(0, 1).reshape(-1, 2)
+    fine = torch.cat([fine, c[-1:]])
+    return (f(fine[1:]) - f(fine[:-1])).norm(dim=1).sum().item()
 
 
 def to_png(tiles, rows, cols, path, vmax=1.0):
@@ -130,7 +154,9 @@ def main():
     print(f"cells with data: {len(cells)} / {g * g}", flush=True)
 
     print("curvature (W2: mean + std) ...", flush=True)
-    det, K = curvature(F, zs)
+    parts = {}
+    det, K = curvature(F, zs, split=n, parts=parts)
+    tr_m, tr_s = torch.cat(parts["trm"]), torch.cat(parts["trs"])
     print("curvature (mean only) ...", flush=True)
     det_m, K_m = curvature(Fm, zs)
 
@@ -158,16 +184,24 @@ def main():
     strip_tiles, strip_std = [], []
     for ia, ib in PAIRS:
         z0, z1 = med[ia], med[ib]
-        path, line = geodesic(F, z0, z1)
+        # 比較：平均だけの引き戻し（標準偏差を無視）での測地線．長さはどちらも W_2 の分割和で測る
+        path_m, line = geodesic(Fm, z0, z1)
+        # W_2 の測地線は局所解が複数ありうるので，直線と平均だけの測地線の両方から始めてエネルギーの小さい方を採る
+        cands = [geodesic(F, z0, z1)[0], geodesic(F, z0, z1, init=path_m)[0]]
         with torch.no_grad():
-            Lg, Ll = length(F, path), length(F, line)
+            path = min(cands, key=lambda c: ((F(c[1:]) - F(c[:-1])) ** 2).sum().item())
+        with torch.no_grad():
+            Lg, Ll, Lm = length(F, path), length(F, line), length(F, path_m)
+            Lm_own, Lg_mean = length(Fm, path_m), length(Fm, path)
             chord = (F(z1[None]) - F(z0[None])).norm().item()
             idx = torch.linspace(0, len(path) - 1, frames).round().long()
-            for c in (path, line):
+            for c in (path, path_m, line):
                 strip_tiles.append(model.mean(c[idx]).numpy())
                 strip_std.append(model.std(c[idx]).numpy())
             det_path, Kpath = curvature(F, path)
             det_line = curvature(F, line)[0]
+            det_pm = curvature(F, path_m)[0]
+            pca_pm = (F(path_m) - Fmean) @ V[:3].T
             pca_path = (F(path) - Fmean) @ V[:3].T
             pca_line = (F(line) - Fmean) @ V[:3].T
         geos.append(
@@ -177,6 +211,13 @@ def main():
                 "path": r(path, 5),
                 "line": r(line, 5),
                 "lenGeodesic": Lg,
+                "pathMean": r(path_m, 5),
+                "lenMeanPath": Lm,
+                "lenMeanPathMeanOnly": Lm_own,
+                "lenGeodesicMeanOnly": Lg_mean,
+                "detGpathMean": r(det_pm, 4),
+                "pathMeanInData": in_support(path_m),
+                "pathMeanPca": r(pca_pm, 4),
                 "lenLine": Ll,
                 "chord": chord,
                 "Kpath": r(Kpath, 4),
@@ -188,10 +229,12 @@ def main():
                 "linePca": r(pca_line, 4),
             }
         )
-        print(f"  {ia}->{ib}: L_geo={Lg:.3f} L_line={Ll:.3f} chord={chord:.3f}", flush=True)
-    to_png(np.concatenate(strip_tiles), 2 * len(PAIRS), frames, os.path.join(a.out, "geodesic-mean.png"))
-    smax = float(ck["zeta"] ** -0.5)
-    to_png(np.concatenate(strip_std), 2 * len(PAIRS), frames, os.path.join(a.out, "geodesic-std.png"), vmax=smax)
+        print(f"  {ia}->{ib}: L_geo={Lg:.3f} L_meanpath={Lm:.3f} L_line={Ll:.3f} chord={chord:.3f}", flush=True)
+    to_png(np.concatenate(strip_tiles), 3 * len(PAIRS), frames, os.path.join(a.out, "geodesic-mean.png"))
+    # 標準偏差の画像の明るさの上限：データのあるセルでの値の 99.5% 点
+    with torch.no_grad():
+        smax = float(torch.quantile(model.std(zs).flatten()[:: 97], 0.995))
+    to_png(np.concatenate(strip_std), 3 * len(PAIRS), frames, os.path.join(a.out, "geodesic-std.png"), vmax=smax)
 
     # ホバー用：格子点での平均と標準偏差の画像
     t = a.tiles
@@ -214,6 +257,7 @@ def main():
         "span": span.item(),
         "sigmaMax": smax,
         "detG": r(det, 4),
+        "stdShare": r(tr_s / (tr_m + tr_s), 4),
         "K": r(K, 4),
         "detGmean": r(det_m, 4),
         "Kmean": r(K_m, 4),
@@ -221,7 +265,6 @@ def main():
         "pcaExplained": explained,
         "scatter": r(z_train[sel], 4),
         "labels": y_train[sel].tolist(),
-        "centers": r(ck["centers"], 4),
         "tiles": t,
         "geodesics": geos,
         "frames": frames,

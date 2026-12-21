@@ -13,7 +13,7 @@ import os
 
 import torch
 
-from model import GaussianVAE, RBFStd, load_idx_images, load_idx_labels
+from model import GaussianVAE, NetStd, RBFStd, load_idx_images, load_idx_labels
 
 SIGMA0 = 0.1
 
@@ -38,6 +38,9 @@ def main():
     p.add_argument("--centers", type=int, default=64)
     p.add_argument("--sigma-max", type=float, default=0.5)
     p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--std", choices=["net", "rbf"], default="net")
+    p.add_argument("--s-min", type=float, default=0.03)
+    p.add_argument("--init", help="第1段階を学習済みの checkpoint から読み込む（潜在空間を揃えて比較するため）")
     a = p.parse_args()
     torch.manual_seed(a.seed)
 
@@ -46,8 +49,11 @@ def main():
     model = GaussianVAE(n=x.shape[1], d=2)
 
     # --- 第1段階：平均と encoder ---
+    if a.init:
+        st = torch.load(a.init, weights_only=False)["state"]
+        model.load_state_dict({k: v for k, v in st.items() if k.startswith(("encoder.", "mean."))}, strict=False)
     opt = torch.optim.Adam(list(model.encoder.parameters()) + list(model.mean.parameters()), lr=1e-3)
-    for ep in range(a.epochs):
+    for ep in range(0 if a.init else a.epochs):
         perm = torch.randperm(len(x))
         tot = 0.0
         for i in range(0, len(x), 256):
@@ -63,16 +69,21 @@ def main():
             tot += loss.item() * len(xb)
         print(f"stage1 epoch {ep + 1}: loss {tot / len(x):.2f}", flush=True)
 
-    # --- 第2段階：RBF の標準偏差 ---
+    # --- 第2段階：標準偏差（平均は固定） ---
     with torch.no_grad():
         zmu = model.encoder(x)[0]
-    c, assign = kmeans(zmu, a.centers, seed=a.seed)
-    lam = torch.empty(a.centers)
-    for j in range(a.centers):
-        r = (zmu[assign == j] - c[j]).norm(dim=1).mean() if (assign == j).any() else torch.tensor(1.0)
-        lam[j] = 0.5 / (1.25 * r.clamp_min(1e-2)) ** 2
-    model.std = RBFStd(c, lam, x.shape[1], zeta=1.0 / a.sigma_max**2)
-    opt = torch.optim.Adam(model.std.parameters(), lr=1e-2)
+    c = lam = None
+    if a.std == "rbf":
+        c, assign = kmeans(zmu, a.centers, seed=a.seed)
+        lam = torch.empty(a.centers)
+        for j in range(a.centers):
+            r = (zmu[assign == j] - c[j]).norm(dim=1).mean() if (assign == j).any() else torch.tensor(1.0)
+            lam[j] = 0.5 / (1.25 * r.clamp_min(1e-2)) ** 2
+        model.std = RBFStd(c, lam, x.shape[1], zeta=1.0 / a.sigma_max**2)
+        opt = torch.optim.Adam(model.std.parameters(), lr=1e-2)
+    else:
+        model.std = NetStd(x.shape[1], 2, a.s_min)
+        opt = torch.optim.Adam(model.std.parameters(), lr=1e-3)
     for ep in range(a.std_epochs):
         perm = torch.randperm(len(x))
         tot = 0.0
@@ -93,9 +104,11 @@ def main():
     torch.save(
         {
             "state": model.state_dict(),
+            "std": a.std,
             "centers": c,
             "lambdas": lam,
-            "zeta": model.std.zeta,
+            "zeta": getattr(model.std, "zeta", None),
+            "s_min": a.s_min,
             "n": x.shape[1],
             "z_train": zmu,
             "y_train": y,

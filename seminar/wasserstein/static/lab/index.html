@@ -29,8 +29,8 @@
         <h2>計算の内容</h2>
         <ul class="lab-list">
           <li>
-            <b>decoder</b>：平均 m(z) は softplus と sigmoid のネットワーク（C<sup>∞</sup> 級．第5章の C³ 級の仮定を満たす）．
-            標準偏差 σ(z) は RBF で表し，学習データから離れると大きくなる（Arvanitidis–Hansen–Hauberg 2018 の構成）．
+            <b>decoder</b>：平均 m(z) と標準偏差 σ(z) = 0.03 + softplus(g(z)) をそれぞれ softplus・sigmoid のネットワークで表した（C<sup>∞</sup> 級．第5章の C³ 級の仮定を満たす）．
+            まず標準偏差を定数に固定して平均を学習し，次に平均を固定して標準偏差を Gaussian の対数尤度で学習した（Arvanitidis–Hansen–Hauberg 2018 の2段階学習）．
           </li>
           <li>
             <b>計量と曲率</b>：各点で自動微分により J<sub>F</sub> と ∂<sub>i</sub>∂<sub>j</sub>F を求め，G = J<sub>F</sub><sup>𝖳</sup>J<sub>F</sub>，
@@ -49,10 +49,20 @@
       </section>
 
       <section class="lab-section">
+        <h2>標準偏差の効き</h2>
+        <p>
+          W₂ の引き戻し計量は G = J<sub>m</sub><sup>𝖳</sup>J<sub>m</sub> + J<sub>σ</sub><sup>𝖳</sup>J<sub>σ</sub> で，第2項が標準偏差の寄与である．
+          平均だけを見る計量 J<sub>m</sub><sup>𝖳</sup>J<sub>m</sub>（観測空間の Euclid 距離の引き戻し）と比べると，その差がわかる．
+          以下はデータのある全セルでの値．
+        </p>
+        <div class="stats" id="v-stats"></div>
+      </section>
+
+      <section class="lab-section">
         <h2>3次元表示</h2>
         <p>
           ドラッグで回転，ピンチ（または Ctrl / ⌘ を押しながらホイール）で拡大縮小，右ドラッグで平行移動．
-          一つの点が一つのセルの計算値である．白の実線と点が測地線，黄色の破線が潜在平面の直線．
+          一つの点が一つのセルの計算値である．白が W₂ の測地線，水色が平均だけの計量の測地線，黄色の破線が潜在平面の直線．
         </p>
         <div class="lab-grid">
           <div class="lab-view" id="view-vae"></div>
@@ -64,8 +74,10 @@
             </fieldset>
             <fieldset>
               <legend>色</legend>
-              <label class="radio"><input type="radio" name="v-color" value="K" checked /> Gauss 曲率 𝒦（W₂：平均＋標準偏差）</label>
+              <label class="radio"><input type="radio" name="v-color" value="K" /> Gauss 曲率 𝒦（W₂：平均＋標準偏差）</label>
               <label class="radio"><input type="radio" name="v-color" value="Kmean" /> Gauss 曲率（平均だけの引き戻し J<sub>m</sub><sup>𝖳</sup>J<sub>m</sub>）</label>
+              <label class="radio"><input type="radio" name="v-color" value="stdShare" checked /> 標準偏差の寄与 tr(J<sub>σ</sub><sup>𝖳</sup>J<sub>σ</sub>) / tr G</label>
+              <label class="radio"><input type="radio" name="v-color" value="Kdiff" /> 曲率の差 𝒦 − 𝒦<sub>平均だけ</sub></label>
               <label class="radio"><input type="radio" name="v-color" value="detG" /> 面積の拡大率 log₁₀ √det G</label>
               <label class="radio"><input type="radio" name="v-color" value="label" /> 数字のラベル（セル内で最も多いもの）</label>
             </fieldset>
@@ -79,7 +91,8 @@
       <section class="lab-section">
         <h2>潜在平面と測地線</h2>
         <p>
-          データのあるセルを上と同じ量で塗り（灰色はデータのないセル），二つの数字を結ぶ測地線（実線）と直線（破線）を重ねた．
+          データのあるセルを上と同じ量で塗り（灰色はデータのないセル），二つの数字を結ぶ W₂ の測地線（黒），平均だけの計量 J<sub>m</sub><sup>𝖳</sup>J<sub>m</sub> の測地線（水色．黒の上に細く描く），直線（破線）を重ねた．
+          二つの測地線のずれが，標準偏差が計量に与える効きである．
           カーソルを合わせると，そのセルの値と，最も近い画像格子点での decoder 分布の平均 m(z)・標準偏差 σ(z) を表示する．
         </p>
         <div class="lab-grid">
@@ -98,7 +111,7 @@
         </div>
 
         <h3>測地線に沿った decoder 分布</h3>
-        <p>上段が測地線，下段が直線に沿った点での値（各点で直接計算した画像）．</p>
+        <p>上から W₂ の測地線，平均だけの測地線，直線に沿った点での値（各点で直接計算した画像）．標準偏差の画像は，データのあるセルでの値の 99.5% 点を白とした．</p>
         <div class="strips">
           <div><canvas id="strip-mean"></canvas><span>平均 m(z)</span></div>
           <div><canvas id="strip-std"></canvas><span>標準偏差 σ(z)（明るいほど大きい）</span></div>

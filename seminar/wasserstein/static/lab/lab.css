@@ -97,7 +97,6 @@ legend { color: var(--muted); font-size: 12px; font-weight: 700; padding: 0 4px;
 
 .lab-table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
 .lab-table td { padding: 3px 4px; border-bottom: 1px solid var(--line); }
-.lab-table td:last-child { text-align: right; }
 
 .strips { display: flex; flex-wrap: wrap; gap: 20px; }
 .strips > div { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
@@ -105,3 +104,14 @@ legend { color: var(--muted); font-size: 12px; font-weight: 700; padding: 0 4px;
 
 .lab-footer { padding-bottom: 48px; color: var(--muted); font-size: 13px; }
 code { font-size: .92em; }
+
+.lab-table th { font-size: 12px; color: var(--muted); font-weight: 700; text-align: right; padding: 3px 4px; border-bottom: 1px solid var(--line); }
+.lab-table td:nth-child(2), .lab-table td:nth-child(3) { text-align: right; }
+.sw { display: inline-block; width: 14px; height: 3px; margin-right: 6px; vertical-align: middle; background: #111; }
+.sw-mean { background: #22d3ee; }
+.sw-line { background: repeating-linear-gradient(90deg, #111 0 4px, transparent 4px 7px); }
+
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-top: 12px; }
+.stat { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: #f8f8f5; }
+.stat b { font-size: 24px; font-variant-numeric: tabular-nums; color: var(--indigo); }
+.stat span { font-size: 13px; color: var(--muted); line-height: 1.5; }
