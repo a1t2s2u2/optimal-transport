@@ -31,22 +31,43 @@ $\R^n$ の内積を $(u,v):=\sum_{i=1}^n u_iv_i$ と書く．
     \int_{\R}z\,e^{-z^2/2}\,\d z=0,\qquad
     \int_{\R}z^2e^{-z^2/2}\,\d z=\sqrt{2\pi}
   \]
-  を用いる．第1式は Folland (1999) Proposition 2.53，第2式は被積分関数が奇関数であること，
+  を用いる．第1式は Folland (1999) Proposition 2.53，第2式は被積分関数が絶対可積分な奇関数であること（$\abs{z}\leq1+z^2$ と第1・第3式による），
   第3式は第1式と部分積分から従う．
+  さらに，$a\in\R$，$b>0$ と Borel 可測関数 $g\colon\R\to[0,\infty]$ に対する変数変換
+  \[
+    \int_{\R}g(a+bt)\,\d t=\frac1b\int_{\R}g(x)\,\d x
+  \]
+  を用いる（Folland (1999) Theorem 2.42，2.44）．
 \end{remark}
 
-\begin{definition}{標準 Gaussian 測度}{gw-standard-gaussian}
-  $\R$ 上の確率測度 $\gamma$ を
+\begin{definition}{Gaussian 分布}{gw-gaussian}
+  $m\in\R$，$\sigma>0$ に対して，$\R$ 上の確率測度 $\mathcal{N}(m,\sigma^2)$ を
   \[
-    \gamma(A):=\frac{1}{\sqrt{2\pi}}\int_A e^{-z^2/2}\,\d z\qquad(A\in\Borel(\R))
+    \mathcal{N}(m,\sigma^2)(A):=\int_A\frac{1}{\sqrt{2\pi\sigma^2}}\exp\Bigl(-\frac{(x-m)^2}{2\sigma^2}\Bigr)\,\d x\qquad(A\in\Borel(\R))
   \]
-  と定め，\textbf{1次元標準 Gaussian 測度}という．
-  $n\in\N$ に対して，$n$ 個の直積（定理~\ref{thm:meas-product}）
+  と定め，平均 $m$，分散 $\sigma^2$ の \textbf{Gaussian 分布}という．
+  $\gamma:=\mathcal{N}(0,1)$ を\textbf{1次元標準 Gaussian 測度}という．
+\end{definition}
+
+$\mathcal{N}(m,\sigma^2)(\R)=1$ は，注意~\ref{rem:gw-lebesgue}の変数変換（$a=m$，$b=\sigma$）と第1式による．
+「平均」「分散」という名前が実際の平均・分散と一致することは，補題~\ref{lem:gw-gaussian-basic}で確かめる．
+
+\begin{definition}{対角 Gaussian 分布}{gw-diagonal-gaussian}
+  $m=(m_1,\dots,m_n)\in\R^n$，$\sigma=(\sigma_1,\dots,\sigma_n)\in(0,\infty)^n$ に対して，
+  直積（定理~\ref{thm:meas-product}）
   \[
-    \gamma^{(n)}:=\gamma\otimes\cdots\otimes\gamma\in\Prob(\R^n)
+    \mathcal{N}\bigl(m,\operatorname{diag}(\sigma^2)\bigr):=\mathcal{N}(m_1,\sigma_1^2)\otimes\cdots\otimes\mathcal{N}(m_n,\sigma_n^2)\in\Prob(\R^n)
+  \]
+  を\textbf{対角 Gaussian 分布}という．特に
+  \[
+    \gamma^{(n)}:=\gamma\otimes\cdots\otimes\gamma=\mathcal{N}(0,\operatorname{diag}(1,\dots,1))
   \]
   を \textbf{$n$ 次元標準 Gaussian 測度}という．
 \end{definition}
+
+対角 Gaussian 分布は，各成分が独立に $\mathcal{N}(m_i,\sigma_i^2)$ に従う分布であり，
+$\R^n$ の Lebesgue 測度に関して密度 $\prod_{i=1}^n\bigl[(2\pi\sigma_i^2)^{-1/2}\exp(-(x_i-m_i)^2/(2\sigma_i^2))\bigr]$ をもつ（Folland (1999) §2.5 の Fubini--Tonelli の定理と §2.6）．
+本資料では $\R^n$ 上の密度の表示は用いず，直積の定義だけを使う．
 
 注意~\ref{rem:gw-lebesgue}の積分から，$z=(z_1,\dots,z_n)$ の座標について
 \[
@@ -54,21 +75,54 @@ $\R^n$ の内積を $(u,v):=\sum_{i=1}^n u_iv_i$ と書く．
   \int_{\R^n}z_iz_j\,\d\gamma^{(n)}(z)=\begin{cases}1&(i=j)\\0&(i\neq j)\end{cases}
   \tag{1}
 \]
-が成り立つ．実際，Tonelli の定理（定理~\ref{thm:meas-product}）を被積分関数の正部分と負部分に適用して座標ごとの積分に分ければ，
+が成り立つ．実際，Tonelli の定理より各座標の二次の積分は有限であり，$\abs{z_i}\leq1+z_i^2$，$\abs{z_iz_j}\leq\frac12(z_i^2+z_j^2)$ より左辺の被積分関数は可積分である．Tonelli の定理（定理~\ref{thm:meas-product}）を被積分関数の正部分と負部分に適用して座標ごとの積分に分ければ，
 $i=j$ の場合は第3の積分，それ以外は第2の積分に帰着する．
 
-\begin{definition}{対角 Gaussian 分布}{gw-diagonal-gaussian}
-  $m=(m_1,\dots,m_n)\in\R^n$，$\sigma=(\sigma_1,\dots,\sigma_n)\in(0,\infty)^n$ とし，
+以降の計算では，対角 Gaussian 分布を標準 Gaussian 測度の像として表す．
+これは「標準 Gaussian 変数 $z$ を各座標で $\sigma_i$ 倍して $m_i$ だけ平行移動する」という見方である．
+
+\begin{lemma}{標準 Gaussian 測度の像としての表示}{gw-affine-representation}
+  $m\in\R^n$，$\sigma\in(0,\infty)^n$ とし，
   \[
     A_{m,\sigma}(z):=(m_1+\sigma_1z_1,\dots,m_n+\sigma_nz_n)\qquad(z\in\R^n)
   \]
-  とおく．像測度（定義~\ref{def:meas-pushforward}）
+  とおく．このとき，像測度（定義~\ref{def:meas-pushforward}）について
   \[
-    \mathcal{N}\bigl(m,\operatorname{diag}(\sigma^2)\bigr):=\gamma^{(n)}\circ A_{m,\sigma}^{-1}
+    \mathcal{N}\bigl(m,\operatorname{diag}(\sigma^2)\bigr)=\gamma^{(n)}\circ A_{m,\sigma}^{-1}
   \]
-  を\textbf{対角 Gaussian 分布}という．
-  $n=1$ のときは $\mathcal{N}(m,\sigma^2)$ と書く．
-\end{definition}
+  が成り立つ．
+\end{lemma}
+
+\begin{proof}
+  \textbf{Step 1. $n=1$ の場合．}
+  $a\in\R$，$b>0$，$B\in\Borel(\R)$ とし，$g(x):=\mathbf{1}_B(x)\exp(-(x-a)^2/(2b^2))$ とおく．
+  $g(a+bt)=\mathbf{1}_B(a+bt)\,e^{-t^2/2}$ なので，
+  \begin{align*}
+    \gamma(\{t\in\R\mid a+bt\in B\})
+    &=\frac{1}{\sqrt{2\pi}}\int_{\R}g(a+bt)\,\d t
+    &&(\gamma\text{ の定義})\\
+    &=\frac{1}{\sqrt{2\pi}\,b}\int_{\R}g(x)\,\d x
+    &&(\text{変数変換，注意~\ref{rem:gw-lebesgue}})\\
+    &=\mathcal{N}(a,b^2)(B)
+    &&(\text{定義~\ref{def:gw-gaussian}})
+  \end{align*}
+  である．
+
+  \textbf{Step 2. 一般の $n$．}
+  $\mathcal{C}:=\{B_1\times\cdots\times B_n\mid B_i\in\Borel(\R)\}$ は $\pi$-系であり，$\Borel(\R^n)$ を生成する
+  （注意~\ref{rem:meas-borel-product}を因子ごとに繰り返し用いる）．
+  $B=B_1\times\cdots\times B_n\in\mathcal{C}$ に対して $A_{m,\sigma}^{-1}(B)=\prod_{i=1}^n\{t\in\R\mid m_i+\sigma_it\in B_i\}$ なので，
+  \begin{align*}
+    \gamma^{(n)}\bigl(A_{m,\sigma}^{-1}(B)\bigr)
+    &=\prod_{i=1}^n\gamma(\{t\in\R\mid m_i+\sigma_it\in B_i\})
+    &&(\text{直積測度の矩形上の値})\\
+    &=\prod_{i=1}^n\mathcal{N}(m_i,\sigma_i^2)(B_i)
+    &&(\text{Step 1})\\
+    &=\mathcal{N}\bigl(m,\operatorname{diag}(\sigma^2)\bigr)(B)
+    &&(\text{直積測度の矩形上の値})
+  \end{align*}
+  である．両辺はともに確率測度なので，有限測度の一致定理（定理~\ref{thm:meas-uniqueness}）より結論を得る．
+\end{proof}
 
 \begin{remark}{記法：パラメータの組}{gw-parameter-notation}
   $\mathcal{N}(m,\operatorname{diag}(\sigma^2))$ は $(m,\sigma)\in\R^n\times(0,\infty)^n$ で定まる．
@@ -90,7 +144,7 @@ $i=j$ の場合は第3の積分，それ以外は第2の積分に帰着する．
 \end{lemma}
 
 \begin{proof}
-  1 を示す．基点を $0$ とする．変数変換公式（補題~\ref{lem:meas-change-of-variables}）と式 (1) より
+  1 を示す．基点を $0$ とする．補題~\ref{lem:gw-affine-representation}より $\mu=\gamma^{(n)}\circ A_{m,\sigma}^{-1}$ なので，変数変換公式（補題~\ref{lem:meas-change-of-variables}）と式 (1) より
   \begin{align*}
     \int_{\R^n}\norm{x}^2\,\d\mu(x)
     &=\int_{\R^n}\sum_{i=1}^n(m_i+\sigma_iz_i)^2\,\d\gamma^{(n)}(z)
@@ -101,18 +155,8 @@ $i=j$ の場合は第3の積分，それ以外は第2の積分に帰着する．
   \end{align*}
   である．
 
-  2 を示す．$B\in\Borel(\R)$ とする．$x=A_{m,\sigma}(z)$ の第 $i$ 座標は $m_i+\sigma_iz_i$ なので，
-  直積測度の矩形上の値（定理~\ref{thm:meas-product}）より
-  \begin{align*}
-    \mu(\{x\mid x_i\in B\})
-    &=\gamma^{(n)}(\{z\mid m_i+\sigma_iz_i\in B\})
-    &&(\text{像測度の定義})\\
-    &=\gamma(\{t\in\R\mid m_i+\sigma_it\in B\})
-    &&(\text{第 $i$ 因子以外は全体 $\R$})\\
-    &=\mathcal{N}(m_i,\sigma_i^2)(B)
-    &&(\text{定義~\ref{def:gw-diagonal-gaussian}，$n=1$})
-  \end{align*}
-  である．
+  2 を示す．$B\in\Borel(\R)$ とすると，$\{x\mid x_i\in B\}$ は第 $i$ 因子が $B$，それ以外の因子が $\R$ の矩形なので，
+  直積測度の矩形上の値（定理~\ref{thm:meas-product}）より $\mu(\{x\mid x_i\in B\})=\mathcal{N}(m_i,\sigma_i^2)(B)$ である．
 
   3 を示す．1 と同様に変数変換公式と式 (1) から
   $\int_{\R^n}(x_i-m_i)\,\d\mu(x)=\sigma_i\int_{\R^n}z_i\,\d\gamma^{(n)}(z)=0$，
@@ -168,7 +212,7 @@ $\sigma_i$ を第 $i$ 成分の\textbf{標準偏差}という．
 
   \textbf{Step 2. 下界の達成．}
   $\pi^*:=\gamma\circ C^{-1}$ とおく．
-  $C$ の第1成分による $\gamma$ の像は $\mu$，第2成分による像は $\nu$ なので（定義~\ref{def:gw-diagonal-gaussian}），
+  $C$ の第1成分による $\gamma$ の像は $\mu$，第2成分による像は $\nu$ なので（補題~\ref{lem:gw-affine-representation}），
   $\pi^*\in\Couplings(\mu,\nu)$ である．変数変換公式と式 (1) より
   \begin{align*}
     \int_{\R\times\R}(x-y)^2\,\d\pi^*(x,y)
@@ -211,7 +255,7 @@ Gaussian に適用したものにあたる．実際，$F_\mu(a+sz)=F_\nu(b+tz)$ 
 
   \textbf{Step 2. 下界の達成．}
   $C(z):=(A_{m,\sigma}(z),A_{m',\sigma'}(z))$ とし，$\pi^*:=\gamma^{(n)}\circ C^{-1}$ とおく．
-  定義~\ref{def:gw-diagonal-gaussian}より $\pi^*\in\Couplings(\mu,\nu)$ であり，
+  補題~\ref{lem:gw-affine-representation}より $\pi^*\in\Couplings(\mu,\nu)$ であり，
   \begin{align*}
     \int_{\R^n\times\R^n}\norm{x-y}^2\,\d\pi^*(x,y)
     &=\int_{\R^n}\sum_{i=1}^n\bigl((m_i-m'_i)+(\sigma_i-\sigma'_i)z_i\bigr)^2\,\d\gamma^{(n)}(z)
@@ -281,7 +325,7 @@ $\mathcal{G}_n\subset\Pp{2}(\R^n)$ は補題~\ref{lem:gw-gaussian-basic}の 1 �
 \end{proposition}
 
 \begin{proof}
-  1 を示す．各座標で $T(A_{m,\sigma}(z))_i=m'_i+\sigma'_iz_i$ なので，$T\circ A_{m,\sigma}=A_{m',\sigma'}$ である．よって
+  1 を示す．各座標で $T(A_{m,\sigma}(z))_i=m'_i+\sigma'_iz_i$ なので，$T\circ A_{m,\sigma}=A_{m',\sigma'}$ である．よって補題~\ref{lem:gw-affine-representation}より
   \[
     \mu\circ T^{-1}=\gamma^{(n)}\circ A_{m,\sigma}^{-1}\circ T^{-1}=\gamma^{(n)}\circ(T\circ A_{m,\sigma})^{-1}=\nu
   \]

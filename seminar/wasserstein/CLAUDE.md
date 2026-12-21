@@ -57,7 +57,7 @@ Villani の該当ページのスキャンは `reference/old_and_new/pNNN.jpg` �
 
 ## Gaussian decoder と潜在曲率（第4・5章）
 
-- 第4章（`main/03_gaussian_w2.tex`）は $p=2$，$\mathcal{X}=\R^n$，対角 Gaussian に限り，$W_2^2=\norm{m-m'}^2+\norm{\sigma-\sigma'}^2$ を「任意の coupling に対する下界（Hölder）→ 共通の標準 Gaussian 変数による coupling で達成」の順に示す。続く節で，パラメータ写像 $\Phi$ の等距離性（族の平坦性），最適輸送写像と最適 coupling の一意性（Hölder の等号から），定速測地線（変位補間）を系として示す。対角 Gaussian は標準 Gaussian 測度の像測度で定義する。一般の共分散（Bures–Wasserstein）は注意で文献を挙げるに留める
+- 第4章（`main/03_gaussian_w2.tex`）は $p=2$，$\mathcal{X}=\R^n$，対角 Gaussian に限り，$W_2^2=\norm{m-m'}^2+\norm{\sigma-\sigma'}^2$ を「任意の coupling に対する下界（Hölder）→ 共通の標準 Gaussian 変数による coupling で達成」の順に示す。続く節で，パラメータ写像 $\Phi$ の等距離性（族の平坦性），最適輸送写像と最適 coupling の一意性（Hölder の等号から），定速測地線（変位補間）を系として示す。Gaussian 分布は密度で定義し（1次元），対角 Gaussian はその直積で定義する。証明で使う「標準 Gaussian 測度の像測度」としての表示は補題（`lem:gw-affine-representation`，1次元の変数変換＋矩形での一致＋有限測度の一致定理）で示す。一般の共分散（Bures–Wasserstein）は注意で文献を挙げるに留める
 - 第5章（`main/04_latent_curvature.tex`）は，decoder 分布 $\mu_z=\mathcal{N}(m(z),\operatorname{diag}(\sigma(z)^2))$ のパラメータ写像 $F=(m,\sigma)$ から $G=J_F^{\mathsf T}J_F$ を作り，微小な $W_2$ の二次展開，弦長と内在距離の区別（単射でない immersion の円周の例，曲線長＝$W_2$ の分割和の上限），Christoffel 記号・曲率・断面曲率，Gauss 方程式（$B_{ij}=(I-P)\partial_i\partial_jF$），正・零・負の曲率の例（$\sigma_1=c+\frac{\kappa}{2}((z^1)^2+\varepsilon(z^2)^2)$ の一つの例で $\varepsilon\in\{1,0,-1\}$）の順に進む。章を貫く主張は「平坦な対角 Gaussian 族の中に decoder が作る部分に曲率が生じる」。曲率次元条件（Lott–Sturm–Villani）や Otto calculus の曲率とは別物であることを注意で明記する。曲率は多様体論を経由せず座標で定義し，符号規約は Lee (2018) に合わせる
 - 曲率の計算は Gauss 方程式（第二基本形式 $B_{ij}$）を主に使い，Christoffel 記号の微分による計算は定義に留める
 - 内積は本資料の規約どおり $(u,v)$，引き戻し計量の内積は $(u,v)_G$ と書く
