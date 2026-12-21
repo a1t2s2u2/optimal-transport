@@ -8,7 +8,7 @@
 // dist/ は毎回作り直す。数式マクロは tex/preamble.tex から自動抽出するので、
 // MathJax 用に別途書き写す必要はない。
 
-import { readdirSync, readFileSync, writeFileSync, mkdirSync, copyFileSync, rmSync, existsSync } from "node:fs";
+import { readdirSync, readFileSync, writeFileSync, mkdirSync, copyFileSync, cpSync, rmSync, existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -120,6 +120,12 @@ sections.forEach((section, i) => {
 // html から相対参照される静的アセットを dist へコピーする。
 for (const asset of ASSETS) {
   copyFileSync(path.join(ASSETS_DIR, asset), path.join(config.distDir, asset));
+}
+
+// セミナー固有の静的ファイル（seminar/<名前>/static/）を dist にそのままコピーする。
+// 対話的な可視化のページなど，tex から生成しないものを置く。
+if (existsSync(config.staticDir)) {
+  cpSync(config.staticDir, config.distDir, { recursive: true });
 }
 
 const nMain = sections.filter((s) => s.data.group !== "appendix").length;

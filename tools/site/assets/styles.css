@@ -205,6 +205,35 @@ select {
   margin-top: 20px;
 }
 
+.landing__links {
+  display: grid;
+  gap: 14px;
+  margin-top: 20px;
+}
+
+.landing__link {
+  display: grid;
+  gap: 4px;
+  padding: 20px 22px;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--indigo);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--ink);
+  text-decoration: none;
+  transition: border-color .15s, transform .15s, box-shadow .15s;
+}
+
+.landing__link:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow);
+}
+
+.landing__link span {
+  color: var(--muted);
+  font-size: 14px;
+}
+
 .toc-card {
   display: grid;
   grid-template-columns: 44px 1fr;

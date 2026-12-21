@@ -13,6 +13,7 @@ on:
       - "seminar/*/tex/**"
       - "seminar/*/site.config.mjs"
       - "seminar/*/site-demos.mjs"
+      - "seminar/*/static/**"
       - "tools/site/**"
       - ".github/workflows/pages.yml"
   workflow_dispatch:

@@ -1,0 +1,105 @@
+:root {
+  --paper: #fbfaf7;
+  --surface: #fff;
+  --ink: #20262d;
+  --muted: #66717d;
+  --line: #dfe3e6;
+  --teal: #0f766e;
+  --indigo: #4f46a5;
+  --shadow: 0 12px 32px rgb(31 41 55 / 8%);
+  --sans: "Noto Sans JP", system-ui, sans-serif;
+  --serif: "Noto Serif JP", serif;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--paper);
+  font-family: var(--sans);
+  line-height: 1.75;
+}
+
+.lab-header, main, .lab-footer {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.lab-header { padding-top: 32px; }
+.lab-back { color: var(--teal); text-decoration: none; font-size: 14px; font-weight: 700; }
+h1 { font-family: var(--serif); font-size: 32px; margin: 12px 0 8px; }
+h2 { font-family: var(--serif); font-size: 24px; margin: 0 0 8px; }
+h3 { font-family: var(--serif); font-size: 19px; margin: 28px 0 6px; }
+.lab-lead { color: var(--muted); max-width: 900px; }
+
+.lab-toc { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 8px; }
+.lab-toc a {
+  padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px;
+  background: var(--surface); color: var(--ink); text-decoration: none; font-size: 14px;
+}
+.lab-toc a:hover { border-color: var(--teal); }
+
+.lab-section {
+  margin: 36px 0;
+  padding: 28px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.lab-section > p { max-width: 960px; }
+
+.lab-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 20px; margin-top: 14px; }
+.lab-grid--wide { grid-template-columns: minmax(0, 1fr) 340px; }
+@media (max-width: 860px) { .lab-grid, .lab-grid--wide { grid-template-columns: 1fr; } }
+
+.lab-view {
+  position: relative;
+  height: 480px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #f4f5f2;
+  overflow: hidden;
+  touch-action: none;
+}
+.lab-view canvas { display: block; }
+.lab-view .loading { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); }
+
+.lab-panel { display: flex; flex-direction: column; gap: 10px; font-size: 14px; }
+.lab-panel label { display: grid; grid-template-columns: 28px 1fr 44px; align-items: center; gap: 8px; }
+.lab-panel label.radio { display: block; }
+.lab-panel label.radio input { margin: 0 6px 0 0; vertical-align: -1px; }
+.lab-panel select { width: 100%; padding: 4px; font: inherit; }
+.lab-panel label:has(select) { grid-template-columns: 1fr; }
+.lab-panel output { font-variant-numeric: tabular-nums; color: var(--muted); }
+fieldset { border: 1px solid var(--line); border-radius: 10px; padding: 6px 12px 10px; margin: 0; }
+legend { color: var(--muted); font-size: 12px; font-weight: 700; padding: 0 4px; }
+.lab-value { margin: 0; padding: 10px 12px; border-radius: 10px; background: #f4f5f2; font-variant-numeric: tabular-nums; min-height: 3em; }
+.lab-note { margin: 0; color: var(--muted); font-size: 13px; }
+
+.colorbar {
+  display: flex; justify-content: space-between; padding: 18px 2px 0; font-size: 12px; color: var(--muted);
+  background: linear-gradient(90deg, #2c5aa0, #f7f7f2, #b2302e) top / 100% 14px no-repeat;
+  border-radius: 4px; font-variant-numeric: tabular-nums;
+}
+.colorbar.sequential { background-image: linear-gradient(90deg, #f7f4e8, #e9b44c, #b2302e, #4a1338); }
+
+.latent-wrap { position: relative; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #f4f5f2; }
+#latent { display: block; width: 100%; height: auto; cursor: crosshair; }
+
+.hover-images { display: flex; gap: 12px; }
+.hover-images figure { margin: 0; text-align: center; font-size: 12px; color: var(--muted); }
+.hover-images canvas { width: 112px; height: 112px; image-rendering: pixelated; border: 1px solid var(--line); border-radius: 6px; background: #000; }
+
+.lab-table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+.lab-table td { padding: 3px 4px; border-bottom: 1px solid var(--line); }
+.lab-table td:last-child { text-align: right; }
+
+.strips { display: flex; flex-wrap: wrap; gap: 20px; }
+.strips > div { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+.strips canvas { width: 378px; max-width: 100%; image-rendering: pixelated; border-radius: 6px; background: #000; }
+
+.lab-footer { padding-bottom: 48px; color: var(--muted); font-size: 13px; }
+code { font-size: .92em; }
