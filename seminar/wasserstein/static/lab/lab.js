@@ -159,13 +159,17 @@ function markers(pts, color) {
 
   // 色の目盛（データのあるセルの値だけから決める．線形で，98% 点を端とし，それを超える値は端の色）
   const kScale = (arr) => quant(arr.map(Math.abs), 0.98);
+  D.Kdiff = D.K.map((v, k) => v - D.Kmean[k]);
   const scales = {
     K: kScale(D.K),
     Kmean: kScale(D.Kmean),
+    Kdiff: kScale(D.Kdiff),
+    stdShare: quant(D.stdShare, 0.98),
     detG: { lo: Math.min(...L), hi: Math.max(...L) },
   };
   const colorOf = (q, k) => {
     if (q === "label") return hex(DIGIT[D.cellLabel[k]]);
+    if (q === "stdShare") return sequential(D.stdShare[k] / scales.stdShare);
     if (q === "detG") return sequential((L[k] - scales.detG.lo) / (scales.detG.hi - scales.detG.lo));
     return diverging(Math.max(-1, Math.min(1, D[q][k] / scales[q])));
   };
@@ -218,18 +222,26 @@ function markers(pts, color) {
           return [u[0], hOf(0.5 * Math.log10(dets[m])) + 0.02, -u[1]];
         });
       const gp = lift(geo.path, geo.detGpath), lp = lift(geo.line, geo.detGline);
+      const mp = lift(geo.pathMean, geo.detGpathMean);
       viewer.group.add(polyline(gp, 0xffffff), markers(gp, 0xffffff));
+      viewer.group.add(polyline(mp, 0x4cc9f0), markers(mp, 0x4cc9f0));
       viewer.group.add(polyline(lp, 0xffd166, true));
     } else {
       const gp = reshape(geo.pathPca, 3).map(p3), lp = reshape(geo.linePca, 3).map(p3);
+      const mp = reshape(geo.pathMeanPca, 3).map(p3);
       viewer.group.add(polyline(gp, 0xffffff), markers(gp, 0xffffff));
+      viewer.group.add(polyline(mp, 0x4cc9f0), markers(mp, 0x4cc9f0));
       viewer.group.add(polyline(lp, 0xffd166, true));
     }
     // カラーバーと注記
     const bar = document.getElementById("v-colorbar");
     bar.style.display = q === "label" ? "none" : "";
-    bar.classList.toggle("sequential", q === "detG");
-    if (q === "detG") {
+    bar.classList.toggle("sequential", q === "detG" || q === "stdShare");
+    if (q === "stdShare") {
+      document.getElementById("v-cmin").textContent = "0%";
+      document.getElementById("v-cmid").textContent = "tr(J_σᵀJ_σ) / tr G";
+      document.getElementById("v-cmax").textContent = `≥ ${(100 * scales.stdShare).toFixed(0)}%`;
+    } else if (q === "detG") {
       document.getElementById("v-cmin").textContent = fmt(scales.detG.lo, 2);
       document.getElementById("v-cmid").textContent = "log₁₀ √det G";
       document.getElementById("v-cmax").textContent = fmt(scales.detG.hi, 2);
@@ -273,12 +285,19 @@ function markers(pts, color) {
       const sel = gi === Number(pairSel.value);
       const path = reshape(geo.path, 2).map(zToPx);
       ctx.strokeStyle = sel ? "#111" : "rgba(17,17,17,.3)";
-      ctx.lineWidth = sel ? 2.5 : 1.2;
+      ctx.lineWidth = sel ? 5 : 1.2;
       ctx.setLineDash([]);
       ctx.beginPath();
       path.forEach(([x, y], k) => (k ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
       ctx.stroke();
       if (!sel) return;
+      const mpath = reshape(geo.pathMean, 2).map(zToPx);
+      ctx.strokeStyle = "#22d3ee";
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      mpath.forEach(([x, y], k) => (k ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+      ctx.stroke();
+      ctx.strokeStyle = "#111";
       const line = reshape(geo.line, 2).map(zToPx);
       ctx.setLineDash([6, 5]);
       ctx.lineWidth = 1.8;
@@ -335,6 +354,7 @@ function markers(pts, color) {
       `セルの中心 z = (${fmt(cz[0], 2)}, ${fmt(cz[1], 2)})，データ ${D.counts[k]} 点（最多は ${D.cellLabel[k]}）<br>` +
       `√det G = ${fmt(Math.sqrt(D.detG[k]))}（平均だけ：${fmt(Math.sqrt(D.detGmean[k]))}）<br>` +
       `𝒦 = <b>${fmt(D.K[k], 4)}</b>（平均だけ：${fmt(D.Kmean[k], 4)}）<br>` +
+      `標準偏差の寄与 tr(J<sub>σ</sub><sup>𝖳</sup>J<sub>σ</sub>) / tr G = <b>${(100 * D.stdShare[k]).toFixed(1)}%</b><br>` +
       `<span class="lab-note">画像は z = (${fmt(tz[0], 2)}, ${fmt(tz[1], 2)}) で計算したもの</span>`;
     return c;
   }
@@ -350,21 +370,38 @@ function markers(pts, color) {
     for (const [id, src] of [["strip-mean", stripMean], ["strip-std", stripStd]]) {
       const c = document.getElementById(id);
       c.width = f * 28;
-      c.height = 2 * 28;
+      c.height = 3 * 28;
       const x = c.getContext("2d");
       x.imageSmoothingEnabled = false;
-      x.drawImage(src, 0, 2 * p * 28, f * 28, 56, 0, 0, f * 28, 56);
+      x.drawImage(src, 0, 3 * p * 28, f * 28, 84, 0, 0, f * 28, 84);
     }
   }
   function drawLengths() {
     const geo = D.geodesics[pairSel.value];
-    const out = geo.pathInData.filter((b) => !b).length;
+    const out = (a) => `${a.filter((b) => !b).length} / ${a.length}`;
     document.getElementById("v-lengths").innerHTML =
-      `<tr><td>測地線の長さ</td><td><b>${fmt(geo.lenGeodesic)}</b></td></tr>` +
-      `<tr><td>直線の長さ</td><td>${fmt(geo.lenLine)}</td></tr>` +
-      `<tr><td>弦 W₂(μ<sub>z₀</sub>, μ<sub>z₁</sub>)</td><td>${fmt(geo.chord)}</td></tr>` +
-      `<tr><td>測地線の点のうちデータのないセルにあるもの</td><td>${out} / ${geo.pathInData.length}</td></tr>` +
-      `<tr><td colspan="2" class="lab-note">弦 ≤ 測地線 ≤ 直線（命題「弦長は内在距離以下」）．長さは分割和 Σ W₂．</td></tr>`;
+      `<tr><th></th><th>W₂ で測る</th><th>平均だけで測る</th></tr>` +
+      `<tr><td><span class="sw sw-w2"></span>W₂ の測地線</td><td><b>${fmt(geo.lenGeodesic)}</b></td><td>${fmt(geo.lenGeodesicMeanOnly)}</td></tr>` +
+      `<tr><td><span class="sw sw-mean"></span>平均だけの測地線</td><td>${fmt(geo.lenMeanPath)}</td><td><b>${fmt(geo.lenMeanPathMeanOnly)}</b></td></tr>` +
+      `<tr><td><span class="sw sw-line"></span>直線</td><td>${fmt(geo.lenLine)}</td><td></td></tr>` +
+      `<tr><td>弦 W₂(μ<sub>z₀</sub>, μ<sub>z₁</sub>)</td><td>${fmt(geo.chord)}</td><td></td></tr>` +
+      `<tr><td>データのないセルを通る点</td><td colspan="2">W₂：${out(geo.pathInData)}，平均だけ：${out(geo.pathMeanInData)}</td></tr>` +
+      `<tr><td colspan="3" class="lab-note">長さは分割和（W₂ なら Σ W₂，平均だけなら Σ ‖Δm‖）．それぞれの計量では自分の測地線がいちばん短い．W₂ で測った二つの測地線の差が，標準偏差の効きである．</td></tr>`;
+  }
+
+  // 標準偏差の効きの要約
+  {
+    const med = (a) => quant(a, 0.5);
+    const absK = D.K.map(Math.abs), absKd = D.Kdiff.map(Math.abs);
+    const sign = D.K.filter((v, k) => Math.sign(v) !== Math.sign(D.Kmean[k])).length;
+    const gaps = D.geodesics.map((g) => 100 * (g.lenMeanPath / g.lenGeodesic - 1));
+    const card = (v, l) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`;
+    document.getElementById("v-stats").innerHTML =
+      card(`${(100 * med(D.stdShare)).toFixed(0)}%`, "計量のトレースのうち標準偏差の項の割合（中央値）") +
+      card(`${(100 * quant(D.stdShare, 0.05)).toFixed(0)}–${(100 * quant(D.stdShare, 0.95)).toFixed(0)}%`, "同じ割合の 5〜95% 点（セルによる差）") +
+      card(`${fmt(med(absKd), 4)}`, `曲率の差 |𝒦 − 𝒦<sub>平均だけ</sub>| の中央値（|𝒦| の中央値は ${fmt(med(absK), 4)}）`) +
+      card(`${((100 * sign) / M).toFixed(0)}%`, "曲率の符号が平均だけの場合と逆になるセルの割合") +
+      card(`${Math.min(...gaps).toFixed(2)}–${Math.max(...gaps).toFixed(2)}%`, "平均だけの測地線が W₂ で測って W₂ の測地線より長い割合（6組）");
   }
 
   draw3d();
