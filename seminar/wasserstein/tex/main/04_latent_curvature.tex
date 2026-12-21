@@ -5,6 +5,8 @@
 潜在空間の各点 $z$ にデータ空間上の確率分布を対応させる．
 本章では，前章の閉形式を用いて，近い二点 $z,z+h$ の decoder 分布の間の $\Wass_2$ から
 潜在空間の計量を取り出し，その計量の曲率を計算する．
+前章で見たとおり対角 Gaussian 分布の族そのものは平坦である（系~\ref{cor:gw-isometry}）．
+本章の主張は，decoder がこの平坦な族の中に部分を作ると，その部分には正にも負にもなる曲率が生じる，ということである．
 
 \section{Gaussian decoder と引き戻し計量}
 \label{sec:lc-pullback-metric}
@@ -30,6 +32,9 @@
   を decoder の\textbf{パラメータ写像}という．
 \end{definition}
 
+次の引き戻し計量の定義と定理~\ref{thm:lc-local-expansion}には $C^1$ 級で十分である．
+$C^3$ 級を仮定するのは，曲率が計量の二階微分，すなわち $F$ の三階微分までを用いて定義されるからである．
+
 $\mu_z\in\Pp{2}(\R^n)$ は補題~\ref{lem:gw-gaussian-basic}による．
 定理~\ref{thm:gw-w2-diagonal}より，任意の $z,z'\in\mathcal{Z}$ に対して
 \[
@@ -53,7 +58,8 @@ $\mu_z\in\Pp{2}(\R^n)$ は補題~\ref{lem:gw-gaussian-basic}による．
 
 $a\in\R^d$ に対して $a^{\mathsf T}G(z)a=\norm{J_F(z)a}^2$ なので，
 $G(z)$ が正定値であることと $\operatorname{rank}J_F(z)=d$ であることは同値である．
-したがって $F$ が immersion のとき，各点で $G(z)$ は $\R^d$ の内積
+$\operatorname{rank}J_F(z)\leq2n$ なので，$F$ が immersion ならば $d\leq2n$ である．
+$F$ が immersion のとき，各点で $G(z)$ は $\R^d$ の内積
 \[
   (u,v)_G:=u^{\mathsf T}G(z)v
 \]
@@ -83,18 +89,19 @@ $G(z)$ が正定値であることと $\operatorname{rank}J_F(z)=d$ であるこ
 定理~\ref{thm:lc-local-expansion}は，$G$ が「潜在空間での微小な変位 $h$ に，
 decoder 分布の $\Wass_2$ の意味での長さを割り当てる」二次形式であることを表す．
 この意味で $G$ は，decoder 分布の族に $\Wass_2$ が定める計量を潜在空間へ引き戻したものである．
+本章ではこの計量の曲率を計算する．
 
 \begin{remark}{文献との対応：Optimal Latent Transport}{lc-olt}
-  Roy--Hauberg（Optimal Latent Transport, NeurIPS 2022 Workshop NeurReps）は，
-  潜在空間の計量を，decoder 分布上の Wasserstein 計量の引き戻しで定めることを提案した．
-  定理~\ref{thm:lc-local-expansion}は，対角 Gaussian decoder の場合にその引き戻しが
-  閉形式 $G=J_m^{\mathsf T}J_m+J_\sigma^{\mathsf T}J_\sigma$ で与えられることを示している．
+  Roy--Hauberg（Optimal Latent Transport, NeurIPS 2022 Workshop NeurReps，Extended Abstract）は，
+  decoder 分布上の Wasserstein 計量を潜在空間へ引き戻すことを提案した．
+  同論文が具体的に扱うのは，画素ごとに独立な離散化 logistic 分布を出力する decoder であり，
+  1次元の離散分布の間の $\Wass_1$ の閉形式を用いて，分割した曲線の $\Wass_1$ の和として曲線の長さを近似し，潜在空間の測地線を計算している．
+  計量そのものを明示的に与えることは，同論文の §5 で今後の課題とされている．
+  本章は対角 Gaussian decoder と $\Wass_2$ に限ることで，計量 $G=J_m^{\mathsf T}J_m+J_\sigma^{\mathsf T}J_\sigma$ を閉形式で与え，その曲率まで計算する．
   同じ形の計量は Arvanitidis--Hansen--Hauberg（Latent space oddity, ICLR 2018）でも，
   decoder を確率的な写像とみたときの期待計量として現れる．
   一般の $\Pp{2}$ 上で $\Wass_2$ を分布の微小な変化の長さの積分として表す見方は，
-  Villani (2009) Chapter 15（Otto calculus）の冒頭にある．
-  定理~\ref{thm:lc-local-expansion}は，対角 Gaussian の族ではこの微小な長さが $G$ で与えられることを，閉形式から直接示している．
-  本章ではこの計量の曲率を計算する．
+  Villani (2009) Chapter 15 の冒頭にある（確率測度の空間を形式的に Riemann 多様体のように扱う計算法で，Otto calculus とよばれる）．
 \end{remark}
 
 \section{弦長と曲線の長さ}
@@ -103,9 +110,10 @@ decoder 分布の $\Wass_2$ の意味での長さを割り当てる」二次形�
 式 (1) の $\Wass_2(\mu_z,\mu_{z'})$ は，$\R^{2n}$ の中で $F(z)$ と $F(z')$ を結ぶ線分の長さ（弦長）であり，
 線分は一般に像 $F(\mathcal{Z})$ の外を通る．
 そこで，潜在空間の曲線 $c$ を通じて，像の中の曲線 $F\circ c$ の長さで測る距離を考え，曲率はこの距離について定める．
-$F$ は単射とは限らないので，この距離は像 $F(\mathcal{Z})$ 上の距離とは一般に一致しないことに注意する．
 
 \begin{definition}{曲線の長さと内在距離}{lc-curve-length}
+  連続な曲線 $c\colon[0,1]\to\mathcal{Z}$ が\textbf{区分的に $C^1$ 級}であるとは，ある分割 $0=s_0<s_1<\cdots<s_M=1$ があって，
+  各閉区間 $[s_{j-1},s_j]$ への $c$ の制限が（端点での片側微分も込めて）$C^1$ 級であることをいう．
   区分的に $C^1$ 級の曲線 $c\colon[0,1]\to\mathcal{Z}$ に対して
   \[
     L_G(c):=\int_0^1\sqrt{\dot c(t)^{\mathsf T}G(c(t))\,\dot c(t)}\,\d t
@@ -116,6 +124,10 @@ $F$ は単射とは限らないので，この距離は像 $F(\mathcal{Z})$ 上�
   \]
   を $G$ の\textbf{内在距離}という（$\mathcal{C}(z_0,z_1)=\emptyset$ のときは $+\infty$ とする）．
 \end{definition}
+
+$\mathcal{Z}$ が連結ならば $d_G$ は $\mathcal{Z}$ 上の距離である（Lee (2018) 第2章，Riemann 距離関数）．
+特に $d_G(z_0,z_1)=0$ ならば $z_0=z_1$ であり，これには $G$ が連続かつ正定値であることを使う．
+連結でない場合，異なる連結成分の点の間では $d_G=+\infty$ となるので，$d_G$ は各連結成分の上で距離である．
 
 \begin{proposition}{弦長は内在距離以下}{lc-chord-intrinsic}
   任意の区分的 $C^1$ 級の曲線 $c\colon[0,1]\to\mathcal{Z}$ に対して
@@ -142,6 +154,59 @@ $F$ は単射とは限らないので，この距離は像 $F(\mathcal{Z})$ 上�
   である．$c\in\mathcal{C}(z_0,z_1)$ について下限をとれば最後の主張を得る．
 \end{proof}
 
+$F$ が immersion でも単射とは限らないので，$\Wass_2(\mu_z,\mu_{z'})$ そのものは $\mathcal{Z}$ 上の距離とは限らない．
+
+\begin{example}{単射でない immersion}{lc-circle}
+  $d=1$，$n=2$，$\mathcal{Z}=\R$ とし，$m(z)=(\cos z,\sin z)$，$\sigma(z)=(1,1)$ とおく．
+  $F'(z)=(-\sin z,\cos z,0,0)$ より $G(z)=1$ であり，$F$ は immersion である．
+  一方 $F(0)=F(2\pi)$ なので $\Wass_2(\mu_0,\mu_{2\pi})=0$ であるが，
+  $0$ と $2\pi$ を結ぶ任意の曲線 $c$ について $L_G(c)=\int_0^1\abs{\dot c(t)}\,\d t\geq2\pi$ であり，
+  等号は $c(t)=2\pi t$ で成り立つので，$d_G(0,2\pi)=2\pi$ である．
+\end{example}
+
+この例のとおり，次の三つは異なる概念である．
+$F$ が単射であることは，$\Wass_2(\mu_z,\mu_{z'})$ が $\mathcal{Z}$ 上の距離になることと同値である（式 (1) と命題~\ref{prop:wp-metric}）．
+$F$ が immersion であることは，各点で $G$ が正定値になることである．
+$d_G$ は，潜在空間の中の曲線の長さで測る距離である．
+
+$L_G(c)$ は，第\ref{ch:wasserstein-metrics}章の $\Wass_2$ だけから定まる量でもある．
+距離空間の連続曲線の\textbf{長さ}は，$[0,1]$ の有限分割ごとに隣り合う分点の像の間の距離の和をとり，分割についての上限で定める（Villani (2009) Chapter 7）．
+
+\begin{proposition}{曲線の長さは $\Wass_2$ の分割和の上限}{lc-length-sup}
+  任意の区分的 $C^1$ 級の曲線 $c\colon[0,1]\to\mathcal{Z}$ に対して
+  \[
+    L_G(c)=\sup\Bigl\{\sum_{k=1}^N\Wass_2\bigl(\mu_{c(t_{k-1})},\mu_{c(t_k)}\bigr)\Bigm| N\in\N,\ 0=t_0<t_1<\cdots<t_N=1\Bigr\}
+  \]
+  が成り立つ．すなわち $L_G(c)$ は，$(\Pp{2}(\R^n),\Wass_2)$ の曲線 $t\mapsto\mu_{c(t)}$ の長さである．
+\end{proposition}
+
+\begin{proof}
+  $\gamma:=F\circ c$ とおき，右辺を $S$ と書く．式 (1) より $\Wass_2(\mu_{c(s)},\mu_{c(t)})=\norm{\gamma(t)-\gamma(s)}$ である．
+
+  \textbf{Step 1. $S\leq L_G(c)$．}
+  分割 $0=t_0<\cdots<t_N=1$ を任意にとる．命題~\ref{prop:lc-chord-intrinsic}の証明と同様に，
+  各 $k$ で $\norm{\gamma(t_k)-\gamma(t_{k-1})}\leq\int_{t_{k-1}}^{t_k}\norm{\dot\gamma(t)}\,\d t$ であり，
+  $k$ について和をとると右辺の和は命題~\ref{prop:lc-chord-intrinsic}の第1式より $L_G(c)$ になる．
+
+  \textbf{Step 2. $S\geq L_G(c)$．}
+  定義~\ref{def:lc-curve-length}の分点 $s_0,\dots,s_M$ を含む分割だけを考えれば，各小区間で $\dot\gamma$ は閉区間上の連続関数（端点では片側微分）であり，一様連続である．
+  $\varepsilon>0$ をとり，各小区間の幅を十分小さくして，同じ小区間の $s,t$ について $\norm{\dot\gamma(s)-\dot\gamma(t)}\leq\varepsilon$ とする．
+  このとき各 $k$ で
+  \begin{align*}
+    \norm{\gamma(t_k)-\gamma(t_{k-1})}
+    &=\Bigl\|\int_{t_{k-1}}^{t_k}\dot\gamma(t)\,\d t\Bigr\|
+    &&(\text{微積分学の基本定理})\\
+    &\geq(t_k-t_{k-1})\norm{\dot\gamma(t_k)}-\int_{t_{k-1}}^{t_k}\norm{\dot\gamma(t)-\dot\gamma(t_k)}\,\d t
+    &&(\text{三角不等式})\\
+    &\geq\int_{t_{k-1}}^{t_k}\norm{\dot\gamma(t)}\,\d t-2\varepsilon(t_k-t_{k-1})
+    &&(\norm{\dot\gamma(t_k)}\geq\norm{\dot\gamma(t)}-\varepsilon)
+  \end{align*}
+  である（$\dot\gamma(t_k)$ は小区間 $[t_{k-1},t_k]$ での左微分）．$k$ について和をとると $S\geq L_G(c)-2\varepsilon$ であり，$\varepsilon\to0$ として結論を得る．
+\end{proof}
+
+したがって $d_G(z_0,z_1)$ は，$c\in\mathcal{C}(z_0,z_1)$ によって $t\mapsto\mu_{c(t)}$ と表される曲線の，$\Wass_2$ に関する長さの下限である．
+一方，弦長 $\Wass_2(\mu_{z_0},\mu_{z_1})$ は系~\ref{cor:gw-geodesic-gaussian}の測地線の長さであり，その測地線は一般に decoder 分布の族の外を通る．
+
 \section{計量から曲率を計算する}
 \label{sec:lc-curvature}
 
@@ -158,7 +223,8 @@ $F$ は単射とは限らないので，この距離は像 $F(\mathcal{Z})$ 上�
 
 曲線 $c$ が $G$ の\textbf{測地線}であるとは，
 $\ddot c^k+\sum_{i,j}\Gamma^k_{ij}(c)\,\dot c^i\dot c^j=0$（$k=1,\dots,d$）をみたすことをいう．
-測地線は局所的に内在距離 $d_G$ を実現する曲線である（Lee (2018) 第6章）．
+測地線は十分短い区間では内在距離 $d_G$ を実現するが，長い区間では最短とは限らない
+（球面の大円を半周より長くたどる場合など．Lee (2018) 第6章）．
 
 \begin{definition}{Riemann 曲率テンソルと断面曲率}{lc-riemann}
   $1\leq i,j,k,\ell\leq d$ に対して
@@ -230,7 +296,16 @@ $G$ が $F$ の引き戻しであることを使うと，曲率は $F$ の二階
 
 2 は，$\partial_i\partial_jF$ を「$F$ の像の接方向」と「それに直交する方向」に分けたとき，
 接方向の係数が $\Gamma^k_{ij}$，直交する成分が $B_{ij}$ であることを表す．
-実際の計算では，この分解を一つ見つければ $\Gamma^k_{ij}$ と $B_{ij}$ が同時に得られる．
+射影行列で書くと次のようになる．$P:=J_FG^{-1}J_F^{\mathsf T}\in\R^{2n\times2n}$ とおくと，
+$P^{\mathsf T}=P$，$P^2=P$，$PJ_F=J_F$ であり，$P$ は $\partial_1F,\dots,\partial_dF$ が張る空間への直交射影である．
+$P\,\partial_i\partial_jF=\sum_k(G^{-1}J_F^{\mathsf T}\partial_i\partial_jF)^k\,\partial_kF$ は接方向の線形結合であり，
+$J_F^{\mathsf T}(I-P)=0$ より $(I-P)\partial_i\partial_jF$ はすべての $\partial_\ell F$ と直交するので，2 より
+\[
+  B_{ij}=(I-P)\,\partial_i\partial_jF,\qquad
+  \Gamma^k_{ij}=\bigl(G^{-1}J_F^{\mathsf T}\partial_i\partial_jF\bigr)^k
+\]
+である（$I$ は単位行列）．
+手計算では，この分解を一つ見つければ $\Gamma^k_{ij}$ と $B_{ij}$ が同時に得られる．
 
 \begin{theorem}{Gauss 方程式}{lc-gauss-equation}
   任意の $1\leq i,j,k,\ell\leq d$ に対して
@@ -268,71 +343,94 @@ $G$ が $F$ の引き戻しであることを使うと，曲率は $F$ の二階
 
 Gauss 方程式より，曲率は $m,\sigma$ の二階微分までで決まる．
 学習済みの decoder では，自動微分で $J_F$ と $\partial_i\partial_jF$ を求め，
-$G=J_F^{\mathsf T}J_F$ と $B_{ij}=\partial_i\partial_jF-J_FG^{-1}J_F^{\mathsf T}\partial_i\partial_jF$ から断面曲率を計算できる
-（$J_FG^{-1}J_F^{\mathsf T}$ は $J_F$ の列が張る空間への直交射影であり，補題~\ref{lem:lc-second-fundamental}の 2 を満たす）．
+$G=J_F^{\mathsf T}J_F$ と $B_{ij}=(I-P)\,\partial_i\partial_jF$ から断面曲率を計算できる．
 $G$ の最小固有値が $0$ に近い点では，曲率の値は数値的に不安定になる．
+また，活性化関数に $\operatorname{ReLU}(x):=\max\{0,x\}$ を用いると，活性化が切り替わる点で decoder の微分可能性は一般には保証されず，$C^3$ 級の仮定が成り立たないことがある．
+曲率を調べるには $\operatorname{softplus}(x):=\log(1+e^x)$ などの滑らかな活性化関数を用いるのが安全である．
 
-\section{例：標準偏差が放物面状に変化する decoder}
+\section{例：正・零・負の曲率}
 \label{sec:lc-example}
 
-\begin{example}{放物面状の標準偏差}{lc-paraboloid}
-  $d=n=2$，$\mathcal{Z}=\R^2$ とし，定数 $c,\kappa>0$ に対して
+\begin{example}{二次式で変化する標準偏差}{lc-quadratic}
+  $d=n=2$ とし，定数 $c,\kappa>0$ と $\varepsilon\in\{1,0,-1\}$ に対して
+  \[
+    q(z):=(z^1)^2+\varepsilon(z^2)^2,\qquad
+    \mathcal{Z}:=\Bigl\{z\in\R^2\Bigm| c+\frac{\kappa}{2}q(z)>0\Bigr\},
+  \]
   \[
     m(z)=(z^1,z^2),\qquad
-    \sigma(z)=\Bigl(c+\frac{\kappa}{2}\abs{z}^2,\ c\Bigr),\qquad
-    \abs{z}^2:=(z^1)^2+(z^2)^2
+    \sigma(z)=\Bigl(c+\frac{\kappa}{2}q(z),\ c\Bigr)
   \]
-  とおく．このとき，
+  とおく（$\mathcal{Z}$ は原点を含む開集合で，$\varepsilon\in\{1,0\}$ なら $\R^2$ である）．このとき，
   \[
-    \mathcal{K}(z)=\frac{\kappa^2}{(1+\kappa^2\abs{z}^2)^2}
+    \mathcal{K}(z)=\frac{\varepsilon\kappa^2}{\bigl(1+\kappa^2((z^1)^2+\varepsilon^2(z^2)^2)\bigr)^2}
   \]
-  である．特に Gauss 曲率は原点で最大値 $\kappa^2$ をとり，原点から離れると $0$ に近づく．
+  である．すなわち $\abs{z}^2:=(z^1)^2+(z^2)^2$ として，
+  $\varepsilon=1$（放物面）では $\mathcal{K}=\kappa^2/(1+\kappa^2\abs{z}^2)^2>0$，
+  $\varepsilon=0$（柱面）では $\mathcal{K}=0$，
+  $\varepsilon=-1$（鞍面）では $\mathcal{K}=-\kappa^2/(1+\kappa^2\abs{z}^2)^2<0$ である．
 \end{example}
 
 \begin{proof}
-  $F(z)=(z^1,z^2,c+\frac{\kappa}{2}\abs{z}^2,c)$ なので，
+  $w:=(z^1,\varepsilon z^2)$，$a:=(0,0,1,0)\in\R^4$ とおく．$F(z)=(z^1,z^2,c+\frac{\kappa}{2}q(z),c)$ なので，
   \[
-    \partial_1F=(1,0,\kappa z^1,0),\qquad
-    \partial_2F=(0,1,\kappa z^2,0),\qquad
-    \partial_i\partial_jF=\kappa\,\delta_{ij}\,(0,0,1,0)
+    \partial_1F=(1,0,\kappa w^1,0),\qquad
+    \partial_2F=(0,1,\kappa w^2,0),\qquad
+    \partial_1\partial_1F=\kappa a,\qquad
+    \partial_2\partial_2F=\varepsilon\kappa a,\qquad
+    \partial_1\partial_2F=0
   \]
-  である．$D:=1+\kappa^2\abs{z}^2$ とおく．
+  である．$D:=1+\kappa^2\norm{w}^2=1+\kappa^2((z^1)^2+\varepsilon^2(z^2)^2)$ とおく．
 
   \textbf{Step 1. 計量．}
-  $G_{ij}=(\partial_iF,\partial_jF)=\delta_{ij}+\kappa^2z^iz^j$ であり，
-  $\det G=(1+\kappa^2(z^1)^2)(1+\kappa^2(z^2)^2)-\kappa^4(z^1z^2)^2=D>0$ である．
+  $G_{ij}=(\partial_iF,\partial_jF)=\delta_{ij}+\kappa^2w^iw^j$ であり，
+  $\det G=(1+\kappa^2(w^1)^2)(1+\kappa^2(w^2)^2)-\kappa^4(w^1w^2)^2=D>0$ である．
   よって $G$ は正定値で，$F$ は immersion である．
 
   \textbf{Step 2. 二階微分の分解．}
-  $N:=D^{-1/2}(-\kappa z^1,-\kappa z^2,1,0)$ とおくと，$(N,\partial_1F)=(N,\partial_2F)=0$ である．
-  $(0,0,1,0)$ を接方向と $N$ 方向に分けると
+  $N:=D^{-1/2}(-\kappa w^1,-\kappa w^2,1,0)$ とおくと，$(N,\partial_1F)=(N,\partial_2F)=0$，$\norm{N}=1$ である．
+  $a$ を接方向と $N$ 方向に分けると
   \[
-    (0,0,1,0)=\frac{\kappa}{D}\bigl(z^1\partial_1F+z^2\partial_2F\bigr)+\frac{1}{\sqrt D}\,N
+    a=\frac{\kappa}{D}\bigl(w^1\partial_1F+w^2\partial_2F\bigr)+\frac{1}{\sqrt D}\,N
   \]
-  である．実際，右辺の第1項は $\frac{\kappa}{D}(z^1,z^2,\kappa\abs{z}^2,0)$，
-  第2項は $\frac{1}{D}(-\kappa z^1,-\kappa z^2,1,0)$ であり，和の第3成分は $(\kappa^2\abs{z}^2+1)/D=1$ である．
-  補題~\ref{lem:lc-second-fundamental}の 2 より
+  である．実際，右辺の第1項は $\frac{\kappa}{D}(w^1,w^2,\kappa\norm{w}^2,0)$，
+  第2項は $\frac{1}{D}(-\kappa w^1,-\kappa w^2,1,0)$ であり，和の第3成分は $(\kappa^2\norm{w}^2+1)/D=1$ である．
+  $\partial_i\partial_jF$ は $a$ の定数倍なので，補題~\ref{lem:lc-second-fundamental}の 2 より
   \[
-    \Gamma^k_{ij}=\frac{\kappa^2z^k}{D}\,\delta_{ij},\qquad
-    B_{ij}=\frac{\kappa\,\delta_{ij}}{\sqrt D}\,N
+    B_{11}=\frac{\kappa}{\sqrt D}\,N,\qquad
+    B_{22}=\frac{\varepsilon\kappa}{\sqrt D}\,N,\qquad
+    B_{12}=B_{21}=0
   \]
   を得る．
 
   \textbf{Step 3. Gauss 曲率．}
-  $\norm{N}=1$ に注意すると，
   \begin{align*}
     \mathcal{K}(z)
     &=\frac{R_{1221}}{\det G}
     &&(\text{定義~\ref{def:lc-riemann}})\\
     &=\frac{(B_{11},B_{22})-(B_{12},B_{21})}{D}
     &&(\text{Gauss 方程式，Step 1})\\
-    &=\frac{\kappa^2/D-0}{D}=\frac{\kappa^2}{D^2}
-    &&(\text{Step 2})
+    &=\frac{\varepsilon\kappa^2/D-0}{D}=\frac{\varepsilon\kappa^2}{D^2}
+    &&(\text{Step 2，}\norm{N}=1)
   \end{align*}
   である．
 \end{proof}
 
 平均 $m$ と標準偏差 $\sigma$ がともに $z$ のアフィン関数なら，$\partial_i\partial_jF=0$ より $B=0$ であり，曲率は $0$ である．
-上の例では，平均だけを見れば潜在空間は平坦であるが，標準偏差の二次の変化が decoder 分布の族を放物面状に曲げ，
-正の曲率を生んでいる．
+上の例では平均だけを見れば潜在空間は平坦であるが，標準偏差の二次の変化が decoder 分布の族を曲げ，
+その曲がり方に応じて正にも負にも曲率が生じる．
 平均だけを用いる引き戻し $J_m^{\mathsf T}J_m$ では見えない曲がりを，$\Wass_2$ は分布の幅の変化として捉える．
+ただし，$\varepsilon=0$ の場合のように，decoder が非線形でも曲率が $0$ になることはある．
+柱面は $\R^4$ の中で曲がっていても，その上の曲線の長さは平面と同じだからである．
+いずれの場合も，周囲の族 $\mathcal{G}_2$ は平坦であり（系~\ref{cor:gw-isometry}），曲率はすべて decoder が作る部分の曲がり方から来ている．
+
+\begin{remark}{他の曲率の概念との違い}{lc-other-curvatures}
+  最適輸送と曲率が結びつく話題として，ほかに次の二つがある．
+  ここでは文献の案内に留め，用語は引用先に従う．
+  一つは Lott--Villani（\emph{Ann. of Math.} 169 (2009) 903--991）と Sturm（\emph{Acta Math.} 196 (2006) 65--131，133--177）の\textbf{曲率次元条件}である．
+  これは距離と参照測度をもつ空間 $\mathcal{X}$ について，Ricci 曲率の下界と次元の上界にあたる条件を，
+  $\Pp{2}(\mathcal{X})$ の測地線に沿った，参照測度に関するエントロピーの凸性の不等式で定める（Villani (2009) Part III）．
+  もう一つは Wasserstein 空間 $\Pp{2}(\R^n)$ そのものの曲率であり，注意~\ref{rem:lc-olt}の Otto calculus によって調べられる（Villani (2009) Chapter 15）．
+  本章で計算したのはどちらでもなく，decoder を通じて $\Wass_2$ を引き戻した潜在空間 $(\mathcal{Z},G)$ の断面曲率である．
+  曲率次元条件には参照測度とエントロピーが必要であるが，本章の曲率は計量 $G$ だけから定まる．
+\end{remark}

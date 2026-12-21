@@ -222,10 +222,6 @@ Gaussian に適用したものにあたる．実際，$F_\mu(a+sz)=F_\nu(b+tz)$ 
   である．Step 1 と合わせて結論を得る．
 \end{proof}
 
-定理~\ref{thm:gw-w2-diagonal}は，対角 Gaussian の族の上では $\Wass_2$ が
-パラメータ $(m,\sigma)\in\R^{2n}$ の Euclid 距離に一致することを表す．
-次章では，この事実を用いて decoder の分布族を潜在空間へ引き戻す．
-
 \begin{remark}{一般の Gaussian の場合}{gw-full-covariance}
   一般の Gaussian の間の $\Wass_2^2$ は，平均の差の二乗と，共分散行列の間の Bures 距離の二乗の和で表される
   （Peyré--Cuturi \emph{Computational Optimal Transport} (2019) §2.6 の注意 ``Distance between Gaussians''，
@@ -234,3 +230,125 @@ Gaussian に適用したものにあたる．実際，$F_\mu(a+sz)=F_\nu(b+tz)$ 
   共分散行列が正定値な Gaussian 分布の全体は，一般に平坦でない Riemann 多様体になる（Takatsu, \emph{Osaka J. Math.} 48 (2011)）．
   本資料では，標準偏差を Euclid ベクトルとして扱える対角の場合に限る．
 \end{remark}
+
+\section{等距離性，最適輸送写像，測地線}
+\label{sec:gw-isometry}
+
+定理~\ref{thm:gw-w2-diagonal}を，対角 Gaussian 分布の族の構造として言い換える．
+
+\begin{definition}{対角 Gaussian 分布の族}{gw-family}
+  \[
+    \mathcal{G}_n:=\bigl\{\mathcal{N}(m,\operatorname{diag}(\sigma^2))\bigm| m\in\R^n,\ \sigma\in(0,\infty)^n\bigr\}\subset\Pp{2}(\R^n)
+  \]
+  を\textbf{対角 Gaussian 分布の族}という．また $\Phi\colon\R^n\times(0,\infty)^n\to\mathcal{G}_n$ を $\Phi(m,\sigma):=\mathcal{N}(m,\operatorname{diag}(\sigma^2))$ で定める．
+\end{definition}
+
+$\mathcal{G}_n\subset\Pp{2}(\R^n)$ は補題~\ref{lem:gw-gaussian-basic}の 1 による．
+
+\begin{corollary}{対角 Gaussian 分布の族の Euclid 構造}{gw-isometry}
+  $\Phi$ は全単射であり，任意の $(m,\sigma),(m',\sigma')\in\R^n\times(0,\infty)^n$ に対して
+  \[
+    \Wass_2\bigl(\Phi(m,\sigma),\Phi(m',\sigma')\bigr)=\norm{(m,\sigma)-(m',\sigma')}
+  \]
+  が成り立つ．ここで右辺は $\R^{2n}$ の Euclid ノルムである．
+  すなわち $\Phi$ は，Euclid 距離を入れた $\R^n\times(0,\infty)^n$ から $(\mathcal{G}_n,\Wass_2)$ への等距離写像である．
+\end{corollary}
+
+\begin{proof}
+  等式は定理~\ref{thm:gw-w2-diagonal}そのものである．
+  全射であることは $\mathcal{G}_n$ の定義による．
+  $\Phi(m,\sigma)=\Phi(m',\sigma')$ ならば，等式の左辺は $0$ なので $(m,\sigma)=(m',\sigma')$ であり，$\Phi$ は単射である．
+\end{proof}
+
+系~\ref{cor:gw-isometry}より，$(\mathcal{G}_n,\Wass_2)$ は距離空間として $\R^{2n}$ の開凸集合 $\R^n\times(0,\infty)^n$ と区別がつかない．
+この意味で対角 Gaussian 分布の族は\textbf{平坦}である．
+次章で現れる曲率は，この平坦な族そのものではなく，decoder がその中に作る部分から生じる．
+
+定理~\ref{thm:gw-w2-diagonal}の証明の最適 coupling は，写像で表すことができ，しかも唯一つである．
+
+\begin{proposition}{最適輸送写像と最適 coupling の一意性}{gw-optimal-map}
+  定理~\ref{thm:gw-w2-diagonal}の記号で，$T\colon\R^n\to\R^n$ を
+  \[
+    T(x):=\Bigl(m'_1+\frac{\sigma'_1}{\sigma_1}(x_1-m_1),\dots,m'_n+\frac{\sigma'_n}{\sigma_n}(x_n-m_n)\Bigr)
+  \]
+  で定め，$\mathrm{id}$ を $\R^n$ の恒等写像とする．このとき，
+  \begin{enumerate}
+    \item $\mu\circ T^{-1}=\nu$ であり，$\Wass_2(\mu,\nu)^2=\int_{\R^n}\norm{x-T(x)}^2\,\d\mu(x)$
+    \item $\pi\in\Couplings(\mu,\nu)$ が $\int_{\R^n\times\R^n}\norm{x-y}^2\,\d\pi(x,y)=\Wass_2(\mu,\nu)^2$ をみたすならば，$\pi=\mu\circ(\mathrm{id},T)^{-1}$
+  \end{enumerate}
+  すなわち，$\mu$ から $\nu$ への最適 coupling は唯一つであり，写像 $T$ のグラフに集中する．
+  1 をみたす可測写像 $T$ を $\mu$ から $\nu$ への\textbf{最適輸送写像}という．
+\end{proposition}
+
+\begin{proof}
+  1 を示す．各座標で $T(A_{m,\sigma}(z))_i=m'_i+\sigma'_iz_i$ なので，$T\circ A_{m,\sigma}=A_{m',\sigma'}$ である．よって
+  \[
+    \mu\circ T^{-1}=\gamma^{(n)}\circ A_{m,\sigma}^{-1}\circ T^{-1}=\gamma^{(n)}\circ(T\circ A_{m,\sigma})^{-1}=\nu
+  \]
+  である．同様に $(\mathrm{id},T)\circ A_{m,\sigma}$ は定理~\ref{thm:gw-w2-diagonal}の証明の Step 2 の写像 $C$ に等しいので，
+  $\mu\circ(\mathrm{id},T)^{-1}=\pi^*$ であり，変数変換公式と Step 2 より
+  $\int_{\R^n}\norm{x-T(x)}^2\,\d\mu(x)=\int_{\R^n\times\R^n}\norm{x-y}^2\,\d\pi^*(x,y)=\Wass_2(\mu,\nu)^2$ を得る．
+
+  2 を示す．定理~\ref{thm:gw-w2-diagonal}の証明の Step 1 の不等式は，各 $i$ ごとの不等式の和である．
+  左辺が $\Wass_2(\mu,\nu)^2$ に等しいので，各 $i$ で等号が成り立ち，
+  定理~\ref{thm:gw-w2-one-dimensional}の証明の Step 1 より
+  \[
+    \int_{\R^n\times\R^n}(x_i-m_i)(y_i-m'_i)\,\d\pi(x,y)=\sigma_i\sigma'_i
+  \]
+  である．$\lambda_i:=\sigma'_i/\sigma_i$ とおくと，周辺積分公式と補題~\ref{lem:gw-gaussian-basic}の 3 より
+  \begin{align*}
+    \int_{\R^n\times\R^n}\bigl((y_i-m'_i)-\lambda_i(x_i-m_i)\bigr)^2\,\d\pi(x,y)
+    &=\sigma_i'^2-2\lambda_i\sigma_i\sigma'_i+\lambda_i^2\sigma_i^2
+    &&(\text{展開して積分})\\
+    &=0
+  \end{align*}
+  である．非負関数の積分が $0$ なので，$\pi$-a.e.\ で $y_i=m'_i+\lambda_i(x_i-m_i)$ である．
+  これがすべての $i$ で成り立つので，閉集合 $\Gamma_T:=\{(x,y)\mid y=T(x)\}$ について $\pi(\Gamma_T)=1$ である．
+  よって任意の $E\in\Borel(\R^n\times\R^n)$ に対して
+  \begin{align*}
+    \pi(E)
+    &=\pi(E\cap\Gamma_T)
+    &&(\pi(\Gamma_T)=1)\\
+    &=\pi\bigl(\{(x,y)\in\Gamma_T\mid(x,T(x))\in E\}\bigr)
+    &&(\Gamma_T\text{ 上で }y=T(x))\\
+    &=\pi\bigl(\{(x,y)\mid(x,T(x))\in E\}\bigr)
+    &&(\pi(\Gamma_T)=1)\\
+    &=\mu\bigl(\{x\mid(x,T(x))\in E\}\bigr)
+    &&(\pi\text{ の第1周辺分布は }\mu)
+  \end{align*}
+  であり，最後の式は $\mu\circ(\mathrm{id},T)^{-1}(E)$ である．
+\end{proof}
+
+最後に，$\mathcal{G}_n$ の中の測地線を求める．
+
+\begin{definition}{定速測地線}{gw-geodesic}
+  $(\mathcal{X},d)$ を距離空間とする．曲線 $(x_t)_{t\in[0,1]}$ が
+  \[
+    d(x_s,x_t)=\abs{s-t}\,d(x_0,x_1)\qquad(s,t\in[0,1])
+  \]
+  をみたすとき，$x_0$ と $x_1$ を結ぶ\textbf{定速測地線}という（Villani (2009) Chapter 7）．
+\end{definition}
+
+\begin{corollary}{対角 Gaussian 分布の間の測地線}{gw-geodesic-gaussian}
+  定理~\ref{thm:gw-w2-diagonal}の記号で，$t\in[0,1]$ に対して
+  \[
+    m_t:=(1-t)m+tm',\qquad\sigma_t:=(1-t)\sigma+t\sigma',\qquad
+    \mu_t:=\mathcal{N}\bigl(m_t,\operatorname{diag}(\sigma_t^2)\bigr)
+  \]
+  とおく．このとき $(\mu_t)_{t\in[0,1]}$ は $(\Pp{2}(\R^n),\Wass_2)$ において $\mu$ と $\nu$ を結ぶ定速測地線であり，
+  各 $t$ で $\mu_t=\mu\circ\bigl((1-t)\mathrm{id}+tT\bigr)^{-1}$ である．
+\end{corollary}
+
+\begin{proof}
+  $\sigma,\sigma'$ の成分は正なので $\sigma_t\in(0,\infty)^n$ であり，$\mu_t\in\mathcal{G}_n$ である．系~\ref{cor:gw-isometry}より
+  \[
+    \Wass_2(\mu_s,\mu_t)=\norm{(m_s,\sigma_s)-(m_t,\sigma_t)}=\abs{s-t}\,\norm{(m,\sigma)-(m',\sigma')}=\abs{s-t}\,\Wass_2(\mu_0,\mu_1)
+  \]
+  である．また $\bigl((1-t)\mathrm{id}+tT\bigr)\circ A_{m,\sigma}=(1-t)A_{m,\sigma}+tA_{m',\sigma'}=A_{m_t,\sigma_t}$ なので，
+  命題~\ref{prop:gw-optimal-map}の 1 の証明と同様に $\mu\circ\bigl((1-t)\mathrm{id}+tT\bigr)^{-1}=\mu_t$ である．
+\end{proof}
+
+後半の表示は，最適輸送写像に沿って各点を直線的に動かす変位補間（Villani (2009) Chapter 7）である．
+系~\ref{cor:gw-geodesic-gaussian}の測地線は，パラメータ空間 $\R^{2n}$ の線分にほかならない．
+次章では，decoder の像の中にとどまる曲線の長さから潜在空間に計量を定め，その計量の曲率を計算する．
+線分（弦）との長さの違いがあるだけでは曲率は生じない．曲率は像の曲がり方から Gauss 方程式によって計算する．
