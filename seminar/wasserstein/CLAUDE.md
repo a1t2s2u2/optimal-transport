@@ -8,6 +8,7 @@ Wasserstein 距離の定義と距離性を扱う。Villani (2009) を主たる�
 
 - [Optimal Transport: Old and New, C. Villani (2009)](https://doi.org/10.1007/978-3-540-71050-9) — **主たる文献**。定義・記法・証明はこれに従う
 - [Introduction to Riemannian Manifolds, J. M. Lee (2nd ed., GTM 176, 2018)](https://doi.org/10.1007/978-3-319-91755-9) — 第5章の Christoffel 記号・曲率テンソル（Ch.7）・Gauss 方程式（Ch.8）の定義と符号規約
+- [Computational Optimal Transport, G. Peyré and M. Cuturi (Foundations and Trends in Machine Learning, 2019)](https://doi.org/10.1561/2200000073) — 第4章の Gaussian の $W_2$ の出典（§2.6 の注意 "Distance between Gaussians"。対角の場合に Bures 距離が $\norm{\sigma-\sigma'}$ になる）。翻訳は `seminar/cuturi/reference/translation/02_theoretical_foundations.tex`。注意の番号は未確認なので節と表題で引く
 - Optimal Latent Transport, H. Roy and S. Hauberg (NeurIPS 2022 Workshop NeurReps) — decoder 分布上の Wasserstein 計量を潜在空間へ引き戻すという第5章の動機。原文で確認したのは要旨のみ
 - [最適輸送理論とリッチ曲率, 桑江ほか (Encounter with Mathematics 第63回, 2015)](https://www.math.chuo-u.ac.jp/ENCwMATH/EwM63resume.pdf) — 日本語の解説、定義の補完（§1.4 が Wasserstein 距離）
 
@@ -60,6 +61,7 @@ Villani の該当ページのスキャンは `reference/old_and_new/pNNN.jpg` �
 - 第5章（`main/04_latent_curvature.tex`）は，decoder $K_z=\mathcal{N}(m(z),\operatorname{diag}(\sigma(z)^2))$ のパラメータ写像 $F=(m,\sigma)$ から $G=J_F^{\mathsf T}J_F$ を作り，微小な $W_2$ の二次展開，弦長と内在距離の区別，Christoffel 記号・曲率・断面曲率，Gauss 方程式，放物面の例の順に進む。曲率は多様体論を経由せず座標で定義し，符号規約は Lee (2018) に合わせる
 - 曲率の計算は Gauss 方程式（第二基本形式 $B_{ij}$）を主に使い，Christoffel 記号の微分による計算は定義に留める
 - 内積は本資料の規約どおり $(u,v)$，引き戻し計量の内積は $(u,v)_G$ と書く
+- Villani への言及は Chapter 1（increasing rearrangement），Chapter 14（曲率の符号規約が Lee と逆：$\mathrm{Riem}(X,Y)=\nabla_Y\nabla_X-\nabla_X\nabla_Y+\nabla_{[X,Y]}$），Chapter 15（Otto calculus 冒頭の $W_2$ の表示）。いずれも草稿で確認した内容で，正式版（2009）のページ・式番号は未確認なので章単位で引く。Villani には Gaussian の $W_2$ の閉形式も Gauss 方程式もないため，主たる出典は Peyré–Cuturi と Lee とする
 
 ## サイト
 

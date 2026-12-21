@@ -86,6 +86,9 @@ decoder 分布の $\Wass_2$ の意味での長さを割り当てる」二次形�
   閉形式 $G=J_m^{\mathsf T}J_m+J_\sigma^{\mathsf T}J_\sigma$ で与えられることを示している．
   同じ形の計量は Arvanitidis--Hansen--Hauberg（Latent space oddity, ICLR 2018）でも，
   decoder を確率的な写像とみたときの期待計量として現れる．
+  一般の $\Pp{2}$ 上で $\Wass_2$ を分布の微小な変化の長さの積分として表す見方は，
+  Villani (2009) Chapter 15（Otto calculus）の冒頭にある．
+  定理~\ref{thm:lc-local-expansion}は，対角 Gaussian の族ではこの微小な長さが $G$ で与えられることを，閉形式から直接示している．
   本章ではこの計量の曲率を計算する．
 \end{remark}
 
@@ -174,7 +177,8 @@ $\ddot c^k+\sum_{i,j}\Gamma^k_{ij}(c)\,\dot c^i\dot c^j=0$（$k=1,\dots,d$）を
 \end{definition}
 
 添字の順序と符号の規約は Lee (2018) 第7章に従う．
-$R$ の符号を逆にとる文献では断面曲率の分子の添字の並びも合わせて変えるので，断面曲率の値は規約によらない．
+$R$ の符号を逆にとる文献（例えば Villani (2009) Chapter 14）では断面曲率の分子の添字の並びも合わせて変えるので，
+断面曲率の値は規約によらない．
 $d=1$ では $R_{1111}=0$ なので，曲率を調べるには $d\geq2$ が必要である．
 
 Christoffel 記号を微分する定義では $F$ の三階微分が現れるが，

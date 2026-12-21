@@ -11,7 +11,7 @@ export default {
   siteName: "Wasserstein 距離セミナー",
   landingTitle: "Wasserstein 距離",
   landingSubtitle: "定義から距離性の証明，測度分解定理，Gaussian decoder の潜在曲率まで",
-  landingFooter: "参考文献: Villani (2009), 桑江ほか (2015), Lee (2018), Roy–Hauberg (2022)",
+  landingFooter: "参考文献: Villani (2009), 桑江ほか (2015), Peyré–Cuturi (2019), Lee (2018), Roy–Hauberg (2022)",
   appendixHeading: "付録：前提知識と補足証明",
   appendixSubheading: "既知として用いる定理の主張と補助結果の証明．必要な箇所を本編から参照する．",
 

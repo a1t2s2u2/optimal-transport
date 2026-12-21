@@ -179,6 +179,8 @@ $\sigma_i$ を第 $i$ 成分の\textbf{標準偏差}という．
 \end{proof}
 
 最適 coupling $\pi^*$ は，同じ標準 Gaussian 変数 $z$ から $x=a+sz$ と $y=b+tz$ を同時に作る．
+これは Villani (2009) Chapter 1 の例 increasing rearrangement（分布関数 $F_\mu(x):=\mu((-\infty,x])$，$F_\nu$ に対する写像 $F_\nu^{-1}\circ F_\mu$）を
+Gaussian に適用したものにあたる．実際，$F_\mu(a+sz)=F_\nu(b+tz)$ なので，$a+sz$ は $b+tz$ に写る．
 
 \begin{theorem}{対角 Gaussian の間の $W_2$}{gw-w2-diagonal}
   $m,m'\in\R^n$，$\sigma,\sigma'\in(0,\infty)^n$ とし，
@@ -223,8 +225,10 @@ $\sigma_i$ を第 $i$ 成分の\textbf{標準偏差}という．
 次章では，この事実を用いて decoder の分布族を潜在空間へ引き戻す．
 
 \begin{remark}{一般の Gaussian の場合}{gw-full-covariance}
-  共分散行列が対角でない Gaussian の間の $\Wass_2$ も閉形式をもつが，
-  行列の平方根を含み（Givens--Shortt, \emph{Michigan Math. J.} 31 (1984)），
+  一般の Gaussian の間の $\Wass_2^2$ は，平均の差の二乗と，共分散行列の間の Bures 距離の二乗の和で表される
+  （Peyré--Cuturi \emph{Computational Optimal Transport} (2019) §2.6 の注意 ``Distance between Gaussians''，
+  Givens--Shortt, \emph{Michigan Math. J.} 31 (1984)）．
+  共分散行列が対角のとき Bures 距離は $\norm{\sigma-\sigma'}$ になり，定理~\ref{thm:gw-w2-diagonal}はその特別な場合である．
   共分散行列が正定値な Gaussian 分布の全体は，一般に平坦でない Riemann 多様体になる（Takatsu, \emph{Osaka J. Math.} 48 (2011)）．
   本資料では，標準偏差を Euclid ベクトルとして扱える対角の場合に限る．
 \end{remark}
