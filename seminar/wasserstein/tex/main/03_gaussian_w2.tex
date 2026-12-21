@@ -1,4 +1,4 @@
-\chapter{Gaussian 分布の間の \texorpdfstring{$W_2$}{W2}}
+\chapter{Gaussian 分布の間の \texorpdfstring{$\Wass_2$}{W2}}
 \label{ch:gaussian-w2}
 
 第\ref{ch:wasserstein-metrics}章では，一般の Polish 空間上で $\Wass_p$ が距離であることを示した．
@@ -90,7 +90,7 @@ $i=j$ の場合は第3の積分，それ以外は第2の積分に帰着する．
 \end{lemma}
 
 \begin{proof}
-  \textbf{1．}基点を $0$ とする．変数変換公式（補題~\ref{lem:meas-change-of-variables}）と式 (1) より
+  1 を示す．基点を $0$ とする．変数変換公式（補題~\ref{lem:meas-change-of-variables}）と式 (1) より
   \begin{align*}
     \int_{\R^n}\norm{x}^2\,\d\mu(x)
     &=\int_{\R^n}\sum_{i=1}^n(m_i+\sigma_iz_i)^2\,\d\gamma^{(n)}(z)
@@ -101,7 +101,7 @@ $i=j$ の場合は第3の積分，それ以外は第2の積分に帰着する．
   \end{align*}
   である．
 
-  \textbf{2．}$B\in\Borel(\R)$ とする．$x=A_{m,\sigma}(z)$ の第 $i$ 座標は $m_i+\sigma_iz_i$ なので，
+  2 を示す．$B\in\Borel(\R)$ とする．$x=A_{m,\sigma}(z)$ の第 $i$ 座標は $m_i+\sigma_iz_i$ なので，
   直積測度の矩形上の値（定理~\ref{thm:meas-product}）より
   \begin{align*}
     \mu(\{x\mid x_i\in B\})
@@ -114,9 +114,9 @@ $i=j$ の場合は第3の積分，それ以外は第2の積分に帰着する．
   \end{align*}
   である．
 
-  \textbf{3．}1 と同様に変数変換公式と式 (1) から
-  $\int(x_i-m_i)\,\d\mu=\sigma_i\int z_i\,\d\gamma^{(n)}=0$，
-  $\int(x_i-m_i)(x_j-m_j)\,\d\mu=\sigma_i\sigma_j\int z_iz_j\,\d\gamma^{(n)}$ であり，式 (1) より結論を得る．
+  3 を示す．1 と同様に変数変換公式と式 (1) から
+  $\int_{\R^n}(x_i-m_i)\,\d\mu(x)=\sigma_i\int_{\R^n}z_i\,\d\gamma^{(n)}(z)=0$，
+  $\int_{\R^n}(x_i-m_i)(x_j-m_j)\,\d\mu(x)=\sigma_i\sigma_j\int_{\R^n}z_iz_j\,\d\gamma^{(n)}(z)$ であり，式 (1) より結論を得る．
 \end{proof}
 
 3 より，$m$ は $\mu$ の平均 $\int_{\R^n}x\,\d\mu(x)$ であり，
@@ -124,12 +124,12 @@ $\operatorname{diag}(\sigma_1^2,\dots,\sigma_n^2)$ は $\mu$ の共分散行列
 $\bigl(\int_{\R^n}(x_i-m_i)(x_j-m_j)\,\d\mu(x)\bigr)_{i,j}$ である．
 $\sigma_i$ を第 $i$ 成分の\textbf{標準偏差}という．
 
-\section{\texorpdfstring{$W_2$}{W2} の閉形式}
+\section{\texorpdfstring{$\Wass_2$}{W2} の閉形式}
 \label{sec:gw-formula}
 
 最初に1次元で計算する．任意の coupling に対する下界を示し，それを達成する coupling を構成する．
 
-\begin{theorem}{1次元 Gaussian の間の $W_2$}{gw-w2-one-dimensional}
+\begin{theorem}{1次元 Gaussian の間の $\Wass_2$}{gw-w2-one-dimensional}
   $a,b\in\R$，$s,t>0$ とし，$\mu:=\mathcal{N}(a,s^2)$，$\nu:=\mathcal{N}(b,t^2)$ とおく．このとき，
   \[
     \Wass_2(\mu,\nu)^2=(a-b)^2+(s-t)^2
@@ -138,25 +138,27 @@ $\sigma_i$ を第 $i$ 成分の\textbf{標準偏差}という．
 \end{theorem}
 
 \begin{proof}
-  \textbf{Step 1．下界．}
+  \textbf{Step 1. 下界．}
   $\pi\in\Couplings(\mu,\nu)$ を任意にとる．
   周辺積分公式（補題~\ref{lem:meas-marginal-integral}）と補題~\ref{lem:gw-gaussian-basic}の 3 より
   \[
-    \int(x-a)\,\d\pi=\int(y-b)\,\d\pi=0,\qquad
-    \int(x-a)^2\,\d\pi=s^2,\qquad
-    \int(y-b)^2\,\d\pi=t^2
+    \begin{gathered}
+    \int_{\R\times\R}(x-a)\,\d\pi(x,y)=\int_{\R\times\R}(y-b)\,\d\pi(x,y)=0,\\
+    \int_{\R\times\R}(x-a)^2\,\d\pi(x,y)=s^2,\qquad
+    \int_{\R\times\R}(y-b)^2\,\d\pi(x,y)=t^2
+    \end{gathered}
   \]
-  である（積分域はすべて $\R\times\R$，変数は $(x,y)$）．
+  である．
   Hölder の不等式（定理~\ref{thm:meas-holder}，$r=r'=2$）より
   \[
-    \int(x-a)(y-b)\,\d\pi(x,y)
-    \leq\biggl(\int(x-a)^2\,\d\pi\biggr)^{1/2}\biggl(\int(y-b)^2\,\d\pi\biggr)^{1/2}
+    \int_{\R\times\R}(x-a)(y-b)\,\d\pi(x,y)
+    \leq\biggl(\int_{\R\times\R}(x-a)^2\,\d\pi(x,y)\biggr)^{1/2}\biggl(\int_{\R\times\R}(y-b)^2\,\d\pi(x,y)\biggr)^{1/2}
     =st
   \]
   である．$x-y=(x-a)-(y-b)+(a-b)$ を展開して積分すると，
   \begin{align*}
     \int_{\R\times\R}(x-y)^2\,\d\pi(x,y)
-    &=s^2+t^2+(a-b)^2-2\int(x-a)(y-b)\,\d\pi
+    &=s^2+t^2+(a-b)^2-2\int_{\R\times\R}(x-a)(y-b)\,\d\pi(x,y)
     &&(\text{一次の項の積分は }0)\\
     &\geq s^2+t^2+(a-b)^2-2st
     &&(\text{Hölder の不等式})\\
@@ -164,7 +166,7 @@ $\sigma_i$ を第 $i$ 成分の\textbf{標準偏差}という．
   \end{align*}
   を得る．
 
-  \textbf{Step 2．下界の達成．}
+  \textbf{Step 2. 下界の達成．}
   $\pi^*:=\gamma\circ C^{-1}$ とおく．
   $C$ の第1成分による $\gamma$ の像は $\mu$，第2成分による像は $\nu$ なので（定義~\ref{def:gw-diagonal-gaussian}），
   $\pi^*\in\Couplings(\mu,\nu)$ である．変数変換公式と式 (1) より
@@ -182,7 +184,7 @@ $\sigma_i$ を第 $i$ 成分の\textbf{標準偏差}という．
 これは Villani (2009) Chapter 1 の例 increasing rearrangement（分布関数 $F_\mu(x):=\mu((-\infty,x])$，$F_\nu$ に対する写像 $F_\nu^{-1}\circ F_\mu$）を
 Gaussian に適用したものにあたる．実際，$F_\mu(a+sz)=F_\nu(b+tz)$ なので，$a+sz$ は $b+tz$ に写る．
 
-\begin{theorem}{対角 Gaussian の間の $W_2$}{gw-w2-diagonal}
+\begin{theorem}{対角 Gaussian の間の $\Wass_2$}{gw-w2-diagonal}
   $m,m'\in\R^n$，$\sigma,\sigma'\in(0,\infty)^n$ とし，
   $\mu:=\mathcal{N}(m,\operatorname{diag}(\sigma^2))$，$\nu:=\mathcal{N}(m',\operatorname{diag}(\sigma'^2))$ とおく．このとき，
   \[
@@ -192,7 +194,7 @@ Gaussian に適用したものにあたる．実際，$F_\mu(a+sz)=F_\nu(b+tz)$ 
 \end{theorem}
 
 \begin{proof}
-  \textbf{Step 1．下界．}
+  \textbf{Step 1. 下界．}
   $\pi\in\Couplings(\mu,\nu)$ を任意にとり，$i=1,\dots,n$ について，
   写像 $(x,y)\mapsto(x_i,y_i)$ による $\pi$ の像測度を $\pi_i$ とする．
   $\pi_i$ の第1周辺分布は $x\mapsto x_i$ による $\mu$ の像なので，補題~\ref{lem:gw-gaussian-basic}の 2 より $\mathcal{N}(m_i,\sigma_i^2)$ であり，
@@ -207,7 +209,7 @@ Gaussian に適用したものにあたる．実際，$F_\mu(a+sz)=F_\nu(b+tz)$ 
   \end{align*}
   である．
 
-  \textbf{Step 2．下界の達成．}
+  \textbf{Step 2. 下界の達成．}
   $C(z):=(A_{m,\sigma}(z),A_{m',\sigma'}(z))$ とし，$\pi^*:=\gamma^{(n)}\circ C^{-1}$ とおく．
   定義~\ref{def:gw-diagonal-gaussian}より $\pi^*\in\Couplings(\mu,\nu)$ であり，
   \begin{align*}

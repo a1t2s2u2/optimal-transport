@@ -58,9 +58,11 @@ Villani の該当ページのスキャンは `reference/old_and_new/pNNN.jpg` �
 ## Gaussian decoder と潜在曲率（第4・5章）
 
 - 第4章（`main/03_gaussian_w2.tex`）は $p=2$，$\mathcal{X}=\R^n$，対角 Gaussian に限り，$W_2^2=\norm{m-m'}^2+\norm{\sigma-\sigma'}^2$ を「任意の coupling に対する下界（Hölder）→ 共通の標準 Gaussian 変数による coupling で達成」の順に示す。対角 Gaussian は標準 Gaussian 測度の像測度で定義する。一般の共分散（Bures–Wasserstein）は注意で文献を挙げるに留める
-- 第5章（`main/04_latent_curvature.tex`）は，decoder $K_z=\mathcal{N}(m(z),\operatorname{diag}(\sigma(z)^2))$ のパラメータ写像 $F=(m,\sigma)$ から $G=J_F^{\mathsf T}J_F$ を作り，微小な $W_2$ の二次展開，弦長と内在距離の区別，Christoffel 記号・曲率・断面曲率，Gauss 方程式，放物面の例の順に進む。曲率は多様体論を経由せず座標で定義し，符号規約は Lee (2018) に合わせる
+- 第5章（`main/04_latent_curvature.tex`）は，decoder 分布 $\mu_z=\mathcal{N}(m(z),\operatorname{diag}(\sigma(z)^2))$ のパラメータ写像 $F=(m,\sigma)$ から $G=J_F^{\mathsf T}J_F$ を作り，微小な $W_2$ の二次展開，弦長と内在距離の区別，Christoffel 記号・曲率・断面曲率，Gauss 方程式，放物面の例の順に進む。曲率は多様体論を経由せず座標で定義し，符号規約は Lee (2018) に合わせる
 - 曲率の計算は Gauss 方程式（第二基本形式 $B_{ij}$）を主に使い，Christoffel 記号の微分による計算は定義に留める
 - 内積は本資料の規約どおり $(u,v)$，引き戻し計量の内積は $(u,v)_G$ と書く
+- 記号は第1〜3章に揃える：$\Wass_2$ はマクロで書き（見出し・定理名も），積分は積分域と変数を省略せず書き，測度は $\mu$ 系の文字（decoder 分布は $\mu_z$。第3章の compact 空間 $K$ と衝突させない），証明の段は `\textbf{Step 1. …．}`，主張の番号ごとの証明は「1 を示す．」と書く。座標・転置・$\delta_{ij}$・$o$ 記法は第5章冒頭の「記法」の注意で導入する
+- 潜在空間の次元は機械学習の慣習に合わせて $d$ と書く（データ空間は Villani に合わせて $\R^n$）。距離 $d(x,y)$ と字が重なるが，第5章では距離関数 $d$ を使わず，内在距離は $d_G$ と書くので区別できる
 - Villani への言及は Chapter 1（increasing rearrangement），Chapter 14（曲率の符号規約が Lee と逆：$\mathrm{Riem}(X,Y)=\nabla_Y\nabla_X-\nabla_X\nabla_Y+\nabla_{[X,Y]}$），Chapter 15（Otto calculus 冒頭の $W_2$ の表示）。いずれも草稿で確認した内容で，正式版（2009）のページ・式番号は未確認なので章単位で引く。Villani には Gaussian の $W_2$ の閉形式も Gauss 方程式もないため，主たる出典は Peyré–Cuturi と Lee とする
 
 ## サイト

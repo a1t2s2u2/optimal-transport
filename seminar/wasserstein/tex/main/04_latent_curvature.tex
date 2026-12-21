@@ -10,12 +10,18 @@
 \label{sec:lc-pullback-metric}
 
 以下，$\mathcal{Z}\subset\R^d$ を開集合とし，潜在空間とよぶ．
-座標を $z=(z^1,\dots,z^d)$，偏微分を $\partial_i:=\partial/\partial z^i$ と書く．
+
+\begin{remark}{記法：座標と行列}{lc-notation}
+  潜在空間の座標を上付きの添字で $z=(z^1,\dots,z^d)$ と書き，偏微分を $\partial_i:=\partial/\partial z^i$ と書く．
+  行列とベクトルの転置を ${}^{\mathsf T}$ で表し，$\R^d$ のベクトルは列ベクトルとみなす．
+  $\delta_{ij}$ は $i=j$ のとき $1$，それ以外は $0$ を表す．
+  $h\to0$ のとき $q(h)/\norm{h}^2\to0$ となることを $q(h)=o(\norm{h}^2)$ と書く．
+\end{remark}
 
 \begin{definition}{対角 Gaussian decoder}{lc-gaussian-decoder}
   $C^3$ 級の写像 $m\colon\mathcal{Z}\to\R^n$，$\sigma\colon\mathcal{Z}\to(0,\infty)^n$ に対して，
   \[
-    K_z:=\mathcal{N}\bigl(m(z),\operatorname{diag}(\sigma(z)^2)\bigr)\in\Pp{2}(\R^n)\qquad(z\in\mathcal{Z})
+    \mu_z:=\mathcal{N}\bigl(m(z),\operatorname{diag}(\sigma(z)^2)\bigr)\in\Pp{2}(\R^n)\qquad(z\in\mathcal{Z})
   \]
   を潜在点 $z$ の \textbf{decoder 分布}という．また
   \[
@@ -24,10 +30,10 @@
   を decoder の\textbf{パラメータ写像}という．
 \end{definition}
 
-$K_z\in\Pp{2}(\R^n)$ は補題~\ref{lem:gw-gaussian-basic}による．
+$\mu_z\in\Pp{2}(\R^n)$ は補題~\ref{lem:gw-gaussian-basic}による．
 定理~\ref{thm:gw-w2-diagonal}より，任意の $z,z'\in\mathcal{Z}$ に対して
 \[
-  \Wass_2(K_z,K_{z'})=\norm{F(z)-F(z')}
+  \Wass_2(\mu_z,\mu_{z'})=\norm{F(z)-F(z')}
   \tag{1}
 \]
 が成り立つ．すなわち，decoder 分布の間の $\Wass_2$ は，パラメータ写像の像の間の Euclid 距離である．
@@ -53,19 +59,18 @@ $G(z)$ が正定値であることと $\operatorname{rank}J_F(z)=d$ であるこ
 \]
 を定める．以下 $F$ は immersion とし，$G^{-1}$ の成分を $G^{ij}$ と書く．
 
-\begin{theorem}{微小な $W_2$ 距離の二次展開}{lc-local-expansion}
+\begin{theorem}{微小な $\Wass_2$ 距離の二次展開}{lc-local-expansion}
   $z\in\mathcal{Z}$ を固定する．$h\to0$（$z+h\in\mathcal{Z}$）のとき，
   \[
-    \Wass_2(K_z,K_{z+h})^2=h^{\mathsf T}G(z)h+o(\norm{h}^2)
+    \Wass_2(\mu_z,\mu_{z+h})^2=h^{\mathsf T}G(z)h+o(\norm{h}^2)
   \]
   が成り立つ．
-  ここで $q(h)=o(\norm{h}^2)$ は $q(h)/\norm{h}^2\to0$（$h\to0$）を意味する．
 \end{theorem}
 
 \begin{proof}
   $F$ は微分可能なので，$r(h):=F(z+h)-F(z)-J_F(z)h$ とおくと $\norm{r(h)}/\norm{h}\to0$ である．
   \begin{align*}
-    \Wass_2(K_z,K_{z+h})^2
+    \Wass_2(\mu_z,\mu_{z+h})^2
     &=\norm{J_F(z)h+r(h)}^2
     &&(\text{式 }(1))\\
     &=h^{\mathsf T}G(z)h+2\,(J_F(z)h,r(h))+\norm{r(h)}^2
@@ -95,7 +100,7 @@ decoder 分布の $\Wass_2$ の意味での長さを割り当てる」二次形�
 \section{弦長と曲線の長さ}
 \label{sec:lc-length}
 
-式 (1) の $\Wass_2(K_z,K_{z'})$ は，$\R^{2n}$ の中で $F(z)$ と $F(z')$ を結ぶ線分の長さ（弦長）であり，
+式 (1) の $\Wass_2(\mu_z,\mu_{z'})$ は，$\R^{2n}$ の中で $F(z)$ と $F(z')$ を結ぶ線分の長さ（弦長）であり，
 線分は一般に像 $F(\mathcal{Z})$ の外を通る．
 そこで，潜在空間の曲線 $c$ を通じて，像の中の曲線 $F\circ c$ の長さで測る距離を考え，曲率はこの距離について定める．
 $F$ は単射とは限らないので，この距離は像 $F(\mathcal{Z})$ 上の距離とは一般に一致しないことに注意する．
@@ -117,16 +122,16 @@ $F$ は単射とは限らないので，この距離は像 $F(\mathcal{Z})$ 上�
   \[
     L_G(c)=\int_0^1\Bigl\|\frac{\d}{\d t}F(c(t))\Bigr\|\,\d t,
     \qquad
-    \Wass_2(K_{c(0)},K_{c(1)})\leq L_G(c)
+    \Wass_2(\mu_{c(0)},\mu_{c(1)})\leq L_G(c)
   \]
-  が成り立つ．特に，任意の $z_0,z_1\in\mathcal{Z}$ に対して $\Wass_2(K_{z_0},K_{z_1})\leq d_G(z_0,z_1)$ である．
+  が成り立つ．特に，任意の $z_0,z_1\in\mathcal{Z}$ に対して $\Wass_2(\mu_{z_0},\mu_{z_1})\leq d_G(z_0,z_1)$ である．
 \end{proposition}
 
 \begin{proof}
   連鎖律より $\frac{\d}{\d t}F(c(t))=J_F(c(t))\,\dot c(t)$ なので，
   その長さの二乗は $\dot c(t)^{\mathsf T}G(c(t))\,\dot c(t)$ であり，第1式を得る．また
   \begin{align*}
-    \Wass_2(K_{c(0)},K_{c(1)})
+    \Wass_2(\mu_{c(0)},\mu_{c(1)})
     &=\norm{F(c(1))-F(c(0))}
     &&(\text{式 }(1))\\
     &=\Bigl\|\int_0^1\frac{\d}{\d t}F(c(t))\,\d t\Bigr\|
@@ -198,7 +203,7 @@ $G$ が $F$ の引き戻しであることを使うと，曲率は $F$ の二階
 \end{lemma}
 
 \begin{proof}
-  \textbf{1．}$e_k:=\partial_kF$ と書く．$G_{j\ell}=(e_j,e_\ell)$ を微分すると
+  1 を示す．$e_k:=\partial_kF$ と書く．$G_{j\ell}=(e_j,e_\ell)$ を微分すると
   $\partial_iG_{j\ell}=(\partial_ie_j,e_\ell)+(e_j,\partial_ie_\ell)$ である．
   $F$ は $C^2$ 級なので $\partial_ie_j=\partial_je_i$ であり，
   \begin{align*}
@@ -219,7 +224,7 @@ $G$ が $F$ の引き戻しであることを使うと，曲率は $F$ の二階
   \end{align*}
   である．
 
-  \textbf{2．}$B_{ij}-(\partial_i\partial_jF-t)=t-\sum_k\Gamma^k_{ij}e_k$ は $e_1,\dots,e_d$ の線形結合であり，
+  2 を示す．$B_{ij}-(\partial_i\partial_jF-t)=t-\sum_k\Gamma^k_{ij}e_k$ は $e_1,\dots,e_d$ の線形結合であり，
   1 と仮定よりすべての $e_\ell$ と直交する．したがって自分自身とも直交し，$0$ である．
 \end{proof}
 
@@ -291,14 +296,14 @@ $G$ の最小固有値が $0$ に近い点では，曲率の値は数値的に�
     \partial_2F=(0,1,\kappa z^2,0),\qquad
     \partial_i\partial_jF=\kappa\,\delta_{ij}\,(0,0,1,0)
   \]
-  である（$\delta_{ij}$ は $i=j$ のとき $1$，それ以外は $0$）．$D:=1+\kappa^2\abs{z}^2$ とおく．
+  である．$D:=1+\kappa^2\abs{z}^2$ とおく．
 
-  \textbf{Step 1．計量．}
+  \textbf{Step 1. 計量．}
   $G_{ij}=(\partial_iF,\partial_jF)=\delta_{ij}+\kappa^2z^iz^j$ であり，
   $\det G=(1+\kappa^2(z^1)^2)(1+\kappa^2(z^2)^2)-\kappa^4(z^1z^2)^2=D>0$ である．
   よって $G$ は正定値で，$F$ は immersion である．
 
-  \textbf{Step 2．二階微分の分解．}
+  \textbf{Step 2. 二階微分の分解．}
   $N:=D^{-1/2}(-\kappa z^1,-\kappa z^2,1,0)$ とおくと，$(N,\partial_1F)=(N,\partial_2F)=0$ である．
   $(0,0,1,0)$ を接方向と $N$ 方向に分けると
   \[
@@ -313,7 +318,7 @@ $G$ の最小固有値が $0$ に近い点では，曲率の値は数値的に�
   \]
   を得る．
 
-  \textbf{Step 3．Gauss 曲率．}
+  \textbf{Step 3. Gauss 曲率．}
   $\norm{N}=1$ に注意すると，
   \begin{align*}
     \mathcal{K}(z)
